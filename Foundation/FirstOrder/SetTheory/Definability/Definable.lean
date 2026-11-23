@@ -102,37 +102,37 @@ end
 
 end Definable
 
-abbrev ExtDefinedFunction (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) {k} (f : (Fin k → V) → V) :=
+abbrev ExtDefinableFunction (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) {k} (f : (Fin k → V) → V) :=
   ℌ.Definable fun v ↦ v 0 ∈ f (v ·.succ)
 
-abbrev ExtDefinedFunction₀ (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) (c : V) : Prop :=
-  ℌ.ExtDefinedFunction (fun _ : Fin 0 → V ↦ c)
+abbrev ExtDefinableFunction₀ (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) (c : V) : Prop :=
+  ℌ.ExtDefinableFunction (fun _ : Fin 0 → V ↦ c)
 
-abbrev ExtDefinedFunction₁ (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) (f : V → V) : Prop :=
-  ℌ.ExtDefinedFunction (fun v : Fin 1 → V ↦ f (v 0))
+abbrev ExtDefinableFunction₁ (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) (f : V → V) : Prop :=
+  ℌ.ExtDefinableFunction (fun v : Fin 1 → V ↦ f (v 0))
 
-abbrev ExtDefinedFunction₂ (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) (f : V → V → V) : Prop :=
-  ℌ.ExtDefinedFunction (fun v : Fin 2 → V ↦ f (v 0) (v 1))
+abbrev ExtDefinableFunction₂ (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) (f : V → V → V) : Prop :=
+  ℌ.ExtDefinableFunction (fun v : Fin 2 → V ↦ f (v 0) (v 1))
 
-abbrev ExtDefinedFunction₃ (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) (f : V → V → V → V) : Prop :=
-  ℌ.ExtDefinedFunction (fun v : Fin 3 → V ↦ f (v 0) (v 1) (v 2))
+abbrev ExtDefinableFunction₃ (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) (f : V → V → V → V) : Prop :=
+  ℌ.ExtDefinableFunction (fun v : Fin 3 → V ↦ f (v 0) (v 1) (v 2))
 
-namespace ExtDefinedFunction
+namespace ExtDefinableFunction
 
 variable {ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol}
 
 @[definability] instance proj {k} (i : Fin k) :
-    ℌ.ExtDefinedFunction (fun v : Fin k → V ↦ v i) :=
+    ℌ.ExtDefinableFunction (fun v : Fin k → V ↦ v i) :=
   Definable.retraction (DefinableRel.mem (ℌ := ℌ)) ![0, i.succ]
 
-lemma retraction {k n} {f : (Fin k → V) → V} (h : ℌ.ExtDefinedFunction f)
-    (e : Fin k → Fin n) : ℌ.ExtDefinedFunction fun v ↦ f (fun i ↦ v (e i)) :=
+lemma retraction {k n} {f : (Fin k → V) → V} (h : ℌ.ExtDefinableFunction f)
+    (e : Fin k → Fin n) : ℌ.ExtDefinableFunction fun v ↦ f (fun i ↦ v (e i)) :=
   have : ℌ.Definable fun v ↦ v 0 ∈ f fun x ↦ v (e x).succ :=
     Definable.retraction h (0 :> fun i ↦ (e i).succ)
   this.of_iff (by intro x; simp)
 
 lemma toDefinableFunction [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧]
-    {k} {f : (Fin k → V) → V} (h : 𝚺ᴸ₀.ExtDefinedFunction f)
+    {k} {f : (Fin k → V) → V} (h : 𝚺ᴸ₀.ExtDefinableFunction f)
     (t : SetTheorySemiterm V k) (hb : ∀ v, f v ⊆ t.val v id) :
     𝚺ᴸ₀.DefinableFunction f := by
   have h₁ : 𝚺ᴸ₀.Definable fun w : Fin (k + 2) → V ↦
@@ -155,6 +155,6 @@ lemma toDefinableFunction [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧]
     intro x
     exact ⟨hv.1 x, fun hx ↦ hv.2 x (hb _ x hx) hx⟩
 
-end ExtDefinedFunction
+end ExtDefinableFunction
 
 end FFL.FirstOrder.Bounding.HierarchySymbol

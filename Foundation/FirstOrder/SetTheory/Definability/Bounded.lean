@@ -59,7 +59,7 @@ lemma comp {f : (Fin l → V) → V} {g : Fin l → (Fin k → V) → V}
 end Bounded
 
 def DefinableBoundedFunction {k} (f : (Fin k → V) → V) :=
-  Bounded f ∧ 𝚺ᴸ₀.ExtDefinedFunction f
+  Bounded f ∧ 𝚺ᴸ₀.ExtDefinableFunction f
 
 abbrev DefinableBoundedFunction₁ (f : V → V) : Prop :=
   DefinableBoundedFunction (k := 1) (fun v => f (v 0))
@@ -85,16 +85,16 @@ lemma DefinableBoundedFunction₃.bounded {f : V → V → V → V} (h : Definab
 variable {ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol}
 
 lemma DefinableBoundedFunction.definable {f : (Fin k → V) → V} (h : DefinableBoundedFunction f) :
-    ℌ.ExtDefinedFunction f := .of_zero h.2
+    ℌ.ExtDefinableFunction f := .of_zero h.2
 
 lemma DefinableBoundedFunction₁.definable {f : V → V} (h : DefinableBoundedFunction₁ f) :
-    ℌ.ExtDefinedFunction (fun v : Fin 1 → V ↦ f (v 0)) := .of_zero h.2
+    ℌ.ExtDefinableFunction (fun v : Fin 1 → V ↦ f (v 0)) := .of_zero h.2
 
 lemma DefinableBoundedFunction₂.definable {f : V → V → V} (h : DefinableBoundedFunction₂ f) :
-    ℌ.ExtDefinedFunction (fun v : Fin 2 → V ↦ f (v 0) (v 1)) := .of_zero h.2
+    ℌ.ExtDefinableFunction (fun v : Fin 2 → V ↦ f (v 0) (v 1)) := .of_zero h.2
 
 lemma DefinableBoundedFunction₃.definable {f : V → V → V → V} (h : DefinableBoundedFunction₃ f) :
-    ℌ.ExtDefinedFunction (fun v : Fin 3 → V ↦ f (v 0) (v 1) (v 2)) := .of_zero h.2
+    ℌ.ExtDefinableFunction (fun v : Fin 3 → V ↦ f (v 0) (v 1) (v 2)) := .of_zero h.2
 
 namespace DefinableBoundedFunction
 
@@ -272,6 +272,54 @@ lemma lévy_bounded_comp₄ {k} {R : V → V → V → V → Prop}
   hR.lévy_bounded_substitution (f := ![f₁, f₂, f₃, f₄])
     (by simp [Fin.forall_fin_iff_zero_and_forall_succ, *])
 
+lemma lévy_bounded_substitution_mem {l}
+    {F : (Fin k → V) → V} {g : (Fin l → V) → V} {f : Fin k → (Fin l → V) → V}
+    (hF : ℌ.ExtDefinableFunction F) (hg : DefinableBoundedFunction g)
+    (hf : ∀ i, DefinableBoundedFunction (f i)) :
+    ℌ.Definable fun v : Fin l → V ↦ g v ∈ F (f · v) := by
+  have h₁ : ∀ i, DefinableBoundedFunction ((g :> f) i) := by
+    intro i
+    cases i using Fin.cases with
+    | zero => exact hg
+    | succ i => exact hf i
+  simpa [ExtDefinableFunction] using hF.lévy_bounded_substitution (f := g :> f) h₁
+
+lemma lévy_bounded_comp₀_mem {k} {C : V} {g : (Fin k → V) → V}
+    [hC : ℌ.ExtDefinableFunction₀ C]
+    (hg : DefinableBoundedFunction g) :
+    ℌ.Definable fun v ↦ g v ∈ C := by
+  simpa [ExtDefinableFunction₀, ExtDefinableFunction] using
+    lévy_bounded_substitution_mem (ℌ := ℌ) (F := fun _ : Fin 0 → V ↦ C)
+      (g := g) (f := fun i ↦ i.elim0) hC hg (by intro i; exact i.elim0)
+
+lemma lévy_bounded_comp₁_mem {k} {F : V → V} {g f : (Fin k → V) → V}
+    [hF : ℌ.ExtDefinableFunction₁ F]
+    (hg : DefinableBoundedFunction g) (hf : DefinableBoundedFunction f) :
+    ℌ.Definable fun v ↦ g v ∈ F (f v) := by
+  simpa [ExtDefinableFunction₁, ExtDefinableFunction] using
+    lévy_bounded_substitution_mem (ℌ := ℌ) (F := fun v : Fin 1 → V ↦ F (v 0))
+      (g := g) (f := ![f]) hF hg (by simp [*])
+
+lemma lévy_bounded_comp₂_mem {k} {F : V → V → V} {g f₁ f₂ : (Fin k → V) → V}
+    [hF : ℌ.ExtDefinableFunction₂ F]
+    (hg : DefinableBoundedFunction g) (hf₁ : DefinableBoundedFunction f₁)
+    (hf₂ : DefinableBoundedFunction f₂) :
+    ℌ.Definable fun v ↦ g v ∈ F (f₁ v) (f₂ v) := by
+  simpa [ExtDefinableFunction₂, ExtDefinableFunction] using
+    lévy_bounded_substitution_mem (ℌ := ℌ)
+      (F := fun v : Fin 2 → V ↦ F (v 0) (v 1)) (g := g) (f := ![f₁, f₂])
+      hF hg (by simp [Fin.forall_fin_iff_zero_and_forall_succ, *])
+
+lemma lévy_bounded_comp₃_mem {k} {F : V → V → V → V} {g f₁ f₂ f₃ : (Fin k → V) → V}
+    [hF : ℌ.ExtDefinableFunction₃ F]
+    (hg : DefinableBoundedFunction g) (hf₁ : DefinableBoundedFunction f₁)
+    (hf₂ : DefinableBoundedFunction f₂) (hf₃ : DefinableBoundedFunction f₃) :
+    ℌ.Definable fun v ↦ g v ∈ F (f₁ v) (f₂ v) (f₃ v) := by
+  simpa [ExtDefinableFunction₃, ExtDefinableFunction] using
+    lévy_bounded_substitution_mem (ℌ := ℌ)
+      (F := fun v : Fin 3 → V ↦ F (v 0) (v 1) (v 2)) (g := g)
+      (f := ![f₁, f₂, f₃]) hF hg (by simp [Fin.forall_fin_iff_zero_and_forall_succ, *])
+
 end Definable
 
 variable {k l : ℕ}
@@ -306,10 +354,10 @@ lemma DefinableFunction₃.lévy_bounded_comp {k} {F : V → V → V → V}
   DefinableFunction.lévy_bounded_comp hF (f := ![f₁, f₂, f₃])
     (by simp [Fin.forall_fin_iff_zero_and_forall_succ, *])
 
-lemma ExtDefinedFunction.lévy_bounded_comp {F : (Fin l → V) → V}
+lemma ExtDefinableFunction.lévy_bounded_comp {F : (Fin l → V) → V}
     {f : Fin l → (Fin k → V) → V}
-    (hF : ℌ.ExtDefinedFunction F) (hf : ∀ i, DefinableBoundedFunction (f i)) :
-    ℌ.ExtDefinedFunction (fun v ↦ F (f · v)) := by
+    (hF : ℌ.ExtDefinableFunction F) (hf : ∀ i, DefinableBoundedFunction (f i)) :
+    ℌ.ExtDefinableFunction (fun v ↦ F (f · v)) := by
   simpa using
     hF.lévy_bounded_substitution
       (f := (· 0) :> fun i w ↦ f i (w ·.succ)) (DefinableBoundedFunction.cons hf)
@@ -353,24 +401,30 @@ lemma DefinableBoundedFunction₃.comp {k} {F : V → V → V → V} {f₁ f₂ 
   exact DefinableBoundedFunction.comp hF hs
 
 lemma DefinableBoundedFunction.comp₁ {k} {F : V → V} {f : (Fin k → V) → V}
-    [hFb : Bounded₁ F] [hFd : 𝚺ᴸ₀.ExtDefinedFunction₁ F]
+    [hFb : Bounded₁ F] [hFd : 𝚺ᴸ₀.ExtDefinableFunction₁ F]
     (hf : DefinableBoundedFunction f) :
     DefinableBoundedFunction (fun v ↦ F (f v)) := DefinableBoundedFunction₁.comp ⟨hFb, hFd⟩ hf
 
 lemma DefinableBoundedFunction.comp₂ {k} {F : V → V → V} {f₁ f₂ : (Fin k → V) → V}
-    [hFb : Bounded₂ F] [hFd : 𝚺ᴸ₀.ExtDefinedFunction₂ F]
+    [hFb : Bounded₂ F] [hFd : 𝚺ᴸ₀.ExtDefinableFunction₂ F]
     (hf₁ : DefinableBoundedFunction f₁) (hf₂ : DefinableBoundedFunction f₂) :
     DefinableBoundedFunction (fun v ↦ F (f₁ v) (f₂ v)) :=
   DefinableBoundedFunction₂.comp ⟨hFb, hFd⟩ hf₁ hf₂
 
 lemma DefinableBoundedFunction.comp₃ {k} {F : V → V → V → V} {f₁ f₂ f₃ : (Fin k → V) → V}
-    [hFb : Bounded₃ F] [hFd : 𝚺ᴸ₀.ExtDefinedFunction₃ F]
+    [hFb : Bounded₃ F] [hFd : 𝚺ᴸ₀.ExtDefinableFunction₃ F]
     (hf₁ : DefinableBoundedFunction f₁) (hf₂ : DefinableBoundedFunction f₂)
     (hf₃ : DefinableBoundedFunction f₃) :
     DefinableBoundedFunction (fun v ↦ F (f₁ v) (f₂ v) (f₃ v)) :=
   DefinableBoundedFunction₃.comp ⟨hFb, hFd⟩ hf₁ hf₂ hf₃
 
 section
+
+attribute [aesop 4 (rule_sets := [Definability]) safe]
+  Definable.lévy_bounded_comp₀_mem
+  Definable.lévy_bounded_comp₁_mem
+  Definable.lévy_bounded_comp₂_mem
+  Definable.lévy_bounded_comp₃_mem
 
 attribute [aesop 5 (rule_sets := [Definability]) safe]
   DefinableBoundedFunction.comp₁
@@ -393,6 +447,10 @@ omit [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧] in
 example (c : V) : DefinableBoundedFunction (fun _ : Fin 0 → V ↦ c) := by definability
 
 example : DefinableBoundedFunction₂ (fun x _ : V ↦ x) := by definability
+
+example {f : V → V} [h : 𝚺ᴸ₀.ExtDefinableFunction₁ f] :
+    𝚺ᴸ₀.DefinableRel (fun x y : V ↦ ∃ z ∈ x, x ∈ y ↔ z ∈ f x) := by
+  definability
 
 example {ex : V → V} [h : 𝚫ᴸ₁.DefinableFunction₁ ex] :
     𝚺ᴸ₁.DefinableRel (fun x y : V ↦ ∃ z, x ∈ y ↔ ex (ex (ex (ex x))) = z) := by
