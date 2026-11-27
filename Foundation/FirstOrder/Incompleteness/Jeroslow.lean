@@ -87,6 +87,11 @@ private lemma iff_provable_jeroslow_provable_jeroslow' [𝗜𝚺₁ ⪯ U] :
     U ⊢ (T.jeroslow) ↔ U ⊢ (T.jeroslow') := by
   apply Entailment.iff_of_E provable_E_jeroslow_jeroslow';
 
+-- Stated for a general `σ`: at `σ := jeroslow` external kernels do not finish the same `simpa`.
+private lemma provable_quote_neg_of_models_standardRefutability {σ : ArithmeticSentence}
+    (h : ℕ↓[ℒₒᵣ] ⊧ T.standardRefutability σ) : Provable T (⌜∼σ⌝ : ℕ) := by
+  simpa [models_iff, standardRefutability, Refutability.rf, Refutable.quote_iff] using h
+
 open FFL.Entailment in
 instance [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
     T.standardRefutability.SoundOn (ProvabilityAbstraction.jeroslow T.standardRefutability) := by
@@ -94,8 +99,8 @@ instance [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
   intro h;
   have := ArithmeticTheory.SoundOn.sound (F := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) h <| by
     simp [standardRefutability, Refutability.rf];
-  exact provable_iff_provable (L := ℒₒᵣ) |>.mp <| by
-    simpa [models_iff, standardRefutability, Refutability.rf, Refutable.quote_iff] using this;
+  exact provable_iff_provable (L := ℒₒᵣ) |>.mp <|
+    provable_quote_neg_of_models_standardRefutability this;
 
 -- Proving this by a plain `rfl` overflows memory on Lean v4.33.1.
 private lemma jeroslow_eq_standard :
