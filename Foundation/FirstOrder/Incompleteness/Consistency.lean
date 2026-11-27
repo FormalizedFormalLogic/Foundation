@@ -33,13 +33,16 @@ lemma _root_.FFL.FirstOrder.Theory.ConsistentWith.quote_iff {σ : Sentence L} :
 
 section
 
+-- Stated through `con`: as `∼provabilityPred T ⊥`, external kernels do not finish identifying them.
 noncomputable def _root_.FFL.FirstOrder.Theory.consistent : 𝚷ᴬ₁.Sentence :=
-  .mkPi (∼provabilityPred T ⊥)
+  .mkPi T.standardProvability.con
+    (by simp [ProvabilityAbstraction.Provability.con, standardProvability_def])
 
 @[simp] lemma consistent.defined :
     (T.consistent : ArithmeticSentence).Evalb (M := V) ![] ↔ T.Consistent V := by
   classical
-  simp [Theory.consistent, Theory.Consistent]
+  simp [Theory.consistent, Theory.Consistent, ProvabilityAbstraction.Provability.con,
+    standardProvability_def]
 
 noncomputable def _root_.FFL.FirstOrder.Theory.consistentWith : 𝚷ᴬ₁.Semisentence 1 := .mkPi
   “φ. ∀ nφ, !(negGraph L) nφ φ → ¬!(provable T) nφ”
