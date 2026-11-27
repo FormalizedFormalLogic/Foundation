@@ -38,11 +38,16 @@ noncomputable def _root_.FFL.FirstOrder.Theory.consistent : 𝚷ᴬ₁.Sentence 
   .mkPi T.standardProvability.con
     (by simp [ProvabilityAbstraction.Provability.con, standardProvability_def])
 
+theorem consistent_eq : T.consistent = T.standardProvability.con := rfl
+
+-- In two steps: a single `rfl` leaves external kernels normalizing both sides.
+lemma consistent_val : T.consistent.val = ∼provabilityPred T ⊥ :=
+  (consistent_eq T).trans standardProvability_con
+
 @[simp] lemma consistent.defined :
     (T.consistent : ArithmeticSentence).Evalb (M := V) ![] ↔ T.Consistent V := by
   classical
-  simp [Theory.consistent, Theory.Consistent, ProvabilityAbstraction.Provability.con,
-    standardProvability_def]
+  simp [consistent_val, Theory.Consistent]
 
 noncomputable def _root_.FFL.FirstOrder.Theory.consistentWith : 𝚷ᴬ₁.Semisentence 1 := .mkPi
   “φ. ∀ nφ, !(negGraph L) nφ φ → ¬!(provable T) nφ”
@@ -83,8 +88,6 @@ noncomputable instance : T.Incon.Δ₁ := Theory.Δ₁.singleton _
 end
 
 variable (T : ArithmeticTheory) [T.Δ₁] (V)
-
-theorem consistent_eq : T.consistent = T.standardProvability.con := rfl
 
 @[simp] lemma standard_consistent [𝗥₀ ⪯ T] : T.Consistent ℕ ↔ Entailment.Consistent T := by
   simp [Theory.Consistent, Entailment.consistent_iff_unprovable_bot]

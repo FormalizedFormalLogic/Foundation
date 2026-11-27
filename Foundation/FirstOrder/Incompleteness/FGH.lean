@@ -169,9 +169,7 @@ theorem fgh_theorem_con (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
   obtain ⟨π, heq⟩ := fgh_theorem T hσ;
   use π;
   have heq' : 𝗜𝚺₁ ∪ T.Con ⊢ provabilityPred T π.val 🡘 σ ⋎ provabilityPred T ⊥ := WeakerThan.pbl heq;
-  have hcon : 𝗜𝚺₁ ∪ T.Con ⊢ ∼provabilityPred T ⊥ :=
-    by_axm (by simp [Theory.consistent, ProvabilityAbstraction.Provability.con,
-      standardProvability_def]);
+  have hcon : 𝗜𝚺₁ ∪ T.Con ⊢ ∼provabilityPred T ⊥ := by_axm (by simp [consistent_val]);
   cl_prover [heq', hcon];
 
 end FFL.FirstOrder.Arithmetic
