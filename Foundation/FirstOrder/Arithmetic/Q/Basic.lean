@@ -446,7 +446,6 @@ lemma exists_add_one_eq_self : ∃ x : OmegaAddOne, x + 1 = x :=
 
 end OmegaAddOne
 
-set_option linter.flexible false in
 instance : OmegaAddOne↓[ℒₒᵣ] ⊧* 𝗤 := ⟨by
   intro σ h;
   rcases h;
