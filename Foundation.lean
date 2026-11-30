@@ -18,6 +18,7 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.CraigTrick
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Bounded
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Coding
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Computable
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Hierarchy
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
@@ -49,6 +50,7 @@ public import Foundation.FirstOrder.Arithmetic.Exponential.PPow2
 public import Foundation.FirstOrder.Arithmetic.Exponential.Pow2
 public import Foundation.FirstOrder.Arithmetic.HFS
 public import Foundation.FirstOrder.Arithmetic.HFS.Basic
+public import Foundation.FirstOrder.Arithmetic.HFS.Card
 public import Foundation.FirstOrder.Arithmetic.HFS.Coding
 public import Foundation.FirstOrder.Arithmetic.HFS.Fixpoint
 public import Foundation.FirstOrder.Arithmetic.HFS.PRF
@@ -67,12 +69,13 @@ public import Foundation.FirstOrder.Arithmetic.Omega1.Nuon
 public import Foundation.FirstOrder.Arithmetic.PA.Prenex
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Functions
-public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Q
 public import Foundation.FirstOrder.Arithmetic.Prenex
 public import Foundation.FirstOrder.Arithmetic.Q.Basic
 public import Foundation.FirstOrder.Arithmetic.R0.Basic
+public import Foundation.FirstOrder.Arithmetic.R0.Cobham
 public import Foundation.FirstOrder.Arithmetic.R0.Independence
 public import Foundation.FirstOrder.Arithmetic.R0.Representation
+public import Foundation.FirstOrder.Arithmetic.R0.Undecidability
 public import Foundation.FirstOrder.Arithmetic.Schema.DeltaInduction
 public import Foundation.FirstOrder.Arithmetic.Schemata
 public import Foundation.FirstOrder.Arithmetic.TA.Basic
@@ -81,6 +84,7 @@ public import Foundation.FirstOrder.Incompleteness.Church
 public import Foundation.FirstOrder.Incompleteness.Consistency
 public import Foundation.FirstOrder.Incompleteness.Definability
 public import Foundation.FirstOrder.Incompleteness.Dense
+public import Foundation.FirstOrder.Incompleteness.Essentially
 public import Foundation.FirstOrder.Incompleteness.Examples
 public import Foundation.FirstOrder.Incompleteness.FGH
 public import Foundation.FirstOrder.Incompleteness.First
@@ -287,7 +291,6 @@ public import Foundation.Vorspiel.ExistsUnique
 public import Foundation.Vorspiel.Fin.Basic
 public import Foundation.Vorspiel.Fin.Matrix
 public import Foundation.Vorspiel.Finset.Basic
-public import Foundation.Vorspiel.Finset.Card
 public import Foundation.Vorspiel.Function
 public import Foundation.Vorspiel.Graph
 public import Foundation.Vorspiel.IsEmpty
