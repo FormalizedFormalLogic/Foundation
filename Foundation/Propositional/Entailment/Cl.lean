@@ -262,9 +262,6 @@ lemma unprovable_iff_consistent_adjoin {φ : F} :
     𝓢 ⊬ φ ↔ Consistent (adjoin (∼φ) 𝓢) := by
   simpa using provable_iff_inconsistent_adjoin.not
 
-omit [DecidableEq F] in
-instance deductiveExplosion : Entailment.DeductiveExplosion S := inferInstance
-
 end consistency
 
 section
@@ -273,14 +270,6 @@ omit [DecidableEq F] in
 open scoped Classical in
 instance : HasAxiomPeirce 𝓢 where
   peirce := of_C_of_C_of_A implyK (deduct' <| deduct <| by_axm₀ ⨀ (of CNC ⨀ by_axm₁)) lem
-
-omit [DecidableEq F] in
-open scoped Classical in
-instance : HasAxiomEFQ 𝓢 := inferInstance
-
-omit [DecidableEq F] in
-open scoped Classical in
-instance : Entailment.Int 𝓢 where
 
 end
 

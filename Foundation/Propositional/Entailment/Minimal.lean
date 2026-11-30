@@ -319,9 +319,8 @@ lemma right_Conj₂_intro (φ : F) (Γ : List F) (b : (ψ : F) → ψ ∈ Γ →
   | ψ :: χ :: Γ =>
     CK_of_C_of_C (b ψ (by simp)) (right_Conj₂_intro φ _ (fun ψ hq ↦ b ψ (by simp [hq])))
 
-open scoped Classical in
-lemma CConj₂Conj₂ {Γ Δ : List F} (h : Δ ⊆ Γ) : 𝓢 ⊢ ⋀Γ 🡒 ⋀Δ :=
-  right_Conj₂_intro _ _ (fun _ hq ↦ left_Conj₂_intro (h hq))
+lemma CConj₂Conj₂_of_subset (h : ∀ φ, φ ∈ Γ → φ ∈ Δ) : 𝓢 ⊢ ⋀Δ 🡒 ⋀Γ :=
+  right_Conj₂_intro _ _ fun _ hq ↦ left_Conj₂_intro (h _ hq)
 
 section
 
@@ -417,7 +416,7 @@ variable [Entailment.Minimal 𝓢]
 open scoped Classical in
 instance : Axiomatized (FiniteContext F 𝓢) where
   prfAxm := fun hp ↦ left_Conj₂_intro hp
-  weakening := fun H _ b ↦ C_trans (CConj₂Conj₂ H) b
+  weakening := fun H _ b ↦ C_trans (CConj₂Conj₂_of_subset H) b
 
 instance : Compact (FiniteContext F 𝓢) where
   finite_provable {Γ _} b :=
@@ -666,8 +665,6 @@ lemma neg_mdp (hnp : 𝓢 ⊢ ∼φ) (hn : 𝓢 ⊢ φ) : 𝓢 ⊢ ⊥ := (CO_of
 lemma right_A_intro_left (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ 🡒 (χ ⋎ ψ) := C_trans h or₁
 
 lemma right_A_intro_right (h : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ ψ 🡒 (φ ⋎ χ) := C_trans h or₂
-
-lemma right_K_intro (hq : 𝓢 ⊢ φ 🡒 ψ) (hr : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ 🡒 ψ ⋏ χ := CK_of_C_of_C hq hr
 
 lemma left_K_symm (d : 𝓢 ⊢ φ ⋏ ψ 🡒 χ) : 𝓢 ⊢ ψ ⋏ φ 🡒 χ := C_trans CKK d
 
@@ -925,8 +922,6 @@ lemma Conj₂_iff_forall_provable {Γ : List F} : (𝓢 ⊢ ⋀Γ) ↔ (∀ φ �
   | hsingle => simp;
   | hcons φ Γ hΓ ih => simp_all [K_intro_iff]
 
-lemma CConj₂Conj₂_of_subset (h : ∀ φ, φ ∈ Γ → φ ∈ Δ) : 𝓢 ⊢ ⋀Δ 🡒 ⋀Γ := CConj₂Conj₂ h
-
 lemma CConj₂Conj₂_of_provable (h : ∀ φ, φ ∈ Γ → Δ ⊢[𝓢] φ) : 𝓢 ⊢ ⋀Δ 🡒 ⋀Γ :=
   right_Conj₂_intro _ _ h
 
@@ -951,7 +946,8 @@ lemma CConj₂_iff_CKConj₂ : 𝓢 ⊢ ⋀(φ :: Γ) 🡒 ψ ↔ 𝓢 ⊢ φ �
   | cons ψ ih => simp;
 
 @[simp] lemma CConj₂AppendKConj₂Conj₂ : 𝓢 ⊢ ⋀(Γ ++ Δ) 🡒 ⋀Γ ⋏ ⋀Δ :=
-  CK_of_C_of_C (CConj₂Conj₂ (subset_append_left _ _)) (CConj₂Conj₂ (subset_append_right _ _))
+  CK_of_C_of_C (CConj₂Conj₂_of_subset fun _ ↦ mem_append_left _)
+    (CConj₂Conj₂_of_subset fun _ ↦ mem_append_right _)
 
 @[simp]
 lemma CKConj₂RemoveConj₂ [DecidableEq F] : 𝓢 ⊢ ⋀(Γ.remove φ) ⋏ φ 🡒 ⋀Γ :=
