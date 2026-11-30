@@ -72,9 +72,6 @@ noncomputable def World.rank (x : M.World) : ℕ := cwfHeight (· ≺ ·) x
 
 lemma rank_lt_of_rel (h : x ≺ y) : y.rank < x.rank := cwfHeight_gt_of h
 
-lemma exists_rel_rank_eq_of_lt (h : n < x.rank) : ∃ y, x ≺ y ∧ y.rank = n :=
-  exists_cwfHeight_eq_of_lt h
-
 lemma rank_lt_iff : x.rank < n ↔ ∀ y, x ⊀^[n] y := by
   induction n generalizing x with
   | zero => simp;
@@ -87,10 +84,6 @@ lemma rank_lt_iff : x.rank < n ↔ ∀ y, x ⊀^[n] y := by
 
 lemma forces_boxItr_bot_iff : x ⊩ □^[n]⊥ ↔ x.rank < n := by
   simp [forces_boxItr, rank_lt_iff];
-
-lemma rank_pos_of_forces_dia {A : Formula α} (h : x ⊩ ◇A) : 0 < x.rank := by
-  obtain ⟨y, Rxy, -⟩ := forces_dia.mp h;
-  exact Nat.zero_lt_of_lt (rank_lt_of_rel Rxy);
 
 /-- - [AB05, Lemma 26] -/
 theorem exists_isReflexiveOf_of_card_lt_rank {X : FormulaFinset α} (h : X.card < x.rank) :

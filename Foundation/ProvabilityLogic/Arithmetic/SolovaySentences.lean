@@ -89,8 +89,9 @@ theorem mainlemma_neg (hri : M.root ≠ i) : i ⊮ A → T₀ ⊢ S.σ i 🡒 �
 lemma theory_height (hSound : ∀ {σ}, T₀ ⊢ 𝔅 σ → T ⊢ σ) (h : M.root ⊩ ◇(∼A))
     (b : T ⊢ A.interpret S.realization 𝔅) : 𝔅.height < M.height := by
   classical
-  apply 𝔅.height_lt_pos_of_boxBot hSound (n := M.height) (Model.rank_pos_of_forces_dia h);
   obtain ⟨i, hi, hiA⟩ := forces_dia.mp h;
+  apply 𝔅.height_lt_pos_of_boxBot hSound (n := M.height)
+    (Nat.zero_lt_of_lt (Model.rank_lt_of_rel hi));
   have h₁ : T₀ ⊢ (⩖ j, S.σ j) 🡒 ∼S.σ M.root 🡒 𝔅^[M.height] ⊥ := by
     apply left_Udisj_intro;
     intro j;

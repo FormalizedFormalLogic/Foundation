@@ -30,13 +30,6 @@ open FirstOrder FirstOrder.Arithmetic Formula LetterlessFormula
 
 variable {α : Type*} {T U : ArithmeticTheory} [T.Δ₁] {N : Set ℕ} {A : Formula α}
 
-lemma alpha_mem_provabilityLogic_of_provable_localReflectionOn_Sigma1
-    (h : U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T) :
-    ∀ n, alpha n (α := α) ∈ T.provabilityLogicRelativeTo U := by
-  intro n f;
-  simpa [alpha, standardInterpret, interpret, interpret_boxItr, Function.iterate_succ_apply'] using
-    h ⟨_, hierarchy_iterate_standardProvability_bot n, rfl⟩
-
 section
 
 variable [𝗜𝚺₁ ⪯ T] [𝗜𝚺₁ ⪯ U]
@@ -144,11 +137,10 @@ theorem provabilityLogic_classification_equiv :
 
 lemma trace_provabilityLogic_eq_univ_of_provable_localReflectionOn_Sigma1
     (h : U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T) :
-    (T.provabilityLogicRelativeTo U (α := α)).trace = .univ := by
-  apply Set.eq_univ_of_forall;
-  intro n;
-  exact mem_trace_provabilityLogic_iff.mpr
-    <| alpha_mem_provabilityLogic_of_provable_localReflectionOn_Sigma1 h _
+    (T.provabilityLogicRelativeTo U (α := α)).trace = .univ :=
+  Set.eq_univ_of_forall fun n ↦ mem_trace_provabilityLogic_iff.mpr fun f ↦ by
+    simpa [alpha, standardInterpret, interpret, interpret_boxItr,
+      Function.iterate_succ_apply'] using h ⟨_, hierarchy_iterate_standardProvability_bot n, rfl⟩
 
 lemma D_weakerThan_provabilityLogic_of_provable_localReflectionOn_Sigma1
     (h : U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T) :

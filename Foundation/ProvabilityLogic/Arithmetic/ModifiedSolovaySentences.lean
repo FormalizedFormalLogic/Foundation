@@ -589,12 +589,6 @@ lemma ModifiedSolovay.box_disjunction {V : Type} [ORingStructure V] [V↓[ℒₒ
     simpa using! tprovable_tquote_iff_provable_quote.mpr (Reach.provable hx hu h.1);
   exact tprovable_tquote_iff_provable_quote.mp (of_A_of_N (by simpa using! h₁) h₂);
 
-omit [𝗜𝚺₁ ⪯ T] in
-lemma provable_not_sigma_imp : 𝗜𝚺₁ ⊢ ∼σ 🡒 ∼T.modifiedSolovay M σ θ (some M.u) :=
-  complete _ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff] using fun (hσ : ¬V ⊧/![] σ) (h : T.ModifiedSolovay M σ θ V (some M.u)) ↦
-      hσ (h.1.models_sigma (hθσ V))
-
 omit hθσ in
 lemma provable_provable_sigma_imp :
     𝗜𝚺₁ ⊢ T.standardProvability σ 🡒 ∼T.modifiedSolovay M σ θ none := by
@@ -646,7 +640,9 @@ def standardModifiedSolovaySentences
     SC5 := complete _ _ fun (V : Type) _ _ ↦ by
       simpa [models_iff] using! disjunctive (hθσ V)
     SC6 := provable_provable_sigma_imp
-    SC7 := provable_not_sigma_imp hθσ }
+    SC7 := complete _ _ fun (V : Type) _ _ ↦ by
+      simpa [models_iff] using fun (hσ : ¬V ⊧/![] σ) (h : T.ModifiedSolovay M σ _ V (some M.u)) ↦
+        hσ (h.1.models_sigma (hθσ V)) }
 
 end ProvabilityLogic
 
