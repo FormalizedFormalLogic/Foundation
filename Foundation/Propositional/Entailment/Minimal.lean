@@ -916,11 +916,8 @@ open scoped Classical in
 lemma left_Uconj_intro [Fintype ι] (φ : ι → F) (i) :
     𝓢 ⊢ (⩕ i, φ i) 🡒 φ i := left_Fconj'_intro _ <| by simp
 
-lemma Conj₂_iff_forall_provable {Γ : List F} : (𝓢 ⊢ ⋀Γ) ↔ (∀ φ ∈ Γ, 𝓢 ⊢ φ) := by
-  induction Γ using List.induction_with_singleton with
-  | hnil => simp;
-  | hsingle => simp;
-  | hcons φ Γ hΓ ih => simp_all [K_intro_iff]
+@[simp, grind =] lemma Conj₂_iff_forall_provable {Γ : List F} : (𝓢 ⊢ ⋀Γ) ↔ (∀ φ ∈ Γ, 𝓢 ⊢ φ) := by
+  induction Γ using List.induction_with_singleton <;> simp_all [K_intro_iff]
 
 lemma CConj₂Conj₂_of_provable (h : ∀ φ, φ ∈ Γ → Δ ⊢[𝓢] φ) : 𝓢 ⊢ ⋀Δ 🡒 ⋀Γ :=
   right_Conj₂_intro _ _ h
@@ -938,11 +935,7 @@ lemma C_of_CConj₂_of_unique (he : ∀ g ∈ Γ, g = φ) (hd : 𝓢 ⊢ ⋀Γ �
 open scoped Classical in
 lemma CConj₂_iff_CKConj₂ : 𝓢 ⊢ ⋀(φ :: Γ) 🡒 ψ ↔ 𝓢 ⊢ φ ⋏ ⋀Γ 🡒 ψ := by
   induction Γ with
-  | nil =>
-    simp only [conj₂_singleton, conj₂_nil, CK_iff_CC];
-    constructor;
-    · intro h; apply C_swap; exact C_of_conseq h;
-    · intro h; exact C_swap h ⨀ verum;
+  | nil => exact ⟨C_trans and₁, C_trans (CK_of_C_of_C C_id CV)⟩
   | cons ψ ih => simp;
 
 @[simp] lemma CConj₂AppendKConj₂Conj₂ : 𝓢 ⊢ ⋀(Γ ++ Δ) 🡒 ⋀Γ ⋏ ⋀Δ :=
@@ -958,8 +951,7 @@ lemma CKConj₂RemoveConj₂ [DecidableEq F] : 𝓢 ⊢ ⋀(Γ.remove φ) ⋏ φ
 lemma CKConj₂Remove_of_CConj₂ [DecidableEq F] (b : 𝓢 ⊢ ⋀Γ 🡒 ψ) :
     𝓢 ⊢ ⋀(Γ.remove φ) ⋏ φ 🡒 ψ := C_trans CKConj₂RemoveConj₂ b
 
-lemma Conj₂Append_iff_KConj₂Conj₂ : 𝓢 ⊢ ⋀(Γ ++ Δ) ↔ 𝓢 ⊢ ⋀Γ ⋏ ⋀Δ := by
-  simp [Conj₂_iff_forall_provable, K_intro_iff, or_imp, forall_and]
+lemma Conj₂Append_iff_KConj₂Conj₂ : 𝓢 ⊢ ⋀(Γ ++ Δ) ↔ 𝓢 ⊢ ⋀Γ ⋏ ⋀Δ := by grind
 
 @[simp] lemma EConj₂AppendKConj₂Conj₂ : 𝓢 ⊢ ⋀(Γ ++ Δ) 🡘 ⋀Γ ⋏ ⋀Δ :=
   E_intro CConj₂AppendKConj₂Conj₂ <| right_Conj₂_intro _ _ fun _ h ↦ (mem_append.mp h).elim
@@ -987,14 +979,12 @@ lemma FConj_DT {Γ : Finset F} : 𝓢 ⊢ Γ.conj 🡒 φ ↔ Γ *⊢[𝓢] φ :
   · rintro ⟨Δ, hΔ₁, hΔ₂⟩;
     exact C_trans CFConjConj₂ <| C_trans (CConj₂Conj₂_of_subset (by simpa)) hΔ₂
 
-lemma FConj_iff_forall_provable [DecidableEq F] {Γ : Finset F} :
-    (𝓢 ⊢ Γ.conj) ↔ (∀ φ ∈ Γ, 𝓢 ⊢ φ) := by
-  apply Iff.trans Conj₂_iff_forall_provable;
-  constructor <;> simp_all;
+@[grind =] lemma FConj_iff_forall_provable [DecidableEq F] {Γ : Finset F} :
+    (𝓢 ⊢ Γ.conj) ↔ (∀ φ ∈ Γ, 𝓢 ⊢ φ) := by simp [Finset.conj]
 
 open scoped Classical in
-lemma FConj_of_FConj_of_subset {Γ Δ : Finset F} (h : Δ ⊆ Γ) (hΓ : 𝓢 ⊢ Γ.conj) : 𝓢 ⊢ Δ.conj :=
-  FConj_iff_forall_provable.mpr fun _ hφ ↦ FConj_iff_forall_provable.mp hΓ _ (h hφ)
+lemma FConj_of_FConj_of_subset {Γ Δ : Finset F} (h : Δ ⊆ Γ) (hΓ : 𝓢 ⊢ Γ.conj) : 𝓢 ⊢ Δ.conj := by
+  grind
 
 open scoped Classical in
 lemma CFConjFConj_of_subset {Γ Δ : Finset F} (h : Δ ⊆ Γ) : 𝓢 ⊢ Γ.conj 🡒 Δ.conj :=
@@ -1006,8 +996,7 @@ lemma CFConjFConj_of_subset {Γ Δ : Finset F} (h : Δ ⊆ Γ) : 𝓢 ⊢ Γ.con
 
 @[simp] lemma CinsertFConjKFConj [DecidableEq F] {Γ : Finset F} :
     𝓢 ⊢ (insert φ Γ).conj 🡒 φ ⋏ Γ.conj := by
-  suffices 𝓢 ⊢ ({φ} ∪ Γ).conj 🡒 (Finset.conj {φ}) ⋏ Γ.conj by simpa using this;
-  apply CFconjUnionKFconj;
+  simpa using CFconjUnionKFconj (𝓢 := 𝓢) (Γ := {φ}) (Δ := Γ)
 
 @[simp] lemma CKFconjFconjUnion [DecidableEq F] {Γ Δ : Finset F} :
     𝓢 ⊢ Γ.conj ⋏ Δ.conj 🡒 (Γ ∪ Δ).conj :=
@@ -1016,8 +1005,7 @@ lemma CFConjFConj_of_subset {Γ Δ : Finset F} (h : Δ ⊆ Γ) : 𝓢 ⊢ Γ.con
 
 @[simp]
 lemma CKFConjinsertFConj [DecidableEq F] {Γ : Finset F} : 𝓢 ⊢ φ ⋏ Γ.conj 🡒 (insert φ Γ).conj := by
-  suffices 𝓢 ⊢ (Finset.conj {φ}) ⋏ Γ.conj 🡒 ({φ} ∪ Γ).conj by simpa using this;
-  apply CKFconjFconjUnion;
+  simpa using CKFconjFconjUnion (𝓢 := 𝓢) (Γ := {φ}) (Δ := Γ)
 
 lemma FConj_DT' [DecidableEq F] {Γ Δ : Finset F} : Γ *⊢[𝓢] Δ.conj 🡒 φ ↔ ↑(Γ ∪ Δ) *⊢[𝓢] φ := by
   constructor;
@@ -1095,11 +1083,7 @@ lemma iff_FiniteContext_Context [DecidableEq F] {Γ : List F} : Γ ⊢[𝓢] φ 
 
 open scoped Classical in
 lemma FConj'_iff_forall_provable {α : Type*} {s : Finset α} {ι : α → F} :
-    (𝓢 ⊢ ⩕ i ∈ s, ι i) ↔ (∀ i ∈ s, 𝓢 ⊢ ι i) := by
-  have : 𝓢 ⊢ ⋀(s.toList.map ι) ↔ ∀ i ∈ s, 𝓢 ⊢ ι i := by
-    simpa using Conj₂_iff_forall_provable (Γ := s.toList.map ι);
-  apply Iff.trans ?_ this;
-  simp [Finset.conj', List.conj'];
+    (𝓢 ⊢ ⩕ i ∈ s, ι i) ↔ (∀ i ∈ s, 𝓢 ⊢ ι i) := by simp [Finset.conj', List.conj']
 
 end
 

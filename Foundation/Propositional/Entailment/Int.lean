@@ -180,11 +180,7 @@ lemma Disj₂Append_iff_ADisj₂Disj₂ : 𝓢 ⊢ ⋁(Γ ++ Δ) ↔ 𝓢 ⊢ �
 omit [DecidableEq F] in
 lemma CDisj₂_iff_CADisj₂ : 𝓢 ⊢ φ 🡒 ⋁(ψ :: Γ) ↔ 𝓢 ⊢ φ 🡒 ψ ⋎ ⋁Γ := by
   induction Γ with
-  | nil =>
-    simp only [disj₂_singleton, disj₂_nil];
-    constructor;
-    · intro h; exact C_trans h or₁;
-    · intro h; exact C_trans h <| left_A_intro C_id efq;
+  | nil => exact ⟨(C_trans · or₁), (C_trans · <| left_A_intro C_id efq)⟩
   | cons ψ ih => simp;
 
 @[simp]
@@ -220,8 +216,7 @@ lemma EDisj₂FDisj {Γ : List F} : 𝓢 ⊢ ⋁Γ 🡘 Γ.toFinset.disj :=
     (left_Fdisj_intro _ fun _ h ↦ right_Disj₂_intro _ (by simpa using h))
 
 lemma EDisj₂FDisj_doubleton : 𝓢 ⊢ ⋁[φ, ψ] 🡘 Finset.disj {φ, ψ} := by
-  convert EDisj₂FDisj (𝓢 := 𝓢) (Γ := [φ, ψ]);
-  simp;
+  simpa using EDisj₂FDisj (𝓢 := 𝓢) (Γ := [φ, ψ])
 
 lemma EConj₂FConj_doubleton : 𝓢 ⊢ ⋁[φ, ψ] ↔ 𝓢 ⊢ Finset.disj {φ, ψ} :=
   iff_of_E EDisj₂FDisj_doubleton
@@ -264,12 +259,8 @@ omit [DecidableEq F] in
 @[simp]
 lemma CNDisj₁Conj₂ : 𝓢 ⊢ ∼⋁Γ 🡒 ⋀(Γ.map (∼·)) := by
   induction Γ using List.induction_with_singleton with
-  | hnil => simp;
-  | hsingle => simp;
-  | hcons φ Γ hΓ ih =>
-    simp_all only [ne_eq, not_false_eq_true, List.disj₂_cons_nonempty, List.map_cons,
-      List.map_eq_nil_iff, List.conj₂_cons_nonempty];
-    exact C_trans CNAKNN (CKK_of_C' ih)
+  | hcons φ Γ hΓ ih => simpa [hΓ] using C_trans CNAKNN (CKK_of_C' ih)
+  | _ => simp
 
 /-- Finset version of `CNAKNN` -/
 @[simp]
@@ -283,12 +274,8 @@ omit [DecidableEq F] in
 @[simp]
 lemma CConj₂NNDisj₂ : 𝓢 ⊢ ⋀Γ.map (∼·) 🡒 ∼⋁Γ := by
   induction Γ using List.induction_with_singleton with
-  | hnil => simp;
-  | hsingle => simp;
-  | hcons φ Γ hΓ ih =>
-    simp_all only [ne_eq, not_false_eq_true, List.disj₂_cons_nonempty, List.map_cons,
-      List.map_eq_nil_iff, List.conj₂_cons_nonempty];
-    exact C_trans (CKK_of_C' ih) CKNNNA
+  | hcons φ Γ hΓ ih => simpa [hΓ] using C_trans (CKK_of_C' ih) CKNNNA
+  | _ => simp
 
 /-- Finset version of `CKNNNA` -/
 @[simp]

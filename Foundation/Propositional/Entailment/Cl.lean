@@ -224,13 +224,10 @@ open scoped Classical in
 @[simp]
 lemma CNDisj₂NConj₂ {Γ : List F} : 𝓢 ⊢ ∼⋁(Γ.map (∼·)) 🡒 ⋀Γ := by
   induction Γ using List.induction_with_singleton with
-  | hnil => simp;
-  | hsingle => simp;
   | hcons φ Γ hΓ ih =>
-    simp_all only [ne_eq, not_false_eq_true, List.disj₂_cons_nonempty, List.map_cons,
-      List.map_eq_nil_iff, List.conj₂_cons_nonempty];
-    exact C_trans (contra <| CAA_of_C_right dne) <|
+    simpa [hΓ] using C_trans (contra <| CAA_of_C_right dne) <|
       C_trans CNAKNN (CKK_of_C_of_C dne (C_trans dne ih))
+  | _ => simp
 
 lemma CNFdisj₂NFconj₂ {Γ : Finset F} : 𝓢 ⊢ ∼(Γ.image (∼·)).disj 🡒 Γ.conj :=
   C_replace (contra <| left_Disj₂_intro _ fun _ hψ ↦ right_Fdisj_intro _ (by simpa using hψ))
