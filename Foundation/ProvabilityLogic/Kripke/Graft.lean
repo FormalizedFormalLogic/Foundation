@@ -73,8 +73,7 @@ instance [IsTrans _ M.Rel] [Std.Irrefl M.Rel] : IsTrans _ (M.graft a ι).Rel whe
 instance [Std.Irrefl M.Rel] : Std.Irrefl (M.graft a ι).Rel where
   irrefl x := by
     rcases x with x | i;
-    · exact Std.Irrefl.irrefl (r := M.Rel) x;
-    · exact lt_irrefl i;
+    exacts [Std.Irrefl.irrefl (r := M.Rel) x, lt_irrefl i]
 
 instance [M.IsGL] [WellFoundedLT ι] : IsConverseWellFounded _ (M.graft a ι).Rel where
   cwf := by

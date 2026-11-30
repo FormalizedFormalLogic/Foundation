@@ -55,8 +55,7 @@ instance [IsTrans _ M.Rel] : IsTrans _ M.extendRoot.Rel where
 instance [Std.Irrefl M.Rel] : Std.Irrefl M.extendRoot.Rel where
   irrefl x := by
     rcases x with _ | x;
-    · exact not_rel_none;
-    · exact Std.Irrefl.irrefl (r := M.Rel) x;
+    exacts [not_rel_none, Std.Irrefl.irrefl (r := M.Rel) x]
 
 instance [IsConverseWellFounded _ M.Rel] : IsConverseWellFounded _ M.extendRoot.Rel where
   cwf := by
@@ -86,11 +85,9 @@ lemma forces_some : some x ⊩[M.extendRoot.toModel] A ↔ x ⊩ A := by
   | imp A B ihA ihB => exact imp_congr ihA ihB;
   | box A ih =>
     constructor;
-    · intro h y Rxy;
-      exact ih.mp (h (some y) Rxy);
+    · exact fun h y Rxy ↦ ih.mp (h (some y) Rxy);
     · rintro h (_ | y) Rxy;
-      · exact absurd Rxy not_rel_none;
-      · exact ih.mpr (h y Rxy);
+      exacts [absurd Rxy not_rel_none, ih.mpr (h y Rxy)]
 
 lemma relItr_some_iff {n : ℕ} {y : M.extendRoot.World} :
     M.extendRoot.RelItr n (some x) y ↔ ∃ y', y = some y' ∧ M.RelItr n x y' := by

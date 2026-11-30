@@ -61,8 +61,7 @@ instance [IsTrans _ M.Rel] : IsTrans _ (M.toFreeTail V).Rel where
     rcases x with x | i <;> rcases y with y | j <;> rcases z with z | k <;>
     simp only [rel_inl_inl, rel_inr_inr, rel_inr_inl, not_rel_inl_inr, IsEmpty.forall_iff,
       implies_true, forall_const];
-    · exact IsTrans.trans _ _ _;
-    · exact fun h₁ h₂ ↦ h₂.trans h₁;
+    exacts [IsTrans.trans _ _ _, fun h₁ h₂ ↦ h₂.trans h₁]
 
 instance [IsConverseWellFounded _ M.Rel] : IsConverseWellFounded _ (M.toFreeTail V).Rel where
   cwf := by
@@ -92,16 +91,13 @@ lemma forces_inl : Sum.inl x ⊩[(M.toFreeTail V).toModel] A ↔ x ⊩ A := by
   | imp A B ihA ihB => exact imp_congr ihA ihB;
   | box A ih =>
     constructor;
-    · intro h y Rxy;
-      exact ih.mp (h (.inl y) Rxy);
+    · exact fun h y Rxy ↦ ih.mp (h (.inl y) Rxy);
     · rintro h (y | j) Rxy;
-      · exact ih.mpr (h y Rxy);
-      · exact absurd Rxy not_rel_inl_inr;
+      exacts [ih.mpr (h y Rxy), absurd Rxy not_rel_inl_inr]
 
 lemma not_rel_root {x : (M.toFreeTail V).World} : ¬(M.toFreeTail V).Rel x (.inr ⊤) := by
   rcases x with x | i;
-  · exact not_rel_inl_inr;
-  · exact not_top_lt;
+  exacts [not_rel_inl_inr, not_top_lt]
 
 lemma eventually_rel {y : (M.toFreeTail V).World} (h : (M.toFreeTail V).Rel (.inr ⊤) y) :
     ∃ k : ℕ, ∀ n ≥ k, (M.toFreeTail V).Rel (.inr n) y := by

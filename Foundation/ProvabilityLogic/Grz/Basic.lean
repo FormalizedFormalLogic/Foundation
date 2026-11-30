@@ -60,7 +60,7 @@ lemma of_gentzen [DecidableEq α] {S : Sequent α} (h : ⊢ᴳ[𝐆𝐫𝐳] S) 
     𝐆𝐫𝐳 ⊢ S.ant.conj 🡒 S.suc.disj := by
   induction h with
   | axm A => simp;
-  | botL => simp only [Finset.conj_singleton]; exact efq;
+  | botL => simp;
   | wkL _ hΓ ih => exact C_trans (CFConjFConj_of_subset hΓ) ih;
   | wkR _ hΔ ih =>
     exact C_trans ih <| left_Fdisj_intro _ fun B hB ↦ right_Fdisj_intro _ (hΔ hB);

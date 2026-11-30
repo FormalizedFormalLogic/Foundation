@@ -41,8 +41,7 @@ lemma Model.validateSequent_boxGrz [M.IsGrz] (h : M ⊧ (insert (□(A 🡒 □A
     by_contra hnu;
     obtain rfl := hmax u ⟨IsTrans.trans _ _ _ Rxv Rvu, hnu⟩ Rvu;
     exact hw hu;
-  · intro z Rvz;
-    exact hx _ (Finset.mem_image_of_mem _ hC) z (IsTrans.trans _ _ _ Rxv Rvz);
+  · exact fun z Rvz ↦ hx _ (Finset.mem_image_of_mem _ hC) z (IsTrans.trans _ _ _ Rxv Rvz);
 
 end Kripke
 
@@ -142,7 +141,7 @@ instance : Finite (SaturatedSequent BS) :=
     (β := (closure BS).powerset × BS.subfmls.powerset)
     (fun S ↦ (⟨S.ant, Finset.mem_powerset.mpr S.ant_subset⟩,
               ⟨S.suc, Finset.mem_powerset.mpr S.suc_subset⟩))
-    (fun S T h ↦ by simp only [Prod.mk.injEq, Subtype.mk.injEq] at h; exact ext h.1 h.2)
+    (fun _ _ h ↦ ext (congrArg (·.1.1) h) (congrArg (·.2.1) h))
 
 lemma lindenbaum {S₀ : Sequent α} (h₀ : ⊬ᴳ[𝐆𝐫𝐳] S₀) (hant : S₀.ant ⊆ closure BS)
     (hsuc : S₀.suc ⊆ BS.subfmls) : ∃ S : SaturatedSequent BS, S₀ ⊆ S.toSequent := by
@@ -171,11 +170,9 @@ variable [Fact (⊬ᴳ[𝐆𝐫𝐳] BS)] {x : (countermodel BS).World}
 
 instance : (countermodel BS).IsFiniteGrz where
   refl _ := ⟨subset_rfl, fun _ ↦ rfl⟩
-  trans x y z Rxy Ryz := by
-    use Rxy.1.trans Ryz.1;
-    intro h;
+  trans x y z Rxy Ryz := ⟨Rxy.1.trans Ryz.1, fun h ↦ by
     obtain rfl := Rxy.2 (Ryz.1.trans h);
-    exact Ryz.2 h;
+    exact Ryz.2 h⟩
   antisymm _ _ Rxy Ryx := Rxy.2 Ryx.1
 
 lemma truthlemma : (A ∈ x.ant → x ⊩ A) ∧ (A ∈ x.suc → x ⊮ A) := by
@@ -183,18 +180,12 @@ lemma truthlemma : (A ∈ x.ant → x ⊩ A) ∧ (A ∈ x.suc → x ⊮ A) := by
   | atom a => exact ⟨id, fun h hf ↦ not_mem_both ⟨hf, h⟩⟩;
   | falsum => exact ⟨fun h ↦ absurd h bot_not_mem_ant, fun _ ↦ id⟩;
   | imp A B ihA ihB =>
-    constructor;
-    · intro h hA;
-      rcases x.saturated.impL h with hA' | hB;
-      · exact absurd hA (ihA.2 hA');
-      · exact ihB.1 hB;
-    · intro h hf;
-      obtain ⟨hA, hB⟩ := x.saturated.impR h;
-      exact ihB.2 hB (hf (ihA.1 hA));
+    exact ⟨fun h hA ↦ (x.saturated.impL h).elim (absurd hA <| ihA.2 ·) ihB.1,
+      fun h hf ↦ ihB.2 (x.saturated.impR h).2 (hf (ihA.1 (x.saturated.impR h).1))⟩;
   | box A ih =>
     constructor;
-    · intro h y Rxy;
-      exact ih.1 <| y.boxT_closed <| FormulaFinset.mem_prebox.mp <| Rxy.1 (by simpa);
+    · exact fun h y Rxy ↦
+        ih.1 <| y.boxT_closed <| FormulaFinset.mem_prebox.mp <| Rxy.1 (by simpa);
     · intro h;
       apply not_forces_box.mpr;
       by_cases hA : A ∈ x.suc;
@@ -210,15 +201,12 @@ lemma truthlemma : (A ∈ x.ant → x ⊩ A) ∧ (A ∈ x.suc → x ⊮ A) := by
       obtain ⟨y, hy⟩ := lindenbaum h₀ hant hsuc;
       use y;
       and_intros;
-      · intro B hB;
-        exact FormulaFinset.mem_prebox.mpr <| hy.ant <|
+      · exact fun B hB ↦ FormulaFinset.mem_prebox.mpr <| hy.ant <|
           Finset.mem_insert_of_mem <| Finset.mem_image_of_mem _ hB;
       · intro hyx;
         have : A 🡒 □A ∈ x.ant := x.boxT_closed <| FormulaFinset.mem_prebox.mp <| hyx <|
           FormulaFinset.mem_prebox.mpr <| hy.ant (Finset.mem_insert_self _ _);
-        rcases x.saturated.impL this with h' | h';
-        · contradiction;
-        · exact absurd ⟨h', h⟩ not_mem_both;
+        exact (x.saturated.impL this).elim (absurd · hA) (absurd ⟨·, h⟩ not_mem_both);
       · exact ih.2 (hy.suc (by simp));
 
 end countermodel

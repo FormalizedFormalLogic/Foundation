@@ -139,8 +139,8 @@ lemma trace_provabilityLogic_eq_univ_of_provable_localReflectionOn_Sigma1
     (h : U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T) :
     (T.provabilityLogicRelativeTo U (α := α)).trace = .univ :=
   Set.eq_univ_of_forall fun n ↦ mem_trace_provabilityLogic_iff.mpr fun f ↦ by
-    simpa [alpha, standardInterpret, interpret, interpret_boxItr,
-      Function.iterate_succ_apply'] using h ⟨_, hierarchy_iterate_standardProvability_bot n, rfl⟩
+      simpa [alpha, standardInterpret, interpret, interpret_boxItr,
+        Function.iterate_succ_apply'] using h ⟨_, hierarchy_iterate_standardProvability_bot n, rfl⟩
 
 lemma D_weakerThan_provabilityLogic_of_provable_localReflectionOn_Sigma1
     (h : U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T) :
@@ -173,16 +173,13 @@ variable (hTU : ∀ σ, 𝗜𝚺₁ ⊢ T.standardProvability σ 🡒 U.standard
 include hTU hU
 
 lemma trace_provabilityLogic_add_con_eq_univ :
-    (T.provabilityLogicRelativeTo (T ∪ U.Con) (α := α)).trace = .univ := by
-  apply Set.eq_univ_of_forall;
-  intro n;
-  apply mem_trace_provabilityLogic_iff.mpr;
-  intro f;
-  have h₁ : T ∪ U.Con ⊢ ∼U.standardProvability ⊥ := by_axm <| Set.mem_union_right _ rfl;
-  have h₂ : T ∪ U.Con ⊢ T.standardProvability^[n + 1] ⊥ 🡒 U.standardProvability ⊥ :=
-    WeakerThan.pbl <| provable_iterate_standardProvability_bot_imp hTU hU n;
-  simp only [alpha, standardInterpret, interpret, interpret_boxItr];
-  cl_prover [h₁, h₂];
+    (T.provabilityLogicRelativeTo (T ∪ U.Con) (α := α)).trace = .univ :=
+  Set.eq_univ_of_forall fun n ↦ mem_trace_provabilityLogic_iff.mpr fun f ↦ by
+    have h₁ : T ∪ U.Con ⊢ ∼U.standardProvability ⊥ := by_axm <| Set.mem_union_right _ rfl;
+    have h₂ : T ∪ U.Con ⊢ T.standardProvability^[n + 1] ⊥ 🡒 U.standardProvability ⊥ :=
+      WeakerThan.pbl <| provable_iterate_standardProvability_bot_imp hTU hU n;
+    simp only [alpha, standardInterpret, interpret, interpret_boxItr];
+    cl_prover [h₁, h₂];
 
 lemma A_weakerThan_provabilityLogic_add_con :
     𝐀 ⪯ T.provabilityLogicRelativeTo (T ∪ U.Con) (α := α) :=
@@ -215,16 +212,13 @@ section
 variable [𝗜𝚺₁ ⪯ T]
 
 lemma trace_provabilityLogic_turingOmega_eq_univ :
-    (T.provabilityLogicRelativeTo (T ∪ T.Conω) (α := α)).trace = .univ := by
-  apply Set.eq_univ_of_forall;
-  intro n;
-  apply mem_trace_provabilityLogic_iff.mpr;
-  intro f;
-  have h : T ∪ T.Conω ⊢ T.standardProvability.conItr (n + 1) :=
-    by_axm <| Set.mem_union_right _ ⟨n + 1, rfl⟩;
-  simp only [alpha, standardInterpret, interpret, interpret_boxItr, Function.iterate_succ_apply',
-    ProvabilityAbstraction.Provability.conItr] at h ⊢;
-  cl_prover [h];
+    (T.provabilityLogicRelativeTo (T ∪ T.Conω) (α := α)).trace = .univ :=
+  Set.eq_univ_of_forall fun n ↦ mem_trace_provabilityLogic_iff.mpr fun f ↦ by
+    have h : T ∪ T.Conω ⊢ T.standardProvability.conItr (n + 1) :=
+      by_axm <| Set.mem_union_right _ ⟨n + 1, rfl⟩;
+    simp only [alpha, standardInterpret, interpret, interpret_boxItr, Function.iterate_succ_apply',
+      ProvabilityAbstraction.Provability.conItr] at h ⊢;
+    cl_prover [h];
 
 /-- - [AB05, Example 59] -/
 theorem provabilityLogic_turingOmega_eq_A (hC : Consistent (T ∪ T.Conω)) :
@@ -279,9 +273,7 @@ lemma trace_provabilityLogic_add_con_self_eq :
         cl_prover [h₁];
     have h₃ : ∀ i, n ≤ i := by
       simpa using Set.eq_univ_iff_forall.mp (Logic.GL.mem_iff_spectrum_eq_univ.mp h₂) n;
-    contrapose! h₃;
-    use 0;
-    omega;
+    exact Nat.le_zero.mp (h₃ 0);
   · rintro rfl f;
     have h : T ∪ T.Con ⊢ ∼T.standardProvability ⊥ := by_axm <| Set.mem_union_right _ rfl;
     simp only [alpha, standardInterpret, interpret, interpret_boxItr];
@@ -304,12 +296,9 @@ theorem provabilityLogic_add_localReflectionOn_Sigma_eq_D :
     Consistent T' → T.provabilityLogicRelativeTo T' (α := α) = 𝐃 := by
   set T' := T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n] T;
   intro hC;
-  have hR : T' ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T := by
-    intro _ hσ;
-    exact by_axm
-      <| Set.mem_union_right _
-      <| T.standardProvability.localReflectionOn_mono
-      (fun _ h ↦ h.mono NeZero.one_le) hσ;
+  have hR : T' ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T := fun hσ ↦
+    by_axm <| Set.mem_union_right _ <|
+      T.standardProvability.localReflectionOn_mono (fun _ h ↦ h.mono NeZero.one_le) hσ;
   have hD := D_weakerThan_provabilityLogic_of_provable_localReflectionOn_Sigma1 (α := α) hR;
   apply Logic.weakerThan_antisymm;
   · by_contra h;

@@ -39,11 +39,7 @@ lemma forces_axiomL [M.IsGL] {x : M.World} : x ⊩ □(□A 🡒 A) 🡒 □A :=
   by_contra hA;
   obtain ⟨y, Rxy, hy⟩ := not_forces_box.mp hA;
   obtain ⟨t, ⟨Rxt, ht⟩, tmax⟩ := M.terminalOf {y | x ≺ y ∧ y ⊮ A} ⟨y, Rxy, hy⟩;
-  apply ht;
-  apply hx t Rxt;
-  intro z Rtz;
-  by_contra hz;
-  exact tmax z ⟨IsTrans.trans _ _ _ Rxt Rtz, hz⟩ Rtz;
+  exact ht <| hx t Rxt fun z Rtz ↦ by_contra fun hz ↦ tmax z ⟨IsTrans.trans _ _ _ Rxt Rtz, hz⟩ Rtz;
 
 theorem sound (M : Model κ α) [M.IsGL] (h : 𝐆𝐋 ⊢ A) : M ⊧ A := by
   apply normalOf.sound _ h;
@@ -61,7 +57,7 @@ instance : Consistent (𝐆𝐋 : Logic α) :=
 lemma of_gentzen [DecidableEq α] {S : Sequent α} (h : ⊢ᴳ[𝐆𝐋] S) : 𝐆𝐋 ⊢ S.ant.conj 🡒 S.suc.disj := by
   induction h with
   | axm A => simp;
-  | botL => simp only [Finset.conj_singleton]; exact efq;
+  | botL => simp;
   | wkL _ hΓ ih => exact C_trans (CFConjFConj_of_subset hΓ) ih;
   | wkR _ hΔ ih =>
     exact C_trans ih <| left_Fdisj_intro _ fun B hB ↦ right_Fdisj_intro _ (hΔ hB);
