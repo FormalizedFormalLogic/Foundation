@@ -33,11 +33,6 @@ section
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-private lemma eval_sigmaReflectionPremise (x : V) :
-    V ⊧/![x] (sigmaReflectionPremise T n).val ↔
-      IsSemiformula ℒₒᵣ (0 : V) x ∧ shift ℒₒᵣ x = x ∧ IsPrenexHierarchy 𝚺 n x ∧ Provable T x := by
-  simp [sigmaReflectionPremise, eq_comm];
-
 private lemma exists_prenex_eq_quote {m : ℕ}
     (hsemi : IsSemiformula ℒₒᵣ (0 : V) (m : V))
     (hshift : shift ℒₒᵣ (m : V) = m)
@@ -96,7 +91,7 @@ private lemma eval_sigmaReflectionFormula (x : V) :
     V ⊧/![x] (sigmaReflectionFormula T n) ↔
       (IsSemiformula ℒₒᵣ (0 : V) x ∧ shift ℒₒᵣ x = x ∧
         IsPrenexHierarchy 𝚺 n x ∧ Provable T x → PartialTrue 𝚺 n x) := by
-  simp [sigmaReflectionFormula, eval_sigmaReflectionPremise,
+  simp [sigmaReflectionFormula, sigmaReflectionPremise, eq_comm,
     (PartialTrue.sigma_defined (V := V) n).df];
 
 private lemma provable_sigmaReflectionFormula_of_not_code {m : ℕ}
