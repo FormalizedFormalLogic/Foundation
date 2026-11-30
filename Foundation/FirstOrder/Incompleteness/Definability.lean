@@ -109,12 +109,11 @@ noncomputable def chInd (cond : 𝚫ᴬ₁.Semisentence 1) : 𝚫ᴬ₁.Semisent
 
 instance InductionR.defined {S : V → Prop} {cond : 𝚫ᴬ₁.Semisentence 1}
     [hcond : 𝚫ᴬ₁-Predicate[V] S via cond] :
-    𝚫ᴬ₁-Predicate[V] (InductionR S : V → Prop) via chInd cond := .mk <| by
-  constructor;
-  · intro v; simp [chInd, Bounding.HierarchySymbol.Semiformula.val_sigma, eq_comm];
-  · intro v;
-    simp [chInd, Bounding.HierarchySymbol.Semiformula.val_sigma, InductionR, lt_succ_iff_le,
-      eq_comm];
+    𝚫ᴬ₁-Predicate[V] (InductionR S : V → Prop) via chInd cond := .mk
+  ⟨fun v ↦ by simp [chInd, Bounding.HierarchySymbol.Semiformula.val_sigma, eq_comm],
+    fun v ↦ by
+      simp [chInd, Bounding.HierarchySymbol.Semiformula.val_sigma, InductionR, lt_succ_iff_le,
+        eq_comm]⟩
 
 lemma InductionR.mono {S S' : V → Prop} (hS : ∀ K, S K → S' K) {p : V} (h : InductionR S p) :
     InductionR S' p := by
