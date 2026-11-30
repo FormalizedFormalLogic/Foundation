@@ -118,8 +118,10 @@ lemma exists_countermodel (h : 𝐒 ⊬ A) :
         M.root ⊮ A.rflSubfmls.conj 🡒 A := by
     simpa using GL.iff_root_forces.not.mp (iff_provable_GL.not.mp h);
   obtain ⟨h₁, h₂⟩ := not_forces_imp.mp hM;
-  exact ⟨κ, inferInstance, M, inferInstance, h₂,
-    fun B hB ↦ forces_conj.mp h₁ _ (Finset.mem_image.mpr ⟨B, by simpa using hB, rfl⟩)⟩;
+  use κ, inferInstance, M, inferInstance;
+  and_intros;
+  · exact h₂;
+  · exact fun B hB ↦ forces_conj.mp h₁ _ (Finset.mem_image.mpr ⟨B, by simpa using hB, rfl⟩);
 
 end
 

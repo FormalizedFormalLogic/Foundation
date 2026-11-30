@@ -270,6 +270,26 @@ lemma box_conj {Γ : FormulaFinset α} : normalOf 𝔸 ⊢ Γ.box.conj 🡒 □�
     rw [FormulaFinset.box_insert];
     cl_prover [ih, h₁, h₂, h₃];
 
+/-! The implication rules of the sequent calculus, read as implications from the conjunction of the
+antecedent to the disjunction of the succedent. -/
+
+variable {Γ Δ : FormulaFinset α}
+
+lemma conj_imp_disj_impL (h₁ : normalOf 𝔸 ⊢ Γ.conj 🡒 (insert A Δ).disj)
+    (h₂ : normalOf 𝔸 ⊢ (insert B Γ).conj 🡒 Δ.disj) :
+    normalOf 𝔸 ⊢ (insert (A 🡒 B) Γ).conj 🡒 Δ.disj := by
+  have h₃ : normalOf 𝔸 ⊢ (insert (A 🡒 B) Γ).conj 🡒 (A 🡒 B) ⋏ Γ.conj := CinsertFConjKFConj;
+  have h₄ : normalOf 𝔸 ⊢ (insert A Δ).disj 🡒 A ⋎ Δ.disj := CinsertFDisjAFDisj;
+  have h₅ : normalOf 𝔸 ⊢ B ⋏ Γ.conj 🡒 (insert B Γ).conj := CKFConjinsertFConj;
+  cl_prover [h₁, h₂, h₃, h₄, h₅];
+
+lemma conj_imp_disj_impR (h : normalOf 𝔸 ⊢ (insert A Γ).conj 🡒 (insert B Δ).disj) :
+    normalOf 𝔸 ⊢ Γ.conj 🡒 (insert (A 🡒 B) Δ).disj := by
+  have h₁ : normalOf 𝔸 ⊢ A ⋏ Γ.conj 🡒 (insert A Γ).conj := CKFConjinsertFConj;
+  have h₂ : normalOf 𝔸 ⊢ (insert B Δ).disj 🡒 B ⋎ Δ.disj := CinsertFDisjAFDisj;
+  have h₃ : normalOf 𝔸 ⊢ (A 🡒 B) ⋎ Δ.disj 🡒 (insert (A 🡒 B) Δ).disj := CAFDisjinsertFDisj;
+  cl_prover [h, h₁, h₂, h₃];
+
 end Logic.normalOf
 
 end FFL.ProvabilityLogic
