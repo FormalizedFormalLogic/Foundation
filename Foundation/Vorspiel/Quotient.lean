@@ -8,11 +8,6 @@ namespace Quotient
 open Matrix
 variable {α : Type*} [s : Setoid α] {β : Sort*}
 
-@[elab_as_elim]
-lemma inductionOnVec {n : ℕ} {φ : (Fin n → Quotient s) → Prop} (v : Fin n → Quotient s)
-  (h : ∀ v : Fin n → α, φ (fun i => Quotient.mk s (v i))) : φ v :=
-  Quotient.induction_on_pi v h
-
 def liftVec : ∀ {n} (f : (Fin n → α) → β),
   (∀ v₁ v₂ : Fin n → α, (∀ n, v₁ n ≈ v₂ n) → f v₁ = f v₂) → (Fin n → Quotient s) → β
 | 0,     f, _, _ => f ![]
@@ -35,8 +30,7 @@ lemma liftVec_mk {n} (f : (Fin n → α) → β) (h) (v : Fin n → α) :
   induction n with
   | zero => simp [liftVec, empty_eq]
   | succ n ih =>
-    simp [liftVec]
-    simpa using! ih (fun v' => f (vecHead v :> v'))
+    simpa [liftVec] using! ih (fun v' => f (vecHead v :> v'))
       (fun v₁ v₂ hv => h (vecHead v :> v₁) (vecHead v :> v₂) (Fin.cases (refl _) hv)) (vecTail v)
 
 @[simp] lemma liftVec_mk₁ (f : (Fin 1 → α) → β) (h) (a : α) :
