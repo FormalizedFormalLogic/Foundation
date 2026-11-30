@@ -223,24 +223,18 @@ theorem exists_prenex_axiomatization_localReflectionOn_Sigma :
         have he : T ⊢ σ 🡘 φ.val := by simpa using Bounding.Hierarchy.provable_prenex T hσ;
         have h₁ : T ∪ U ⊢ (sigmaReflectionFormulaPrenex T n).val/[↑(⌜φ.val⌝ : ℕ)] :=
           by_axm <| Set.mem_union_right _ ⟨⌜φ.val⌝, rfl⟩;
-        have h₂ := hU.pbl (provable_sigmaReflectionFormulaPrenex_iff (T := T) (n := n) ⌜φ.val⌝);
-        have h₃ := hU'.pbl (provable_sigmaReflectionFormula_iff (T := T) φ);
-        have h₄ : T ∪ U ⊢ T.standardProvability σ 🡘 T.standardProvability φ.val :=
-          hU'.pbl <| T.standardProvability.ext he;
-        have h₅ : T ∪ U ⊢ σ 🡘 φ.val := hU.pbl he;
-        cl_prover [h₁, h₂, h₃, h₄, h₅];
+        cl_prover [h₁, provable_sigmaReflectionFormulaPrenex_iff (T := T) (n := n) ⌜φ.val⌝,
+          provable_sigmaReflectionFormula_iff (T := T) φ, T.standardProvability.ext he, he];
     · apply WeakerThan.ofAxm!;
       rintro φ (hφ | ⟨m, rfl⟩);
       · exact by_axm <| Set.mem_union_left _ hφ;
-      · have h₁ := hR.pbl (provable_sigmaReflectionFormulaPrenex_iff (T := T) (n := n) m);
-        have h₂ : T ∪ R ⊢ (sigmaReflectionFormula T n)/[↑m] := by
+      · have h : T ∪ R ⊢ (sigmaReflectionFormula T n)/[↑m] := by
           by_cases hm : ∃ φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 n Empty 0, m = ⌜φ.val⌝;
           · obtain ⟨φ, rfl⟩ := hm;
-            have h₃ : T ∪ R ⊢ T.standardProvability φ.val 🡒 φ.val :=
+            have h : T ∪ R ⊢ T.standardProvability φ.val 🡒 φ.val :=
               by_axm <| Set.mem_union_right _ ⟨φ.val, Bounding.Prenex.val_hierarchy, rfl⟩;
-            have h₄ := hR'.pbl (provable_sigmaReflectionFormula_iff (T := T) φ);
-            cl_prover [h₃, h₄];
+            cl_prover [h, provable_sigmaReflectionFormula_iff (T := T) φ];
           · exact hR'.pbl <| provable_sigmaReflectionFormula_of_not_code fun φ e ↦ hm ⟨φ, e⟩;
-        cl_prover [h₁, h₂];
+        cl_prover [h, provable_sigmaReflectionFormulaPrenex_iff (T := T) (n := n) m];
 
 end FFL.FirstOrder.Arithmetic

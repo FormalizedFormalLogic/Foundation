@@ -39,25 +39,23 @@ theorem collapse_localReflection {σ : Sentence L} {τ : Fin (m + 1) → Sentenc
   have hG : T ⊢ (hyp m 🡒 □hyp m 🡒 reflection m 🡒 #none).interpret f 𝔅 :=
     WeakerThan.pbl <| Logic.GL.arithmetical_soundness (𝔅 := 𝔅) (collapse_mem m);
   have hR : T ⊢ (⩕ i : Fin (m + 1), 𝔅.refl (𝔅.collapseSeq σ i)) 🡒 (reflection m).interpret f 𝔅 := by
-    have e : ∀ i, T ⊢ (seq (#none) i).interpret f 𝔅 🡘 𝔅.collapseSeq σ i := by
-      intro i;
+    have e (i : ℕ) : T ⊢ (seq (#none) i).interpret f 𝔅 🡘 𝔅.collapseSeq σ i := by
       induction i with
       | zero => exact E_id;
       | succ i ih =>
         simp only [seq, collapseSeq, Formula.interpret];
-        cl_prover [ih, WeakerThan.pbl (𝓣 := T) (𝔅.ext ih)];
+        cl_prover [ih, 𝔅.ext ih];
     apply interpret_conj_right;
     intro B hB;
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hB;
     apply C_trans (left_Uconj_intro _ i);
     simp only [Formula.interpret];
-    cl_prover [e i, WeakerThan.pbl (𝓣 := T) (𝔅.ext (e i))];
+    cl_prover [e i, 𝔅.ext (e i)];
   exact C_trans hR <| hG ⨀ hH ⨀ WeakerThan.pbl (𝔅.D1 hH);
 
 theorem iterate_bot_of_refutable_localReflection {τ : Fin (m + 1) → Sentence L}
     (h : T ⊢ ∼⩕ i, 𝔅.refl (τ i)) : T ⊢ 𝔅^[m + 1] ⊥ := by
-  have e : ∀ i, T ⊢ 𝔅.collapseSeq ⊥ i 🡘 𝔅^[i] ⊥ := by
-    intro i;
+  have e (i : ℕ) : T ⊢ 𝔅.collapseSeq ⊥ i 🡘 𝔅^[i] ⊥ := by
     induction i with
     | zero => exact E_id;
     | succ i ih =>

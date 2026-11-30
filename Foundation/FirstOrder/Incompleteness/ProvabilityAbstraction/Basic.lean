@@ -189,11 +189,8 @@ variable [T₀ ⪯ T] [Consistent T]
 
 -- `cl_prover` needs `[L.DecidableEq]` while elaborating, though the proof term does not use it.
 set_option linter.unusedSectionVars false in
-theorem unprovable_gödel : T ⊬ (gödel 𝔅) := by
-  intro h;
-  have h₁ : T ⊢ 𝔅 (gödel 𝔅) := WeakerThan.pbl <| D1 h;
-  have h₂ : T ⊢ (gödel 𝔅) 🡘 ∼𝔅 (gödel 𝔅) := WeakerThan.pbl <| gödel_spec;
-  exact Consistent.not_bot (𝓢 := T) (by cl_prover [h₁, h₂, h])
+theorem unprovable_gödel : T ⊬ (gödel 𝔅) := fun h ↦
+  Consistent.not_bot (𝓢 := T) <| by cl_prover [D1 (𝔅 := 𝔅) h, gödel_spec (𝔅 := 𝔅), h]
 
 -- `cl_prover` needs `[L.DecidableEq]` while elaborating, though the proof term does not use it.
 set_option linter.unusedSectionVars false in

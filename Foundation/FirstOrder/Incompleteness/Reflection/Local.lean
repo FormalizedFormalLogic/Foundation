@@ -44,11 +44,8 @@ theorem localReflection_Pi1_equiv_con [𝗜𝚺₁ ⪯ T] :
     · exact by_axm (Set.mem_union_left _ hφ);
     · have : T.standardProvability.FormalizedCompleteOn (∼σ) :=
         ⟨provable_sigma_one_complete (by simpa using hσ.neg)⟩;
-      have h₁ : T ∪ T.Con ⊢ T.standardProvability.con 🡒 T.standardProvability.refl σ :=
-        WeakerThan.pbl (Provability.localReflection_of_con T.standardProvability);
-      have h₂ : T ∪ T.Con ⊢ T.standardProvability.con :=
-        by_axm (Set.mem_union_right _ rfl);
-      cl_prover [h₁, h₂];
+      have h : T ∪ T.Con ⊢ T.standardProvability.con := by_axm (Set.mem_union_right _ rfl);
+      cl_prover [T.standardProvability.localReflection_of_con (σ := σ), h];
   · apply WeakerThan.ofAxm!;
     rintro φ (hφ | rfl);
     · exact by_axm (Set.mem_union_left _ hφ);
@@ -59,9 +56,7 @@ instance models_localReflectionOn {Γ : ArithmeticSentence → Prop} [ℕ↓[ℒ
   apply Semantics.modelsSet_iff.mpr;
   rintro φ (hφ | ⟨σ, _, rfl⟩);
   · exact Semantics.modelsSet_iff.mp inferInstance hφ;
-  · have : ℕ↓[ℒₒᵣ] ⊧ T.standardProvability σ → ℕ↓[ℒₒᵣ] ⊧ σ := fun h ↦
-      models_of_provable inferInstance (T.standardProvability.sound_on h);
-    simpa using this;
+  · simpa using fun h ↦ models_of_provable inferInstance (T.standardProvability.sound_on h);
 
 @[instance]
 lemma consistent_localReflection_of_sound [ℕ↓[ℒₒᵣ] ⊧* T] :
@@ -124,10 +119,7 @@ lemma provable_localReflectionOn_hierarchy_of_prenexHierarchy [𝗜𝚺n ⪯ T]
   have he : T ⊢ σ 🡘 σ' := by simpa using e;
   have hinst : S ⊢ T.standardProvability.refl σ' :=
     h ((Provability.mem_localReflectionOn_iff _).mpr ⟨σ', hσ', rfl⟩);
-  have hext : S ⊢ T.standardProvability σ 🡘 T.standardProvability σ' :=
-    WeakerThan.pbl (Provability.ext (𝔅 := T.standardProvability) he);
-  have he' : S ⊢ σ 🡘 σ' := hTS.pbl he;
-  cl_prover [hinst, hext, he'];
+  cl_prover [hinst, Provability.ext (𝔅 := T.standardProvability) he, hTS.pbl he];
 
 theorem inconsistent_of_provable_localReflectionOn_insert [𝗜𝚺n ⪯ T]
     (hπ : ℬ[<, ℒₒᵣ].Hierarchy Γ n π) (h : insert π T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ.alt n] T) :

@@ -94,37 +94,32 @@ variable [𝗜𝚺₁ ⪯ T]
 
 lemma provable_fghSentence_iff :
     □(T.fghSentence θ) ↔ (∃ w, V ⊧/![w] θ.val) ∨ □(⊥ : ArithmeticSentence) := by
-  constructor;
-  · intro hprov;
-    by_cases hw : ∃ w, V ⊧/![w] θ.val;
-    · tauto;
-    · push Not at hw;
-      obtain ⟨p₀, hp₀⟩ := hprov;
-      right;
-      apply provable_bot_of_provable_of_provable_neg (σ := T.fghSentence θ);
-      · use p₀;
-      · apply modus_ponens_sentence T
-          (internalize_provability (WeakerThan.pbl refutable_fghSentence_of_provedBefore));
-        apply Bootstrapping.Arithmetic.sigma_one_complete T (by simp);
-        apply models_iff.mpr;
-        simpa using ⟨p₀, hp₀, fun w _ ↦ hw w⟩;
-  · rintro (⟨w₀, hw₀⟩ | hbot);
-    · by_cases hp : ∃ p < w₀, Proof T p (⌜T.fghSentence θ⌝ : V);
-      · obtain ⟨p, -, hp⟩ := hp;
-        use p;
-      · push Not at hp;
-        apply modus_ponens_sentence T
-          (internalize_provability (WeakerThan.pbl (K_right diagonal_fghSentence)));
-        apply Bootstrapping.Arithmetic.sigma_one_complete T (by simp);
-        simpa [models_iff, Theory.fghSentence'] using ⟨w₀, hw₀, hp⟩;
-    · exact provable_of_provable_bot hbot;
+  constructor
+  · rintro ⟨p₀, hp₀⟩
+    by_cases hw : ∃ w, V ⊧/![w] θ.val
+    · exact .inl hw
+    push Not at hw
+    have : □(∼T.fghSentence θ) :=
+      modus_ponens_sentence T
+        (internalize_provability (WeakerThan.pbl refutable_fghSentence_of_provedBefore)) <|
+        Bootstrapping.Arithmetic.sigma_one_complete T (by simp) <|
+          models_iff.mpr <| by simpa using ⟨p₀, hp₀, fun w _ ↦ hw w⟩
+    exact .inr <| provable_bot_of_provable_of_provable_neg ⟨p₀, hp₀⟩ this
+  · rintro (⟨w₀, hw₀⟩ | hbot)
+    · by_cases hp : ∃ p < w₀, Proof T p (⌜T.fghSentence θ⌝ : V)
+      · obtain ⟨p, -, hp⟩ := hp
+        exact ⟨p, hp⟩
+      push Not at hp
+      exact modus_ponens_sentence T
+        (internalize_provability (WeakerThan.pbl (K_right diagonal_fghSentence))) <|
+        Bootstrapping.Arithmetic.sigma_one_complete T (by simp) <|
+          by simpa [models_iff, Theory.fghSentence'] using ⟨w₀, hw₀, hp⟩
+    · exact provable_of_provable_bot hbot
 
 /-- The constructive form of the FGH theorem: `T.fghSentence θ` is an explicit witness. -/
 lemma provable_fixedpoint_iff_exs_or_provable_bot :
-  𝗜𝚺₁ ⊢ provabilityPred T (T.fghSentence θ) 🡘 (∃¹ θ.val) ⋎ provabilityPred T ⊥ := by
-  apply complete.{0};
-  intro V _ _;
-  simpa [models_iff] using provable_fghSentence_iff;
+  𝗜𝚺₁ ⊢ provabilityPred T (T.fghSentence θ) 🡘 (∃¹ θ.val) ⋎ provabilityPred T ⊥ :=
+  complete.{0} _ _ fun V _ _ ↦ by simpa [models_iff] using provable_fghSentence_iff
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping
 
@@ -150,9 +145,7 @@ theorem fgh_theorem (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
 theorem fgh_theorem_con (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
   ∃ π : 𝚺ᴬ₁.Sentence, 𝗜𝚺₁ ∪ T.Con ⊢ σ 🡘 provabilityPred T π.val := by
   obtain ⟨π, heq⟩ := fgh_theorem T hσ;
-  use π;
-  have heq' : 𝗜𝚺₁ ∪ T.Con ⊢ provabilityPred T π.val 🡘 σ ⋎ provabilityPred T ⊥ := WeakerThan.pbl heq;
   have hcon : 𝗜𝚺₁ ∪ T.Con ⊢ ∼provabilityPred T ⊥ := by_axm (by simp [Theory.consistent]);
-  cl_prover [heq', hcon];
+  exact ⟨π, by cl_prover [heq, hcon]⟩
 
 end FFL.FirstOrder.Arithmetic
