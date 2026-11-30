@@ -21,9 +21,6 @@ namespace Fin
 
 variable {n : ℕ} {i : Fin n}
 
-lemma isEmpty_embedding_lt {m : ℕ} (hn : n > m) : IsEmpty (Fin n ↪ Fin m) :=
-  Function.Embedding.isEmpty_of_card_lt <| by simpa
-
 @[simp, grind .]
 lemma lt_last : n < Fin.last (n + 1) := by simp
 

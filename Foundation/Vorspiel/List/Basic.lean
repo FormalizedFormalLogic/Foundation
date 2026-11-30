@@ -17,13 +17,6 @@ namespace List
 
 variable {α β : Type*} {l : List α}
 
-lemma getI_map_range [Inhabited α] (f : ℕ → α) {i n : ℕ} (h : i < n) :
-    ((List.range n).map f).getI i = f i := by
-  simpa [h] using List.getI_eq_getElem ((List.range n).map f) (n := i) (by simpa using h)
-
-def subsetSet (l : List α) (s : Set α) [DecidablePred (· ∈ s)] : Bool :=
-  l.foldr (fun a ih => decide (a ∈ s) && ih) true
-
 def upper : List ℕ → ℕ
   | []      => 0
   | n :: ns => max (n + 1) ns.upper
@@ -91,13 +84,6 @@ lemma sup_ofFn {n : ℕ} (f : Fin n → α) : (ofFn f).sup = Finset.sup Finset.u
         rw [h₁, Finset.sup_insert]; simp
 
 end sup
-
-lemma ofFn_get_eq_map_cast {n : ℕ} (g : α → β) (as : List α) {h : n = as.length} :
-    ofFn (fun i => g (as.get (i.cast h)) : Fin n → β) = as.map g := by
-  ext i b; simp
-  by_cases hi : i < n
-  · simp [hi, List.getElem?_eq_getElem (h ▸ hi)]
-  · simp [hi, List.getElem?_eq_none (le_of_not_gt <| h ▸ hi)]
 
 variable {m : Type _ → Type _} {α : Type _} {β : Type _} [Monad m]
 

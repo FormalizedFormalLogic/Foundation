@@ -61,11 +61,6 @@ open scoped Classical in
     Finset.sup Finset.univ (fun i => f (e i)) = Finset.sup Finset.univ f := by
   simpa [Function.comp] using! Eq.symm <| Finset.sup_image Finset.univ e f
 
-lemma sup_univ_cast {α : Type _} [SemilatticeSup α] [OrderBot α]
-    {n} (f : Fin n → α) (n') {h : n' = n} :
-    Finset.sup Finset.univ (fun (i : Fin n') => f (i.cast h)) = Finset.sup Finset.univ f := by
-  rcases h with rfl; simp
-
 end
 
 lemma biUnion_eq_empty [DecidableEq β] {s : Finset α} {f : α → Finset β} :

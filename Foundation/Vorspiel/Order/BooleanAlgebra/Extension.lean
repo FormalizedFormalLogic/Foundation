@@ -187,7 +187,8 @@ theorem exists_isCompanion [Nontrivial β] [DenselyOrdered β]
   refine ⟨⟨fun hw => ?_, fun hw => ?_⟩, fun hw => ?_, fun hw => ?_⟩
   · rw [Finset.sup_inf_distrib_left, Finset.sup_eq_bot_iff]
     intro p hp
-    rcases BooleanAlgebra.IsAtom.le_or_disjoint ((hmem p).1 hp) w with hle | hdis
+    rcases (em (p ≤ w)).imp_right
+      fun h ↦ disjoint_iff.mp (((hmem p).1 hp).not_le_iff_disjoint.mp h) with hle | hdis
     · rw [(hs₂ p).2 (le_bot_iff.1 ((inf_le_inf_right a (show (p : α) ≤ (w : α) from hle)).trans_eq
         hw)), inf_bot_eq]
     · exact le_bot_iff.1 <| (inf_le_inf_left _ (hs₁ p)).trans_eq

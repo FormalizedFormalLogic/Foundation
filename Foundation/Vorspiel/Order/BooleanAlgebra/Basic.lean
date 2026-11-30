@@ -64,9 +64,6 @@ lemma compl_insertRep (y z a : γ) : ((y ⊓ a) ⊔ (z ⊓ aᶜ))ᶜ = (yᶜ ⊓
       _ = ⊥ := by rw [h1, h2, h3, h4]; simp
   exact (IsCompl.mk (disjoint_iff.mpr hinf) (codisjoint_iff.mpr hsup)).compl_eq
 
-lemma IsAtom.le_or_disjoint {p : γ} (hp : IsAtom p) (w : γ) : p ≤ w ∨ p ⊓ w = ⊥ :=
-  (em (p ≤ w)).imp_right fun h => disjoint_iff.mp (hp.not_le_iff_disjoint.mp h)
-
 open Classical in
 noncomputable def atomsBelow [Fintype γ] (w : γ) : Finset γ :=
   {p | IsAtom p ∧ p ≤ w}
@@ -84,13 +81,6 @@ lemma sup_atomsBelow_eq [Fintype γ] (w : γ) :
     have hple' : p ≤ (atomsBelow w).sup id := Finset.le_sup (f := id) ((hmem p).mpr ⟨hp, hpw⟩)
     have hdc : p ≤ ((atomsBelow w).sup id)ᶜ := hple.trans (by rw [sdiff_eq]; exact inf_le_right)
     exact hp.1 (le_bot_iff.mp ((le_inf hple' hdc).trans_eq inf_compl_eq_bot))
-
-lemma inf_eq_bot_iff_atomsBelow [Fintype γ] {w a' : γ} :
-    w ⊓ a' = ⊥ ↔ ∀ p ∈ atomsBelow w, p ⊓ a' = ⊥ := by
-  rw [← disjoint_iff]
-  conv_lhs => rw [← sup_atomsBelow_eq w]
-  rw [Finset.disjoint_sup_left]
-  simp only [id, disjoint_iff]
 
 end BooleanAlgebra
 

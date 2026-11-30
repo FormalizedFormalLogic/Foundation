@@ -12,8 +12,6 @@ open Mathlib List.Vector Part
 
 namespace Nat
 
-lemma pos_of_eq_one {n : ℕ} (h : n = 1) : 0 < n := by simp [h]
-
 def isEqNat (n m : ℕ) : ℕ := if n = m then 1 else 0
 
 def isLtNat (n m : ℕ) : ℕ := if n < m then 1 else 0
@@ -185,11 +183,6 @@ lemma comp₂ (f : ℕ → ℕ →. ℕ) (hf : @ArithPart₁ 2 fun v => f (v.get
             (fun j => pure (![g i, h i] j)) := by
           funext j; cases j using Fin.cases <;> simp
         simp [this])
-
-lemma rfind'₁ {n} (i : Fin n) {f : ℕ → ℕ → ℕ}
-    (h : Arithmetic₁ (n := 2) (fun v => f (v.get 0) (v.get 1))) :
-    ArithPart₁ (fun v => Nat.rfind fun n => Part.some (f n (v.get i) = 0)) :=
-  (rfind h).comp₁ (fun m => Nat.rfind fun n => Part.some (f n m = 0)) (proj i)
 
 end Nat.ArithPart₁
 

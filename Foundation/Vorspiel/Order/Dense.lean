@@ -79,8 +79,7 @@ lemma IsIncompatiblePair.lower {a a' b b' : α} (h : a ⟂ b) (ha'a : a' ≤ a) 
   exact h ⟨c, le_trans hca ha'a, le_trans hcb hb'b⟩
 
 @[simp, grind =] lemma not_isCompatiblePair_iff_isIncompatiblePair {a b : α} :
-    ¬(a ‖ b) ↔ a ⟂ b := by
-  rfl
+    ¬(a ‖ b) ↔ a ⟂ b := Iff.rfl
 
 @[simp, grind =] lemma not_isIncompatiblePair_iff_isCompatiblePair {a b : α} :
     ¬(a ⟂ b) ↔ a ‖ b := by
