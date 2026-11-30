@@ -78,29 +78,27 @@ infixl:70 " <: " => vecConsLast
   funext <| Fin.cases (by simp) (by simp)
 
 @[simp] lemma zero_cons_succ_eq_self (f : Fin (n + 1) → α) :
-    (f 0 :> (f ·.succ) : Fin (n + 1) → α) = f := by
-    funext x; cases x using Fin.cases <;> simp
+    (f 0 :> (f ·.succ) : Fin (n + 1) → α) = f :=
+  funext <| Fin.cases (by simp) (by simp)
 
 lemma eq_vecCons (s : Fin (n + 1) → C) : s 0 :> s ∘ Fin.succ = s :=
-   funext <| Fin.cases (by simp) (by simp)
+  funext <| Fin.cases (by simp) (by simp)
 
 @[simp] lemma vecCons_ext (a₁ a₂ : α) (s₁ s₂ : Fin n → α) :
     a₁ :> s₁ = a₂ :> s₂ ↔ a₁ = a₂ ∧ s₁ = s₂ :=
-  ⟨by intros h
-      constructor
-      · exact congrFun h 0
-      · exact funext (fun i => by simpa using congrFun h (Fin.castSucc i + 1)),
-   by intros h; simp [h]⟩
+  ⟨fun h ↦ ⟨congrFun h 0, funext fun i ↦ by simpa using congrFun h i.succ⟩, fun h ↦ by simp [h]⟩
 
 lemma vecCons_assoc (a b : α) (s : Fin n → α) :
     a :> (s <: b) = (a :> s) <: b := by
-  funext x; cases x using Fin.cases with
+  funext x
+  cases x using Fin.cases with
   | zero => simp
   | succ x =>
-    cases x using Fin.lastCases
-    · simp
-    case cast i =>
-      simp; simp only [rightConcat_castSucc, Fin.succ_castSucc i, cons_val_succ]
+    cases x using Fin.lastCases with
+    | last => simp
+    | cast i =>
+      simp only [cons_val_succ, rightConcat_castSucc]
+      simp only [Fin.succ_castSucc i, rightConcat_castSucc, cons_val_succ]
 
 def decVec {α : Type _} :
     {n : ℕ} → (v w : Fin n → α) → (∀ i, Decidable (v i = w i)) → Decidable (v = w)
@@ -136,10 +134,10 @@ lemma comp_vecCons'' (f : α → β) (a : α) (s : Fin n → α) : f ∘ (a :> s
 
 lemma comp_vecConsLast (f : α → β) (a : α) (s : Fin n → α) :
     (fun x => f <| (s <: a) x) = f ∘ s <: f a :=
-funext (fun i => Fin.lastCases (by simp) (by simp) i)
+  funext <| Fin.lastCases (by simp) (by simp)
 
-@[simp] lemma vecHead_comp (f : α → β) (v : Fin (n + 1) → α) : vecHead (f ∘ v) = f (vecHead v) :=
-  by simp [vecHead]
+@[simp] lemma vecHead_comp (f : α → β) (v : Fin (n + 1) → α) :
+    vecHead (f ∘ v) = f (vecHead v) := rfl
 
 @[simp] lemma vecTail_comp (f : α → β) (v : Fin (n + 1) → α) :
     vecTail (f ∘ v) = f ∘ (vecTail v) := by
@@ -156,36 +154,14 @@ lemma constant_eq_singleton {a : α} : (fun _ ↦ a) = ![a] := by funext x; simp
 
 lemma fun_eq_vec_one (v : Fin 1 → α) : v = ![v 0] := by funext x; simp
 
-lemma fun_eq_vec_two (v : Fin 2 → α) : v = ![v 0, v 1] := by
-  funext x;
-  cases x using Fin.cases <;> simp
+lemma fun_eq_vec_two (v : Fin 2 → α) : v = ![v 0, v 1] :=
+  funext <| Fin.cases rfl <| Fin.cases rfl finZeroElim
 
-lemma fun_eq_vec_three (v : Fin 3 → α) : v = ![v 0, v 1, v 2] := by
-  funext x
-  cases x using Fin.cases with
-  | zero => simp
-  | succ x =>
-    cases x using Fin.cases with
-    | zero => simp
-    | succ x =>
-      cases x using Fin.cases with
-      | zero => simp
-      | succ x => exact x.elim0
+lemma fun_eq_vec_three (v : Fin 3 → α) : v = ![v 0, v 1, v 2] :=
+  funext <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl finZeroElim
 
-lemma fun_eq_vec_four (v : Fin 4 → α) : v = ![v 0, v 1, v 2, v 3] := by
-  funext x
-  cases x using Fin.cases with
-  | zero => simp
-  | succ x =>
-    cases x using Fin.cases with
-    | zero => simp
-    | succ x =>
-      cases x using Fin.cases with
-      | zero => simp
-      | succ x =>
-        cases x using Fin.cases with
-        | zero => simp
-        | succ x => exact x.elim0
+lemma fun_eq_vec_four (v : Fin 4 → α) : v = ![v 0, v 1, v 2, v 3] :=
+  funext <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl <| Fin.cases rfl finZeroElim
 
 lemma fun_eq_vec_four' (f : α → β) (v : Fin 4 → α) :
     f ∘ v = ![f (v 0), f (v 1), f (v 2), f (v 3)] := by
@@ -194,11 +170,8 @@ lemma fun_eq_vec_four' (f : α → β) (v : Fin 4 → α) :
 lemma injective_vecCons {f : Fin n → α} (h : Function.Injective f) {a} (ha : ∀ i, a ≠ f i) :
     Function.Injective (a :> f) := by
   have : ∀ i, f i ≠ a := fun i => (ha i).symm
-  intro i j; cases i using Fin.cases <;> cases j using Fin.cases
-  · simp
-  · simp [*]
-  · simp [*]
-  · simpa using @h _ _
+  intro i j
+  cases i using Fin.cases <;> cases j using Fin.cases <;> simp [*, h.eq_iff]
 
 @[simp] lemma vecCons_empty_eq_singleton (v : Fin 0 → α) (x : α) : x :> v = ![x] := by
   ext i
@@ -223,8 +196,8 @@ def toList : {n : ℕ} → (Fin n → α) → List α
 
 @[simp] lemma toList_succ (v : Fin (n + 1) → α) : toList v = v 0 :: toList (v ∘ Fin.succ) := rfl
 
-@[simp] lemma toList_length (v : Fin n → α) : (toList v).length = n :=
-  by induction n <;> simp [*]
+@[simp] lemma toList_length (v : Fin n → α) : (toList v).length = n := by
+  induction n <;> simp [*]
 
 @[simp] lemma mem_toList_iff {v : Fin n → α} {a} : a ∈ toList v ↔ ∃ i, v i = a := by
   induction n
@@ -271,8 +244,7 @@ lemma vecForall_iff {n : ℕ} (φ : (Fin (n + 1) → α) → Prop) :
 -- Renamed from `Matrix.exists_iff` to `Matrix.vecExists_iff`; see `vecForall_iff` above.
 lemma vecExists_iff {n : ℕ} (φ : (Fin (n + 1) → α) → Prop) :
     (∃ v, φ v) ↔ (∃ a, ∃ v, φ (a :> v)) :=
-  ⟨by rintro ⟨v, hv⟩; exact ⟨v 0, v ∘ Fin.succ, by simpa [eq_vecCons] using hv⟩,
-   by rintro ⟨a, v, hv⟩; exact ⟨_, hv⟩⟩
+  ⟨fun ⟨v, hv⟩ ↦ ⟨v 0, v ∘ Fin.succ, by simpa [eq_vecCons] using hv⟩, fun ⟨_, _, hv⟩ ↦ ⟨_, hv⟩⟩
 
 def foldr (f : α → β → β) (init : β) : {k : ℕ} → (Fin k → α) → β
   |     0, _ => init
@@ -335,16 +307,15 @@ lemma eq_iff_eq_vecHead_of_eq_vecTail {n : ℕ} {v₁ v₂ : Fin (n + 1) → α}
     Matrix.vecHead v₁ = Matrix.vecHead v₂ ∧ Matrix.vecTail v₁ = Matrix.vecTail v₂ ↔ v₁ = v₂ := by
   constructor
   · rintro ⟨h, t⟩
-    ext i; cases i using Fin.cases
-    · exact h
-    · exact congr_fun t _
-  · rintro rfl; simp
+    exact funext <| Fin.cases h (congr_fun t)
+  · rintro rfl
+    simp
 
 section vecToNat
 
 def vecToNat {n : ℕ} (v : Fin n → ℕ) : ℕ := foldr (fun x ih ↦ Nat.pair x ih + 1) 0 v
 
-@[simp] lemma vecToNat_empty (v : Fin 0 → ℕ) : vecToNat v = 0 := by rfl
+@[simp] lemma vecToNat_empty (v : Fin 0 → ℕ) : vecToNat v = 0 := rfl
 
 @[simp] lemma encode_succ {n} (x : ℕ) (v : Fin n → ℕ) :
     vecToNat (x :> v) = Nat.pair x (vecToNat v) + 1 := by

@@ -121,8 +121,7 @@ def ofDescendingChain (s : ℕ → α) (hs : ∀ i j, i ≤ j → s i ≥ s j) :
     ⟨s 0, 0, by rfl⟩
     (by rintro x₁ ⟨i₁, h₁⟩ x₂ ⟨i₂, h₂⟩
         wlog hi : i₁ ≤ i₂
-        · have z : i₂ ≤ i₁ := by exact Nat.le_of_not_ge hi
-          rcases this s hs x₂ i₂ h₂ x₁ i₁ h₁ (Nat.le_of_not_ge hi) with ⟨z, hz⟩
+        · rcases this s hs x₂ i₂ h₂ x₁ i₁ h₁ (Nat.le_of_not_ge hi) with ⟨z, hz⟩
           exact ⟨z, hz.1, hz.2.2, hz.2.1⟩
         exact ⟨s i₂, ⟨i₂, by rfl⟩, le_trans (hs i₁ i₂ hi) h₁, by simp [h₂]⟩)
     (by rintro x y hxy ⟨i, hix⟩

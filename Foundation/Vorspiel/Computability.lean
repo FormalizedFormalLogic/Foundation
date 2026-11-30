@@ -47,7 +47,7 @@ lemma projection {f : ℕ →. ℕ} (hf : Nat.Partrec f)
       case some i =>
         suffices i = a ↔ ∃ x < n + 1, Code.evaln s cf (Nat.pair m x) = Option.some a by simpa [hC]
         constructor
-        · rintro rfl;
+        · rintro rfl
           rcases (ih _).mp hC with ⟨x, hx, Hx⟩
           exact ⟨x, lt_trans hx (by simp), Hx⟩
         · rintro ⟨x, _, Hx⟩
@@ -108,7 +108,7 @@ lemma projection {f : α → β →. γ} (hf : Partrec₂ f)
     simpa [g']
   constructor
   · rintro ⟨c', h, hc⟩
-    rcases H.mp h with ⟨a, b, ae, c, habc, rfl⟩;
+    rcases H.mp h with ⟨a, b, ae, c, habc, rfl⟩
     rcases by simpa using hc
     rcases Encodable.encode_inj.mp ae
     exact ⟨b, habc⟩
