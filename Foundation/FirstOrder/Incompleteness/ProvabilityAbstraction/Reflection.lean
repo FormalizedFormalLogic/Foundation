@@ -29,8 +29,7 @@ variable {Γ Γ' : Sentence L → Prop}
 @[simp]
 lemma mem_localReflectionOn_iff {ψ : Sentence L} :
     ψ ∈ 𝔅.reflOn Γ ↔ ∃ σ, Γ σ ∧ ψ = 𝔅.refl σ := by
-  simp [reflOn, refl, Set.image];
-  tauto;
+  simp [reflOn, eq_comm]
 
 lemma localReflectionOn_mono (h : ∀ σ, Γ σ → Γ' σ) : 𝔅.reflOn Γ ⊆ 𝔅.reflOn Γ' :=
   Set.image_mono fun σ hσ ↦ h σ hσ

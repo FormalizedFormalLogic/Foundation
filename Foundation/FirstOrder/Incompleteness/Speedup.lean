@@ -140,11 +140,7 @@ example (hσ : T ⊬ σ) :
   ∃ π : ArithmeticSentence, T ⊢ π ∧ (insert σ T).minProof π < Nat.log 2 (T.minProof π) := by
   obtain ⟨π, hπ, hlt⟩ := ehrenfeucht_mycielski_speedup_arithmetic hσ (fun x ↦ 2 ^ (x + 1)) <|
     Primrec₂.unpaired'.1 Nat.Primrec.pow |>.comp (Primrec.const 2) Primrec.succ |>.to_comp;
-  use π;
-  and_intros;
-  · exact hπ;
-  · apply Nat.le_log_iff_pow_le (by grind) (by grind) |>.mpr;
-    omega;
+  exact ⟨π, hπ, Nat.le_log_iff_pow_le (by grind) (by grind) |>.mpr (by omega)⟩
 
 end Arithmetic
 

@@ -70,12 +70,10 @@ variable
   [Diagonalization T₀]
   {𝔚 : Refutability T₀ T}
 
-lemma unprovable_jeroslow [T₀ ⪯ T] [Consistent T] [𝔚.SoundOn (jeroslow 𝔚)] : T ⊬ jeroslow 𝔚 := by
-  by_contra hC;
-  apply Entailment.Consistent.not_bot (𝓢 := T);
-  have : T ⊢ ∼(jeroslow 𝔚) :=
-    Refutability.sound_on <| (Entailment.iff_of_E <| jeroslow_def') |>.mp hC;
-  exact (N_iff_CO.mp this) ⨀ hC;
+lemma unprovable_jeroslow [T₀ ⪯ T] [Consistent T] [𝔚.SoundOn (jeroslow 𝔚)] :
+    T ⊬ jeroslow 𝔚 := fun h ↦
+  Consistent.not_bot (𝓢 := T) <|
+    N_iff_CO.mp (Refutability.sound_on <| (iff_of_E jeroslow_def').mp h) ⨀ h
 
 end
 
@@ -127,10 +125,8 @@ lemma unprovable_flon [consis : Consistent T] [𝔅.FormalizedCompleteOn 𝐉] :
   have h₂ : T ⊢ ∼𝐉 := (contra jeroslow_not_safe) ⨀ h₁;
   have h₃ : T ⊢ 𝐉 🡘 𝔚 𝐉 := jeroslow_def';
   have h₄ : T ⊢ 𝔚 𝐉 := R1' h₂;
-  have h₅ : T ⊢ 𝔚 𝐉 🡒 𝐉 := by cl_prover [h₃];
-  have h₆ : T ⊢ 𝐉 := h₅ ⨀ h₄;
   exact not_consistent_iff_inconsistent.mpr <|
-    inconsistent_iff_provable_bot.mpr <| (N_iff_CO.mp h₂) ⨀ h₆;
+    inconsistent_iff_provable_bot.mpr <| by cl_prover [h₂, h₃, h₄];
 
 end
 

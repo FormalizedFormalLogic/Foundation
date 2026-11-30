@@ -111,12 +111,8 @@ attribute [simp, grind .] sound_on
 omit [L.ReferenceableBy L₀] in
 lemma syntactical_sound {T₀ T : Theory L} {𝔅 : Provability T₀ T}
     (M : Type*) [Nonempty M] [Tarski.Structure L M] [SoundOn 𝔅 M] [M↓[L] ⊧* T₀] :
-    ∀ {σ : Sentence L}, T₀ ⊢ 𝔅 σ → T ⊢ σ := by
-  intro σ h;
-  apply 𝔅.sound_on;
-  apply models_of_provable (L := L) (T := T₀);
-  · infer_instance;
-  · exact h;
+    ∀ {σ : Sentence L}, T₀ ⊢ 𝔅 σ → T ⊢ σ :=
+  fun h ↦ 𝔅.sound_on <| models_of_provable inferInstance h
 
 end
 
@@ -197,25 +193,17 @@ theorem unprovable_gödel : T ⊬ (gödel 𝔅) := by
   intro h;
   have h₁ : T ⊢ 𝔅 (gödel 𝔅) := WeakerThan.pbl <| D1 h;
   have h₂ : T ⊢ (gödel 𝔅) 🡘 ∼𝔅 (gödel 𝔅) := WeakerThan.pbl <| gödel_spec;
-  have : T ⊢ ⊥ := by cl_prover [h₁, h₂, h];
-  have : ¬Consistent T :=
-    not_consistent_iff_inconsistent.mpr <| inconsistent_iff_provable_bot.mpr this;
-  contradiction
+  exact Consistent.not_bot (𝓢 := T) (by cl_prover [h₁, h₂, h])
 
 -- `cl_prover` needs `[L.DecidableEq]` while elaborating, though the proof term does not use it.
 set_option linter.unusedSectionVars false in
 theorem unrefutable_gödel [𝔅.Kreisel] : T ⊬ ∼(gödel 𝔅) := by
   intro h₂;
   have h₁ : T ⊢ (gödel 𝔅) := WeakerThan.pbl <| 𝔅.KR <| by cl_prover [gödel_spec (T₀ := T₀), h₂];
-  have : T ⊢ ⊥ := (N_iff_CO.mp <| WeakerThan.pbl <| h₂) ⨀ h₁;
-  have : ¬Consistent T :=
-    not_consistent_iff_inconsistent.mpr <| inconsistent_iff_provable_bot.mpr this
-  contradiction;
+  exact Consistent.not_bot (𝓢 := T) (by cl_prover [h₁, h₂])
 
-theorem gödel_independent [𝔅.Kreisel] : Independent T (gödel 𝔅) := by
-  constructor
-  · apply unprovable_gödel
-  · apply unrefutable_gödel
+theorem gödel_independent [𝔅.Kreisel] : Independent T (gödel 𝔅) :=
+  ⟨unprovable_gödel, unrefutable_gödel⟩
 
 theorem first_incompleteness [𝔅.Kreisel] : Incomplete T :=
   incomplete_def.mpr ⟨(gödel 𝔅), gödel_independent⟩
@@ -251,22 +239,16 @@ theorem gödel_iff_con : T₀ ⊢ 𝐆 🡘 𝔅.con := by
   have h₃ : T₀ ⊢ 𝐆 🡘 ∼𝔅 𝐆 := gödel_spec
   cl_prover [h₁, h₂, h₃];
 
-theorem con_unprovable [Consistent T] : T ⊬ 𝔅.con := by
-  intro h
+theorem con_unprovable [Consistent T] : T ⊬ 𝔅.con := fun h ↦
   have : T₀ ⊢ 𝐆 🡘 𝔅.con := gödel_iff_con
-  have : T ⊢ 𝐆 := by cl_prover [h, this]
-  exact unprovable_gödel this
+  unprovable_gödel (𝔅 := 𝔅) <| by cl_prover [h, this]
 
-theorem con_unrefutable [Consistent T] [𝔅.Kreisel] : T ⊬ ∼𝔅.con := by
-  intro h
-  have : T ⊢ 𝐆 🡘 𝔅.con := WeakerThan.pbl <| gödel_iff_con;
-  have : T ⊢ ∼𝐆 := by cl_prover [h, this]
-  exact unrefutable_gödel this
+theorem con_unrefutable [Consistent T] [𝔅.Kreisel] : T ⊬ ∼𝔅.con := fun h ↦
+  have : T₀ ⊢ 𝐆 🡘 𝔅.con := gödel_iff_con
+  unrefutable_gödel (𝔅 := 𝔅) <| by cl_prover [h, this]
 
-theorem con_independent [Consistent T] [𝔅.Kreisel] : Independent T 𝔅.con := by
-  constructor
-  · apply con_unprovable
-  · apply con_unrefutable
+theorem con_independent [Consistent T] [𝔅.Kreisel] : Independent T 𝔅.con :=
+  ⟨con_unprovable, con_unrefutable⟩
 
 end Second
 
@@ -281,8 +263,8 @@ variable {σ : Sentence L}
 local notation "𝐊" => kreisel 𝔅
 
 lemma kreisel_spec : T₀ ⊢ (𝐊 σ) 🡘 (𝔅 (𝐊 σ) 🡒 σ) := by
-  have := diag (T := T₀) “x. !𝔅.prov x → !σ”
-  simpa [kreisel, Provability.pr, Rew.subst_comp_subst, ←TransitiveRewriting.comp_app] using this;
+  simpa [kreisel, Provability.pr, Rew.subst_comp_subst, ←TransitiveRewriting.comp_app]
+    using diag (T := T₀) “x. !𝔅.prov x → !σ”
 
 variable [𝔅.HBL]
 
@@ -298,27 +280,16 @@ theorem löb_theorem (H : T ⊢ 𝔅 σ 🡒 σ) : T ⊢ σ := by
 
 theorem formalized_löb_theorem : T₀ ⊢ 𝔅 (𝔅 σ 🡒 σ) 🡒 𝔅 σ := by
   have h₁ : T₀ ⊢ 𝔅 (𝐊 σ) 🡒 𝔅 σ := kreisel_specAux₁;
-  have h₂ : T₀ ⊢ (𝔅 σ 🡒 σ) 🡒 (𝔅 (𝐊 σ) 🡒 σ) := CCC_of_C_left h₁;
-  have h₃ : T ⊢ (𝔅 σ 🡒 σ) 🡒 𝐊 σ :=
+  have h₂ : T ⊢ (𝔅 σ 🡒 σ) 🡒 𝐊 σ :=
     WeakerThan.pbl <| C_trans (CCC_of_C_left h₁) (K_right kreisel_spec);
-  exact C_trans (D2 ⨀ (D1 h₃)) h₁;
+  exact C_trans (D2 ⨀ (D1 h₂)) h₁;
 
-lemma formalized_unprovable_not_con [Consistent T] [𝔅.Kreisel] : T ⊬ 𝔅.con 🡒 ∼𝔅 (∼𝔅.con) := by
-  by_contra hC;
-  have : T ⊢ ∼𝔅.con := löb_theorem <| CN_of_CN_right hC;
-  have : T ⊬ ∼𝔅.con := con_unrefutable;
-  contradiction;
+lemma formalized_unprovable_not_con [Consistent T] [𝔅.Kreisel] : T ⊬ 𝔅.con 🡒 ∼𝔅 (∼𝔅.con) :=
+  fun h ↦ con_unrefutable <| löb_theorem <| CN_of_CN_right h
 
-lemma formalized_unrefutable_gödel [Consistent T] [𝔅.Kreisel] : T ⊬ 𝔅.con 🡒 ∼𝔅 (∼(gödel 𝔅)) := by
-  by_contra hC;
-  have : T ⊬ 𝔅.con 🡒 ∼𝔅 (∼𝔅.con) := formalized_unprovable_not_con;
-  have : T ⊢ 𝔅.con 🡒 ∼𝔅 (∼𝔅.con) := C_trans hC
-    <| WeakerThan.pbl
-    <| K_left <| ENN_of_E
-    <| 𝔅.ext
-    <| ENN_of_E
-    <| WeakerThan.pbl gödel_iff_con
-  contradiction;
+lemma formalized_unrefutable_gödel [Consistent T] [𝔅.Kreisel] : T ⊬ 𝔅.con 🡒 ∼𝔅 (∼(gödel 𝔅)) :=
+  fun h ↦ formalized_unprovable_not_con <| C_trans h <| WeakerThan.pbl <| K_left <| ENN_of_E <|
+    𝔅.ext <| ENN_of_E <| WeakerThan.pbl gödel_iff_con
 
 end Löb
 
@@ -329,17 +300,11 @@ variable {T₀ T : Theory L} [Diagonalization T₀] [T₀ ⪯ T] [Consistent T] 
 
 local notation "𝐑" => gödel 𝔅
 
-theorem unrefutable_rosser [𝔅.Rosser] : T ⊬ ∼𝐑 := by
-  intro hnρ;
-  have hρ : T ⊢ 𝐑 := WeakerThan.pbl <| (K_right gödel_spec) ⨀ (Ros hnρ);
-  have : ¬Consistent T := not_consistent_iff_inconsistent.mpr <|
-    inconsistent_iff_provable_bot.mpr <| (N_iff_CO.mp hnρ) ⨀ hρ;
-  contradiction
+theorem unrefutable_rosser [𝔅.Rosser] : T ⊬ ∼𝐑 := fun h ↦
+  Consistent.not_bot (𝓢 := T) <| N_iff_CO.mp h ⨀ (WeakerThan.pbl <| K_right gödel_spec ⨀ Ros h)
 
-theorem rosser_independent [L.DecidableEq] [𝔅.Rosser] : Independent T 𝐑 := by
-  constructor
-  · apply unprovable_gödel
-  · apply unrefutable_rosser
+theorem rosser_independent [L.DecidableEq] [𝔅.Rosser] : Independent T 𝐑 :=
+  ⟨unprovable_gödel, unrefutable_rosser⟩
 
 theorem rosser_first_incompleteness [L.DecidableEq] (𝔅 : Provability T₀ T) [𝔅.Rosser] :
     Incomplete T :=
@@ -347,9 +312,7 @@ theorem rosser_first_incompleteness [L.DecidableEq] (𝔅 : Provability T₀ T) 
 
 omit [Diagonalization T₀] [Consistent T] in
 /-- If `𝔅` satisfies Rosser provability condition, then `𝔅.con` is provable from `T`. -/
-theorem kreisel_remark [𝔅.Rosser] : T ⊢ 𝔅.con := by
-  have : T₀ ⊢ ∼𝔅 ⊥ := Ros (N_iff_CO.mpr (by simp));
-  exact WeakerThan.pbl <| this;
+theorem kreisel_remark [𝔅.Rosser] : T ⊢ 𝔅.con := WeakerThan.pbl <| Ros (N_iff_CO.mpr (by simp))
 
 end Rosser
 

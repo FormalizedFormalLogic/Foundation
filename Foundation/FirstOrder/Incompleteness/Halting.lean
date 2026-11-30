@@ -57,9 +57,7 @@ lemma incomplete_of_REPred_not_ComputablePred_Nat' {P : ℕ → Prop} (hRE : REP
 lemma incomplete_of_REPred_not_ComputablePred_Nat
     {P : ℕ → Prop} (hRE : REPred P) (hC : ¬ComputablePred P) : Entailment.Incomplete T := by
   obtain ⟨φ, a, hφ₁, hφ₂⟩ := incomplete_of_REPred_not_ComputablePred_Nat' T hRE hC;
-  apply incomplete_def.mpr;
-  use φ/[⌜a⌝];
-  constructor <;> assumption;
+  exact incomplete_def.mpr ⟨φ/[⌜a⌝], hφ₁, hφ₂⟩
 
 /-- Recursive enumerability of a predicate on a `Primcodable` type is equivalent to
 the recursive enumerability of the corresponding predicate on `ℕ` obtained by decoding. -/
@@ -110,11 +108,9 @@ lemma _root_.ComputablePred.iff_decoded_pred {α : Type*} [Primcodable α] {A : 
 /-- If an r.e. but not recursive predicate `P` on a `Primcodable` type exists,
 then incompleteness follows. -/
 lemma incomplete_of_REPred_not_ComputablePred {α : Type*} [Primcodable α] {P : α → Prop}
-    (hRE : REPred P) (hC : ¬ComputablePred P) : Entailment.Incomplete T := by
-  apply incomplete_of_REPred_not_ComputablePred_Nat T
-    (P := fun n : ℕ ↦ (Encodable.decode (α := α) n).elim False P)
-  · exact REPred.iff_decoded_pred.mp hRE
-  · exact ComputablePred.iff_decoded_pred.not.mp hC
+    (hRE : REPred P) (hC : ¬ComputablePred P) : Entailment.Incomplete T :=
+  incomplete_of_REPred_not_ComputablePred_Nat T (REPred.iff_decoded_pred.mp hRE)
+    (ComputablePred.iff_decoded_pred.not.mp hC)
 
 /-- The halting problem is r.e. but not recursive, so Gödel's first incompleteness theorem
 follows. -/

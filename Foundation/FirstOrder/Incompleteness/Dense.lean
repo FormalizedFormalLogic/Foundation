@@ -29,22 +29,11 @@ lemma dense_of_finite_extend_incomplete
     apply deduction_iff.not.mpr;
     contrapose h₂;
     cl_prover [h₂];
-  use ⟦φ ⋎ (ψ ⋏ ∼ρ)⟧;
-  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩;
-  · apply le_def _ |>.mpr;
-    cl_prover;
-  · apply le_def _ |>.not.mpr;
-    by_contra hC;
-    apply hρ.1;
-    apply deduction_iff.mpr;
-    cl_prover [h₁, hC];
-  · apply le_def _ |>.mpr;
-    cl_prover [h₁];
-  · apply le_def _ |>.not.mpr;
-    by_contra hC;
-    apply hρ.2;
-    apply deduction_iff.mpr;
-    cl_prover [h₁, hC];
+  exact ⟨⟦φ ⋎ (ψ ⋏ ∼ρ)⟧,
+    ⟨le_def _ |>.mpr (by cl_prover),
+      le_def _ |>.not.mpr fun hC ↦ hρ.1 <| deduction_iff.mpr (by cl_prover [h₁, hC])⟩,
+    ⟨le_def _ |>.mpr (by cl_prover [h₁]),
+      le_def _ |>.not.mpr fun hC ↦ hρ.2 <| deduction_iff.mpr (by cl_prover [h₁, hC])⟩⟩
 
 end Entailment.LindenbaumAlgebra
 
