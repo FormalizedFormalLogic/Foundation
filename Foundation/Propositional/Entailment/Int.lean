@@ -305,7 +305,7 @@ omit [DecidableEq F] in
 lemma CDisj₂Disj₂_of_subset {Γ Δ : List F} (h : ∀ φ ∈ Γ, φ ∈ Δ) : 𝓢 ⊢ ⋁Γ 🡒 ⋁Δ := by
   match Δ with
   | [] =>
-    have : Γ = [] := List.iff_nil_forall.mpr h;
+    have : Γ = [] := List.eq_nil_iff_forall_not_mem.mpr fun a ha ↦ by simpa using h a ha;
     subst this;
     simp;
   | [φ] =>
