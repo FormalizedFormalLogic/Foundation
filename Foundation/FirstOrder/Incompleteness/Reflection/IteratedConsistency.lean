@@ -35,13 +35,8 @@ private noncomputable def notProvableIterateBot : 𝚷ᴬ₁.Semisentence 1 := .
 variable {T}
 
 variable (T) in
-private lemma exists_matrix_notProvableIterateBot :
-    ∃ θ : ℬ[<, ℒₒᵣ].Semisentence 2, 𝗜𝚺₁ ⊢ ∀¹* ((notProvableIterateBot T).val 🡘 ∀¹ θ.val) :=
-  ISigma1.exists_matrix_provable_pi (by simp)
-
-variable (T) in
 private noncomputable def notProvableIterateBotMatrix : ℬ[<, ℒₒᵣ].Semisentence 2 :=
-  (exists_matrix_notProvableIterateBot T).choose
+  (ISigma1.exists_matrix_provable_pi (φ := (notProvableIterateBot T).val) (by simp)).choose
 
 -- The vacuous disjunct `x ≠ x` makes the free variable occur in every numeral instance.
 variable (T) in
@@ -54,42 +49,20 @@ private lemma val_notProvableIterateBotPrenex :
       “x. ∀ y, x ≠ x ∨ !(notProvableIterateBotMatrix T).val y x” :=
   rfl
 
-private lemma le_quote_notProvableIterateBotPrenex (n : ℕ) :
-    n ≤ (⌜((notProvableIterateBotPrenex T).val/[↑n] : ArithmeticSentence)⌝ : ℕ) := by
-  simp only [val_notProvableIterateBotPrenex, Rewriting.app_all,
-    LogicalConnective.HomClass.map_or, LogicalConnective.HomClass.map_neg, Rew.hom_finitary2,
-    Sentence.quote_def, Rew.q_emb, Semiformula.quote_all, Semiformula.quote_or];
-  apply LE.le.trans' (le_of_lt <| lt_trans (lt_or_left _ _) (lt_forall _));
-  have : (1 : Fin 2) = (0 : Fin 1).succ := rfl;
-  rw [this, Rew.q_bvar_succ];
-  simp only [Semiformula.quote_def, Rew.subst_bvar, Matrix.cons_val_fin_one, Rew.finitary0,
-    LCWQIsoGödelQuote.neg, Semiformula.typed_quote_eq, Semiterm.typed_quote_numeral_eq_numeral,
-    natCast_nat, Arithmetic.neg_equals, Arithmetic.val_notEquals,
-    Bootstrapping.Arithmetic.val_numeral];
-  have h := Arithmetic.lt_qqNEQ_left (V := ℕ) (Arithmetic.numeral n) (Arithmetic.numeral n);
-  rcases Arithmetic.le_numeral_self (V := ℕ) n with e | e;
-  · exact e ▸ h.le;
-  · exact (e.trans h).le;
-
-private lemma eval_notProvableIterateBotPrenex {V : Type*} [ORingStructure V]
-    [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (x : V) :
-    V ⊧/![x] (notProvableIterateBotPrenex T).val ↔ V ⊧/![x] (notProvableIterateBot T).val := by
-  have h := models_of_provable (M := V) inferInstance
-    (exists_matrix_notProvableIterateBot T).choose_spec;
-  simp [models_iff] at h;
-  rw [val_notProvableIterateBotPrenex];
-  simp [h, notProvableIterateBotMatrix];
-
 private lemma provable_notProvableIterateBotPrenex_iff (n : ℕ) :
     𝗜𝚺₁ ⊢ (notProvableIterateBotPrenex T).val/[↑n] 🡘 T.standardProvability.conItr (n + 1) :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
+    have hm := models_of_provable (M := V) inferInstance
+      (ISigma1.exists_matrix_provable_pi (φ := (notProvableIterateBot T).val) (by simp)).choose_spec
+    simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_iff,
+      LogicalConnective.Prop.iff_eq] at hm
     have e : substNumeralItr (⌜(provable T).val⌝ : V) ⌜(⊥ : ArithmeticSentence)⌝ (n : V) =
         ⌜T.standardProvability^[n] ⊥⌝ :=
       substNumeralItr_quote _ _ n
     have h : V ⊧/![(n : V)] (notProvableIterateBotPrenex T).val ↔
         ¬Provable T (⌜T.standardProvability^[n] ⊥⌝ : V) := by
-      rw [eval_notProvableIterateBotPrenex, ← e];
-      simp [notProvableIterateBot];
+      rw [val_notProvableIterateBotPrenex, ← e]
+      simpa [notProvableIterateBotMatrix, notProvableIterateBot] using (hm ![(n : V)]).symm
     simpa [models_iff, ProvabilityAbstraction.Provability.conItr, Function.iterate_succ_apply',
       Arithmetic.standardProvability_def, numeral_eq_natCast, -Bounding.Prenex.val_piInv] using h
 
@@ -102,8 +75,23 @@ variable [𝗜𝚺₁ ⪯ T]
 theorem exists_prenex_axiomatization_turingOmega :
     ∃ (U : ArithmeticTheory) (_ : U.Δ₁), (∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 σ) ∧
       T ∪ T.Conω ≊ T ∪ U := by
-  use notProvableIterateBotTheory T,
-    Theory.Δ₁.numeralInstances _ le_quote_notProvableIterateBotPrenex;
+  have hle (n : ℕ) :
+      n ≤ (⌜((notProvableIterateBotPrenex T).val/[↑n] : ArithmeticSentence)⌝ : ℕ) := by
+    simp only [val_notProvableIterateBotPrenex, Rewriting.app_all,
+      LogicalConnective.HomClass.map_or, LogicalConnective.HomClass.map_neg, Rew.hom_finitary2,
+      Sentence.quote_def, Rew.q_emb, Semiformula.quote_all, Semiformula.quote_or];
+    apply LE.le.trans' (le_of_lt <| lt_trans (lt_or_left _ _) (lt_forall _));
+    have : (1 : Fin 2) = (0 : Fin 1).succ := rfl;
+    rw [this, Rew.q_bvar_succ];
+    simp only [Semiformula.quote_def, Rew.subst_bvar, Matrix.cons_val_fin_one, Rew.finitary0,
+      LCWQIsoGödelQuote.neg, Semiformula.typed_quote_eq, Semiterm.typed_quote_numeral_eq_numeral,
+      natCast_nat, Arithmetic.neg_equals, Arithmetic.val_notEquals,
+      Bootstrapping.Arithmetic.val_numeral];
+    have h := Arithmetic.lt_qqNEQ_left (V := ℕ) (Arithmetic.numeral n) (Arithmetic.numeral n);
+    rcases Arithmetic.le_numeral_self (V := ℕ) n with e | e;
+    · exact e ▸ h.le;
+    · exact (e.trans h).le;
+  use notProvableIterateBotTheory T, Theory.Δ₁.numeralInstances _ hle;
   and_intros;
   · rintro _ ⟨n, rfl⟩;
     exact ⟨(notProvableIterateBotPrenex T).rew (Rew.subst ![↑n]),

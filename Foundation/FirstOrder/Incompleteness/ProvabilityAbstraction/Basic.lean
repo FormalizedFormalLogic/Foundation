@@ -184,25 +184,20 @@ lemma gödel_spec : T₀ ⊢ (gödel 𝔅) 🡘 ∼𝔅 (gödel 𝔅) := by
 
 section First
 
-variable [L.DecidableEq]
 variable [T₀ ⪯ T] [Consistent T]
 
--- `cl_prover` needs `[L.DecidableEq]` while elaborating, though the proof term does not use it.
-set_option linter.unusedSectionVars false in
-theorem unprovable_gödel : T ⊬ (gödel 𝔅) := fun h ↦
-  Consistent.not_bot (𝓢 := T) <| by cl_prover [D1 (𝔅 := 𝔅) h, gödel_spec (𝔅 := 𝔅), h]
+theorem unprovable_gödel [L.DecidableEq] : T ⊬ (gödel 𝔅) := fun h ↦
+  Consistent.not_bot (𝓢 := T) <| by cl_prover [𝔅.D1 h, gödel_spec (𝔅 := 𝔅), h]
 
--- `cl_prover` needs `[L.DecidableEq]` while elaborating, though the proof term does not use it.
-set_option linter.unusedSectionVars false in
-theorem unrefutable_gödel [𝔅.Kreisel] : T ⊬ ∼(gödel 𝔅) := by
+theorem unrefutable_gödel [L.DecidableEq] [𝔅.Kreisel] : T ⊬ ∼(gödel 𝔅) := by
   intro h₂;
   have h₁ : T ⊢ (gödel 𝔅) := WeakerThan.pbl <| 𝔅.KR <| by cl_prover [gödel_spec (T₀ := T₀), h₂];
   exact Consistent.not_bot (𝓢 := T) (by cl_prover [h₁, h₂])
 
-theorem gödel_independent [𝔅.Kreisel] : Independent T (gödel 𝔅) :=
+theorem gödel_independent [L.DecidableEq] [𝔅.Kreisel] : Independent T (gödel 𝔅) :=
   ⟨unprovable_gödel, unrefutable_gödel⟩
 
-theorem first_incompleteness [𝔅.Kreisel] : Incomplete T :=
+theorem first_incompleteness [L.DecidableEq] [𝔅.Kreisel] : Incomplete T :=
   incomplete_def.mpr ⟨(gödel 𝔅), gödel_independent⟩
 
 end First
@@ -218,33 +213,31 @@ lemma formalized_consistent_of_existance_unprovable [L.DecidableEq] {σ : Senten
 
 local notation "𝐆" => gödel 𝔅
 
-variable [L.DecidableEq] [T₀ ⪯ T]
+variable [T₀ ⪯ T]
 
--- `cl_prover` needs `[L.DecidableEq]` while elaborating, though the proof term does not use it.
-set_option linter.unusedSectionVars false in
 /-- Formalized First Incompleteness Theorem -/
-theorem formalized_unprovable_gödel : T₀ ⊢ 𝔅.con 🡒 ∼𝔅 𝐆 := by
+theorem formalized_unprovable_gödel [L.DecidableEq] : T₀ ⊢ 𝔅.con 🡒 ∼𝔅 𝐆 := by
   suffices T₀ ⊢ ∼𝔅 ⊥ 🡒 ∼𝔅 𝐆 from this
   have h₁ : T₀ ⊢ 𝔅 𝐆 🡒 𝔅 (𝔅 𝐆) := D3
   have h₂ : T₀ ⊢ 𝔅 𝐆 🡒 𝔅 (𝔅 𝐆 🡒 ⊥) := 𝔅.mono' <| by cl_prover [gödel_spec (T₀ := T₀)]
   have h₃ : T₀ ⊢ 𝔅 (𝔅 𝐆 🡒 ⊥) 🡒 𝔅 (𝔅 𝐆) 🡒 𝔅 ⊥ := D2
   cl_prover [h₁, h₂, h₃]
 
-theorem gödel_iff_con : T₀ ⊢ 𝐆 🡘 𝔅.con := by
+theorem gödel_iff_con [L.DecidableEq] : T₀ ⊢ 𝐆 🡘 𝔅.con := by
   have h₁ : T₀ ⊢ ∼𝔅 𝐆 🡒 𝔅.con := formalized_consistent_of_existance_unprovable
   have h₂ : T₀ ⊢ 𝔅.con 🡒 ∼𝔅 𝐆 := formalized_unprovable_gödel
   have h₃ : T₀ ⊢ 𝐆 🡘 ∼𝔅 𝐆 := gödel_spec
   cl_prover [h₁, h₂, h₃];
 
-theorem con_unprovable [Consistent T] : T ⊬ 𝔅.con := fun h ↦
+theorem con_unprovable [L.DecidableEq] [Consistent T] : T ⊬ 𝔅.con := fun h ↦
   have : T₀ ⊢ 𝐆 🡘 𝔅.con := gödel_iff_con
   unprovable_gödel (𝔅 := 𝔅) <| by cl_prover [h, this]
 
-theorem con_unrefutable [Consistent T] [𝔅.Kreisel] : T ⊬ ∼𝔅.con := fun h ↦
+theorem con_unrefutable [L.DecidableEq] [Consistent T] [𝔅.Kreisel] : T ⊬ ∼𝔅.con := fun h ↦
   have : T₀ ⊢ 𝐆 🡘 𝔅.con := gödel_iff_con
   unrefutable_gödel (𝔅 := 𝔅) <| by cl_prover [h, this]
 
-theorem con_independent [Consistent T] [𝔅.Kreisel] : Independent T 𝔅.con :=
+theorem con_independent [L.DecidableEq] [Consistent T] [𝔅.Kreisel] : Independent T 𝔅.con :=
   ⟨con_unprovable, con_unrefutable⟩
 
 end Second

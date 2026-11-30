@@ -36,7 +36,7 @@ lemma localReflectionOn_mono (h : ∀ σ, Γ σ → Γ' σ) : 𝔅.reflOn Γ ⊆
 
 theorem con_of_localReflection (h : Γ ⊥) : T ∪ 𝔅.reflOn Γ ⊢ 𝔅.con := by
   have h₁ : T ∪ 𝔅.reflOn Γ ⊢ 𝔅.refl ⊥ :=
-    Axiomatized.by_axm (Set.mem_union_right _ ((mem_localReflectionOn_iff 𝔅).mpr ⟨⊥, h, rfl⟩));
+    Axiomatized.by_axm (Set.mem_union_right _ (𝔅.mem_localReflectionOn_iff.mpr ⟨⊥, h, rfl⟩));
   change T ∪ 𝔅.reflOn Γ ⊢ ∼𝔅 ⊥;
   cl_prover [h₁];
 
@@ -63,7 +63,7 @@ theorem inconsistent_of_provable_localReflectionOn_insert
     [Diagonalization T₀] [T₀ ⪯ T] [𝔅.HBL] {Γ Γ' : Sentence L → Prop}
     (hd : ∀ σ, Γ σ → Γ' (∼σ)) (hπ : Γ π) (h : insert π T ⊢* 𝔅.reflOn Γ') :
     Inconsistent (insert π T) :=
-  inconsistent_of_localReflection_provable 𝔅
-    (h ((mem_localReflectionOn_iff 𝔅).mpr ⟨∼π, hd π hπ, rfl⟩))
+  𝔅.inconsistent_of_localReflection_provable <|
+    h (𝔅.mem_localReflectionOn_iff.mpr ⟨∼π, hd π hπ, rfl⟩)
 
 end FFL.FirstOrder.ProvabilityAbstraction.Provability

@@ -5,7 +5,6 @@ public import Foundation.Logic.LindenbaumAlgebra
 public import Foundation.Vorspiel.Order.BooleanAlgebra.Iso
 
 @[expose] public section
-set_option autoImplicit true
 namespace FFL
 
 namespace Entailment.LindenbaumAlgebra
@@ -18,7 +17,7 @@ variable {F S : Type*} [DecidableEq F] [LogicalConnective F] [LogicalNeutral F] 
 
 lemma dense_of_finite_extend_incomplete
     (hE : ∀ φ : F, Consistent (adjoin φ 𝓢) → Incomplete (adjoin φ 𝓢))
-    (h : φ < ψ) : ∃ ξ : LindenbaumAlgebra 𝓢, φ < ξ ∧ ξ < ψ := by
+    {φ ψ : LindenbaumAlgebra 𝓢} (h : φ < ψ) : ∃ ξ : LindenbaumAlgebra 𝓢, φ < ξ ∧ ξ < ψ := by
   obtain ⟨φ, rfl⟩ := Quotient.exists_rep φ;
   obtain ⟨ψ, rfl⟩ := Quotient.exists_rep ψ;
   have h₁ : 𝓢 ⊢ φ 🡒 ψ := le_def _ |>.mp <| le_of_lt h;

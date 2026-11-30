@@ -33,7 +33,7 @@ lemma strictlyWeakerThan_localReflection [𝗜𝚺₁ ⪯ T] [Consistent T] :
     T ⪱ T ∪ 𝗥𝗳𝗻[fun _ ↦ True] T :=
   StrictlyWeakerThan.of_unprovable_provable (φ := T.consistent)
     (consistent_unprovable T)
-    (Provability.con_of_localReflection _ trivial)
+    (T.standardProvability.con_of_localReflection trivial)
 
 theorem localReflection_Pi1_equiv_con [𝗜𝚺₁ ⪯ T] :
     T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1] T ≊ T ∪ T.Con := by
@@ -49,7 +49,7 @@ theorem localReflection_Pi1_equiv_con [𝗜𝚺₁ ⪯ T] :
   · apply WeakerThan.ofAxm!;
     rintro φ (hφ | rfl);
     · exact by_axm (Set.mem_union_left _ hφ);
-    · exact Provability.con_of_localReflection _ (by simp);
+    · exact T.standardProvability.con_of_localReflection (by simp);
 
 instance models_localReflectionOn {Γ : ArithmeticSentence → Prop} [ℕ↓[ℒₒᵣ] ⊧* T] :
     ℕ↓[ℒₒᵣ] ⊧* (T ∪ 𝗥𝗳𝗻[Γ] T) := by
@@ -118,8 +118,8 @@ lemma provable_localReflectionOn_hierarchy_of_prenexHierarchy [𝗜𝚺n ⪯ T]
   obtain ⟨σ', hσ', e⟩ := exists_prenexHierarchy_of_hierarchy (Γ := Γ) T hσ;
   have he : T ⊢ σ 🡘 σ' := by simpa using e;
   have hinst : S ⊢ T.standardProvability.refl σ' :=
-    h ((Provability.mem_localReflectionOn_iff _).mpr ⟨σ', hσ', rfl⟩);
-  cl_prover [hinst, Provability.ext (𝔅 := T.standardProvability) he, hTS.pbl he];
+    h (T.standardProvability.mem_localReflectionOn_iff.mpr ⟨σ', hσ', rfl⟩);
+  cl_prover [hinst, T.standardProvability.ext he, hTS.pbl he];
 
 theorem inconsistent_of_provable_localReflectionOn_insert [𝗜𝚺n ⪯ T]
     (hπ : ℬ[<, ℒₒᵣ].Hierarchy Γ n π) (h : insert π T ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].PrenexHierarchy Γ.alt n] T) :
