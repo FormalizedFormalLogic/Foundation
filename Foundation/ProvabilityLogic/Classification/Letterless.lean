@@ -61,23 +61,23 @@ def Regular (T : ArithmeticTheory) [T.Δ₁] (A : LetterlessFormula) : Prop :=
   ℕ↓[ℒₒᵣ] ⊧ A.interpret ⟨Empty.elim⟩ T.standardProvability
 
 lemma regular_neg : (∼A).Regular T ↔ ¬A.Regular T := by
-  simp [Regular, Formula.interpret];
+  simp [Regular];
 
 lemma Regular.of_imp [𝗜𝚺₁ ⪯ T] (h : A 🡒 B ∈ 𝐆𝐋) (hA : A.Regular T) :
     B.Regular T := by
   have : ℕ↓[ℒₒᵣ] ⊧ (A 🡒 B).interpret ⟨Empty.elim⟩ T.standardProvability :=
     models_of_provable inferInstance (Logic.GL.arithmetical_soundness h);
-  simp_all [Regular, Formula.interpret];
+  simp_all [Regular];
 
 variable [ℕ↓[ℒₒᵣ] ⊧* T]
 
 lemma not_regular_boxItr_bot : ¬Regular T (□^[n]⊥) := by
   induction n with
-  | zero => simp [Regular, Formula.interpret];
+  | zero => simp [Regular];
   | succ n ih =>
     by_contra h;
     exact ih <| models_of_provable inferInstance <|
-      T.standardProvability.sound_on (by simpa [Regular, Formula.interpret] using h);
+      T.standardProvability.sound_on (by simpa [Regular] using h);
 
 lemma regular_iff_trace_finite [𝗜𝚺₁ ⪯ T] : A.Regular T ↔ (trace A).Finite := by
   constructor;

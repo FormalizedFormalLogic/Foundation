@@ -81,9 +81,10 @@ lemma of_gentzen [DecidableEq α] {S : Sequent α} (h : ⊢ᴳ[𝐆𝐋] S) : �
 
 /-! ### Quasi-normal extensions -/
 
-lemma sumQuasiNormal_of_conj [DecidableEq α] {L : Logic α} {Γ : FormulaFinset α}
-    (hΓ : ∀ B ∈ Γ, 𝐆𝐋 +ᴸ L ⊢ B) (h : 𝐆𝐋 ⊢ Γ.conj 🡒 A) : 𝐆𝐋 +ᴸ L ⊢ A :=
-  sumQuasiNormal.of_left h ⨀ FConj_iff_forall_provable.mpr hΓ
+lemma sumQuasiNormal_of_conj {L : Logic α} {Γ : FormulaFinset α}
+    (hΓ : ∀ B ∈ Γ, 𝐆𝐋 +ᴸ L ⊢ B) (h : 𝐆𝐋 ⊢ Γ.conj 🡒 A) : 𝐆𝐋 +ᴸ L ⊢ A := by
+  classical
+  exact sumQuasiNormal.of_left h ⨀ FConj_iff_forall_provable.mpr hΓ
 
 /-! ### Completeness -/
 

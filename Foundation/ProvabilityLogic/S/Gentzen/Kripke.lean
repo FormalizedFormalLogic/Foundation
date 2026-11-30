@@ -105,17 +105,14 @@ lemma truthlemma_freeTail {BS : Sequent α} [Fact (⊬ᴳ[𝐆𝐋] BS)] {t : GL
   | box A ih =>
     constructor;
     · rintro h (⟨y, rfl | Rty⟩ | j) Rnj;
-      · exact Model.toFreeTail.forces_inl.mpr <| forces_cone.mpr <|
-          GL.countermodel.truthlemma.1 (hbox h);
-      · exact Model.toFreeTail.forces_inl.mpr <| forces_cone.mpr <|
-          GL.countermodel.truthlemma.1 (Rty.2 (by simpa using h));
+      · simpa using GL.countermodel.truthlemma.1 (hbox h);
+      · simpa using GL.countermodel.truthlemma.1 (Rty.2 (by simpa using h));
       · obtain ⟨m, rfl⟩ := ENat.ne_top_iff_exists.mp
           (ne_top_of_lt (Model.toFreeTail.rel_inr_inr.mp Rnj));
         exact (ih m).1 (hbox h);
     · intro h hf;
       obtain ⟨y, Rty, hy⟩ := not_forces_box.mp ((GL.countermodel.truthlemma (x := t)).2 h);
-      exact hy <| forces_cone.mp <| Model.toFreeTail.forces_inl.mp <|
-        hf (.inl ⟨y, .inr Rty⟩) trivial;
+      exact hy <| by simpa using hf (.inl ⟨y, .inr Rty⟩) trivial;
 
 /-- - [KK23, Theorem 3.1] -/
 theorem complete

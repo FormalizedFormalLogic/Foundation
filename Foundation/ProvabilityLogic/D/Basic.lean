@@ -130,11 +130,11 @@ lemma root_forces_of_forces_pseudoTail {κ : Type*} [Nonempty κ] {M : RootedMod
         (ihC (Formula.subfmls_trans hB (by grind)));
     | box B _ =>
       constructor;
-      · exact fun h ↦ (hbox B hB).mp <| forces_cone.mp <| toFreeTail.forces_inl.mp <|
-          toFreeTail.forces_box_of_root h (.inl ⟨x, .inl rfl⟩);
+      · exact fun h ↦ (hbox B hB).mp <| by
+          simpa using toFreeTail.forces_box_of_root h (.inl ⟨x, .inl rfl⟩);
       · rintro h (⟨y, rfl | Rxy⟩ | j) R;
-        · exact toFreeTail.forces_inl.mpr <| forces_cone.mpr <| h y Rx;
-        · exact toFreeTail.forces_inl.mpr <| forces_cone.mpr <| h y (IsTrans.trans _ _ _ Rx Rxy);
+        · simpa using h y Rx;
+        · simpa using h y (IsTrans.trans _ _ _ Rx Rxy);
         · obtain ⟨m, rfl⟩ := ENat.ne_top_iff_exists.mp (ne_top_of_lt (toFreeTail.rel_inr_inr.mp R));
           apply (toFreeTail.forces_inr_iff (fun n ↦ by simp) (fun _ hC ↦ Formula.subfmls_trans hC)
             hrefl (Formula.subfmls_trans hB (by grind)) m).mpr;

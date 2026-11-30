@@ -52,7 +52,7 @@ lemma provabilityLogic_TA_weakerThan_S
   have h₁ : ⊥ ∈ T.provabilityLogicRelativeTo 𝗧𝗔 (α := α) :=
     (provabilityLogic_eq_GLBeta hS).symm.subset <|
       Logic.GLBeta.mem_iff.mpr <| by simp [h];
-  simpa [standardInterpret, interpret] using Arithmetic.TA.provable_iff.mp <| h₁ ⟨fun _ ↦ ⊥⟩;
+  simpa [standardInterpret] using Arithmetic.TA.provable_iff.mp <| h₁ ⟨fun _ ↦ ⊥⟩;
 
 /-- - [AB05, Corollary 41(ii)] -/
 theorem D_weakerThan_provabilityLogic_TA [T.SoundOnHierarchy 𝚺 1] :
@@ -60,8 +60,8 @@ theorem D_weakerThan_provabilityLogic_TA [T.SoundOnHierarchy 𝚺 1] :
   have h := Arithmetic.soundOnHierarchy_iff_models_reflection.mp ‹T.SoundOnHierarchy 𝚺 1›;
   apply sumQuasiNormal_weakerThan_provabilityLogic;
   rintro _ (rfl | ⟨B, C, rfl⟩) f <;> apply Arithmetic.TA.provable_iff.mpr;
-  · simpa [standardInterpret, interpret] using h ⊥ (by simp);
-  · exact h _ <| by simp [interpret, Arithmetic.standardProvability_def];
+  · simpa [standardInterpret] using h ⊥ (by simp);
+  · exact h _ <| by simp [Arithmetic.standardProvability_def];
 
 /-- - [AB05, Corollary 41(ii)] -/
 theorem soundOnHierarchy_of_axiomD_mem_provabilityLogic_TA
@@ -81,7 +81,7 @@ theorem provabilityLogic_TA_eq_GLBeta_iff :
   · intro hn;
     have h : ∼alpha n ∈ T.provabilityLogicRelativeTo 𝗧𝗔 (α := α) := fun f ↦
       Arithmetic.TA.provable_iff.mpr <| by
-        simp [standardInterpret, interpret, models_alpha_iff f, hn];
+        simp [standardInterpret, models_alpha_iff f, hn];
     have hS : ¬T.provabilityLogicRelativeTo 𝗧𝗔 ⪯ 𝐒 :=
       fun hS ↦ unprovable_bot <| hS.wk h ⨀ Logic.S.provable_alpha;
     exact (provabilityLogic_eq_GLBeta hS).trans <| by

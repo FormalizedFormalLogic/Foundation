@@ -96,7 +96,7 @@ private lemma mainlemma_aux (hi : i ≠ none) {B : ProvabilityLogic.Formula α}
     (i ⊮ B → T₀ ⊢ S i 🡒 ∼B.interpret S.realization 𝔅) := by
   classical
   induction B generalizing i with
-  | falsum => simp [Formula.interpret];
+  | falsum => simp;
   | atom a =>
     constructor;
     · exact fun h ↦ right_Fdisj'_intro _ _ (by simpa using h);
@@ -589,7 +589,7 @@ lemma provable_provable_sigma_imp :
       simpa [models_iff] using fun (hσ : V ⊧/![] σ) (h : T.ModifiedSolovay M σ θ V _) ↦
         h.2 (some M.u) (by simp) (by simpa [Payable] using hσ);
   have h₂ : 𝗜𝚺₁ ⊢ T.standardProvability σ 🡒 T.standardProvability (∼T.modifiedSolovay M σ θ _) :=
-    T.standardProvability.D2 ⨀ T.standardProvability.D1 (WeakerThan.pbl h₁);
+    T.standardProvability.mono' h₁;
   have h₃ : 𝗜𝚺₁ ⊢ T.modifiedSolovay M σ θ none 🡒
       ∼T.standardProvability (∼T.modifiedSolovay M σ θ (some M.root)) :=
     complete _ _ fun (V : Type) _ _ ↦ by

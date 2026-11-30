@@ -21,7 +21,7 @@ structure Realization (α : Type*) (L : Language) where
 
 namespace Formula
 
-@[grind]
+@[simp, grind]
 def interpret (f : Realization α L) (𝔅 : Provability T₀ T) : Formula α → Sentence L
   | #a    => f.val a
   | ⊥     => ⊥
@@ -45,15 +45,15 @@ variable {f : Realization α L} {𝔅 : Provability T₀ T} {A : Formula α}
 lemma interpret_boxItr {n : ℕ} : (□^[n]A).interpret f 𝔅 = 𝔅^[n] (A.interpret f 𝔅) := by
   induction n with
   | zero => rfl;
-  | succ n ih => simp [interpret, ih, Function.iterate_succ_apply'];
+  | succ n ih => simp [ih, Function.iterate_succ_apply'];
 
 lemma interpret_subst {β : Type*} {s : Substitution β α} {A : Formula β} :
     (A⟦s⟧).interpret f 𝔅 = A.interpret ⟨fun a ↦ (s a).interpret f 𝔅⟩ 𝔅 := by
-  induction A <;> simp_all [interpret];
+  induction A <;> simp_all;
 
 lemma interpret_congr_atoms [DecidableEq α] {f₁ f₂ : Realization α L}
     (h : ∀ a ∈ A.atoms, f₁.val a = f₂.val a) : A.interpret f₁ 𝔅 = A.interpret f₂ 𝔅 := by
-  induction A <;> simp_all [interpret];
+  induction A <;> simp_all;
 
 open Entailment in
 /-- The implication step of the main lemmas on Solovay sentences. -/
@@ -80,7 +80,7 @@ lemma interpret_lift :
     (↑A : Formula α).interpret f 𝔅 = A.interpret ⟨Empty.elim⟩ 𝔅 := by
   induction A with
   | atom a => exact a.elim;
-  | _ => simp_all [lift, interpret];
+  | _ => simp_all [lift];
 
 end LetterlessFormula
 

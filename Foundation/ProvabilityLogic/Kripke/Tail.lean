@@ -85,6 +85,7 @@ instance [IsConverseWellFounded _ M.Rel] : IsConverseWellFounded _ (M.toFreeTail
 
 instance [M.IsGL] : (M.toFreeTail V).IsGL where
 
+@[simp, grind =]
 lemma forces_inl : Sum.inl x ⊩[(M.toFreeTail V).toModel] A ↔ x ⊩ A := by
   induction A generalizing x with
   | atom | falsum => rfl;

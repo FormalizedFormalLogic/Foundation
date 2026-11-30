@@ -79,6 +79,7 @@ instance [M.IsGL] : M.extendRoot.IsGL where
 
 instance [Fintype M.World] : Fintype M.extendRoot.World := inferInstanceAs (Fintype (Option κ))
 
+@[simp, grind =]
 lemma forces_some : some x ⊩[M.extendRoot.toModel] A ↔ x ⊩ A := by
   induction A generalizing x with
   | atom | falsum => rfl;

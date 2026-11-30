@@ -160,7 +160,7 @@ theorem provable_reflection_of_not_D (hT : (T.provabilityLogicRelativeTo U (α :
     | mem₂ hC =>
       obtain rfl := hC;
       intro g;
-      simpa [interpret_subst, interpret] using hA ⟨fun a ↦ g.val (some a)⟩;
+      simpa [interpret_subst] using hA ⟨fun a ↦ g.val (some a)⟩;
     | mdp _ _ ih₁ ih₂ => exact provabilityLogic_mdp ih₁ ih₂;
     | subst _ ih => exact provabilityLogic_subst ih;
   have h₂ : 𝐃 ⊬ A⟦fun a ↦ #(some a)⟧ := by

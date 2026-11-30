@@ -52,7 +52,7 @@ private lemma mainlemma_aux (hri : M.root ≠ i) :
     (i ⊩ A → T₀ ⊢ S.σ i 🡒 A.interpret S.realization 𝔅) ∧
     (i ⊮ A → T₀ ⊢ S.σ i 🡒 ∼A.interpret S.realization 𝔅) := by
   induction A generalizing i with
-  | falsum => simp [Formula.interpret];
+  | falsum => simp;
   | atom a =>
     constructor;
     · exact fun h ↦ right_Fdisj'_intro _ _ (by simpa using h);
@@ -90,7 +90,7 @@ lemma theory_height (hSound : ∀ {σ}, T₀ ⊢ 𝔅 σ → T ⊢ σ) (h : M.ro
     rcases eq_or_ne j M.root with rfl | hj;
     · cl_prover;
     · have : T₀ ⊢ S.σ j 🡒 𝔅^[M.height] ⊥ := by
-        simpa [Formula.interpret] using S.mainlemma hj.symm (A := □^[M.height] ⊥) <|
+        simpa using S.mainlemma hj.symm (A := □^[M.height] ⊥) <|
           Model.forces_boxItr_bot_iff.mpr <| RootedModel.rank_lt_height <| M.root_rel j hj;
       cl_prover [this];
   have h₂ : T₀ ⊢ 𝔅.dia (S.σ i) 🡒 ∼𝔅 (A.interpret S.realization 𝔅) := by
@@ -111,7 +111,7 @@ theorem rfl_mainlemma (ha : ∀ B, □B ∈ A.subfmls → M.root ⊩ □B 🡒 B
     (M.root ⊮ B → T₀ ⊢ S.σ none 🡒 ∼B.interpret S.realization 𝔅) := by
   classical
   induction B with
-  | falsum => simp [Formula.interpret];
+  | falsum => simp;
   | atom a =>
     constructor;
     · exact fun h ↦ right_Fdisj'_intro _ _ (by simpa [RootedModel.extendRoot] using h);
@@ -265,17 +265,13 @@ lemma solovay_diag (i : M.World) :
 @[simp] lemma solovay_exclusive {i j : M.World} : T.solovay M i = T.solovay M j ↔ i = j := by
   simp [Theory.solovay];
 
-omit [M.IsGL] in
-private lemma θChainAux_sigma1 {N : ℕ} {t : M.World → FirstOrder.ArithmeticSemiterm Empty N}
-    (ε : List M.World) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (θChainAux T M t ε) := by
-  match ε with
-  |          [] => simp [θChainAux];
-  |         [_] => simp [θChainAux];
-  | _ :: i :: ε =>
-    simp [θChainAux, twoPointAux, θChainAux_sigma1 (i :: ε)];
-
 @[simp] lemma θ_sigma1 (i : M.World) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (θ T M i) := by
-  simp [θ, θAux, θChainAux_sigma1];
+  have h {N : ℕ} {t : M.World → FirstOrder.ArithmeticSemiterm Empty N} (ε : List M.World) :
+      ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (θChainAux T M t ε) := by
+    induction ε with
+    | nil => simp [θChainAux];
+    | cons j ε ih => rcases ε with _ | ⟨i, ε⟩ <;> simp_all [θChainAux, twoPointAux];
+  simp [θ, θAux, h];
 
 end stx
 
