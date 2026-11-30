@@ -152,10 +152,8 @@ open scoped Classical in
 
 omit [DecidableEq F] in
 open scoped Classical in
-lemma EN_of_EN_right (h : 𝓢 ⊢ φ 🡘 ∼ψ) : 𝓢 ⊢ ∼φ 🡘 ψ := by
-  apply E_intro;
-  · apply CN_of_CN_left <| K_right h;
-  · apply CN_of_CN_right <| K_left h;
+lemma EN_of_EN_right (h : 𝓢 ⊢ φ 🡘 ∼ψ) : 𝓢 ⊢ ∼φ 🡘 ψ :=
+  E_intro (CN_of_CN_left <| K_right h) (CN_of_CN_right <| K_left h)
 
 omit [DecidableEq F] in
 open scoped Classical in
@@ -167,10 +165,8 @@ lemma ECCOO : 𝓢 ⊢ φ 🡘 ((φ 🡒 ⊥) 🡒 ⊥) := E_trans dn ENNCCOO
 
 omit [DecidableEq F] in
 open scoped Classical in
-@[simp] lemma CNKANN : 𝓢 ⊢ ∼(φ ⋏ ψ) 🡒 (∼φ ⋎ ∼ψ) := by
-  apply CN_of_CN_left;
-  apply deduct';
-  exact K_replace (KNN_of_NA <| FiniteContext.id) dne dne;
+@[simp] lemma CNKANN : 𝓢 ⊢ ∼(φ ⋏ ψ) 🡒 (∼φ ⋎ ∼ψ) :=
+  CN_of_CN_left <| C_trans CNAKNN (CKK_of_C_of_C dne dne)
 
 omit [DecidableEq F] in
 open scoped Classical in
@@ -182,24 +178,17 @@ lemma AN_of_C (d : 𝓢 ⊢ φ 🡒 ψ) : 𝓢 ⊢ ∼φ ⋎ ψ := by
   apply of_NN;
   apply N_of_CO;
   apply deduct';
-  have d₁ : [∼(∼φ ⋎ ψ)] ⊢[𝓢] ∼∼φ ⋏ ∼ψ := KNN_of_NA <| FiniteContext.id;
-  have d₂ : [∼(∼φ ⋎ ψ)] ⊢[𝓢] ∼φ 🡒 ⊥ := CO_of_N <| K_left d₁;
-  have d₃ : [∼(∼φ ⋎ ψ)] ⊢[𝓢] ∼φ := (of (Γ := [∼(∼φ ⋎ ψ)]) <| contra d) ⨀ (K_right d₁);
-  exact d₂ ⨀ d₃;
+  have d₁ : [∼(∼φ ⋎ ψ)] ⊢[𝓢] ∼∼φ ⋏ ∼ψ := KNN_of_NA FiniteContext.id;
+  exact CO_of_N (K_left d₁) ⨀ (of (contra d) ⨀ K_right d₁)
 
 omit [DecidableEq F] in
 open scoped Classical in
-lemma CCAN : 𝓢 ⊢ (φ 🡒 ψ) 🡒 (∼φ ⋎ ψ) := by
-  apply deduct';
-  apply AN_of_C;
-  exact FiniteContext.by_axm;
+lemma CCAN : 𝓢 ⊢ (φ 🡒 ψ) 🡒 (∼φ ⋎ ψ) := deduct' <| AN_of_C FiniteContext.id
 
 omit [DecidableEq F] in
 open scoped Classical in
 instance : HasAxiomEFQ 𝓢 where
-  efq {φ} := by
-    apply C_of_CNN;
-    exact C_trans (K_left neg_equiv) <| C_trans (C_swap implyK) (K_right neg_equiv);
+  efq := C_of_CNN <| C_trans (K_left neg_equiv) <| C_trans (C_swap implyK) (K_right neg_equiv)
 
 omit [DecidableEq F] in
 open scoped Classical in
@@ -207,11 +196,7 @@ instance : Entailment.Int 𝓢 where
 
 omit [DecidableEq F] in
 open scoped Classical in
-instance : HasAxiomElimContra 𝓢 where
-  elim_contra {φ ψ} := by
-    apply deduct';
-    have : [∼ψ 🡒 ∼φ] ⊢[𝓢] ∼ψ 🡒 ∼φ := FiniteContext.by_axm;
-    exact C_of_CNN this;
+instance : HasAxiomElimContra 𝓢 := ⟨CCNNC⟩
 
 omit [DecidableEq F] in
 open scoped Classical in
@@ -244,24 +229,12 @@ lemma CNDisj₂NConj₂ {Γ : List F} : 𝓢 ⊢ ∼⋁(Γ.map (∼·)) 🡒 ⋀
   | hcons φ Γ hΓ ih =>
     simp_all only [ne_eq, not_false_eq_true, List.disj₂_cons_nonempty, List.map_cons,
       List.map_eq_nil_iff, List.conj₂_cons_nonempty];
-    suffices 𝓢 ⊢ ∼(∼φ ⋎ ∼∼⋁List.map (fun x ↦ ∼x) Γ) 🡒 φ ⋏ ⋀Γ by
-      apply C_trans ?_ this;
-      apply contra;
-      apply CAA_of_C_right;
-      exact dne;
-    apply C_trans CNAKNN ?_;
-    apply CKK_of_C_of_C;
-    · exact dne;
-    · exact C_trans dne ih;
+    exact C_trans (contra <| CAA_of_C_right dne) <|
+      C_trans CNAKNN (CKK_of_C_of_C dne (C_trans dne ih))
 
-lemma CNFdisj₂NFconj₂ {Γ : Finset F} : 𝓢 ⊢ ∼(Γ.image (∼·)).disj 🡒 Γ.conj := by
-  apply C_replace ?_ ?_ <| CNDisj₂NConj₂ (Γ := Γ.toList);
-  · apply contra;
-    apply left_Disj₂_intro;
-    intro ψ hψ;
-    apply right_Fdisj_intro;
-    simpa using hψ;
-  · simp;
+lemma CNFdisj₂NFconj₂ {Γ : Finset F} : 𝓢 ⊢ ∼(Γ.image (∼·)).disj 🡒 Γ.conj :=
+  C_replace (contra <| left_Disj₂_intro _ fun _ hψ ↦ right_Fdisj_intro _ (by simpa using hψ))
+    CConj₂FConj (CNDisj₂NConj₂ (Γ := Γ.toList))
 
 end
 
@@ -281,8 +254,7 @@ lemma provable_iff_inconsistent_adjoin {φ : F} :
     · exact Axiomatized.to_adjoin h
     · exact Axiomatized.adjoin _ _
   · intro h
-    have : 𝓢 ⊢ ∼φ 🡒 ⊥ := Deduction.ofInsert (h _)
-    refine of_NN <| N_iff_CO.mpr this
+    exact of_NN <| N_of_CO <| Deduction.ofInsert (h _)
 
 omit [DecidableEq F] in
 open scoped Classical in
@@ -300,15 +272,7 @@ section
 omit [DecidableEq F] in
 open scoped Classical in
 instance : HasAxiomPeirce 𝓢 where
-  peirce {φ ψ} := by
-    apply of_C_of_C_of_A implyK ?_ lem;
-    apply deduct';
-    apply deduct;
-    refine (FiniteContext.by_axm (φ := (φ 🡒 ψ) 🡒 φ)) ⨀ ?_;
-    apply deduct;
-    apply efq_of_mem_either (φ := φ);
-    · simp;
-    · simp;
+  peirce := of_C_of_C_of_A implyK (deduct' <| deduct <| by_axm₀ ⨀ (of CNC ⨀ by_axm₁)) lem
 
 omit [DecidableEq F] in
 open scoped Classical in
@@ -349,14 +313,7 @@ variable {S F : Type*} [LogicalConnective F] [LogicalNeutral F] [DecidableEq F] 
 open FiniteContext
 
 instance [HasAxiomLEM 𝓢] : HasAxiomDNE 𝓢 where
-  dne {φ} := by
-    apply deduct';
-    exact of_C_of_C_of_A C_id (by
-      apply deduct;
-      have nnp : [∼φ, ∼∼φ] ⊢[𝓢] ∼φ 🡒 ⊥ := CO_of_N <| FiniteContext.by_axm;
-      have np : [∼φ, ∼∼φ] ⊢[𝓢] ∼φ := FiniteContext.by_axm;
-      exact of_O <| nnp ⨀ np;
-    ) <| of lem;
+  dne := deduct' <| of_C_of_C_of_A C_id (deduct <| of_O <| CO_of_N by_axm₁ ⨀ by_axm₀) (of lem)
 
 instance [HasAxiomLEM 𝓢] : Entailment.Cl 𝓢 where
 
