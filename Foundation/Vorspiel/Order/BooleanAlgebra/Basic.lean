@@ -40,29 +40,14 @@ lemma insertRep_le_insertRep_iff :
 end
 
 lemma compl_insertRep (y z a : γ) : ((y ⊓ a) ⊔ (z ⊓ aᶜ))ᶜ = (yᶜ ⊓ a) ⊔ (zᶜ ⊓ aᶜ) := by
-  have e1 : (y ⊓ a) ⊔ (yᶜ ⊓ a) = a := by rw [← inf_sup_right, sup_compl_eq_top, top_inf_eq]
-  have e2 : (z ⊓ aᶜ) ⊔ (zᶜ ⊓ aᶜ) = aᶜ := by rw [← inf_sup_right, sup_compl_eq_top, top_inf_eq]
-  have hsup : (y ⊓ a) ⊔ (z ⊓ aᶜ) ⊔ ((yᶜ ⊓ a) ⊔ (zᶜ ⊓ aᶜ)) = ⊤ :=
-    calc (y ⊓ a) ⊔ (z ⊓ aᶜ) ⊔ ((yᶜ ⊓ a) ⊔ (zᶜ ⊓ aᶜ))
-        = (y ⊓ a) ⊔ (yᶜ ⊓ a) ⊔ ((z ⊓ aᶜ) ⊔ (zᶜ ⊓ aᶜ)) := by ac_rfl
-      _ = a ⊔ aᶜ := by rw [e1, e2]
-      _ = ⊤ := sup_compl_eq_top
-  have hac : aᶜ ⊓ a = ⊥ := by rw [inf_comm]; exact inf_compl_eq_bot
-  have h1 : (y ⊓ a) ⊓ (yᶜ ⊓ a) = ⊥ :=
-    le_bot_iff.mp <| (inf_le_inf inf_le_left inf_le_left).trans_eq inf_compl_eq_bot
-  have h2 : (y ⊓ a) ⊓ (zᶜ ⊓ aᶜ) = ⊥ :=
-    le_bot_iff.mp <| (inf_le_inf inf_le_right inf_le_right).trans_eq inf_compl_eq_bot
-  have h3 : (z ⊓ aᶜ) ⊓ (yᶜ ⊓ a) = ⊥ :=
-    le_bot_iff.mp <| (inf_le_inf inf_le_right inf_le_right).trans_eq hac
-  have h4 : (z ⊓ aᶜ) ⊓ (zᶜ ⊓ aᶜ) = ⊥ :=
-    le_bot_iff.mp <| (inf_le_inf inf_le_left inf_le_left).trans_eq inf_compl_eq_bot
-  have hinf : ((y ⊓ a) ⊔ (z ⊓ aᶜ)) ⊓ ((yᶜ ⊓ a) ⊔ (zᶜ ⊓ aᶜ)) = ⊥ :=
-    calc ((y ⊓ a) ⊔ (z ⊓ aᶜ)) ⊓ ((yᶜ ⊓ a) ⊔ (zᶜ ⊓ aᶜ))
-        = (y ⊓ a) ⊓ (yᶜ ⊓ a) ⊔ (y ⊓ a) ⊓ (zᶜ ⊓ aᶜ) ⊔
-            ((z ⊓ aᶜ) ⊓ (yᶜ ⊓ a) ⊔ (z ⊓ aᶜ) ⊓ (zᶜ ⊓ aᶜ)) := by
-          rw [inf_sup_right, inf_sup_left, inf_sup_left]
-      _ = ⊥ := by rw [h1, h2, h3, h4]; simp
-  exact (IsCompl.mk (disjoint_iff.mpr hinf) (codisjoint_iff.mpr hsup)).compl_eq
+  have h : y ⊓ z ≤ y ⊓ a ⊔ z ⊓ aᶜ := calc
+    y ⊓ z = y ⊓ z ⊓ a ⊔ y ⊓ z ⊓ aᶜ := sup_inf_inf_compl.symm
+    _     ≤ y ⊓ a ⊔ z ⊓ aᶜ :=
+      sup_le_sup (inf_le_inf_right a inf_le_left) (inf_le_inf_right aᶜ inf_le_right)
+  rw [compl_eq_comm, compl_sup, compl_inf, compl_inf, compl_compl, compl_compl, inf_sup_left,
+    inf_sup_right, inf_sup_right, inf_compl_self, sup_bot_eq, compl_compl, inf_comm aᶜ z]
+  exact le_antisymm (sup_le (sup_le h le_sup_right) le_sup_left)
+    (sup_le le_sup_right (le_sup_of_le_left le_sup_right))
 
 open Classical in
 noncomputable def atomsBelow [Fintype γ] (w : γ) : Finset γ :=
@@ -71,7 +56,7 @@ noncomputable def atomsBelow [Fintype γ] (w : γ) : Finset γ :=
 lemma sup_atomsBelow_eq [Fintype γ] (w : γ) :
     (atomsBelow w).sup id = w := by
   have hmem : ∀ p, p ∈ atomsBelow w ↔ IsAtom p ∧ p ≤ w := fun p => by simp [atomsBelow]
-  refine le_antisymm (Finset.sup_le fun p hp => (hmem p).mp hp |>.2) ?_
+  apply le_antisymm (Finset.sup_le fun p hp => (hmem p).mp hp |>.2)
   by_contra hlt
   have hd : w \ (atomsBelow w).sup id ≠ ⊥ := fun h => hlt (sdiff_eq_bot_iff.mp h)
   obtain hd0 | ⟨p, hp, hple⟩ := (isAtomic_iff γ).mp Finite.to_isAtomic
@@ -88,9 +73,7 @@ namespace BooleanSubalgebra
 
 variable {α : Type*} [BooleanAlgebra α] {A : BooleanSubalgebra α}
 
-lemma val_finsetSup (s : Finset A) : ((s.sup id : A) : α) = s.sup (fun p => (p : α)) := by
-  change A.subtype (s.sup id) = s.sup (fun p => A.subtype p)
-  rw [map_finset_sup]
-  rfl
+lemma val_finsetSup (s : Finset A) : ((s.sup id : A) : α) = s.sup (fun p => (p : α)) :=
+  map_finset_sup A.subtype s id
 
 end BooleanSubalgebra

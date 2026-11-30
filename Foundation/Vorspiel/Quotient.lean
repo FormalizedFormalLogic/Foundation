@@ -30,8 +30,7 @@ lemma liftVec_mk {n} (f : (Fin n → α) → β) (h) (v : Fin n → α) :
   induction n with
   | zero => simp [liftVec, empty_eq]
   | succ n ih =>
-    simp [liftVec]
-    simpa using! ih (fun v' => f (vecHead v :> v'))
+    simpa [liftVec] using! ih (fun v' => f (vecHead v :> v'))
       (fun v₁ v₂ hv => h (vecHead v :> v₁) (vecHead v :> v₂) (Fin.cases (refl _) hv)) (vecTail v)
 
 @[simp] lemma liftVec_mk₁ (f : (Fin 1 → α) → β) (h) (a : α) :

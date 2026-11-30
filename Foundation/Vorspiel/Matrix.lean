@@ -106,7 +106,7 @@ def decVec {α : Type _} :
   | n + 1, v, w, d => by
       rw [←eq_vecCons v, ←eq_vecCons w, vecCons_ext]
       haveI : Decidable (v ∘ Fin.succ = w ∘ Fin.succ) := decVec _ _ (by intros i; simpa using d _)
-      refine instDecidableAnd
+      exact instDecidableAnd
 
 lemma comp_vecCons (f : α → β) (a : α) (s : Fin n → α) :
     (fun x ↦ f <| (a :> s) x) = f a :> f ∘ s :=
