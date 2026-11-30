@@ -59,15 +59,7 @@ private lemma mainlemma_aux (hri : M.root ≠ i) :
     · exact fun h ↦ CN_of_CN_right <| left_Fdisj'_intro _ _ fun j hj ↦ S.SC1 _ _ <| by
         rintro rfl;
         simp_all;
-  | imp A B ihA ihB =>
-    constructor;
-    · intro h;
-      rcases forces_imp.mp h with hA | hB;
-      · exact C_trans ((ihA hri).2 hA) CNC;
-      · exact C_trans ((ihB hri).1 hB) implyK;
-    · intro h;
-      obtain ⟨hA, hB⟩ := not_forces_imp.mp h;
-      exact CNC_of_C_of_CN ((ihA hri).1 hA) ((ihB hri).2 hB);
+  | imp A B ihA ihB => exact Formula.interpret_imp_of (ihA hri) (ihB hri);
   | box A ihA =>
     have hrj {j : M.World} (Rij : i ≺ j) : M.root ≠ j := by
       rintro rfl;
@@ -127,16 +119,8 @@ theorem rfl_mainlemma (ha : ∀ B, □B ∈ A.subfmls → M.root ⊩ □B 🡒 B
         rintro rfl;
         exact h (by simpa [RootedModel.extendRoot] using hj);
   | imp B C ihB ihC =>
-    replace ihB := ihB (Formula.subfmls_trans hB (by grind));
-    replace ihC := ihC (Formula.subfmls_trans hB (by grind));
-    constructor;
-    · intro h;
-      rcases forces_imp.mp h with hB | hC;
-      · exact C_trans (ihB.2 hB) CNC;
-      · exact C_trans (ihC.1 hC) implyK;
-    · intro h;
-      obtain ⟨hB, hC⟩ := not_forces_imp.mp h;
-      exact CNC_of_C_of_CN (ihB.1 hB) (ihC.2 hC);
+    exact Formula.interpret_imp_of (ihB (Formula.subfmls_trans hB (by grind)))
+      (ihC (Formula.subfmls_trans hB (by grind)));
   | box B ihB =>
     replace ihB := ihB (Formula.subfmls_trans hB (by grind));
     constructor;

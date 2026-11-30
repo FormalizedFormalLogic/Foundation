@@ -104,16 +104,8 @@ private lemma mainlemma_aux (hi : i ≠ none) {B : ProvabilityLogic.Formula α}
         rintro rfl;
         simp_all;
   | imp B C ihB ihC =>
-    replace ihB := ihB hi (Formula.subfmls_trans hB (by grind));
-    replace ihC := ihC hi (Formula.subfmls_trans hB (by grind));
-    constructor;
-    · intro h;
-      rcases forces_imp.mp h with hB | hC;
-      · exact C_trans (ihB.2 hB) CNC;
-      · exact C_trans (ihC.1 hC) implyK;
-    · intro h;
-      obtain ⟨hB, hC⟩ := not_forces_imp.mp h;
-      exact CNC_of_C_of_CN (ihB.1 hB) (ihC.2 hC);
+    exact Formula.interpret_imp_of (ihB hi (Formula.subfmls_trans hB (by grind)))
+      (ihC hi (Formula.subfmls_trans hB (by grind)));
   | box B ih =>
     replace ih := fun {j} (hj : j ≠ none) ↦ ih hj (Formula.subfmls_trans hB (by grind));
     have hne {j : M.extendRoot.World} (Rij : i ≺ j) : j ≠ none := by rintro rfl; simp_all;

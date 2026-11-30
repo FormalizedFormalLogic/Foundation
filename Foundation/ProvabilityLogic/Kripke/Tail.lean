@@ -95,6 +95,16 @@ lemma forces_inl : Sum.inl x ⊩[(M.toFreeTail V).toModel] A ↔ x ⊩ A := by
     · rintro h (y | j) Rxy;
       exacts [ih.mpr (h y Rxy), absurd Rxy not_rel_inl_inr]
 
+open Formula in
+/-- Substituting in the base model and the chain is substituting in the formula. -/
+lemma forces_subst_iff {β : Type*} {s : Substitution β α} {x : (M.toFreeTail V).World}
+    {A : Formula β} :
+    x ⊩[((M.subst s).toFreeTail fun i a ↦ Sum.inr i ⊩[(M.toFreeTail V).toModel] s a).toModel] A ↔
+      x ⊩[(M.toFreeTail V).toModel] A⟦s⟧ :=
+  (forces_congr (N := (M.toFreeTail V).toModel.subst s)
+    (by funext x y; rcases x <;> rcases y <;> rfl)
+    (by rintro (x | i) a; exacts [forces_inl.symm, Iff.rfl])).trans Model.forces_subst
+
 lemma not_rel_root {x : (M.toFreeTail V).World} : ¬(M.toFreeTail V).Rel x (.inr ⊤) := by
   rcases x with x | i;
   exacts [not_rel_inl_inr, not_top_lt]

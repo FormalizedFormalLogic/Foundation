@@ -55,6 +55,21 @@ lemma interpret_congr_atoms [DecidableEq α] {f₁ f₂ : Realization α L}
     (h : ∀ a ∈ A.atoms, f₁.val a = f₂.val a) : A.interpret f₁ 𝔅 = A.interpret f₂ 𝔅 := by
   induction A <;> simp_all [interpret];
 
+open Entailment in
+/-- The implication step of the main lemmas on Solovay sentences. -/
+lemma interpret_imp_of {U : Theory L} {φ : Sentence L} {p q : Prop} {B C : Formula α}
+    (hB : (p → U ⊢ φ 🡒 B.interpret f 𝔅) ∧ (¬p → U ⊢ φ 🡒 ∼B.interpret f 𝔅))
+    (hC : (q → U ⊢ φ 🡒 C.interpret f 𝔅) ∧ (¬q → U ⊢ φ 🡒 ∼C.interpret f 𝔅)) :
+    ((p → q) → U ⊢ φ 🡒 (B 🡒 C).interpret f 𝔅) ∧
+      (¬(p → q) → U ⊢ φ 🡒 ∼(B 🡒 C).interpret f 𝔅) := by
+  and_intros;
+  · intro h;
+    by_cases hp : p;
+    · exact C_trans (hC.1 (h hp)) implyK;
+    · exact C_trans (hB.2 hp) CNC;
+  · intro h;
+    exact CNC_of_C_of_CN (hB.1 (not_imp.mp h).1) (hC.2 (not_imp.mp h).2);
+
 end Formula
 
 namespace LetterlessFormula

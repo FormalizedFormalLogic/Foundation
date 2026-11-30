@@ -61,15 +61,7 @@ lemma sound_freeTail (h : 𝐃 ⊢ A) {κ : Type*} [Nonempty κ] (M : Model κ �
       · exact hx (h x (hk₁ _ (le_max_left _ _)));
       · exact hy (h y (hk₂ _ (le_max_right _ _)));
   | mdp _ _ ih₁ ih₂ => exact ih₁ M V (ih₂ M V);
-  | @subst A s _ ih =>
-    apply forces_subst.mp;
-    apply (forces_congr (M := ((M.subst s).toFreeTail fun i a ↦
-      Sum.inr i ⊩[(M.toFreeTail V).toModel] s a).toModel) _ _).mp (ih (M.subst s) _);
-    · funext x y;
-      rcases x <;> rcases y <;> rfl;
-    · rintro (x | i) a;
-      · exact toFreeTail.forces_inl.symm;
-      · rfl;
+  | subst _ ih => exact toFreeTail.forces_subst_iff.mp (ih (M.subst _) _);
 
 instance : (𝐆𝐋 : Logic α) ⪱ 𝐃 :=
   .of_unprovable_provable (φ := ∼□⊥)
@@ -121,13 +113,10 @@ lemma root_forces_of_forces_pseudoTail {κ : Type*} [Nonempty κ] {M : RootedMod
       exact (Finset.mem_filter.mp hB).2 h;
     obtain ⟨x, Rx, hx⟩ := not_forces_box.mp fun h ↦ h₂ (h₁ h);
     exact ⟨x, Rx, fun B hB h ↦ hx (forces_disj.mpr ⟨□B, Finset.mem_image_of_mem _ hB, h⟩)⟩;
-  have hbox : ∀ B, □B ∈ A.subfmls → (x ⊩ □B ↔ M.root ⊩ □B) := by
-    intro B hB;
-    constructor;
-    · intro h;
-      by_contra hr;
-      exact hx B (Finset.mem_filter.mpr ⟨FormulaFinset.mem_prebox.mpr hB, hr⟩) h;
-    · exact fun h y Rxy ↦ h y (IsTrans.trans _ _ _ Rx Rxy);
+  have hbox : ∀ B, □B ∈ A.subfmls → (x ⊩ □B ↔ M.root ⊩ □B) := fun B hB ↦
+    ⟨fun h ↦ by_contra fun hr ↦
+      hx B (Finset.mem_filter.mpr ⟨FormulaFinset.mem_prebox.mpr hB, hr⟩) h,
+    fun h y Rxy ↦ h y (IsTrans.trans _ _ _ Rx Rxy)⟩;
   have hrefl : ∀ B, □B ∈ A.subfmls → (M.toModel.cone x).root ⊩ □B 🡒 B := fun B hB h ↦
     forces_cone.mpr ((hbox B hB).mp (forces_cone.mp h) x Rx);
   have key : ∀ B ∈ A.subfmls,
@@ -141,9 +130,7 @@ lemma root_forces_of_forces_pseudoTail {κ : Type*} [Nonempty κ] {M : RootedMod
         (ihC (Formula.subfmls_trans hB (by grind)));
     | box B _ =>
       constructor;
-      · intro h;
-        apply (hbox B hB).mp;
-        exact forces_cone.mp <| toFreeTail.forces_inl.mp <|
+      · exact fun h ↦ (hbox B hB).mp <| forces_cone.mp <| toFreeTail.forces_inl.mp <|
           toFreeTail.forces_box_of_root h (.inl ⟨x, .inl rfl⟩);
       · rintro h (⟨y, rfl | Rxy⟩ | j) R;
         · exact toFreeTail.forces_inl.mpr <| forces_cone.mpr <| h y Rx;

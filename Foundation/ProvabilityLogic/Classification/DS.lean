@@ -99,15 +99,7 @@ variable {α β : Type*} {A : Formula α}
 lemma provable_subst {B : Formula β} {s : Substitution β α} (h : 𝐃 ⊢ B) : 𝐃 ⊢ B⟦s⟧ := by
   classical
   apply (provability_TFAE.out 1 3).mpr;
-  intro κ _ M _ V;
-  apply forces_subst.mp;
-  apply (forces_congr (M := ((M.subst s).toFreeTail fun i a ↦
-    Sum.inr i ⊩[(M.toFreeTail V).toModel] s a).toModel) _ _).mp (sound_freeTail h (M.subst s) _);
-  · funext x y;
-    rcases x <;> rcases y <;> rfl;
-  · rintro (x | i) a;
-    · exact toFreeTail.forces_inl.symm;
-    · rfl;
+  exact fun M _ _ ↦ toFreeTail.forces_subst_iff.mp (sound_freeTail h (M.subst s) _);
 
 variable [DecidableEq α]
 
