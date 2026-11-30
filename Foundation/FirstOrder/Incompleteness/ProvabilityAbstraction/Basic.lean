@@ -51,6 +51,7 @@ variable
   {L₀ L : Language} [L.ReferenceableBy L₀]
   {T₀ : Theory L₀} {T : Theory L}
 
+@[grind <=]
 lemma D1 {𝔅 : Provability T₀ T} {σ : Sentence L} : T ⊢ σ → T₀ ⊢ 𝔅 σ := fun h ↦ 𝔅.bew_def h
 
 class HBL2 [L.ReferenceableBy L₀] {T₀ : Theory L₀} {T : Theory L} (𝔅 : Provability T₀ T) where
@@ -68,10 +69,12 @@ class HBL extends 𝔅.HBL2, 𝔅.HBL3
 class Mono [L.ReferenceableBy L₀] {T₀ : Theory L₀} {T : Theory L} (𝔅 : Provability T₀ T) where
   mono {σ τ : Sentence L} : T ⊢ σ 🡒 τ → T₀ ⊢ 𝔅 σ 🡒 𝔅 τ
 export Mono (mono)
+attribute [grind <=] mono
 
 class Ext [L.ReferenceableBy L₀] {T₀ : Theory L₀} {T : Theory L} (𝔅 : Provability T₀ T) where
   ext {σ τ : Sentence L} : T ⊢ σ 🡘 τ → T₀ ⊢ 𝔅 σ 🡘 𝔅 τ
 export Ext (ext)
+attribute [grind <=] ext
 
 class Rosser [L.ReferenceableBy L₀] {T₀ : Theory L₀} {T : Theory L} (𝔅 : Provability T₀ T) where
   Ros {σ : Sentence L} : T ⊢ ∼σ → T₀ ⊢ ∼𝔅 σ
@@ -126,23 +129,20 @@ variable
   {σ τ : Sentence L}
 
 instance [𝔅.HBL2] : 𝔅.Mono := ⟨fun h => D2 ⨀ (D1 h)⟩
-instance [𝔅.HBL2] : 𝔅.Ext := ⟨fun h => E_intro (mono (K_left h)) (mono (K_right h))⟩
+instance [𝔅.HBL2] : 𝔅.Ext := ⟨fun _ ↦ by grind⟩
 
 lemma bew_distribute_and [𝔅.HBL2] [L₀.DecidableEq] : T₀ ⊢ 𝔅 (σ ⋏ τ) 🡒 𝔅 σ ⋏ 𝔅 τ := by
-  have h₁ : T₀ ⊢ 𝔅 (σ ⋏ τ) 🡒 𝔅 σ := D2 ⨀ (D1 and₁);
-  have h₂ : T₀ ⊢ 𝔅 (σ ⋏ τ) 🡒 𝔅 τ := D2 ⨀ (D1 and₂);
-  cl_prover [h₁, h₂];
+  grind [and₁, and₂]
 
 lemma bew_collect_and [𝔅.HBL2] [L₀.DecidableEq] [L.DecidableEq] : T₀ ⊢ 𝔅 σ ⋏ 𝔅 τ 🡒 𝔅 (σ ⋏ τ) := by
-  have h₁ : T₀ ⊢ 𝔅 σ 🡒 𝔅 (τ 🡒 σ ⋏ τ) := 𝔅.mono <| by cl_prover
+  have h₁ : T₀ ⊢ 𝔅 σ 🡒 𝔅 (τ 🡒 σ ⋏ τ) := by grind [and₃]
   have h₂ : T₀ ⊢ 𝔅 (τ 🡒 σ ⋏ τ) 🡒 𝔅 τ 🡒 𝔅 (σ ⋏ τ) := D2;
   cl_prover [h₁, h₂];
 
 
 lemma dia_mono [L₀.DecidableEq] [L.DecidableEq] [𝔅.Mono]
   (h : T ⊢ σ 🡒 τ) : T₀ ⊢ 𝔅.dia σ 🡒 𝔅.dia τ := by
-  have : T₀ ⊢ 𝔅 (∼τ) 🡒 𝔅 (∼σ) := 𝔅.mono <| by cl_prover [h];
-  cl_prover [this]
+  grind [contra]
 
 end
 
@@ -217,7 +217,7 @@ variable [𝔅.HBL]
 
 omit [Diagonalization T₀] in
 lemma formalized_consistent_of_existance_unprovable [L.DecidableEq] {σ : Sentence L} :
-    T₀ ⊢ ∼𝔅 σ 🡒 𝔅.con := contra <| mdp D2 <| D1 efq
+    T₀ ⊢ ∼𝔅 σ 🡒 𝔅.con := contra <| mono efq
 
 local notation "𝐆" => gödel 𝔅
 
@@ -269,7 +269,7 @@ lemma kreisel_spec : T₀ ⊢ (𝐊 σ) 🡘 (𝔅 (𝐊 σ) 🡒 σ) := by
 variable [𝔅.HBL]
 
 private lemma kreisel_specAux₁ [L.DecidableEq] [T₀ ⪯ T] : T₀ ⊢ 𝔅 (𝐊 σ) 🡒 𝔅 σ :=
-  Entailment.mdp₁ (C_trans (mdp D2 (D1 (WeakerThan.pbl <| K_left (kreisel_spec)))) D2) D3
+  mdp₁ (C_trans (mono (WeakerThan.pbl <| K_left kreisel_spec)) D2) D3
 
 variable [L.DecidableEq] [T₀ ⪯ T]
 
@@ -282,7 +282,7 @@ theorem formalized_löb_theorem : T₀ ⊢ 𝔅 (𝔅 σ 🡒 σ) 🡒 𝔅 σ :
   have h₁ : T₀ ⊢ 𝔅 (𝐊 σ) 🡒 𝔅 σ := kreisel_specAux₁;
   have h₂ : T ⊢ (𝔅 σ 🡒 σ) 🡒 𝐊 σ :=
     WeakerThan.pbl <| C_trans (CCC_of_C_left h₁) (K_right kreisel_spec);
-  exact C_trans (D2 ⨀ (D1 h₂)) h₁;
+  exact C_trans (mono h₂) h₁;
 
 lemma formalized_unprovable_not_con [Consistent T] [𝔅.Kreisel] : T ⊬ 𝔅.con 🡒 ∼𝔅 (∼𝔅.con) :=
   fun h ↦ con_unrefutable <| löb_theorem <| CN_of_CN_right h

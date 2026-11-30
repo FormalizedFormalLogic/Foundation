@@ -196,8 +196,8 @@ lemma provable_iterate_standardProvability_bot_imp
     (hU : U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T) (n : ℕ) :
     𝗜𝚺₁ ⊢ T.standardProvability^[n + 1] ⊥ 🡒 U.standardProvability ⊥ := by
   rw [Function.iterate_succ_apply'];
-  exact C_trans (hTU _) <| U.standardProvability.D2 ⨀
-    U.standardProvability.D1 (by cl_prover [provable_neg_iterate_standardProvability_bot hU n]);
+  exact C_trans (hTU _) <|
+    U.standardProvability.mono (by cl_prover [provable_neg_iterate_standardProvability_bot hU n]);
 
 end Iterate
 
