@@ -81,8 +81,7 @@ theorem exists_prenex_axiomatization_turingOmega :
       LogicalConnective.HomClass.map_or, LogicalConnective.HomClass.map_neg, Rew.hom_finitary2,
       Sentence.quote_def, Rew.q_emb, Semiformula.quote_all, Semiformula.quote_or];
     apply LE.le.trans' (le_of_lt <| lt_trans (lt_or_left _ _) (lt_forall _));
-    have : (1 : Fin 2) = (0 : Fin 1).succ := rfl;
-    rw [this, Rew.q_bvar_succ];
+    rw [show (1 : Fin 2) = (0 : Fin 1).succ from rfl, Rew.q_bvar_succ];
     simp only [Semiformula.quote_def, Rew.subst_bvar, Matrix.cons_val_fin_one, Rew.finitary0,
       LCWQIsoGödelQuote.neg, Semiformula.typed_quote_eq, Semiterm.typed_quote_numeral_eq_numeral,
       natCast_nat, Arithmetic.neg_equals, Arithmetic.val_notEquals,
