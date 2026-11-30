@@ -111,9 +111,6 @@ private lemma computable_quote_speedupProof [L.Primcodable] :
   (hc.comp (Computable.const ⌜σ⌝) Sentence.primrec_quote_natCast.to_comp).of_eq fun π ↦ by
     simp [speedupProof, LK2.Derivation.quote_or, LK2.Derivation.quote_axm, Sentence.quote_def];
 
-private lemma minProof_or_le_speedupProof (π : Sentence L) :
-  (insert σ T).minProof (σ ⋎ π) ≤ ⌜speedupProof T σ π⌝ := minProof_le (speedupProof T σ π)
-
 /-- The Ehrenfeucht–Mycielski speedup theorem.
 
 - [EM71] -/
@@ -125,7 +122,7 @@ theorem ehrenfeucht_mycielski_speedup [L.Primcodable]
   exact computablePred_provable_of_minProof_le
     (Semiformula.primrec₂_or.comp (Primrec.const σ) Primrec.id).to_comp
     ((Nat.computable_boundedMax hf).comp computable_quote_speedupProof)
-    fun π hπ ↦ (hU (σ ⋎ π) hπ).trans (Nat.le_boundedMax (minProof_or_le_speedupProof π));
+    fun π hπ ↦ (hU (σ ⋎ π) hπ).trans (Nat.le_boundedMax (minProof_le (speedupProof T σ π)));
 
 section Arithmetic
 
