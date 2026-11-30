@@ -124,8 +124,7 @@ lemma truthlemma : (A ∈ x.ant → x ⊩ A) ∧ (A ∈ x.suc → x ⊮ A) := by
   | atom a => exact ⟨id, fun h hf ↦ not_mem_both ⟨hf, h⟩⟩;
   | falsum => exact ⟨fun h ↦ absurd h bot_not_mem_ant, fun _ ↦ id⟩;
   | imp A B ihA ihB =>
-    exact ⟨fun h hA ↦ (x.saturated.impL h).elim (absurd hA <| ihA.2 ·) ihB.1,
-      fun h hf ↦ ihB.2 (x.saturated.impR h).2 (hf (ihA.1 (x.saturated.impR h).1))⟩;
+    exact x.saturated.truth_imp ihA ihB;
   | box A ih =>
     constructor;
     · exact fun h y Rxy ↦ ih.1 <| Rxy.2 (by simpa);

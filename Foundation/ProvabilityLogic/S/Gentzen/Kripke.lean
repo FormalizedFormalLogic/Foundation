@@ -101,14 +101,7 @@ lemma truthlemma_freeTail {BS : Sequent α} [Fact (⊬ᴳ[𝐆𝐋] BS)] {t : GL
     exact ⟨this.mpr, fun h h' ↦ GL.SaturatedSequent.not_mem_both ⟨this.mp h', h⟩⟩;
   | falsum => exact ⟨fun h ↦ absurd h GL.SaturatedSequent.bot_not_mem_ant, fun _ ↦ id⟩;
   | imp A B ihA ihB =>
-    constructor;
-    · intro h hA;
-      rcases t.saturated.impL h with h | h;
-      · exact absurd hA ((ihA n).2 h);
-      · exact (ihB n).1 h;
-    · intro h hf;
-      obtain ⟨hA, hB⟩ := t.saturated.impR h;
-      exact (ihB n).2 hB (hf ((ihA n).1 hA));
+    exact t.saturated.truth_imp (ihA n) (ihB n);
   | box A ih =>
     constructor;
     · rintro h (⟨y, rfl | Rty⟩ | j) Rnj;

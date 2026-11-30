@@ -74,17 +74,12 @@ lemma trace_provabilityLogic_add_localReflectionOn_eq_univ :
     letI L := T.provabilityLogicRelativeTo U (α := α);
     (T.provabilityLogicRelativeTo (U ∪ 𝗥𝗳𝗻[fun σ ↦ σ ∈ (T.standardProvability^[·] ⊥) '' L.traceᶜ] T)
       (α := α)).trace = .univ := by
-  set L := T.provabilityLogicRelativeTo U (α := α);
-  apply Set.eq_univ_of_forall;
-  intro n;
-  apply mem_trace_provabilityLogic_iff.mpr;
-  by_cases hn : n ∈ L.trace;
+  refine Set.eq_univ_of_forall fun n ↦ mem_trace_provabilityLogic_iff.mpr ?_;
+  by_cases hn : n ∈ (T.provabilityLogicRelativeTo U (α := α)).trace;
   · exact provabilityLogic_weakerThan_of_weakerThan.wk <|
       alpha_mem_provabilityLogic_of_mem_trace hn;
-  · intro f;
-    apply by_axm;
-    apply Set.mem_union_right;
-    exact ⟨_, ⟨n, hn, rfl⟩, by simp [alpha, standardInterpret, interpret, interpret_boxItr]⟩;
+  · exact fun f ↦ by_axm <| Set.mem_union_right _
+      ⟨_, ⟨n, hn, rfl⟩, by simp [alpha, standardInterpret, interpret, interpret_boxItr]⟩;
 
 /-- The provability logic of `T` relative to `U` is one of `GLα X`, `GLβ X`, `D ∩ GLβ X`, and
 `S ∩ GLβ X`, where `X` is its trace.

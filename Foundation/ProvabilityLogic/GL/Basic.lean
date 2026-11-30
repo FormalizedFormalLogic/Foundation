@@ -61,16 +61,8 @@ lemma of_gentzen [DecidableEq α] {S : Sequent α} (h : ⊢ᴳ[𝐆𝐋] S) : �
   | wkL _ hΓ ih => exact C_trans (CFConjFConj_of_subset hΓ) ih;
   | wkR _ hΔ ih =>
     exact C_trans ih <| left_Fdisj_intro _ fun B hB ↦ right_Fdisj_intro _ (hΔ hB);
-  | @impL Γ Δ A B _ _ ih₁ ih₂ =>
-    have h₁ : 𝐆𝐋 ⊢ (insert (A 🡒 B) Γ).conj 🡒 (A 🡒 B) ⋏ Γ.conj := CinsertFConjKFConj;
-    have h₂ : 𝐆𝐋 ⊢ (insert A Δ).disj 🡒 A ⋎ Δ.disj := CinsertFDisjAFDisj;
-    have h₃ : 𝐆𝐋 ⊢ B ⋏ Γ.conj 🡒 (insert B Γ).conj := CKFConjinsertFConj;
-    cl_prover [ih₁, ih₂, h₁, h₂, h₃];
-  | @impR Γ Δ A B _ ih =>
-    have h₁ : 𝐆𝐋 ⊢ A ⋏ Γ.conj 🡒 (insert A Γ).conj := CKFConjinsertFConj;
-    have h₂ : 𝐆𝐋 ⊢ (insert B Δ).disj 🡒 B ⋎ Δ.disj := CinsertFDisjAFDisj;
-    have h₃ : 𝐆𝐋 ⊢ (A 🡒 B) ⋎ Δ.disj 🡒 (insert (A 🡒 B) Δ).disj := CAFDisjinsertFDisj;
-    cl_prover [ih, h₁, h₂, h₃];
+  | impL _ _ ih₁ ih₂ => exact conj_imp_disj_impL ih₁ ih₂;
+  | impR _ ih => exact conj_imp_disj_impR ih;
   | @boxGL Γ A _ ih =>
     have h₁ : 𝐆𝐋 ⊢ □A ⋏ (Γ ∪ Γ.box).conj 🡒 (insert (□A) (Γ ∪ Γ.box)).conj := CKFConjinsertFConj;
     have ih : 𝐆𝐋 ⊢ (insert (□A) (Γ ∪ Γ.box)).conj 🡒 A := by simpa using ih;
