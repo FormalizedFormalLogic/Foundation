@@ -121,12 +121,10 @@ lemma height_extendRoot : M.extendRoot.height = M.height + 1 := by
     · exact absurd h not_rel_none;
     · have := rank_some (M := M) (x := y);
       have := RootedModel.rank_le_height (M := M) (x := y);
-      simp only [Model.World.rank] at *;
-      omega;
+      grind [Model.World.rank];
   · exact Nat.succ_le_of_lt <| lt_cwfHeight (b := some M.root) trivial <| by
       have := rank_some (M := M) (x := M.root);
-      simp only [RootedModel.height, Model.World.rank] at *;
-      omega;
+      grind [RootedModel.height, Model.World.rank];
 
 end extendRoot
 
