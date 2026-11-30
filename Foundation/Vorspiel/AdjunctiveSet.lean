@@ -54,7 +54,7 @@ variable {β α : Type*} [AdjunctiveSet β α]
 
 def set : α → Set β := fun a ↦ {x | x ∈ a}
 
-@[simp] lemma mem_set_iff {x : β} {a : α} : x ∈ (set a : Set β) ↔ x ∈ a := by simp [set]
+@[simp] lemma mem_set_iff {x : β} {a : α} : x ∈ (set a : Set β) ↔ x ∈ a := Iff.rfl
 
 lemma subset_iff_set_subset_set {a b : α} : a ⊆ b ↔ set a ⊆ set b := by simp [subset_iff, set]
 
@@ -71,8 +71,8 @@ lemma subset_antisymm {a b : α} (ha : a ⊆ b) (hb : b ⊆ a) : set a = set b :
 
 @[simp] lemma mem_cons (a : α) (x : β) : x ∈ adjoin x a := by simp [mem_cons_iff]
 
-@[simp] lemma subset_cons (a : α) (x : β) : a ⊆ adjoin x a := by
-  simp [subset_iff, mem_cons_iff]; tauto
+@[simp] lemma subset_cons (a : α) (x : β) : a ⊆ adjoin x a :=
+  subset_iff.mpr fun _ hy ↦ mem_cons_iff.mpr (Or.inr hy)
 
 @[simp] lemma set_empty : set (∅ : α) = ∅ := by ext; simp [set]
 

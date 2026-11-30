@@ -69,7 +69,6 @@ public import Foundation.FirstOrder.Arithmetic.Omega1.Nuon
 public import Foundation.FirstOrder.Arithmetic.PA.Prenex
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Functions
-public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Q
 public import Foundation.FirstOrder.Arithmetic.Prenex
 public import Foundation.FirstOrder.Arithmetic.Q.Basic
 public import Foundation.FirstOrder.Arithmetic.R0.Basic
@@ -291,7 +290,6 @@ public import Foundation.Vorspiel.ExistsUnique
 public import Foundation.Vorspiel.Fin.Basic
 public import Foundation.Vorspiel.Fin.Matrix
 public import Foundation.Vorspiel.Finset.Basic
-public import Foundation.Vorspiel.Finset.Card
 public import Foundation.Vorspiel.Function
 public import Foundation.Vorspiel.Graph
 public import Foundation.Vorspiel.IsEmpty
