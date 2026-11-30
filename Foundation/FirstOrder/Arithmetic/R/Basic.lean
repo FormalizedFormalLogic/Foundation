@@ -10,8 +10,10 @@ $\mathsf{R}$ is mutually interpretable with $\mathsf{R}_0$, and it is essentiall
 
 ## References
 
-- [Hor11]
+- [TMR53]
+- [JS83]
 - [Sve08]
+- [Hor11]
 -/
 
 @[expose] public section
