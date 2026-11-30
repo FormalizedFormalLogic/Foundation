@@ -29,8 +29,8 @@ meta def pairUnexpander : Lean.PrettyPrinter.Unexpander
 
 lemma atom_eq_singleton (a : α) : ⦃a⦄ = {a} := rfl
 
-lemma add_atom_eq_cons (a : α) (s : Multiset α) : s + ⦃a⦄ = a ::ₘ s := by
-  rw [atom_eq_singleton, add_comm]; simp
+lemma add_atom_eq_cons (a : α) (s : Multiset α) : s + ⦃a⦄ = a ::ₘ s :=
+  (add_comm s ⦃a⦄).trans (singleton_add a s)
 
 @[simp] lemma mem_atom_iff {a b : α} : a ∈ ⦃b⦄ ↔ a = b := by simp [atom_eq_singleton]
 
@@ -72,11 +72,8 @@ lemma map_subset_iff {s₁ s₂ : Multiset α} (f : α → β) (hf : Function.In
     map f s₁ ⊆ map f s₂ ↔ s₁ ⊆ s₂ := by
   constructor
   · intro h a ha
-    have : f a ∈ map f s₁ := by simp; grind
-    have : ∃ a' ∈ s₂, f a' = f a := by simpa using h this
-    obtain ⟨a', ha', heq⟩ := this
-    rcases hf heq
-    assumption
+    obtain ⟨a', ha', heq⟩ : ∃ a' ∈ s₂, f a' = f a := by simpa using h (mem_map_of_mem f ha)
+    exact hf heq ▸ ha'
   · exact map_subset_map
 
 inductive Traversal {α : Type*} : Multiset α → Type _ where
@@ -123,14 +120,14 @@ lemma toList_ofList (l : List α) : (ofList l).toList = l := by
 
 private lemma cast_cast {s t u : Multiset α} (d : Traversal s) (h : s = t) (h' : t = u) :
     (d.cast h).cast h' = d.cast (h.trans h') := by
-  cases h;
-  cases h';
-  rfl;
+  cases h
+  cases h'
+  rfl
 
 private lemma cast_succ {s t : Multiset α} (d : Traversal s) (a : α) (h : s = t) :
     (d.succ a).cast (congrArg (· + ⦃a⦄) h) = (d.cast h).succ a := by
-  cases h;
-  rfl;
+  cases h
+  rfl
 
 -- Unfold traversal indices when transporting the list reconstruction.
 set_option backward.isDefEq.respectTransparency false in
@@ -139,17 +136,15 @@ lemma ofList_toList {s : Multiset α} (t : Traversal s) :
   induction t with
   | zero => rfl
   | succ a t ih =>
-    simp only [toList, ofList];
-    rw [cast_cast];
-    exact (cast_succ (ofList t.toList) a t.coe_toList).trans (congrArg (succ a) ih);
+    simp only [toList, ofList]
+    rw [cast_cast]
+    exact (cast_succ (ofList t.toList) a t.coe_toList).trans (congrArg (succ a) ih)
 
 def equiv {s : Multiset α} : Traversal s ≃ {l : List α // (l : Multiset α) = s} where
   toFun t := ⟨t.toList, by simp⟩
   invFun l := ofList l.1 |>.cast (by simp [l.2])
   left_inv t := ofList_toList t
-  right_inv s := by
-    apply Subtype.ext
-    simp [toList_cast, toList_ofList]
+  right_inv s := Subtype.ext <| by simp [toList_cast, toList_ofList]
 
 /-- Construct a traversal after applying a function to every element. -/
 def map (f : α → β) {s : Multiset α} (t : Traversal s) : Traversal (s.map f) :=
@@ -172,26 +167,16 @@ def erase [DecidableEq α] (a : α) {s : Multiset α} (t : Traversal s) :
 def remove [DecidableEq α] {a : α} {s : Multiset α}
     (t : Traversal (s + ⦃a⦄)) : Traversal s :=
   (erase a t).cast (by
-    rw [atom_eq_singleton, erase_add_right_pos s (mem_singleton_self a)]
-    rw [erase_singleton, add_zero]
-    )
+    rw [atom_eq_singleton, erase_add_right_pos s (mem_singleton_self a), erase_singleton, add_zero])
 
 /-- Constructively extract a preimage from a mapped traversal. -/
 def getPreimage [DecidableEq β] {f : α → β} {s : Multiset α}
     (t : Traversal s) {b : β} (h : b ∈ s.map f) :
     {a : α // a ∈ s ∧ f a = b} := by
-  have hex : ∃ a ∈ t.toList, f a = b := by
-    have h' : b ∈ Multiset.map f (t.toList : Multiset α) := by
-      rw [t.coe_toList]
-      exact h
-    obtain ⟨a, ha, hab⟩ := mem_map.mp h'
-    exact ⟨a, ha, hab⟩
-  let w : {a : α // a ∈ t.toList ∧ f a = b} :=
-    List.chooseX (fun a ↦ f a = b) t.toList hex
-  have hs : w.1 ∈ s := by
-    have hc := t.coe_toList
-    exact Eq.mp (congrArg (fun m : Multiset α => w.1 ∈ m) hc) w.2.1
-  exact ⟨w.1, hs, w.2.2⟩
+  have hex : ∃ a ∈ t.toList, f a = b :=
+    mem_map.mp (show b ∈ Multiset.map f (t.toList : Multiset α) by rwa [t.coe_toList])
+  let w := List.chooseX (fun a ↦ f a = b) t.toList hex
+  exact ⟨w.1, (congrArg (w.1 ∈ ·) t.coe_toList).mp (mem_coe.mpr w.2.1), w.2.2⟩
 
 noncomputable instance inhabited {s : Multiset α} : Inhabited (Traversal s) :=
   ⟨ofList (s.toList) |>.cast (by simp)⟩
