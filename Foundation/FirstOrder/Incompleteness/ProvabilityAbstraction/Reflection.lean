@@ -51,7 +51,7 @@ theorem localReflection_of_con [𝔅.HBL2] [𝔅.FormalizedCompleteOn (∼σ)] :
   change T₀ ⊢ ∼𝔅 ⊥ 🡒 𝔅.refl σ;
   cl_prover [h₁, h₂, h₃, h₄];
 
-variable [L.DecidableEq] {π : Sentence L}
+variable {π : Sentence L}
 
 theorem inconsistent_of_localReflection_provable [Diagonalization T₀] [T₀ ⪯ T] [𝔅.HBL]
     (h : insert π T ⊢ 𝔅.refl (∼π)) : Inconsistent (insert π T) := by

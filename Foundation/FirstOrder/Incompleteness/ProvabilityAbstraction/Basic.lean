@@ -131,16 +131,16 @@ variable
 instance [𝔅.HBL2] : 𝔅.Mono := ⟨fun h => D2 ⨀ (D1 h)⟩
 instance [𝔅.HBL2] : 𝔅.Ext := ⟨fun _ ↦ by grind⟩
 
-lemma bew_distribute_and [𝔅.HBL2] [L₀.DecidableEq] : T₀ ⊢ 𝔅 (σ ⋏ τ) 🡒 𝔅 σ ⋏ 𝔅 τ := by
+lemma bew_distribute_and [𝔅.HBL2] : T₀ ⊢ 𝔅 (σ ⋏ τ) 🡒 𝔅 σ ⋏ 𝔅 τ := by
   grind [and₁, and₂]
 
-lemma bew_collect_and [𝔅.HBL2] [L₀.DecidableEq] [L.DecidableEq] : T₀ ⊢ 𝔅 σ ⋏ 𝔅 τ 🡒 𝔅 (σ ⋏ τ) := by
+lemma bew_collect_and [𝔅.HBL2] : T₀ ⊢ 𝔅 σ ⋏ 𝔅 τ 🡒 𝔅 (σ ⋏ τ) := by
   have h₁ : T₀ ⊢ 𝔅 σ 🡒 𝔅 (τ 🡒 σ ⋏ τ) := by grind [and₃]
   have h₂ : T₀ ⊢ 𝔅 (τ 🡒 σ ⋏ τ) 🡒 𝔅 τ 🡒 𝔅 (σ ⋏ τ) := D2;
   cl_prover [h₁, h₂];
 
 
-lemma dia_mono [L₀.DecidableEq] [L.DecidableEq] [𝔅.Mono]
+lemma dia_mono [𝔅.Mono]
   (h : T ⊢ σ 🡒 τ) : T₀ ⊢ 𝔅.dia σ 🡒 𝔅.dia τ := by
   grind [contra]
 
@@ -186,18 +186,18 @@ section First
 
 variable [T₀ ⪯ T] [Consistent T]
 
-theorem unprovable_gödel [L.DecidableEq] : T ⊬ (gödel 𝔅) := fun h ↦
+theorem unprovable_gödel : T ⊬ (gödel 𝔅) := fun h ↦
   Consistent.not_bot (𝓢 := T) <| by cl_prover [𝔅.D1 h, gödel_spec (𝔅 := 𝔅), h]
 
-theorem unrefutable_gödel [L.DecidableEq] [𝔅.Kreisel] : T ⊬ ∼(gödel 𝔅) := by
+theorem unrefutable_gödel [𝔅.Kreisel] : T ⊬ ∼(gödel 𝔅) := by
   intro h₂;
   have h₁ : T ⊢ (gödel 𝔅) := WeakerThan.pbl <| 𝔅.KR <| by cl_prover [gödel_spec (T₀ := T₀), h₂];
   exact Consistent.not_bot (𝓢 := T) (by cl_prover [h₁, h₂])
 
-theorem gödel_independent [L.DecidableEq] [𝔅.Kreisel] : Independent T (gödel 𝔅) :=
+theorem gödel_independent [𝔅.Kreisel] : Independent T (gödel 𝔅) :=
   ⟨unprovable_gödel, unrefutable_gödel⟩
 
-theorem first_incompleteness [L.DecidableEq] [𝔅.Kreisel] : Incomplete T :=
+theorem first_incompleteness [𝔅.Kreisel] : Incomplete T :=
   incomplete_def.mpr ⟨(gödel 𝔅), gödel_independent⟩
 
 end First
@@ -208,7 +208,7 @@ section Second
 variable [𝔅.HBL]
 
 omit [Diagonalization T₀] in
-lemma formalized_consistent_of_existance_unprovable [L.DecidableEq] {σ : Sentence L} :
+lemma formalized_consistent_of_existance_unprovable {σ : Sentence L} :
     T₀ ⊢ ∼𝔅 σ 🡒 𝔅.con := contra <| mono efq
 
 local notation "𝐆" => gödel 𝔅
@@ -216,28 +216,28 @@ local notation "𝐆" => gödel 𝔅
 variable [T₀ ⪯ T]
 
 /-- Formalized First Incompleteness Theorem -/
-theorem formalized_unprovable_gödel [L.DecidableEq] : T₀ ⊢ 𝔅.con 🡒 ∼𝔅 𝐆 := by
+theorem formalized_unprovable_gödel : T₀ ⊢ 𝔅.con 🡒 ∼𝔅 𝐆 := by
   suffices T₀ ⊢ ∼𝔅 ⊥ 🡒 ∼𝔅 𝐆 from this
   have h₁ : T₀ ⊢ 𝔅 𝐆 🡒 𝔅 (𝔅 𝐆) := D3
   have h₂ : T₀ ⊢ 𝔅 𝐆 🡒 𝔅 (𝔅 𝐆 🡒 ⊥) := 𝔅.mono' <| by cl_prover [gödel_spec (T₀ := T₀)]
   have h₃ : T₀ ⊢ 𝔅 (𝔅 𝐆 🡒 ⊥) 🡒 𝔅 (𝔅 𝐆) 🡒 𝔅 ⊥ := D2
   cl_prover [h₁, h₂, h₃]
 
-theorem gödel_iff_con [L.DecidableEq] : T₀ ⊢ 𝐆 🡘 𝔅.con := by
+theorem gödel_iff_con : T₀ ⊢ 𝐆 🡘 𝔅.con := by
   have h₁ : T₀ ⊢ ∼𝔅 𝐆 🡒 𝔅.con := formalized_consistent_of_existance_unprovable
   have h₂ : T₀ ⊢ 𝔅.con 🡒 ∼𝔅 𝐆 := formalized_unprovable_gödel
   have h₃ : T₀ ⊢ 𝐆 🡘 ∼𝔅 𝐆 := gödel_spec
   cl_prover [h₁, h₂, h₃];
 
-theorem con_unprovable [L.DecidableEq] [Consistent T] : T ⊬ 𝔅.con := fun h ↦
+theorem con_unprovable [Consistent T] : T ⊬ 𝔅.con := fun h ↦
   have : T₀ ⊢ 𝐆 🡘 𝔅.con := gödel_iff_con
   unprovable_gödel (𝔅 := 𝔅) <| by cl_prover [h, this]
 
-theorem con_unrefutable [L.DecidableEq] [Consistent T] [𝔅.Kreisel] : T ⊬ ∼𝔅.con := fun h ↦
+theorem con_unrefutable [Consistent T] [𝔅.Kreisel] : T ⊬ ∼𝔅.con := fun h ↦
   have : T₀ ⊢ 𝐆 🡘 𝔅.con := gödel_iff_con
   unrefutable_gödel (𝔅 := 𝔅) <| by cl_prover [h, this]
 
-theorem con_independent [L.DecidableEq] [Consistent T] [𝔅.Kreisel] : Independent T 𝔅.con :=
+theorem con_independent [Consistent T] [𝔅.Kreisel] : Independent T 𝔅.con :=
   ⟨con_unprovable, con_unrefutable⟩
 
 end Second
@@ -258,10 +258,10 @@ lemma kreisel_spec : T₀ ⊢ (𝐊 σ) 🡘 (𝔅 (𝐊 σ) 🡒 σ) := by
 
 variable [𝔅.HBL]
 
-private lemma kreisel_specAux₁ [L.DecidableEq] [T₀ ⪯ T] : T₀ ⊢ 𝔅 (𝐊 σ) 🡒 𝔅 σ :=
+private lemma kreisel_specAux₁ [T₀ ⪯ T] : T₀ ⊢ 𝔅 (𝐊 σ) 🡒 𝔅 σ :=
   mdp₁ (C_trans (mono (WeakerThan.pbl <| K_left kreisel_spec)) D2) D3
 
-variable [L.DecidableEq] [T₀ ⪯ T]
+variable [T₀ ⪯ T]
 
 theorem löb_theorem (H : T ⊢ 𝔅 σ 🡒 σ) : T ⊢ σ := by
   have d₁ : T ⊢ 𝔅 (𝐊 σ) 🡒 σ := C_trans (WeakerThan.pbl kreisel_specAux₁) H;
@@ -293,10 +293,10 @@ local notation "𝐑" => gödel 𝔅
 theorem unrefutable_rosser [𝔅.Rosser] : T ⊬ ∼𝐑 := fun h ↦
   Consistent.not_bot (𝓢 := T) <| N_iff_CO.mp h ⨀ (WeakerThan.pbl <| K_right gödel_spec ⨀ Ros h)
 
-theorem rosser_independent [L.DecidableEq] [𝔅.Rosser] : Independent T 𝐑 :=
+theorem rosser_independent [𝔅.Rosser] : Independent T 𝐑 :=
   ⟨unprovable_gödel, unrefutable_rosser⟩
 
-theorem rosser_first_incompleteness [L.DecidableEq] (𝔅 : Provability T₀ T) [𝔅.Rosser] :
+theorem rosser_first_incompleteness (𝔅 : Provability T₀ T) [𝔅.Rosser] :
     Incomplete T :=
   incomplete_def.mpr ⟨gödel 𝔅, rosser_independent⟩
 

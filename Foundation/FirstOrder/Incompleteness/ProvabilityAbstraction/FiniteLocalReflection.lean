@@ -28,7 +28,7 @@ def collapseSeq (σ : Sentence L) : ℕ → Sentence L
   | 0 => σ
   | i + 1 => collapseSeq σ i ⋎ 𝔅 (collapseSeq σ i)
 
-variable [L.DecidableEq] [T₀ ⪯ T] [𝔅.HBL] [Diagonalization T₀] {m : ℕ}
+variable [T₀ ⪯ T] [𝔅.HBL] [Diagonalization T₀] {m : ℕ}
 
 theorem collapse_localReflection {σ : Sentence L} {τ : Fin (m + 1) → Sentence L}
     (h : T ⊢ (⩕ i, 𝔅.refl (τ i)) 🡒 σ) :
