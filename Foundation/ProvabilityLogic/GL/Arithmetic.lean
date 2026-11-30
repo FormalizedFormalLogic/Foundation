@@ -22,7 +22,7 @@ namespace Logic.GL
 
 section
 
-variable {α : Type*} {L : Language} [L.ReferenceableBy L] [L.DecidableEq]
+variable {α : Type*} {L : Language} [L.ReferenceableBy L]
          {T U : Theory L} [Diagonalization T] [T ⪯ U]
          {𝔅 : Provability T U} [𝔅.HBL] {f : Realization α L} {A : Formula α}
 
