@@ -2,6 +2,7 @@ module
 
 public import Foundation.FirstOrder.SetTheory.BST.Basic
 public import Foundation.FirstOrder.SetTheory.Basic.Model
+public import Foundation.FirstOrder.SetTheory.Definability.Definable
 public import Foundation.Vorspiel.ExistsUnique
 
 /-!
@@ -114,7 +115,29 @@ def doubleton.dfn : SetTheorySemisentence 3 := “p x y. ∀ z, z ∈ p ↔ z = 
 instance doubleton.defined : ℒₛₑₜ-function₂[V] doubleton via doubleton.dfn :=
   ⟨by intro v; simp [doubleton.dfn, doubleton]⟩
 
-instance doubleton.definable : ℒₛₑₜ-function₂[V] doubleton := doubleton.defined.to_definable
+def doubleton.dfn₀ : 𝚺ᴸ₀.Semisentence 3 := .mkSigma
+  “p x y. x ∈ p ∧ y ∈ p ∧ ∀ z ∈ p, z = x ∨ z = y” (by
+    simp only [Bounding.Hierarchy.and_iff]
+    exact ⟨.rel _ _ _ _, .rel _ _ _ _, .ball (by rfl) (by simp)
+      (.or (.rel _ _ _ _) (.rel _ _ _ _))⟩)
+
+instance doubleton.definable₀ : 𝚺ᴸ₀.DefinableFunction₂ (doubleton : V → V → V) :=
+  Bounding.HierarchySymbol.Defined.to_definable doubleton.dfn₀
+    ⟨by
+      intro v
+      simpa [doubleton.dfn₀] using
+        (show (v 1 ∈ v 0 ∧ v 2 ∈ v 0 ∧
+          ∀ z ∈ v 0, z = v 1 ∨ z = v 2) ↔ v 0 = doubleton (v 1) (v 2) from by
+          constructor
+          · rintro ⟨h₁, h₂, h₃⟩
+            apply mem_ext
+            intro z
+            exact ⟨fun hz ↦ mem_doubleton_iff.mpr (h₃ z hz), by
+              intro hz
+              rcases mem_doubleton_iff.mp hz with (rfl | rfl) <;> assumption⟩
+          · intro h
+            rw [h]
+            simp)⟩
 
 @[simp] instance doubleton_isNonempty (x y : V) : IsNonempty (doubleton x y) := ⟨x, by simp⟩
 
@@ -131,8 +154,29 @@ def singleton.dfn : SetTheorySemisentence 2 := “p x. !doubleton.dfn p x x”
 instance singleton.defined : ℒₛₑₜ-function₁[V] Singleton.singleton via singleton.dfn :=
   ⟨by intro v; simp [singleton.dfn]; rfl⟩
 
-instance singleton.definable : ℒₛₑₜ-function₁[V] Singleton.singleton :=
-  singleton.defined.to_definable
+def singleton.dfn₀ : 𝚺ᴸ₀.Semisentence 2 := .mkSigma
+  “p x. x ∈ p ∧ ∀ z ∈ p, z = x” (by
+    simp only [Bounding.Hierarchy.and_iff]
+    exact ⟨.rel _ _ _ _, .ball (by rfl) (by simp) (.rel _ _ _ _)⟩)
+
+instance singleton.definable₀ :
+    𝚺ᴸ₀.DefinableFunction₁ (Singleton.singleton : V → V) :=
+  Bounding.HierarchySymbol.Defined.to_definable singleton.dfn₀
+    ⟨by
+      intro v
+      simpa [singleton.dfn₀] using
+        (show (v 1 ∈ v 0 ∧ ∀ z ∈ v 0, z = v 1) ↔ v 0 = ({v 1} : V) from by
+          constructor
+          · rintro ⟨h₁, h₂⟩
+            apply mem_ext
+            intro z
+            exact ⟨fun hz ↦ mem_singleton_iff.mpr (h₂ z hz), by
+              intro hz
+              rcases mem_singleton_iff.mp hz
+              exact h₁⟩
+          · intro h
+            rw [h]
+            simp)⟩
 
 @[simp] instance singleton_isNonempty (x : V) : IsNonempty ({x} : V) := ⟨x, by simp⟩
 
@@ -165,7 +209,34 @@ def sUnion.dfn : SetTheorySemisentence 2 := “u x. ∀ z, z ∈ u ↔ ∃ w ∈
 instance sUnion.defined : ℒₛₑₜ-function₁[V] sUnion via sUnion.dfn :=
   ⟨by intro v; simp [sUnion.dfn, mem_sUnion_iff, mem_ext_iff]⟩
 
-instance sUnion.definable : ℒₛₑₜ-function₁[V] sUnion := sUnion.defined.to_definable
+def sUnion.dfn₀ : 𝚺ᴸ₀.Semisentence 2 := .mkSigma
+  “u x. (∀ z ∈ u, ∃ w ∈ x, z ∈ w) ∧ (∀ w ∈ x, ∀ z ∈ w, z ∈ u)” (by
+    simp only [Bounding.Hierarchy.and_iff]
+    exact ⟨.ball (by rfl) (by simp) (.bexs (by rfl) (by simp) (.rel _ _ _ _)),
+      .ball (by rfl) (by simp) (.ball (by rfl) (by simp) (.rel _ _ _ _))⟩)
+
+instance sUnion.definable₀ : 𝚺ᴸ₀.DefinableFunction₁ (sUnion : V → V) :=
+  Bounding.HierarchySymbol.Defined.to_definable sUnion.dfn₀
+    ⟨by
+      intro v
+      simpa [sUnion.dfn₀] using
+        (show ((∀ z ∈ v 0, ∃ w ∈ v 1, z ∈ w) ∧
+          (∀ w ∈ v 1, ∀ z ∈ w, z ∈ v 0)) ↔ v 0 = ⋃ˢ v 1 from by
+          constructor
+          · rintro ⟨h₁, h₂⟩
+            apply mem_ext
+            intro z
+            exact ⟨fun hz ↦ mem_sUnion_iff.mpr (h₁ z hz), by
+              intro hz
+              obtain ⟨w, hw, hzw⟩ := mem_sUnion_iff.mp hz
+              exact h₂ w hw z hzw⟩
+          · intro h
+            rw [h]
+            constructor
+            · intro z hz
+              exact mem_sUnion_iff.mp hz
+            · intro w hw z hz
+              exact mem_sUnion_iff.mpr ⟨w, hw, hz⟩)⟩
 
 @[simp] lemma sUnion_empty_eq_empty : ⋃ˢ (∅ : V) = ∅ := by ext; simp [mem_sUnion_iff]
 
@@ -191,10 +262,44 @@ def union.dfn : SetTheorySemisentence 3 := “u x y. ∀ d, !doubleton.dfn d x y
 instance union.defined : ℒₛₑₜ-function₂[V] Union.union via union.dfn :=
   ⟨by intro v; simp [union.dfn, union_def]⟩
 
-instance union.definable : ℒₛₑₜ-function₂[V] Union.union := union.defined.to_definable
-
 @[simp] lemma mem_union_iff {x y z : V} : z ∈ x ∪ y ↔ z ∈ x ∨ z ∈ y := by
   simp [union_def, mem_sUnion_iff]
+
+def union.dfn₀ : 𝚺ᴸ₀.Semisentence 3 := .mkSigma
+  “u x y. (∀ z ∈ x, z ∈ u) ∧ (∀ z ∈ y, z ∈ u) ∧
+    (∀ z ∈ u, z ∈ x ∨ z ∈ y)” (by
+    simp only [Bounding.Hierarchy.and_iff]
+    exact ⟨.ball (by rfl) (by simp) (.rel _ _ _ _),
+      .ball (by rfl) (by simp) (.rel _ _ _ _),
+      .ball (by rfl) (by simp) (.or (.rel _ _ _ _) (.rel _ _ _ _))⟩)
+
+instance union.definable₀ :
+    𝚺ᴸ₀.DefinableFunction₂ (Union.union : V → V → V) :=
+  Bounding.HierarchySymbol.Defined.to_definable union.dfn₀
+    ⟨by
+      intro v
+      simpa [union.dfn₀] using
+        (show ((∀ z ∈ v 1, z ∈ v 0) ∧ (∀ z ∈ v 2, z ∈ v 0) ∧
+          (∀ z ∈ v 0, z ∈ v 1 ∨ z ∈ v 2)) ↔ v 0 = v 1 ∪ v 2 from by
+          constructor
+          · rintro ⟨h₁, h₂, h₃⟩
+            apply mem_ext
+            intro z
+            exact ⟨fun hz ↦ mem_union_iff.mpr (h₃ z hz), by
+              intro hz
+              rcases mem_union_iff.mp hz with (hz | hz)
+              · exact h₁ z hz
+              · exact h₂ z hz⟩
+          · intro h
+            rw [h]
+            constructor
+            · intro z hz
+              exact mem_union_iff.mpr (Or.inl hz)
+            constructor
+            · intro z hz
+              exact mem_union_iff.mpr (Or.inr hz)
+            · intro z hz
+              exact mem_union_iff.mp hz)⟩
 
 @[simp] lemma union_self_eq (x : V) : x ∪ x = x := by ext; simp
 
@@ -231,9 +336,39 @@ def insert.dfn : SetTheorySemisentence 3 := “u x y. ∀ s, !singleton.dfn s x 
 instance insert.defined : ℒₛₑₜ-function₂[V] insert via insert.dfn :=
   ⟨by intro v; simp [insert.dfn, insert_def]⟩
 
-instance insert.definable : ℒₛₑₜ-function₂[V] insert := insert.defined.to_definable
-
 @[simp] lemma mem_insert {x y z : V} : z ∈ insert x y ↔ z = x ∨ z ∈ y := by simp [insert_def]
+
+def insert.dfn₀ : 𝚺ᴸ₀.Semisentence 3 := .mkSigma
+  “u x y. x ∈ u ∧ (∀ z ∈ y, z ∈ u) ∧ (∀ z ∈ u, z = x ∨ z ∈ y)” (by
+    simp only [Bounding.Hierarchy.and_iff]
+    exact ⟨.rel _ _ _ _, .ball (by rfl) (by simp) (.rel _ _ _ _),
+      .ball (by rfl) (by simp) (.or (.rel _ _ _ _) (.rel _ _ _ _))⟩)
+
+instance insert.definable₀ : 𝚺ᴸ₀.DefinableFunction₂ (insert : V → V → V) :=
+  Bounding.HierarchySymbol.Defined.to_definable insert.dfn₀
+    ⟨by
+      intro v
+      simpa [insert.dfn₀] using
+        (show (v 1 ∈ v 0 ∧ (∀ z ∈ v 2, z ∈ v 0) ∧
+          (∀ z ∈ v 0, z = v 1 ∨ z ∈ v 2)) ↔ v 0 = insert (v 1) (v 2) from by
+          constructor
+          · rintro ⟨h₁, h₂, h₃⟩
+            apply mem_ext
+            intro z
+            exact ⟨fun hz ↦ mem_insert.mpr (h₃ z hz), by
+              intro hz
+              rcases mem_insert.mp hz with (rfl | hz)
+              · exact h₁
+              · exact h₂ z hz⟩
+          · intro h
+            rw [h]
+            constructor
+            · exact mem_insert.mpr (Or.inl rfl)
+            constructor
+            · intro z hz
+              exact mem_insert.mpr (Or.inr hz)
+            · intro z hz
+              exact mem_insert.mp hz)⟩
 
 @[simp] lemma insert_empty_eq (x : V) : (insert x ∅ : V) = {x} := by ext; simp
 
@@ -282,7 +417,19 @@ def power.dfn : SetTheorySemisentence 2 := “p x. ∀ z, z ∈ p ↔ z ⊆ x”
 instance power.defined : ℒₛₑₜ-function₁[V] power via power.dfn :=
   ⟨by intro v; simp [power.dfn, power]⟩
 
-instance power.definable : ℒₛₑₜ-function₁[V] power := power.defined.to_definable
+def power.dfn₁ : 𝚷ᴸ₁.Semisentence 2 := .mkPi power.dfn (by
+  unfold power.dfn
+  apply Bounding.Hierarchy.pi
+  simp only [Bounding.Hierarchy.iff_iff₀]
+  constructor
+  · exact .rel _ _ _ _
+  · unfold isSubsetOf
+    simp only [Bounding.Hierarchy.rew_iff]
+    exact .ball (by rfl) (by simp) (.rel _ _ _ _))
+
+instance power.definable₁ : 𝚷ᴸ₁.DefinableFunction₁ (power : V → V) :=
+  Bounding.HierarchySymbol.Defined.to_definable power.dfn₁
+    ⟨by intro v; simp [power.dfn₁]⟩
 
 @[simp] lemma empty_mem_power (x : V) : ∅ ∈ ℘ x := by simp [mem_power_iff]
 

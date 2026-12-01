@@ -229,6 +229,10 @@ namespace Definable
 lemma mk' {ℌ : HierarchySymbol ℬ} (φ : ℌ.Semiformula V k) (H : IsDefinedByWithParam P φ) :
   ℌ.Definable P := ⟨φ, H⟩
 
+lemma forget {ℌ : HierarchySymbol ℬ} (h : ℌ.Definable P) : L.Definable P := by
+  obtain ⟨φ, hφ⟩ := h.definable
+  exact ⟨φ.val, hφ.df⟩
+
 lemma mkPolarity {Γ : Polarity} (φ : FirstOrder.Semiformula L V k)
     (hp : ℬ.Hierarchy Γ m φ) (hP : ∀ v, P v ↔ φ.Eval v id) :
     Γ-[ℬ, m].Definable P :=

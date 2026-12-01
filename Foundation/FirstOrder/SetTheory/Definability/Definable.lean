@@ -16,6 +16,13 @@ open scoped FFL.FirstOrder.SetTheory
 
 variable {V : Type*} [SetStructure V]
 
+/- The old definability class records no Lévy level. -/
+instance (priority := low) {k : ℕ} {P : (Fin k → V) → Prop}
+    [h : 𝚺ᴸ₀.Definable P] : (ℒₛₑₜ).Definable P := h.forget
+
+instance (priority := low) {k : ℕ} {P : (Fin k → V) → Prop}
+    [h : 𝚷ᴸ₁.Definable P] : (ℒₛₑₜ).Definable P := h.forget
+
 namespace Definable
 
 section

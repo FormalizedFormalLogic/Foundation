@@ -98,7 +98,47 @@ def sInter.dfn : SetTheorySemisentence 2 := “u x. ∀ z, z ∈ u ↔ !isNonemp
 instance sInter.defined : ℒₛₑₜ-function₁[V] sInter via sInter.dfn :=
   ⟨by intro v; simp [sInter.dfn, mem_ext_iff, mem_sInter_iff]⟩
 
-instance sInter.definable : ℒₛₑₜ-function₁[V] sInter := sInter.defined.to_definable
+def sInter.dfn₀ : 𝚺ᴸ₀.Semisentence 2 := .mkSigma
+  “u x. (∀ z ∈ u, ∃ a ∈ x, ∀ y ∈ x, z ∈ y) ∧
+    (∀ a ∈ x, ∀ z ∈ a, (∃ y ∈ x, z ∉ y) ∨ z ∈ u)” (by
+    simp only [Bounding.Hierarchy.and_iff]
+    exact ⟨.ball (by rfl) (by simp) (.bexs (by rfl) (by simp)
+      (.ball (by rfl) (by simp) (.rel _ _ _ _))),
+      .ball (by rfl) (by simp) (.ball (by rfl) (by simp)
+        (.or (.bexs (by rfl) (by simp) (.nrel _ _ _ _)) (.rel _ _ _ _)))⟩)
+
+instance sInter.definable₀ : 𝚺ᴸ₀.DefinableFunction₁ (sInter : V → V) :=
+  Bounding.HierarchySymbol.Defined.to_definable sInter.dfn₀
+    ⟨by
+      intro v
+      simpa [sInter.dfn₀] using
+        (show ((∀ z ∈ v 0, ∃ a ∈ v 1, ∀ y ∈ v 1, z ∈ y) ∧
+          (∀ a ∈ v 1, ∀ z ∈ a, (∃ y ∈ v 1, z ∉ y) ∨ z ∈ v 0)) ↔
+          v 0 = ⋂ˢ v 1 from by
+          constructor
+          · rintro ⟨h₁, h₂⟩
+            apply mem_ext
+            intro z
+            constructor
+            · intro hz
+              obtain ⟨a, ha, hzall⟩ := h₁ z hz
+              exact mem_sInter_iff.mpr ⟨⟨a, ha⟩, hzall⟩
+            · intro hz
+              obtain ⟨⟨a, ha⟩, hzall⟩ := mem_sInter_iff.mp hz
+              rcases h₂ a ha z (hzall a ha) with (⟨y, hy, hny⟩ | hu)
+              · exact (hny (hzall y hy)).elim
+              · exact hu
+          · intro h
+            rw [h]
+            constructor
+            · intro z hz
+              obtain ⟨⟨a, ha⟩, hzall⟩ := mem_sInter_iff.mp hz
+              exact ⟨a, ha, hzall⟩
+            · intro a ha z hz
+              by_cases hall : ∀ y ∈ v 1, z ∈ y
+              · exact Or.inr (mem_sInter_iff.mpr ⟨⟨a, ha⟩, hall⟩)
+              · push Not at hall
+                exact Or.inl hall)⟩
 
 @[simp] lemma mem_sInter_iff_of_nonempty {x z : V} [hx : IsNonempty x] :
     z ∈ ⋂ˢ x ↔ ∀ y ∈ x, z ∈ y := by
@@ -139,7 +179,39 @@ def inter.dfn : SetTheorySemisentence 3 := “u x y. ∀ z, z ∈ u ↔ z ∈ x 
 instance inter.defined : ℒₛₑₜ-function₂[V] Inter.inter via inter.dfn :=
   ⟨by intro v; simp [inter.dfn, mem_ext_iff]⟩
 
-instance inter.definable : ℒₛₑₜ-function₂[V] Inter.inter := inter.defined.to_definable
+def inter.dfn₀ : 𝚺ᴸ₀.Semisentence 3 := .mkSigma
+  “u x y. (∀ z ∈ u, z ∈ x ∧ z ∈ y) ∧
+    (∀ z ∈ x, z ∉ y ∨ z ∈ u)” (by
+    simp only [Bounding.Hierarchy.and_iff]
+    exact ⟨.ball (by rfl) (by simp) (.and (.rel _ _ _ _) (.rel _ _ _ _)),
+      .ball (by rfl) (by simp) (.or (.nrel _ _ _ _) (.rel _ _ _ _))⟩)
+
+instance inter.definable₀ : 𝚺ᴸ₀.DefinableFunction₂ (Inter.inter : V → V → V) :=
+  Bounding.HierarchySymbol.Defined.to_definable inter.dfn₀
+    ⟨by
+      intro v
+      simpa [inter.dfn₀] using
+        (show ((∀ z ∈ v 0, z ∈ v 1 ∧ z ∈ v 2) ∧
+          (∀ z ∈ v 1, z ∉ v 2 ∨ z ∈ v 0)) ↔ v 0 = v 1 ∩ v 2 from by
+          constructor
+          · rintro ⟨h₁, h₂⟩
+            apply mem_ext
+            intro z
+            exact ⟨fun hz ↦ mem_inter_iff.mpr (h₁ z hz), by
+              intro hz
+              have ⟨hx, hy⟩ := mem_inter_iff.mp hz
+              rcases h₂ z hx with (hn | hu)
+              · exact (hn hy).elim
+              · exact hu⟩
+          · intro h
+            rw [h]
+            constructor
+            · intro z hz
+              exact mem_inter_iff.mp hz
+            · intro z hx
+              by_cases hy : z ∈ v 2
+              · exact Or.inr (mem_inter_iff.mpr ⟨hx, hy⟩)
+              · exact Or.inl hy)⟩
 
 @[simp] lemma inter_self (x : V) : x ∩ x = x := by ext; simp
 
@@ -193,7 +265,39 @@ def sdiff.dfn : SetTheorySemisentence 3 := “d x y. ∀ z, z ∈ d ↔ z ∈ x 
 instance sdiff.defined : ℒₛₑₜ-function₂[V] SDiff.sdiff via sdiff.dfn :=
   ⟨by intro v; simp [sdiff.dfn, mem_ext_iff]⟩
 
-instance sdiff.definable : ℒₛₑₜ-function₂[V] SDiff.sdiff := sdiff.defined.to_definable
+def sdiff.dfn₀ : 𝚺ᴸ₀.Semisentence 3 := .mkSigma
+  “d x y. (∀ z ∈ d, z ∈ x ∧ z ∉ y) ∧
+    (∀ z ∈ x, z ∈ y ∨ z ∈ d)” (by
+    simp only [Bounding.Hierarchy.and_iff]
+    exact ⟨.ball (by rfl) (by simp) (.and (.rel _ _ _ _) (.nrel _ _ _ _)),
+      .ball (by rfl) (by simp) (.or (.rel _ _ _ _) (.rel _ _ _ _))⟩)
+
+instance sdiff.definable₀ : 𝚺ᴸ₀.DefinableFunction₂ (SDiff.sdiff : V → V → V) :=
+  Bounding.HierarchySymbol.Defined.to_definable sdiff.dfn₀
+    ⟨by
+      intro v
+      simpa [sdiff.dfn₀] using
+        (show ((∀ z ∈ v 0, z ∈ v 1 ∧ z ∉ v 2) ∧
+          (∀ z ∈ v 1, z ∈ v 2 ∨ z ∈ v 0)) ↔ v 0 = v 1 \ v 2 from by
+          constructor
+          · rintro ⟨h₁, h₂⟩
+            apply mem_ext
+            intro z
+            exact ⟨fun hz ↦ mem_sdiff_iff.mpr (h₁ z hz), by
+              intro hz
+              have ⟨hx, hy⟩ := mem_sdiff_iff.mp hz
+              rcases h₂ z hx with (hy' | hu)
+              · exact (hy hy').elim
+              · exact hu⟩
+          · intro h
+            rw [h]
+            constructor
+            · intro z hz
+              exact mem_sdiff_iff.mp hz
+            · intro z hx
+              by_cases hy : z ∈ v 2
+              · exact Or.inl hy
+              · exact Or.inr (mem_sdiff_iff.mpr ⟨hx, hy⟩))⟩
 
 @[simp] lemma sdiff_empty (x : V) : x \ ∅ = x := by ext; simp
 
