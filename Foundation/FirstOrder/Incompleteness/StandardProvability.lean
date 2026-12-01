@@ -50,6 +50,8 @@ instance : T.standardProvability.HBL2 := ⟨provable_D2⟩
 lemma standardProvability_def (σ : Sentence L) :
     T.standardProvability σ = provabilityPred T σ := rfl
 
+lemma standardProvability_con : T.standardProvability.con = ∼provabilityPred T ⊥ := rfl
+
 instance : T.standardProvability.SoundOn ℕ :=
   ⟨fun h ↦ by simpa [Arithmetic.standardProvability_def, models_iff] using h⟩
 
