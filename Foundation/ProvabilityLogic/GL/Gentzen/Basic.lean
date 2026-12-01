@@ -35,12 +35,10 @@ notation:45 "⊬ᴳ[𝐆𝐋] " S:50 => ¬Gentzen S
 
 namespace Gentzen
 
-variable {Γ Γ' Δ Δ' : FormulaFinset α} {A B : Formula α} {S : Sequent α}
+variable {Γ Γ' Δ Δ' : FormulaFinset α} {A B : Formula α}
 
 lemma union (A) (hΓ : A ∈ Γ := by grind) (hΔ : A ∈ Δ := by grind) : ⊢ᴳ[𝐆𝐋] Γ ⟹ Δ :=
   wkR (wkL (axm A) (by simpa)) (by simpa)
-
-lemma union' (A) (hΓ : A ∈ S.ant) (hΔ : A ∈ S.suc) : ⊢ᴳ[𝐆𝐋] S := union A hΓ hΔ
 
 lemma botL_mem (h : ⊥ ∈ Γ := by grind) : ⊢ᴳ[𝐆𝐋] Γ ⟹ Δ := wkR (wkL botL (by simpa)) (by simp)
 

@@ -85,7 +85,7 @@ theorem D_weakerThan_provabilityLogic
   rintro _ (rfl | ⟨B, C, rfl⟩);
   · exact (A_weakerThan_provabilityLogic hT).wk (Logic.A.neg_boxItr_bot (n := 1));
   · exact fun f ↦ provable_sigma1_reflection_of_mem_of_not_A hT hAL hAA <| by
-      simp [interpret, Arithmetic.standardProvability_def]
+      simp [Arithmetic.standardProvability_def]
 
 /-- - [AB05, Corollary 55] -/
 theorem not_A_strictlyWeakerThan_provabilityLogic_strictlyWeakerThan_D

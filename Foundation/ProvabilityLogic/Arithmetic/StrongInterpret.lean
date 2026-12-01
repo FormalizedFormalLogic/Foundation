@@ -35,7 +35,7 @@ variable [𝔅.HBL2] {f : Realization α L} {A : Formula α}
 lemma interpret_boxdotTranslate_iff_strongInterpret :
     T ⊢ Aᵇ.interpret f 𝔅 🡘 A.strongInterpret f 𝔅 := by
   induction A with
-  | atom a => simp [interpret, strongInterpret];
+  | atom a => simp [strongInterpret];
   | falsum => dsimp [interpret, strongInterpret]; cl_prover;
   | imp A B ihA ihB => dsimp [interpret, strongInterpret]; cl_prover [ihA, ihB];
   | box A ih =>
@@ -59,13 +59,13 @@ lemma models_interpret_boxdotTranslate_iff {M : Type*} [Nonempty M] [Tarski.Stru
   | box A ih =>
     suffices (M↓[L] ⊧ Aᵇ.interpret f 𝔅 ∧ M↓[L] ⊧ 𝔅 (Aᵇ.interpret f 𝔅)) ↔
         (M↓[L] ⊧ A.strongInterpret f 𝔅 ∧ M↓[L] ⊧ 𝔅 (A.strongInterpret f 𝔅)) by
-      simpa [interpret, strongInterpret] using this;
+      simpa [strongInterpret] using this;
     exact and_congr ih
       ⟨fun h ↦ models_of_provable hT₀ <| 𝔅.D1 <|
           provable_interpret_boxdotTranslate_iff.mp (𝔅.sound_on h),
         fun h ↦ models_of_provable hT₀ <| 𝔅.D1 <|
           provable_interpret_boxdotTranslate_iff.mpr (𝔅.sound_on h)⟩;
-  | _ => simp_all [interpret, strongInterpret];
+  | _ => simp_all [strongInterpret];
 
 end Formula
 

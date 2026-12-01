@@ -17,7 +17,7 @@ open BooleanSubalgebra
 variable {α β : Type*} [BooleanAlgebra α] [BooleanAlgebra β]
 
 lemma BooleanSubalgebra.coe_bot_finite : ((⊥ : BooleanSubalgebra α) : Set α).Finite := by
-  rw [coe_bot]; exact (Set.finite_singleton _).insert _
+  simp [coe_bot]
 
 variable (α β) in
 /-- A partial isomorphism between `α` and `β`: an order isomorphism between two finite
@@ -87,8 +87,10 @@ end
 theorem exists_le_mem_dom [Nontrivial β] [DenselyOrdered β]
     (f : PartialIso α β) (a : α) : ∃ g : PartialIso α β, f ≤ g ∧ a ∈ g.domSubalg := by
   obtain ⟨b, h⟩ := exists_isCompanion f.finite_dom f.iso a
-  exact ⟨⟨_, _, closure_insert_finite f.finite_dom a, closure_insert_finite f.finite_cod b,
-    IsCompanion.extend h⟩, ⟨le_closure_insert, IsCompanion.extend_coe h⟩, self_mem_closure_insert⟩
+  use ⟨_, _, closure_insert_finite f.finite_dom a, closure_insert_finite f.finite_cod b, h.extend⟩
+  and_intros
+  · exact ⟨le_closure_insert, h.extend_coe⟩
+  · exact self_mem_closure_insert
 
 /-- The cofinal family of partial isomorphisms whose domain contains `a`. -/
 def definedAtLeft [Nontrivial β] [DenselyOrdered β] (a : α) : Order.Cofinal (PartialIso α β) where

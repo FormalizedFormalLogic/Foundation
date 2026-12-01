@@ -84,14 +84,7 @@ theorem complete
     | atom a => exact ⟨id, fun h h' ↦ hU (isPropClosed.union _ h' h)⟩;
     | falsum => exact ⟨fun h ↦ hU (isPropClosed.botL_mem h), fun _ ↦ id⟩;
     | imp A B ihA ihB =>
-      constructor;
-      · intro h hA;
-        rcases hsatU.impL h with h | h;
-        · exact absurd hA (ihA.2 h);
-        · exact ihB.1 h;
-      · intro h hf;
-        obtain ⟨hA, hB⟩ := hsatU.impR h;
-        exact ihB.2 hB (hf (ihA.1 hA));
+      exact hsatU.truth_imp ihA ihB;
     | box A ih =>
       constructor;
       · rintro h (y | j) R;

@@ -28,7 +28,7 @@ notation:50 Γ:51 " ⟹[" ℓ "] " Δ:51 => LayeredSequent.mk (Sequent.mk Γ Δ)
 
 namespace Sequent
 
-variable {α : Type*} {S T : Sequent α} {B C : Formula α}
+variable {α : Type*} {S T : Sequent α} {A B C : Formula α}
 
 structure Subset (S T : Sequent α) : Prop where
   ant : S.ant ⊆ T.ant
@@ -42,6 +42,13 @@ instance : HasSubset (Sequent α) := ⟨Subset⟩
 structure Saturated (S : Sequent α) : Prop where
   impL : ∀ {A B}, A 🡒 B ∈ S.ant → A ∈ S.suc ∨ B ∈ S.ant
   impR : ∀ {A B}, A 🡒 B ∈ S.suc → A ∈ S.ant ∧ B ∈ S.suc
+
+/-- The implication step of a truth lemma for a saturated sequent. -/
+lemma Saturated.truth_imp (hS : S.Saturated) {p q : Prop}
+    (hA : (A ∈ S.ant → p) ∧ (A ∈ S.suc → ¬p)) (hB : (B ∈ S.ant → q) ∧ (B ∈ S.suc → ¬q)) :
+    (A 🡒 B ∈ S.ant → p → q) ∧ (A 🡒 B ∈ S.suc → ¬(p → q)) :=
+  ⟨fun h hp ↦ (hS.impL h).elim (absurd hp <| hA.2 ·) hB.1,
+    fun h hpq ↦ hB.2 (hS.impR h).2 (hpq (hA.1 (hS.impR h).1))⟩
 
 variable [DecidableEq α]
 
