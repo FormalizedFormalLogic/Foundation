@@ -1,6 +1,6 @@
 module
 
-public import Foundation.FirstOrder.SetTheory.Basic
+public import Foundation.FirstOrder.SetTheory.Basic.Misc
 public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Hierarchy
 
 /-!
