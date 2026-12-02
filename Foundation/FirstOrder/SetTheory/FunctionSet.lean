@@ -436,6 +436,58 @@ lemma compose_injective {R S : V} (hR : Injective R) (hS : Injective S) :
   rcases this
   exact hR x₁ x₂ y₁ hx₁y₁ hx₂y₂
 
+/-! ### Converse / inverse relation -/
+
+/-- The converse relation `R⁻¹ = {⟨y, x⟩ₖ | ⟨x, y⟩ₖ ∈ R}`. -/
+noncomputable def inverse (R : V) : V :=
+  {p ∈ range R ×ˢ domain R ; ∃ x y, ⟨x, y⟩ₖ ∈ R ∧ p = ⟨y, x⟩ₖ}
+
+def inverse.dfn : SetTheorySemisentence 2 :=
+  f“I R. ∀ p, p ∈ I ↔
+    p ∈ !prod.dfn (!range.dfn R) (!domain.dfn R) ∧
+    ∃ x y, !kpair.dfn x y ∈ R ∧ p = !kpair.dfn y x”
+
+instance inverse.defined : ℒₛₑₜ-function₁[V] inverse via inverse.dfn :=
+  ⟨fun v ↦ by simp [inverse.dfn, inverse]; simp only [mem_ext_iff, mem_sep_iff]⟩
+
+instance inverse.definable : ℒₛₑₜ-function₁[V] inverse := inverse.defined.to_definable
+
+lemma mem_inverse_iff {R p : V} :
+    p ∈ inverse R ↔ ∃ x y, ⟨x, y⟩ₖ ∈ R ∧ p = ⟨y, x⟩ₖ := by
+  constructor
+  · exact fun hp ↦ (mem_sep_iff.mp hp).2
+  · rintro ⟨x, y, hxy, rfl⟩
+    exact mem_sep_iff.mpr
+      ⟨kpair_mem_iff.mpr ⟨mem_range_of_kpair_mem hxy, mem_domain_of_kpair_mem hxy⟩,
+       x, y, hxy, rfl⟩
+
+@[simp] lemma kpair_mem_inverse_iff {R x y : V} :
+    ⟨x, y⟩ₖ ∈ inverse R ↔ ⟨y, x⟩ₖ ∈ R := by
+  simp only [mem_inverse_iff, kpair_iff]
+  exact ⟨fun ⟨_, _, h, h1, h2⟩ ↦ h1 ▸ h2 ▸ h, fun h ↦ ⟨y, x, h, rfl, rfl⟩⟩
+
+@[simp] lemma domain_inverse (R : V) : domain (inverse R) = range R := by
+  ext z; simp only [mem_domain_iff, mem_range_iff, kpair_mem_inverse_iff]
+
+@[simp] lemma range_inverse (R : V) : range (inverse R) = domain R := by
+  ext z; simp only [mem_range_iff, mem_domain_iff, kpair_mem_inverse_iff]
+
+lemma inverse_mem_function {f X Y : V} (hf : f ∈ Y ^ X) (hinj : Injective f) :
+    inverse f ∈ X ^ range f := by
+  apply mem_function.intro
+  · intro p hp
+    have h₁ : p ∈ range f ×ˢ domain f := (mem_sep_iff.mp hp).1
+    rwa [domain_eq_of_mem_function hf] at h₁
+  · intro y hy
+    obtain ⟨x, hxy⟩ := mem_range_iff.mp hy
+    exact ExistsUnique.intro x (kpair_mem_inverse_iff.mpr hxy)
+      fun x' hx' ↦ hinj x' x y (kpair_mem_inverse_iff.mp hx') hxy
+
+lemma inverse_injective {f X Y : V} (hf : f ∈ Y ^ X) : Injective (inverse f) := by
+  have : IsFunction f := IsFunction.of_mem hf
+  exact fun _ _ _ h₁ h₂ ↦
+    IsFunction.unique (kpair_mem_inverse_iff.mp h₁) (kpair_mem_inverse_iff.mp h₂)
+
 /- This definition of value is adapted from NM's contribution to Metamath:
 https://us.metamath.org/mpeuni/fv3.html -/
 noncomputable def value (f x : V) := {z ∈ ⋃ˢ range f ; ∃ y, z ∈ y ∧ ⟨x, y⟩ₖ ∈ f}
@@ -463,6 +515,128 @@ lemma value_mem_range {f x : V} {X Y : V} (hf : f ∈ Y ^ X) (hx : x ∈ X) : f 
     simp only [mem_sep_iff, mem_sUnion_iff, mem_range_iff]
     constructor <;> intro h <;> grind
   grind
+
+namespace IsFunction
+
+lemma value_eq_of_kpair_mem {f x y : V} [IsFunction f] (hxy : ⟨x, y⟩ₖ ∈ f) :
+    f ‘ x = y := by
+  ext z
+  simp only [value, mem_sep_iff, mem_sUnion_iff]
+  constructor
+  · rintro ⟨_, w, hzw, hxw⟩
+    exact IsFunction.unique hxw hxy ▸ hzw
+  · intro hzy
+    exact ⟨⟨y, mem_range_of_kpair_mem hxy, hzy⟩, y, hzy, hxy⟩
+
+lemma value_eq_iff_kpair_mem {f x y : V} [IsFunction f] (hx : x ∈ domain f) :
+    f ‘ x = y ↔ ⟨x, y⟩ₖ ∈ f := by
+  obtain ⟨y', hxy'⟩ := mem_domain_iff.mp hx
+  have hval : f ‘ x = y' := value_eq_of_kpair_mem hxy'
+  exact ⟨fun h ↦ h ▸ hval ▸ hxy', fun h ↦ value_eq_of_kpair_mem h⟩
+
+lemma sUnion_of_coherent {C : V} (hfunc : ∀ f ∈ C, IsFunction f)
+    (hcoh : ∀ f ∈ C, ∀ g ∈ C, ∀ x y₁ y₂, ⟨x, y₁⟩ₖ ∈ f → ⟨x, y₂⟩ₖ ∈ g → y₁ = y₂) :
+    IsFunction (⋃ˢ C) := by
+  apply IsFunction.of_mem (X := domain (⋃ˢ C)) (Y := range (⋃ˢ C))
+  apply mem_function.intro
+  · intro p hp
+    obtain ⟨f, hfC, hpf⟩ := mem_sUnion_iff.mp hp
+    obtain ⟨x, y, rfl⟩ := (hfunc f hfC).mem_eq_kpair hpf
+    exact kpair_mem_iff.mpr ⟨mem_domain_of_kpair_mem hp, mem_range_of_kpair_mem hp⟩
+  · intro x hx
+    obtain ⟨y, hxy⟩ := mem_domain_iff.mp hx
+    refine ExistsUnique.intro y hxy fun y' hxy' ↦ ?_
+    obtain ⟨f, hfC, hxyf⟩ := mem_sUnion_iff.mp hxy
+    obtain ⟨g, hgC, hxyg⟩ := mem_sUnion_iff.mp hxy'
+    exact (hcoh f hfC g hgC x y y' hxyf hxyg).symm
+
+end IsFunction
+
+lemma value_eq_of_kpair_mem {f X Y x y : V} (hf : f ∈ Y ^ X) (hxy : ⟨x, y⟩ₖ ∈ f) :
+    f ‘ x = y :=
+  have : IsFunction f := IsFunction.of_mem hf
+  IsFunction.value_eq_of_kpair_mem hxy
+
+lemma value_mem_of_mem_function {f X Y x : V} (hf : f ∈ Y ^ X) (hx : x ∈ X) :
+    f ‘ x ∈ Y :=
+  range_subset_of_mem_function hf _ (value_mem_range hf hx)
+
+lemma value_compose_eq {X Y Z f g x : V} (hf : f ∈ Y ^ X) (hg : g ∈ Z ^ Y) (hx : x ∈ X) :
+    (compose f g) ‘ x = g ‘ (f ‘ x) := by
+  obtain ⟨y, hy, hxy⟩ := exists_of_mem_function hf x hx
+  obtain ⟨z, _, hyz⟩ := exists_of_mem_function hg y hy
+  have h1 : f ‘ x = y := value_eq_of_kpair_mem hf hxy
+  have h2 : g ‘ y = z := value_eq_of_kpair_mem hg hyz
+  have h3 : (compose f g) ‘ x = z :=
+    value_eq_of_kpair_mem (compose_function hf hg) (kpair_mem_compose_iff.mpr ⟨y, hxy, hyz⟩)
+  rw [h1, h2, h3]
+
+lemma value_inverse_eq {f X Y x y : V} (hf : f ∈ Y ^ X) (hinj : Injective f)
+    (hxy : ⟨x, y⟩ₖ ∈ f) : (inverse f) ‘ y = x :=
+  value_eq_of_kpair_mem (inverse_mem_function hf hinj) (kpair_mem_inverse_iff.mpr hxy)
+
+/-- Graph of a definable unary operation `F` sending `X` into `Y`, constructed by separation. -/
+noncomputable def graphOfDefinable (X Y : V) (F : V → V) (hF : ℒₛₑₜ-function₁[V] F) : V :=
+  sep (X ×ˢ Y) (fun p ↦ kpair.π₂ p = F (kpair.π₁ p)) (by have := hF; definability)
+
+@[simp] lemma kpair_mem_graphOfDefinable_iff {X Y x y : V} {F : V → V}
+    {hF : ℒₛₑₜ-function₁[V] F} :
+    ⟨x, y⟩ₖ ∈ graphOfDefinable X Y F hF ↔ x ∈ X ∧ y ∈ Y ∧ y = F x := by
+  simp [graphOfDefinable, and_assoc]
+
+lemma graphOfDefinable_mem_function {X Y : V} {F : V → V} (hF : ℒₛₑₜ-function₁[V] F)
+    (hmap : ∀ x ∈ X, F x ∈ Y) : graphOfDefinable X Y F hF ∈ Y ^ X := by
+  apply mem_function.intro (fun _ hp ↦ sep_subset _ hp)
+  intro x hx
+  exact ExistsUnique.intro (F x)
+    (by simp [hx, hmap x hx])
+    fun _ hy ↦ by simp only [mem_sep_iff, kpair.π₁_kpair, kpair.π₂_kpair] at hy; exact hy.2
+
+lemma value_graphOfDefinable {X Y x : V} {F : V → V} (hF : ℒₛₑₜ-function₁[V] F)
+    (hmap : ∀ x ∈ X, F x ∈ Y) (hx : x ∈ X) :
+    (graphOfDefinable X Y F hF) ‘ x = F x :=
+  value_eq_of_kpair_mem (graphOfDefinable_mem_function hF hmap)
+    (kpair_mem_graphOfDefinable_iff.mpr ⟨hx, hmap x hx, rfl⟩)
+
+/-! ### Bijections -/
+
+/-- `f` is a bijection from `X` onto `Y`. -/
+def Bijective (f X Y : V) : Prop :=
+  f ∈ Y ^ X ∧ Injective f ∧ range f = Y
+
+namespace Bijective
+
+lemma mem_function {f X Y : V} (h : Bijective f X Y) : f ∈ Y ^ X := h.1
+
+lemma injective {f X Y : V} (h : Bijective f X Y) : Injective f := h.2.1
+
+lemma range_eq {f X Y : V} (h : Bijective f X Y) : range f = Y := h.2.2
+
+lemma domain_eq {f X Y : V} (h : Bijective f X Y) : domain f = X :=
+  domain_eq_of_mem_function h.1
+
+lemma refl (X : V) : Bijective (identity X) X X :=
+  ⟨identity_mem_function X, identity_injective X, by ext y; simp [mem_range_iff]⟩
+
+lemma symm {f X Y : V} (h : Bijective f X Y) : Bijective (inverse f) Y X :=
+  ⟨h.range_eq ▸ inverse_mem_function h.1 h.2.1, inverse_injective h.1,
+   (range_inverse f).trans h.domain_eq⟩
+
+lemma comp {f g X Y Z : V} (hf : Bijective f X Y) (hg : Bijective g Y Z) :
+    Bijective (compose f g) X Z := by
+  refine ⟨compose_function hf.1 hg.1, compose_injective hf.2.1 hg.2.1, ?_⟩
+  ext z
+  simp only [mem_range_iff, kpair_mem_compose_iff]
+  constructor
+  · rintro ⟨_, y, _, hyz⟩
+    exact hg.range_eq ▸ mem_range_of_kpair_mem hyz
+  · intro hz
+    obtain ⟨y, hyz⟩ := mem_range_iff.mp (hg.range_eq.symm ▸ hz)
+    have hy : y ∈ Y := hg.domain_eq ▸ mem_domain_of_kpair_mem hyz
+    obtain ⟨x, hxy⟩ := mem_range_iff.mp (hf.range_eq.symm ▸ hy)
+    exact ⟨x, y, hxy, hyz⟩
+
+end Bijective
 
 /-- Restricting the domain of a relation -/
 noncomputable def restrict (R A : V) : V := R ∩ (A ×ˢ range R)

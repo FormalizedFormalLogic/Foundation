@@ -138,6 +138,9 @@ public import Foundation.FirstOrder.SetTheory.Definability.Hierarchy
 public import Foundation.FirstOrder.SetTheory.FunctionSet
 public import Foundation.FirstOrder.SetTheory.LoewenheimSkolem
 public import Foundation.FirstOrder.SetTheory.NaturalNumberRec
+public import Foundation.FirstOrder.SetTheory.Order.Basic
+public import Foundation.FirstOrder.SetTheory.Order.Operations
+public import Foundation.FirstOrder.SetTheory.Order.OrderType
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Foundation.FirstOrder.SetTheory.Ordinal.Arithmetic
 public import Foundation.FirstOrder.SetTheory.Rayo
