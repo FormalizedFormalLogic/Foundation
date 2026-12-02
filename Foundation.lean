@@ -133,6 +133,10 @@ public import Foundation.FirstOrder.SetTheory.Basic
 public import Foundation.FirstOrder.SetTheory.Basic.Hierarchy
 public import Foundation.FirstOrder.SetTheory.Basic.Misc
 public import Foundation.FirstOrder.SetTheory.Basic.Model
+public import Foundation.FirstOrder.SetTheory.Cardinal.Aleph
+public import Foundation.FirstOrder.SetTheory.Cardinal.Arithmetic
+public import Foundation.FirstOrder.SetTheory.Cardinal.Basic
+public import Foundation.FirstOrder.SetTheory.Cardinal.Cofinality
 public import Foundation.FirstOrder.SetTheory.Definability.Definable
 public import Foundation.FirstOrder.SetTheory.Definability.Hierarchy
 public import Foundation.FirstOrder.SetTheory.FunctionSet
