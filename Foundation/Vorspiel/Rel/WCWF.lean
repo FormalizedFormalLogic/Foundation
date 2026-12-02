@@ -1,97 +1,43 @@
 module
 
 public import Foundation.Vorspiel.Rel.CWF
-public import Mathlib.Data.Fintype.Pigeonhole
+
+/-!
+# Weakly converse well-founded relations
+-/
 
 @[expose]
 public section
 
+/-- The irreflexive part of a relation. -/
+def Rel.IrreflGen {α} (r : Rel α α) : Rel α α := fun x y ↦ r x y ∧ x ≠ y
+
+@[simp, grind =]
+lemma Rel.irreflGen_iff {α} {r : Rel α α} {x y : α} : r.IrreflGen x y ↔ r x y ∧ x ≠ y := Iff.rfl
+
+abbrev WeaklyConverseWellFounded {α} (rel : Rel α α) := ConverseWellFounded rel.IrreflGen
+
+class IsWeaklyConverseWellFounded (α) (rel : Rel α α) : Prop where
+  wcwf : WeaklyConverseWellFounded rel
+
 section
 
-abbrev WeaklyConverseWellFounded {α} (rel : Rel α α) := ConverseWellFounded (rel.IrreflGen)
+variable {α : Type*} {r : Rel α α}
 
-@[mk_iff]
-class IsWeaklyConverseWellFounded (α) (rel : Rel α α) where wcwf : WeaklyConverseWellFounded rel
+lemma WeaklyConverseWellFounded.has_max [IsWeaklyConverseWellFounded α r] (s : Set α)
+    (hs : s.Nonempty) : ∃ m ∈ s, ∀ x ∈ s, r m x → m = x := by
+  obtain ⟨m, hm, h⟩ :=
+    ConverseWellFounded.iff_has_max.mp (IsWeaklyConverseWellFounded.wcwf (rel := r)) s hs
+  exact ⟨m, hm, fun x hx hmx ↦ by grind⟩
 
-end
+instance : Std.Irrefl r.IrreflGen := ⟨fun _ h ↦ h.2 rfl⟩
 
+instance [IsTrans α r] [Std.Antisymm r] : IsTrans α r.IrreflGen where
+  trans a b c hab hbc :=
+    ⟨IsTrans.trans a b c hab.1 hbc.1,
+      by rintro rfl; exact hab.2 (Std.Antisymm.antisymm a b hab.1 hbc.1)⟩
 
-section
-
-variable {α : Type*} {rel : α → α → Prop}
-
-lemma dependent_choice (h : ∃ s : Set α, s.Nonempty ∧ ∀ a ∈ s, ∃ b ∈ s, rel a b)
-  : ∃ f : ℕ → α, ∀ x, rel (f x) (f (x + 1)) := by
-  obtain ⟨s, ⟨x, hx⟩, h'⟩ := h;
-  choose! f hfs hR using h';
-  use fun n ↦ f^[n] x;
-  intro n;
-  simp only [Function.iterate_succ'];
-  refine hR (f^[n] x) ?a;
-  induction n with
-  | zero => simpa;
-  | succ n ih => simp only [Function.iterate_succ']; apply hfs _ ih;
-
-lemma Finite.exists_ne_map_eq_of_infinite_lt {α β} [LinearOrder α] [Infinite α] [Finite β] (f : α → β)
-  : ∃ x y : α, (x < y) ∧ f x = f y
-  := by
-    obtain ⟨i, j, hij, e⟩ := Finite.exists_ne_map_eq_of_infinite f;
-    rcases lt_trichotomy i j with (hij | _ | hij);
-    . use i, j;
-    . contradiction;
-    . use j, i; simp [hij, e];
-
-
-lemma antisymm_of_weaklyConverseWellFounded : WeaklyConverseWellFounded rel → AntiSymmetric rel := by
-  dsimp [AntiSymmetric];
-  contrapose!;
-  rintro ⟨x, y, Rxy, Ryz, hxy⟩;
-  apply ConverseWellFounded.iff_has_max.not.mpr;
-  push_neg;
-  use {x, y};
-  constructor;
-  . simp;
-  . intro z hz;
-    by_cases z = x;
-    . use y; simp_all [Rel.IrreflGen];
-    . use x; simp_all [Rel.IrreflGen];
-
-instance [IsWeaklyConverseWellFounded _ rel] : Std.Antisymm rel := ⟨by
-  apply antisymm_of_weaklyConverseWellFounded;
-  apply isWeaklyConverseWellFounded_iff _ _ |>.mp;
-  assumption;
-⟩
-
-
-lemma weaklyConverseWellFounded_of_finite_trans_antisymm (hFin : Finite α) (R_trans : Transitive rel)
-  : AntiSymmetric rel → WeaklyConverseWellFounded rel := by
-    simp only [AntiSymmetric, ConverseWellFounded.iff_has_max];
-    contrapose!;
-    rintro h;
-    obtain ⟨f, hf⟩ := dependent_choice h;
-    dsimp [Rel.IrreflGen] at hf;
-
-    obtain ⟨i, j, hij, e⟩ := Finite.exists_ne_map_eq_of_infinite_lt f;
-    use (f i), (f (i + 1));
-    have ⟨hi₁, hi₂⟩ := hf i;
-    refine ⟨(by assumption), ?_, (by assumption)⟩;
-
-    have : i + 1 < j := lt_iff_le_and_ne.mpr ⟨by omega, by aesop⟩;
-    have H : ∀ i j, i < j → rel (f i) (f j) := by
-      intro i j hij
-      induction hij with
-      | refl => exact hf i |>.1;
-      | step _ ih => exact R_trans ih $ hf _ |>.1;
-    have := H (i + 1) j this;
-    simpa [e];
-
-instance [Finite α] [IsTrans _ rel] [Std.Antisymm rel] : IsWeaklyConverseWellFounded α rel := ⟨by
-  apply weaklyConverseWellFounded_of_finite_trans_antisymm;
-  . assumption;
-  . exact IsTrans.trans;
-  . exact Std.Antisymm.antisymm;
-⟩
-
-end
+instance [Finite α] [IsTrans α r] [Std.Antisymm r] : IsWeaklyConverseWellFounded α r :=
+  ⟨Finite.converseWellFounded_of_trans_of_irrefl⟩
 
 end

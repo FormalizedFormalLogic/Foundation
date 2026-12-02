@@ -1,11 +1,12 @@
 module
 
-public import Foundation.FirstOrder.SetTheory.Basic.Axioms
+public import Foundation.FirstOrder.SetTheory.Basic.Misc
+public import Foundation.FirstOrder.Tarski.Definability
 
 @[expose] public section
 /-! # Basic properties of model of set theory-/
 
-namespace LO.FirstOrder.SetTheory
+namespace FFL.FirstOrder.SetTheory
 
 variable {V : Type*} [SetStructure V]
 
@@ -20,7 +21,8 @@ instance Subset.definable : ℒₛₑₜ-relation[V] Subset := defined_isSubsetO
 
 @[simp, refl] lemma subset_refl (x : V) : x ⊆ x := by simp [subset_def]
 
-@[simp, trans] lemma subset_trans {x y z : V} : x ⊆ y → y ⊆ z → x ⊆ z := fun hxy hyz v hv ↦ hyz v (hxy v hv)
+@[simp, trans] lemma subset_trans {x y z : V} : x ⊆ y → y ⊆ z → x ⊆ z :=
+  fun hxy hyz v hv ↦ hyz v (hxy v hv)
 
 instance : Std.Refl (α := V) Subset := ⟨subset_refl⟩
 
@@ -59,9 +61,10 @@ infix:50 " ⊊ " => SSubset
 
 lemma ssubset_def {x y : V} : x ⊊ y ↔ x ⊆ y ∧ x ≠ y := by rfl
 
-def SSubset.dfn : Semisentence ℒₛₑₜ 2 := “x y. x ⊆ y ∧ x ≠ y”
+def SSubset.dfn : SetTheorySemisentence 2 := “x y. x ⊆ y ∧ x ≠ y”
 
-instance SSubset.defined : ℒₛₑₜ-relation[V] SSubset via SSubset.dfn := ⟨fun v ↦ by simp [ssubset_def, SSubset.dfn]⟩
+instance SSubset.defined : ℒₛₑₜ-relation[V] SSubset via SSubset.dfn :=
+  ⟨fun v ↦ by simp [ssubset_def, SSubset.dfn]⟩
 
 instance SSubset.definable : ℒₛₑₜ-relation[V] SSubset := SSubset.defined.to_definable
 
@@ -74,14 +77,6 @@ lemma val_isSucc_iff {v : Fin 2 → V} :
   simp [isSucc]
 
 section
-
-variable [Nonempty V]
-
-instance [V ⊧ₘ* 𝗭] [V ⊧ₘ* 𝗔𝗖] : V ⊧ₘ* 𝗭𝗖 := inferInstance
-
-instance [V ⊧ₘ* 𝗭𝗙] [V ⊧ₘ* 𝗔𝗖] : V ⊧ₘ* 𝗭𝗙𝗖 := inferInstance
-
-instance : V ⊧ₘ* (𝗘𝗤 : Theory ℒₛₑₜ) := Structure.Eq.models_eqAxiom' ℒₛₑₜ V
 
 end
 
@@ -99,4 +94,4 @@ lemma submodel_mem_iff {x y : U} :
 
 end
 
-end LO.FirstOrder.SetTheory
+end FFL.FirstOrder.SetTheory

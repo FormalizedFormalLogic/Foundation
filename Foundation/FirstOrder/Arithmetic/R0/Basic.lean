@@ -10,49 +10,46 @@ public import Foundation.FirstOrder.Arithmetic.Basic
 
 noncomputable section
 
-namespace LO.FirstOrder.Arithmetic
+namespace FFL.FirstOrder.Arithmetic
 
-inductive R0 : ArithmeticTheory
-  | equal : ∀ φ ∈ 𝗘𝗤, R0 φ
-  | Ω₁ (n m : ℕ) : R0 “↑n + ↑m = ↑(n + m)”
-  | Ω₂ (n m : ℕ) : R0 “↑n * ↑m = ↑(n * m)”
-  | Ω₃ (n m : ℕ) : n ≠ m → R0 “↑n ≠ ↑m”
-  | Ω₄ (n : ℕ) : R0 “∀ x, x < ↑n ↔ ⋁ i < n, x = ↑i”
+inductive IsR0Axiom : Sentence ℒₒᵣ → Prop
+  | equal : ∀ φ ∈ 𝗘𝗤 ℒₒᵣ, IsR0Axiom φ
+  | Ω₁ (n m : ℕ) : IsR0Axiom “↑n + ↑m = ↑(n + m)”
+  | Ω₂ (n m : ℕ) : IsR0Axiom “↑n * ↑m = ↑(n * m)”
+  | Ω₃ (n : ℕ) : IsR0Axiom “∀ x, x < ↑n ↔ ⋁ i < n, x = ↑i”
+
+abbrev R0 : ArithmeticTheory := Set.ofPred IsR0Axiom
 
 notation "𝗥₀" => R0
 
 namespace R0
 
-instance : 𝗘𝗤 ⪯ 𝗥₀ := Entailment.WeakerThan.ofSubset <| fun φ hp ↦ R0.equal φ hp
+instance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗥₀ :=
+  Entailment.WeakerThan.ofSubset <| fun φ hp ↦ IsR0Axiom.equal φ hp
 
-instance : ℕ ⊧ₘ* 𝗥₀ := ⟨by
+instance : ℕ↓[ℒₒᵣ] ⊧* 𝗥₀ := ⟨by
   intro σ h
   rcases h <;> try { simp [models_iff]; done }
   case equal h =>
-    have : ℕ ⊧ₘ* (𝗘𝗤 : ArithmeticTheory) := inferInstance
-    simpa [models_iff] using modelsTheory_iff.mp this h
-  case Ω₃ h =>
-    simpa [models_iff, ←le_iff_eq_or_lt] using h⟩
+    have : ℕ↓[ℒₒᵣ] ⊧* (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) := inferInstance
+    simpa [models_iff] using models_theory_iff.mp this _ h⟩
 
 end R0
 
 section model
 
-variable {M : Type*} [ORingStructure M] [M ⊧ₘ* 𝗥₀]
+variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗥₀]
 
 open Language ORingStructure
 
 lemma numeral_add_numeral (n m : ℕ) : (numeral n : M) + numeral m = numeral (n + m) := by
-  simpa [models_iff] using ModelsTheory.models M (R0.Ω₁ n m)
+  simpa [models_iff] using Theory.models M _ (IsR0Axiom.Ω₁ n m)
 
 lemma numeral_mul_numeral (n m : ℕ) : (numeral n : M) * numeral m = numeral (n * m) := by
-  simpa [models_iff] using ModelsTheory.models M (R0.Ω₂ n m)
-
-lemma numeral_ne_numeral_of_ne {n m : ℕ} (h : n ≠ m) : (numeral n : M) ≠ numeral m := by
-  simpa [models_iff] using ModelsTheory.models M (R0.Ω₃ n m h)
+  simpa [models_iff] using Theory.models M _ (IsR0Axiom.Ω₂ n m)
 
 lemma lt_numeral_iff {x : M} {n : ℕ} : x < numeral n ↔ ∃ i : Fin n, x = numeral i := by
-  have := by simpa [models_iff] using ModelsTheory.models M (R0.Ω₄ n)
+  have := by simpa [models_iff] using Theory.models M _ (IsR0Axiom.Ω₃ n)
   constructor
   · intro hx
     rcases (this x).mp hx with ⟨i, hi, rfl⟩
@@ -60,10 +57,24 @@ lemma lt_numeral_iff {x : M} {n : ℕ} : x < numeral n ↔ ∃ i : Fin n, x = nu
   · rintro ⟨i, rfl⟩
     exact (this (numeral i)).mpr ⟨i, by simp, rfl⟩
 
+lemma not_numeral_lt_self (n : ℕ) : ¬(numeral n : M) < numeral n := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro h
+    rcases lt_numeral_iff.mp h with ⟨i, hi⟩
+    exact ih i i.isLt (hi ▸ h)
+
+lemma numeral_ne_numeral_of_ne {n m : ℕ} (h : n ≠ m) : (numeral n : M) ≠ numeral m := by
+  rcases Nat.lt_or_gt_of_ne h with hnm | hnm
+  · intro he
+    exact not_numeral_lt_self n (he ▸ lt_numeral_iff.mpr ⟨⟨n, hnm⟩, by simp⟩)
+  · intro he
+    exact not_numeral_lt_self m (he ▸ lt_numeral_iff.mpr ⟨⟨m, hnm⟩, by simp⟩)
+
 @[simp] lemma numeral_inj_iff {n m : ℕ} : (numeral n : M) = numeral m ↔ n = m :=
   ⟨by contrapose; exact numeral_ne_numeral_of_ne, by rintro rfl; rfl⟩
 
-@[simp] lemma numeral_lt_numeral_iff : (numeral n : M) < numeral m ↔ n < m :=
+@[simp] lemma numeral_lt_numeral_iff {n m : ℕ} : (numeral n : M) < numeral m ↔ n < m :=
   ⟨by contrapose
       intro h H
       rcases lt_numeral_iff.mp H with ⟨i, hi⟩
@@ -71,87 +82,101 @@ lemma lt_numeral_iff {x : M} {n : ℕ} : x < numeral n ↔ ∃ i : Fin n, x = nu
       exact (lt_self_iff_false m).mp (lt_of_le_of_lt (Nat.le_of_not_gt h) i.prop),
    fun h ↦ lt_numeral_iff.mpr ⟨⟨n, h⟩, by simp⟩⟩
 
-open Hierarchy
+lemma val_numeral {n : ℕ} {ξ : Type*} (bv : Fin n → ℕ) (fv : ξ → ℕ) (t : ArithmeticSemiterm ξ n) :
+    t.val (M := M) (numeral ∘ bv) (numeral ∘ fv) = numeral (t.val bv fv) :=
+  match t with
+  |                         #_ => by simp
+  |                         &_ => by simp
+  | .func Language.Zero.zero _ => by simp [Matrix.empty_eq]
+  |   .func Language.One.one _ => by simp [Matrix.empty_eq]
+  |   .func Language.Add.add v => by
+      simp [Semiterm.val_func, val_numeral _ _ (v 0), val_numeral _ _ (v 1), numeral_add_numeral]
+  |   .func Language.Mul.mul v => by
+      simp [Semiterm.val_func, val_numeral _ _ (v 0), val_numeral _ _ (v 1), numeral_mul_numeral]
 
-lemma val_numeral {n} : ∀ (t : Semiterm ℒₒᵣ ξ n),
-    ∀ v f, Semiterm.valm M (fun x ↦ numeral (v x)) (fun x ↦ numeral (f x)) t = numeral (Semiterm.valm ℕ v f t)
-  | #_,                                 _, _ => by simp
-  | &x,                                 _, _ => by simp
-  | Semiterm.func Language.Zero.zero _, e, f => by simp
-  | Semiterm.func Language.One.one _,   e, f => by simp
-  | Semiterm.func Language.Add.add v,   e, f => by simp [Semiterm.val_func, val_numeral (v 0), val_numeral (v 1), numeral_add_numeral]
-  | Semiterm.func Language.Mul.mul v,   e, f => by simp [Semiterm.val_func, val_numeral (v 0), val_numeral (v 1), numeral_mul_numeral]
-
-lemma bold_sigma_one_completeness {n} {φ : Semiformula ℒₒᵣ ξ n} (hp : Hierarchy 𝚺 1 φ) {e f} :
-    Semiformula.Evalm ℕ e f φ → Semiformula.Evalm M (fun x ↦ numeral (e x)) (fun x ↦ numeral (f x)) φ := by
-  revert e
-  apply sigma₁_induction' hp
+lemma bold_sigma_one_completeness {ξ : Type*} {n : ℕ} {φ : ArithmeticSemiformula ξ n}
+    (hp : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) {bv : Fin n → ℕ} {fv : ξ → ℕ} :
+    φ.Eval bv fv → φ.Eval (M := M) (numeral ∘ bv) (numeral ∘ fv) := by
+  revert bv
+  apply Bounding.Hierarchy.arithmetic_sigma₁_induction' hp
   case hVerum => simp
   case hFalsum => simp
   case hEQ => intro n t₁ t₂ e; simp [val_numeral]
   case hNEQ => intro n t₁ t₂ e; simp [val_numeral]
   case hLT => intro n t₁ t₂ e; simp [val_numeral]
   case hNLT => intro n t₁ t₂ e; simp [val_numeral]
-  case hAnd =>
-    simp only [LogicalConnective.HomClass.map_and, LogicalConnective.Prop.and_eq, and_imp]
-    intro n φ ψ _ _ ihp ihq e hp hq
-    exact ⟨ihp hp, ihq hq⟩
-  case hOr =>
-    simp only [LogicalConnective.HomClass.map_or, LogicalConnective.Prop.or_eq]
-    rintro n φ ψ _ _ ihp ihq e (hp | hq)
-    · left; exact ihp hp
-    · right; exact ihq hq
+  case hAnd => simp; grind
+  case hOr => simp; grind
   case hBall =>
-    simp only [Semiformula.eval_ball, Nat.succ_eq_add_one, Semiformula.eval_operator_two,
-      Semiterm.val_bvar, Matrix.cons_val_zero, Semiterm.val_bShift, Structure.LT.lt, val_numeral]
-    intro n t φ _ ihp e hp x hx
+    intro n t φ _ ihp bv
+    suffices
+      (∀ x < t.val bv fv, (φ.Eval (x :> bv) fv)) →
+       ∀ x < numeral (t.val bv fv), (φ.Eval (x :> numeral ∘ bv) (numeral ∘ fv)) by
+      simpa [val_numeral]
+    intro hp x hx
     rcases lt_numeral_iff.mp hx with ⟨x, rfl⟩
-    simpa [Matrix.comp_vecCons'] using ihp (hp x (by simp))
+    simpa [Matrix.comp_vecCons''] using ihp (hp x (by simp))
   case hExs =>
     simp only [Semiformula.eval_ex, Nat.succ_eq_add_one, forall_exists_index]
     intro n φ _ ihp e x hp
-    exact ⟨numeral x, by simpa [Matrix.comp_vecCons'] using ihp hp⟩
+    exact ⟨numeral x, by simpa [Matrix.comp_vecCons''] using ihp hp⟩
 
-lemma R0.model_complete {σ : Sentence ℒₒᵣ} (hσ : Hierarchy 𝚺 1 σ) :
-    ℕ ⊧ₘ σ → M ⊧ₘ σ := by
-  suffices Semiformula.Evalbm ℕ ![] σ → Semiformula.Evalbm M ![] σ by simpa [models_iff]
+lemma R0.model_complete {σ : ArithmeticSentence} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
+    ℕ↓[ℒₒᵣ] ⊧ σ → M↓[ℒₒᵣ] ⊧ σ := by
+  suffices σ.Evalb (M := ℕ) ![] → σ.Evalb (M := M) ![] by simpa [models_iff]
   intro h
   simpa [Matrix.empty_eq, Empty.eq_elim] using bold_sigma_one_completeness hσ h
 
 variable (M)
 
-lemma nat_extention_sigmaOne {σ : Sentence ℒₒᵣ} (hσ : Hierarchy 𝚺 1 σ) :
-    ℕ ⊧ₘ σ → M ⊧ₘ σ := fun h ↦ by
+lemma nat_extention_sigmaOne {σ : ArithmeticSentence} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
+    ℕ↓[ℒₒᵣ] ⊧ σ → M↓[ℒₒᵣ] ⊧ σ := fun h ↦ by
   simpa [Matrix.empty_eq] using R0.model_complete (M := M) hσ h
 
-lemma nat_extention_piOne {σ : Sentence ℒₒᵣ} (hσ : Hierarchy 𝚷 1 σ) :
-    M ⊧ₘ σ → ℕ ⊧ₘ σ := by
+lemma nat_extention_piOne {σ : ArithmeticSentence} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 σ) :
+    M↓[ℒₒᵣ] ⊧ σ → ℕ↓[ℒₒᵣ] ⊧ σ := by
   contrapose
   simpa using nat_extention_sigmaOne M (σ := ∼σ) (by simpa using hσ)
 
 variable {M}
 
-lemma bold_sigma_one_completeness' {n} {σ : Semisentence ℒₒᵣ n} (hσ : Hierarchy 𝚺 1 σ) {e} :
-    Semiformula.Evalbm ℕ e σ → Semiformula.Evalbm M (fun x ↦ numeral (e x)) σ := fun h ↦ by
-  simpa [Empty.eq_elim] using bold_sigma_one_completeness (M := M) (φ := σ) hσ (f := Empty.elim) (e := e) h
+lemma bold_sigma_one_completeness' {n} {σ : ArithmeticSemisentence n}
+    (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) {bv} :
+    σ.Evalb (M := ℕ) bv → σ.Evalb (M := M) (numeral ∘ bv) := fun h ↦ by
+  simpa [Empty.eq_elim] using
+    bold_sigma_one_completeness (M := M) (φ := σ) hσ (fv := Empty.elim) (bv := bv) h
+
+lemma R0.models_iff_of_Sigma0 {n} {σ : ArithmeticSemisentence n}
+    (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 σ) {bv : Fin n → ℕ} :
+    σ.Evalb (M := M) (numeral ∘ bv) ↔ σ.Evalb (M := ℕ) bv := by
+  constructor
+  · intro h
+    by_contra h'
+    have := bold_sigma_one_completeness' (M := M) (σ := ∼σ) (by simpa using hσ.of_zero)
+      (bv := bv) (by simpa using h')
+    simp_all
+  · exact bold_sigma_one_completeness' hσ.of_zero
 
 instance consistent : Entailment.Consistent 𝗥₀ :=
-  Sound.consistent_of_satisfiable ⟨_, inferInstanceAs (ℕ ⊧ₘ* 𝗥₀)⟩
+  let : ℕ↓[ℒₒᵣ] ⊧* 𝗥₀ := inferInstance
+  Sound.consistent_of_satisfiable ⟨_, this⟩
 
 end model
 
 variable {T : ArithmeticTheory} [𝗥₀ ⪯ T]
 
-theorem sigma_one_completeness {σ : Sentence ℒₒᵣ} (hσ : Hierarchy 𝚺 1 σ) :
-    ℕ ⊧ₘ σ → T ⊢ σ := fun H =>
-  haveI : 𝗘𝗤 ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗥₀) inferInstance inferInstance
-  provable_of_models.{0} _ _ <| fun M _ _ ↦ by
-    haveI : M ⊧ₘ* 𝗥₀ := ModelsTheory.of_provably_subtheory M 𝗥₀ T inferInstance
+theorem sigma_one_completeness {σ : ArithmeticSentence}
+    (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
+    ℕ↓[ℒₒᵣ] ⊧ σ → T ⊢ σ := fun H =>
+  haveI : 𝗘𝗤 _ ⪯ T := Entailment.WeakerThan.trans (𝓣 := 𝗥₀) inferInstance inferInstance
+  complete.{0} _ _ <| fun M _ _ ↦ by
+    have : M↓[ℒₒᵣ] ⊧* 𝗥₀ := ModelsTheory.of_provably_subtheory M 𝗥₀ T inferInstance
     exact R0.model_complete hσ H
 
 open Classical in
-theorem sigma_one_completeness_iff [T.SoundOnHierarchy 𝚺 1] {σ : Sentence ℒₒᵣ} (hσ : Hierarchy 𝚺 1 σ) :
-    ℕ ⊧ₘ σ ↔ T ⊢ σ :=
+theorem sigma_one_completeness_iff [T.SoundOnHierarchy 𝚺 1] {σ : ArithmeticSentence}
+    (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
+    ℕ↓[ℒₒᵣ] ⊧ σ ↔ T ⊢ σ :=
   haveI : 𝗥₀ ⪯ T := Entailment.WeakerThan.trans (𝓣 := T) inferInstance inferInstance
   ⟨fun h ↦ sigma_one_completeness hσ h, fun h ↦ T.soundOnHierarchy 𝚺 1 h (by simp [hσ])⟩
 
@@ -216,7 +241,8 @@ lemma exists_add_zero_ne_self : ∃ x : OmegaAddOne, x + 0 ≠ x :=
   |     1 => rfl
   | n + 2 => by simp [ORingStructure.numeral, numeral_eq (n + 1)]; rfl
 
-@[simp] lemma coe_inj_iff (n m : ℕ) : (↑n : OmegaAddOne) = (↑m : OmegaAddOne) ↔ n = m := Option.some_inj
+@[simp] lemma coe_inj_iff (n m : ℕ) :
+    (↑n : OmegaAddOne) = (↑m : OmegaAddOne) ↔ n = m := Option.some_inj
 
 def cases' {P : OmegaAddOne → Sort*}
     (nat : (n : ℕ) → P n)
@@ -224,28 +250,28 @@ def cases' {P : OmegaAddOne → Sort*}
   | .some n => nat n
   |   .none => top
 
-set_option linter.flexible false in
-instance : OmegaAddOne ⊧ₘ* 𝗥₀ := ⟨by
+instance : OmegaAddOne↓[ℒₒᵣ] ⊧* 𝗥₀ := ⟨by
   intro σ h
-  rcases h <;> simp [models_iff]
+  rcases h
   case equal h =>
-    have : OmegaAddOne ⊧ₘ* (𝗘𝗤 : ArithmeticTheory) := inferInstance
-    exact modelsTheory_iff.mp this h
-  case Ω₃ h => exact h
-  case Ω₄ n =>
+    have : OmegaAddOne↓[ℒₒᵣ] ⊧* (𝗘𝗤 _ : ArithmeticTheory) := inferInstance
+    exact models_theory_iff.mp this _ h
+  case Ω₃ n =>
+    suffices ∀ x : OmegaAddOne, x < ↑n ↔ ∃ i < n, x = ↑i by simpa [models_iff]
     intro x
-    cases x using cases' <;> simp⟩
+    cases x using cases' <;> simp
+  all_goals simp [models_iff]⟩
 
 end OmegaAddOne
 
 end Countermodel
 
 lemma unprovable_addZero : 𝗥₀ ⊬ “∀ x, x + 0 = x” :=
-  unprovable_of_countermodel (M := Countermodel.OmegaAddOne) <| by
-    simpa [models_iff] using Countermodel.OmegaAddOne.exists_add_zero_ne_self
+  unprovable_of_countermodel _ (M := Countermodel.OmegaAddOne) <| by
+    simpa [notModels_iff] using Countermodel.OmegaAddOne.exists_add_zero_ne_self
 
 end R0
 
-end LO.FirstOrder.Arithmetic
+end FFL.FirstOrder.Arithmetic
 
 end

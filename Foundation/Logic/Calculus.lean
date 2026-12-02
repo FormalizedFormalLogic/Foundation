@@ -1,6 +1,7 @@
 module
 
-public import Foundation.Propositional.Entailment.Cl.Basic
+public import Foundation.Propositional.Entailment.Cl
+public import Foundation.Vorspiel.Multiset
 
 /-!
 # Sequent calculus and variants
@@ -8,280 +9,376 @@ public import Foundation.Propositional.Entailment.Cl.Basic
 This file defines a characterization of Tait style calculus and Gentzen style calculus.
 
 ## Main Definitions
-* `LO.Tait`
-* `LO.Gentzen`
-
+- `FFL.OneSidedLK`
 -/
 
 @[expose]
 public section
 
-namespace LO
+namespace FFL
 
-class OneSided (K : Type*) (F : outParam Type*) where
-  Derivation : K → List F → Type*
+/-! ## Structural rules -/
 
-infix:45 " ⟹ " => OneSided.Derivation
+class Structural {F : Type*} (𝔇 : Multiset F → Type*) where
+  weakening {Γ : Multiset F} {φ : F} : 𝔇 Γ → 𝔇 (Γ + ⦃φ⦄)
+  contraction {Γ : Multiset F} {φ : F} : 𝔇 (Γ + ⦃φ, φ⦄) → 𝔇 (Γ + ⦃φ⦄)
 
-abbrev OneSided.Derivation₁ [OneSided K F] (𝓚 : K) (φ : F) : Type _ := 𝓚 ⟹ [φ]
+/-! ## One-sided $\mathbf{LK}$ -/
 
-infix:45 " ⟹. " => OneSided.Derivation₁
+class OneSidedLK {F : Type*} [LogicalConnective F] [LogicalNeutral F]
+    [TildeInvolutive F] [LogicalConnective.DeMorgan F] [LogicalNeutral.DeMorgan F]
+    (𝔇 : Multiset F → Type*) extends Structural 𝔇 where
+  identity (φ) : 𝔇 ⦃φ, ∼φ⦄
+  verum : 𝔇 ⦃⊤⦄
+  and {Γ : Multiset F} {φ ψ : F} : 𝔇 (Γ + ⦃φ⦄) → 𝔇 (Γ + ⦃ψ⦄) → 𝔇 (Γ + ⦃φ ⋏ ψ⦄)
+  or {Γ : Multiset F} {φ ψ : F} : 𝔇 (Γ + ⦃φ, ψ⦄) → 𝔇 (Γ + ⦃φ ⋎ ψ⦄)
 
-abbrev OneSided.Derivable [OneSided K F] (𝓚 : K) (Δ : List F) : Prop := Nonempty (𝓚 ⟹ Δ)
+class OneSidedLK.Cut
+    {F : Type*} [LogicalConnective F] [LogicalNeutral F]
+    [TildeInvolutive F] [LogicalConnective.DeMorgan F] [LogicalNeutral.DeMorgan F]
+    (𝔇 : Multiset F → Type*) extends OneSidedLK 𝔇 where
+  cut {Γ Δ : Multiset F} {φ : F} : 𝔇 (Γ + ⦃φ⦄) → 𝔇 (Δ + ⦃∼φ⦄) → 𝔇 (Γ + Δ)
 
-infix:45 " ⟹! " => OneSided.Derivable
+namespace Structural
 
-abbrev OneSided.Derivable₁ [OneSided K F] (𝓚 : K) (φ : F) : Prop := Nonempty (𝓚 ⟹. φ)
+variable {F : Type*} {𝔇 : Multiset F → Type*} {Γ Δ : Multiset F} {φ : F}
 
-infix:45 " ⟹!. " => OneSided.Derivable₁
+def cast (d : 𝔇 Γ) (h : Γ = Δ := by abel) : 𝔇 Δ := h ▸ d
 
-noncomputable def OneSided.Derivable.get [OneSided K F] (𝓚 : K) (Δ : List F) (h : 𝓚 ⟹! Δ) : 𝓚 ⟹ Δ :=
-  Classical.choice h
+/-- Repeated weakening along a traversal (a routine structural derivation). -/
+def weakenMany [Structural 𝔇] {Γ Δ : Multiset F} (t : Δ.Traversal) (d : 𝔇 Γ) : 𝔇 (Γ + Δ) :=
+  match t with
+  | .zero => cast d
+  | .succ φ t => cast (weakening (φ := φ) (weakenMany t d))
 
-class Tait (F K : Type*) [LogicalConnective F] [DeMorgan F] [AdjunctiveSet F K] extends OneSided K F where
-  verum (𝓚 : K) (Δ : List F)         : 𝓚 ⟹ ⊤ :: Δ
-  and {𝓚 : K} {φ ψ : F} {Δ : List F} : 𝓚 ⟹ φ :: Δ → 𝓚 ⟹ ψ :: Δ → 𝓚 ⟹ φ ⋏ ψ :: Δ
-  or {𝓚 : K} {φ ψ : F} {Δ : List F}  : 𝓚 ⟹ φ :: ψ :: Δ → 𝓚 ⟹ φ ⋎ ψ :: Δ
-  wk {𝓚 : K} {Δ Δ' : List F}         : 𝓚 ⟹ Δ → Δ ⊆ Δ' → 𝓚 ⟹ Δ'
-  em {𝓚 : K} {φ} {Δ : List F}        : φ ∈ Δ → ∼φ ∈ Δ → 𝓚 ⟹ Δ
+/-- Repeated contraction along a traversal (a routine structural derivation). -/
+def contractMany [Structural 𝔇] {Γ Δ : Multiset F} (t : Γ.Traversal) (d : 𝔇 (Δ + Γ + Γ)) :
+    𝔇 (Δ + Γ) :=
+  match t with
+  | .zero => cast d
+  | @Multiset.Traversal.succ _ Γ φ t =>
+      have d₁ : 𝔇 ((Δ + Γ + Γ) + ⦃φ, φ⦄) := cast d
+      have d₂ : 𝔇 ((Δ + ⦃φ⦄) + Γ + Γ) := cast (contraction d₁)
+      cast (contractMany t d₂)
 
-class Tait.Cut (F K : Type*) [LogicalConnective F] [DeMorgan F] [AdjunctiveSet F K] [Tait F K] where
-  cut {𝓚 : K} {Δ : List F} {φ} : 𝓚 ⟹ φ :: Δ → 𝓚 ⟹ ∼φ :: Δ → 𝓚 ⟹ Δ
+/-- Absorbs a formula already in the context (a routine structural derivation). -/
+def absorb [Structural 𝔇] [DecidableEq F] (d : 𝔇 (Γ + ⦃φ⦄)) (h : φ ∈ Γ) : 𝔇 Γ :=
+  have he : Γ.erase φ + ⦃φ⦄ = Γ := by
+    simpa [Multiset.add_atom_eq_cons] using Multiset.cons_erase h
+  have d' : 𝔇 (Γ.erase φ + ⦃φ, φ⦄) :=
+    cast d (by simpa [add_assoc] using congrArg (· + ⦃φ⦄) he.symm)
+  cast (contraction d') he
 
-class Tait.Axiomatized (F K : Type*) [LogicalConnective F] [DeMorgan F] [AdjunctiveSet F K] [Tait F K] where
-  axm {𝓚 : K} {φ} : φ ∈ 𝓚 → 𝓚 ⟹. φ
-  trans {𝓚 𝓛 : K} {Γ} : ((ψ : F) → ψ ∈ 𝓚 → 𝓛 ⟹. ψ) → 𝓚 ⟹ Γ → 𝓛 ⟹ Γ
+/-- Expands multiset inclusion into local structural rules using traversals. -/
+def ofSubset [Structural 𝔇] [DecidableEq F]
+    (tΓ : Γ.Traversal) (tΔ : Δ.Traversal) (d : 𝔇 Γ) (h : Γ ⊆ Δ) : 𝔇 Δ :=
+  let rec go {Γ : Multiset F} (t : Γ.Traversal) (h : Γ ⊆ Δ) (d : 𝔇 (Δ + Γ)) : 𝔇 Δ :=
+    match t with
+    | .zero => cast d
+    | @Multiset.Traversal.succ _ Γ φ t =>
+        have d' : 𝔇 ((Δ + Γ) + ⦃φ⦄) := cast d
+        have hp : φ ∈ Δ := h (by simp)
+        go t (fun ψ hψ ↦ h (by simp [hψ])) (absorb d' (by simp [hp]))
+  go tΓ h (cast (weakenMany tΔ d))
 
-variable {F S K : Type*} [LogicalConnective F] [AdjunctiveSet F K]
+end Structural
 
-namespace OneSided
+namespace OneSidedLK
 
-variable [OneSided K F] {𝓚 : K} {Γ Δ : List F}
+variable {F : Type*} [LogicalConnective F] [LogicalNeutral F]
+  [TildeInvolutive F] [LogicalConnective.DeMorgan F] [LogicalNeutral.DeMorgan F]
+  {𝔇 : Multiset F → Type*} {Γ Δ : Multiset F} {φ ψ : F}
 
-protected abbrev cast (d : 𝓚 ⟹ Δ) (e : Δ = Γ) : 𝓚 ⟹ Γ := cast (congrArg _ e) d
+alias cast := Structural.cast
+alias weakenMany := Structural.weakenMany
+alias ofSubset := Structural.ofSubset
 
-end OneSided
+def contra [OneSidedLK 𝔇] [DecidableEq F] (tΓ : Γ.Traversal) (tΔ : Δ.Traversal)
+    (d : 𝔇 Γ) (h : Γ ⊆ Δ := by simp) : 𝔇 Δ := ofSubset tΓ tΔ d h
 
-namespace Tait
+def close [OneSidedLK 𝔇] [DecidableEq F] (φ : F) (t : Γ.Traversal)
+    (hp : φ ∈ Γ := by simp) (hn : ∼φ ∈ Γ := by simp) : 𝔇 Γ :=
+  contra ((Multiset.Traversal.atom φ).succ (∼φ)) t (identity φ) (by
+    intro ψ hψ
+    rcases Multiset.mem_add.mp hψ with hψ | hψ <;> simp_all)
+
+def top [OneSidedLK 𝔇] [DecidableEq F] (t : Γ.Traversal) (h : ⊤ ∈ Γ := by simp) : 𝔇 Γ :=
+  contra (.atom ⊤) t verum (by simpa using h)
+
+def tensor [OneSidedLK 𝔇] {φ ψ : F} (tΓ : Γ.Traversal)
+    (tΔ : Δ.Traversal)
+    (dφ : 𝔇 (Γ + ⦃φ⦄)) (dψ : 𝔇 (Δ + ⦃ψ⦄)) :
+    𝔇 (Γ + Δ + ⦃φ ⋏ ψ⦄) :=
+  and
+    (cast (weakenMany tΔ dφ) (by abel))
+    (cast (weakenMany tΓ dψ) (by abel))
+
+alias cut := OneSidedLK.Cut.cut
+
+def eCut [Cut 𝔇] (d₁ : 𝔇 (Γ + ⦃φ⦄)) (d₂ : 𝔇 (Δ + ⦃ψ⦄))
+    (e : ∼φ = ψ := by simp) : 𝔇 (Γ + Δ) :=
+  cut d₁ (cast d₂ (by simp [e]))
+
+/-- Eliminating falsum is the routine cut against the verum rule. -/
+def removeBot [Cut 𝔇] (d : 𝔇 (Γ + ⦃⊥⦄)) : 𝔇 Γ :=
+  have dt : 𝔇 ((0 : Multiset F) + ⦃∼⊥⦄) := cast verum (by simp)
+  cast <| cut (φ := ⊥) (Γ := Γ) (Δ := 0) d dt
+
+/-- Modus ponens with independent side contexts. This is the routine cut derivation. -/
+def modusPonens [Cut 𝔇] (di : 𝔇 (Γ + ⦃φ 🡒 ψ⦄)) (dp : 𝔇 (Δ + ⦃φ⦄)) :
+    𝔇 (Γ + Δ + ⦃ψ⦄) :=
+  have h₁ : 𝔇 ⦃∼(φ 🡒 ψ), ∼φ, ψ⦄ := cast
+    (tensor (𝔇 := 𝔇) (Γ := ⦃∼φ⦄) (Δ := ⦃ψ⦄) (φ := φ) (ψ := ∼ψ)
+      (.atom _) (.atom _)
+      (cast (identity φ) (by abel)) (cast (identity (∼ψ)) (by simp; abel)))
+    (by simp [LogicalConnective.DeMorgan.imply]; abel)
+  have h₂ : 𝔇 (Γ + ⦃∼φ, ψ⦄) := cast <|
+    cut (φ := φ 🡒 ψ) (Γ := Γ) (Δ := ⦃∼φ, ψ⦄) di (cast h₁)
+  cast <| cut (φ := φ) (Γ := Δ) (Δ := Γ + ⦃ψ⦄) dp (cast h₂)
+
+def disj₂ {Γ : List F} {Δ : Multiset F} [OneSidedLK 𝔇] :
+    𝔇 ((Γ : Multiset F) + Δ) → 𝔇 (Δ + ⦃⋁Γ⦄) := fun d ↦
+  match Γ with
+  | [] => cast (Structural.weakening (φ := ⊥) (cast d (by simp) : 𝔇 Δ)) (by simp)
+  | [φ] => cast d (by
+    change φ ::ₘ Δ = Δ + ⦃φ⦄
+    exact (Multiset.add_atom_eq_cons φ Δ).symm)
+  | φ :: ψ :: Γ => by
+    have dt : 𝔇 ((Δ + ⦃φ⦄) + ⦃⋁(ψ :: Γ)⦄) :=
+      disj₂ (cast d (by
+        change (φ ::ₘ (↑(ψ :: Γ) : Multiset F)) + Δ = (↑(ψ :: Γ) : Multiset F) + (Δ + ⦃φ⦄)
+        rw [← Multiset.add_atom_eq_cons]
+        abel))
+    exact or (Γ := Δ) (φ := φ) (ψ := ⋁(ψ :: Γ)) (cast dt (by abel))
+  termination_by _ => Γ.length
+
+def conj₂ [OneSidedLK 𝔇] {Γ : List F} {Δ : Multiset F}
+    (tΔ : Δ.Traversal)
+    (d : (φ : F) → φ ∈ Γ → 𝔇 (Δ + ⦃φ⦄)) : 𝔇 (Δ + ⦃⋀Γ⦄) :=
+  match Γ with
+  |          [] => cast (weakenMany tΔ verum) (by simp; abel)
+  |         [φ] => d φ (by simp)
+  | φ :: ψ :: Γ =>
+    have : 𝔇 (Δ + ⦃⋀(ψ :: Γ)⦄) := conj₂ (Γ := ψ :: Γ) tΔ (fun χ h ↦ d χ (by simp_all))
+    and (Γ := Δ) (φ := φ) (ψ := ⋀(ψ :: Γ)) (d φ (by simp)) this
+
+namespace AxiomDerivation
+
+variable [OneSidedLK 𝔇]
+
+def identityWith (φ : F) (t : Γ.Traversal) : 𝔇 (Γ + ⦃φ, ∼φ⦄) :=
+  cast (Structural.weakenMany t (identity φ))
+
+def introOr (d : 𝔇 ⦃φ, ψ⦄) : 𝔇 ⦃φ ⋎ ψ⦄ :=
+  cast (or (Γ := 0) (φ := φ) (ψ := ψ) (cast d (by abel))) (by simp)
+
+def introDisj {Γ : List F} (d : 𝔇 (Γ : Multiset F)) : 𝔇 ⦃⋁Γ⦄ :=
+  cast <| disj₂ (Γ := Γ) (Δ := 0) (cast d)
+
+/-- The rule expansion of the classical negation equivalence axiom.
+This is a routine syntactic derivation. -/
+def negEquiv (φ : F) : 𝔇 ⦃(φ ⋎ ∼φ ⋎ ⊥) ⋏ (φ ⋏ ⊤ ⋎ ∼φ)⦄ :=
+  have d₁ : 𝔇 ⦃φ ⋎ ∼φ ⋎ ⊥⦄ := introDisj (Γ := [φ, ∼φ, ⊥]) <|
+    cast (identityWith φ (.atom ⊥)) (by change ⦃⊥⦄ + ⦃φ, ∼φ⦄ = ⦃φ, ∼φ, ⊥⦄; abel)
+  have dp : 𝔇 ⦃∼φ, φ⦄ := cast (identity φ)
+  have dt : 𝔇 ⦃∼φ, ⊤⦄ := cast (Structural.weakening (φ := ∼φ) verum)
+  have dc : 𝔇 ⦃∼φ, φ ⋏ ⊤⦄ := cast <| and (Γ := ⦃∼φ⦄) (φ := φ) (ψ := ⊤) (cast dp) (cast dt)
+  cast <| and (Γ := 0) (φ := φ ⋎ ∼φ ⋎ ⊥) (ψ := φ ⋏ ⊤ ⋎ ∼φ)
+    (cast d₁) (cast <| introOr (φ := φ ⋏ ⊤) (ψ := ∼φ) <| cast dc (by abel))
+
+/-- The rule expansion of the K axiom. This is a routine syntactic derivation. -/
+def implyK (φ ψ : F) : 𝔇 ⦃∼φ ⋎ ∼ψ ⋎ φ⦄ :=
+  introDisj (Γ := [∼φ, ∼ψ, φ]) <|
+    cast (identityWith φ (.atom (∼ψ))) (by change ⦃∼ψ⦄ + ⦃φ, ∼φ⦄ = ⦃∼φ, ∼ψ, φ⦄; abel)
+
+/-- The rule expansion of the S axiom. This is a routine syntactic derivation. -/
+def implyS (φ ψ χ : F) : 𝔇 ⦃φ ⋏ ψ ⋏ ∼χ ⋎ φ ⋏ ∼ψ ⋎ ∼φ ⋎ χ⦄ :=
+  let A := φ ⋏ ψ ⋏ ∼χ
+  let B := φ ⋏ ∼ψ
+  let C := ∼φ
+  let D := χ
+  have dφ : 𝔇 (⦃B, C, D⦄ + ⦃φ⦄) :=
+    cast (identityWith φ ((Multiset.Traversal.atom B).succ D)) (by dsimp [C]; abel)
+  have dbp : 𝔇 (⦃C, D, ψ⦄ + ⦃φ⦄) :=
+    cast (identityWith φ ((Multiset.Traversal.atom D).succ ψ)) (by dsimp [C]; abel)
+  have dbn : 𝔇 (⦃C, D, ψ⦄ + ⦃∼ψ⦄) := cast (identityWith ψ ((Multiset.Traversal.atom C).succ D))
+  have dψ : 𝔇 (⦃B, C, D⦄ + ⦃ψ⦄) := cast <|
+    and (Γ := ⦃C, D, ψ⦄) (φ := φ) (ψ := ∼ψ) dbp dbn
+  have dnχ : 𝔇 (⦃B, C, D⦄ + ⦃∼χ⦄) :=
+    cast (identityWith χ ((Multiset.Traversal.atom B).succ C)) (by dsimp [D]; abel)
+  have dr : 𝔇 (⦃B, C, D⦄ + ⦃ψ ⋏ ∼χ⦄) := and (φ := ψ) (ψ := ∼χ) dψ dnχ
+  have da : 𝔇 ⦃A, B, C, D⦄ := cast <| and (φ := φ) (ψ := ψ ⋏ ∼χ) dφ dr
+  introDisj da
+
+/-- The rule expansion of the first conjunction axiom. This is a routine syntactic derivation. -/
+def and₁ (φ ψ : F) : 𝔇 ⦃(∼φ ⋎ ∼ψ) ⋎ φ⦄ :=
+  introOr <| cast <| or (Γ := ⦃φ⦄) (φ := ∼φ) (ψ := ∼ψ)
+    (cast <| identityWith φ (.atom (∼ψ)))
+
+/-- The rule expansion of the second conjunction axiom. This is a routine syntactic derivation. -/
+def and₂ (φ ψ : F) : 𝔇 ⦃(∼φ ⋎ ∼ψ) ⋎ ψ⦄ :=
+  introOr <| cast <| or (Γ := ⦃ψ⦄) (φ := ∼φ) (ψ := ∼ψ)
+    (cast <| identityWith ψ (.atom (∼φ)))
+
+/-- The rule expansion of conjunction introduction. This is a routine syntactic derivation. -/
+def and₃ (φ ψ : F) : 𝔇 ⦃∼φ ⋎ ∼ψ ⋎ φ ⋏ ψ⦄ :=
+  have dp : 𝔇 ⦃∼φ, ∼ψ, φ⦄ := cast (identityWith φ (.atom (∼ψ)))
+  have dq : 𝔇 ⦃∼φ, ∼ψ, ψ⦄ := cast (identityWith ψ (.atom (∼φ)))
+  introDisj (Γ := [∼φ, ∼ψ, φ ⋏ ψ]) <| cast <|
+    and (Γ := ⦃∼φ, ∼ψ⦄) (φ := φ) (ψ := ψ)
+    (cast dp (by abel)) (cast dq (by abel))
+
+/-- The rule expansion of the first disjunction axiom. This is a routine syntactic derivation. -/
+def or₁ (φ ψ : F) : 𝔇 ⦃∼φ ⋎ φ ⋎ ψ⦄ :=
+  introDisj (Γ := [∼φ, φ, ψ]) <|
+    cast (identityWith φ (.atom ψ)) (by change ⦃ψ⦄ + ⦃φ, ∼φ⦄ = ⦃∼φ, φ, ψ⦄; abel)
+
+/-- The rule expansion of the second disjunction axiom. This is a routine syntactic derivation. -/
+def or₂ (φ ψ : F) : 𝔇 ⦃∼ψ ⋎ φ ⋎ ψ⦄ :=
+  introDisj (Γ := [∼ψ, φ, ψ]) <|
+    cast (identityWith ψ (.atom φ)) (by change ⦃φ⦄ + ⦃ψ, ∼ψ⦄ = ⦃∼ψ, φ, ψ⦄; abel)
+
+/-- The rule expansion of disjunction elimination. This is a routine syntactic derivation. -/
+def or₃ (φ ψ χ : F) : 𝔇 ⦃φ ⋏ ∼χ ⋎ ψ ⋏ ∼χ ⋎ ∼φ ⋏ ∼ψ ⋎ χ⦄ :=
+  let A := φ ⋏ ∼χ
+  let B := ψ ⋏ ∼χ
+  let C := ∼φ ⋏ ∼ψ
+  let D := χ
+  have dap : 𝔇 (⦃B, D, ∼φ⦄ + ⦃φ⦄) := cast (identityWith φ ((Multiset.Traversal.atom B).succ D))
+  have dan : 𝔇 (⦃B, D, ∼φ⦄ + ⦃∼χ⦄) :=
+    cast (identityWith χ ((Multiset.Traversal.atom B).succ (∼φ))) (by dsimp [D]; abel)
+  have dnp : 𝔇 (⦃A, B, D⦄ + ⦃∼φ⦄) := cast <| and (φ := φ) (ψ := ∼χ) dap dan
+  have dbp : 𝔇 (⦃A, D, ∼ψ⦄ + ⦃ψ⦄) := cast (identityWith ψ ((Multiset.Traversal.atom A).succ D))
+  have dbn : 𝔇 (⦃A, D, ∼ψ⦄ + ⦃∼χ⦄) :=
+    cast (identityWith χ ((Multiset.Traversal.atom A).succ (∼ψ))) (by dsimp [D]; abel)
+  have dnn : 𝔇 (⦃A, B, D⦄ + ⦃∼ψ⦄) := cast <| and (φ := ψ) (ψ := ∼χ) dbp dbn
+  have dc : 𝔇 ⦃A, B, C, D⦄ := cast <| and (φ := ∼φ) (ψ := ∼ψ) dnp dnn
+  introDisj dc
+
+/-- The rule expansion of double-negation elimination. This is a routine syntactic derivation. -/
+def dne (φ : F) : 𝔇 ⦃∼φ ⋎ φ⦄ :=
+  introOr <| cast (identity φ)
+
+end AxiomDerivation
 
 open Entailment
 
-variable [DeMorgan F] [Tait F K]
+/-- A one-sided classical calculus induces classical entailment whenever singleton
+derivations can be embedded as proofs. This is the routine translation of the
+Hilbert axioms into one-sided sequent rules. -/
+abbrev AxiomDerivation.cl {P : Type*} [Entailment P F] (𝓟 : P)
+    [Entailment.ModusPonens 𝓟] [OneSidedLK 𝔇]
+    (lift : ∀ {φ}, 𝔇 ⦃φ⦄ → 𝓟 ⊢ φ) : Entailment.Cl 𝓟 where
+  neg_equiv {φ} := Entailment.cast
+    (show 𝓟 ⊢ (φ ⋎ ∼φ ⋎ ⊥) ⋏ (φ ⋏ ⊤ ⋎ ∼φ) from
+      lift <| AxiomDerivation.negEquiv φ)
+    (by simp [Axioms.NegEquiv, LogicalConnective.DeMorgan.imply, LogicalConnective.iff])
+  verum := lift verum
+  implyK {φ ψ} := Entailment.cast (lift <| AxiomDerivation.implyK φ ψ)
+    (by simp [LogicalConnective.DeMorgan.imply])
+  implyS {φ ψ χ} := Entailment.cast (lift <| AxiomDerivation.implyS φ ψ χ)
+    (by simp [LogicalConnective.DeMorgan.imply])
+  and₁ {φ ψ} := Entailment.cast (lift <| AxiomDerivation.and₁ φ ψ)
+    (by simp [LogicalConnective.DeMorgan.imply])
+  and₂ {φ ψ} := Entailment.cast (lift <| AxiomDerivation.and₂ φ ψ)
+    (by simp [LogicalConnective.DeMorgan.imply])
+  and₃ {φ ψ} := Entailment.cast (lift <| AxiomDerivation.and₃ φ ψ)
+    (by simp [LogicalConnective.DeMorgan.imply])
+  or₁ {φ ψ} := Entailment.cast (lift <| AxiomDerivation.or₁ φ ψ)
+    (by simp [LogicalConnective.DeMorgan.imply])
+  or₂ {φ ψ} := Entailment.cast (lift <| AxiomDerivation.or₂ φ ψ)
+    (by simp [LogicalConnective.DeMorgan.imply])
+  or₃ {φ ψ χ} := Entailment.cast (lift <| AxiomDerivation.or₃ φ ψ χ)
+    (by simp [LogicalConnective.DeMorgan.imply])
+  dne {φ} := Entailment.cast (lift <| AxiomDerivation.dne φ)
+    (by simp [LogicalConnective.DeMorgan.imply])
 
-variable {𝓚 : K} {Γ Δ : List F} {φ ψ φ₁ φ₂ φ₃ φ₄ : F}
+/-- An entailment relation which is determined solely by derivability. -/
+class PrincipalEntailment (𝔇 : outParam (Multiset F → Type*)) {P : Type*} [Entailment P F]
+    (𝓟 : P) where
+  iff {φ : F} : 𝓟 ⊢ φ ↔ Nonempty (𝔇 ⦃φ⦄)
 
-def ofEq (b : 𝓚 ⟹ Γ) (h : Γ = Δ) : 𝓚 ⟹ Δ := h ▸ b
+namespace PrincipalEntailment
 
-lemma of_eq (b : 𝓚 ⟹! Γ) (h : Γ = Δ) : 𝓚 ⟹! Δ := h ▸ b
+variable {P : Type*} [Entailment P F] {𝓟 : P} [PrincipalEntailment 𝔇 𝓟]
 
-def em' (φ : F) (hp : φ ∈ Γ := by simp) (hn : ∼φ ∈ Γ := by simp) : 𝓚 ⟹ Γ := em hp hn
+variable [OneSidedLK.Cut 𝔇] (𝓟)
 
-def verum' (h : ⊤ ∈ Γ := by simp) : 𝓚 ⟹ Γ := wk (verum 𝓚 Γ) (by simp [h])
+instance : Entailment.ModusPonens 𝓟 where
+  mdp {φ ψ} b₁ b₂ :=
+    have ⟨d₁⟩ := PrincipalEntailment.iff.mp b₁
+    have ⟨d₂⟩ := PrincipalEntailment.iff.mp b₂
+    PrincipalEntailment.iff.mpr ⟨cast <| modusPonens (Γ := 0) (Δ := 0) d₁ d₂⟩
 
-lemma verum! (𝓚 : K) (Γ : List F) : 𝓚 ⟹! ⊤ :: Γ := ⟨verum _ _⟩
+instance : Entailment.Cl 𝓟 := AxiomDerivation.cl 𝓟 fun d ↦ PrincipalEntailment.iff.mpr ⟨d⟩
 
-lemma verum'! (h : ⊤ ∈ Γ) : 𝓚 ⟹! Γ := ⟨verum' h⟩
+variable {𝓟}
 
-lemma and! (hp : 𝓚 ⟹! φ :: Γ) (hq : 𝓚 ⟹! ψ :: Γ) : 𝓚 ⟹! φ ⋏ ψ :: Γ := ⟨and hp.get hq.get⟩
-
-lemma or! (h : 𝓚 ⟹! φ :: ψ :: Γ) : 𝓚 ⟹! φ ⋎ ψ :: Γ := ⟨or h.get⟩
-
-lemma wk! (h : 𝓚 ⟹! Γ) (ss : Γ ⊆ Δ := by simp) : 𝓚 ⟹! Δ := ⟨wk h.get ss⟩
-
-lemma em! (hp : φ ∈ Γ) (hn : ∼φ ∈ Γ) : 𝓚 ⟹! Γ := ⟨em hp hn⟩
-
-def close (φ : F) (hp : φ ∈ Γ := by simp) (hn : ∼φ ∈ Γ := by simp) : 𝓚 ⟹ Γ := em hp hn
-
-lemma close! (φ : F) (hp : φ ∈ Γ := by simp) (hn : ∼φ ∈ Γ := by simp) : 𝓚 ⟹! Γ := em! hp hn
-
-def and' {φ ψ : F} (h : φ ⋏ ψ ∈ Γ) (dp : 𝓚 ⟹ φ :: Γ) (dq : 𝓚 ⟹ ψ :: Γ) : 𝓚 ⟹ Γ :=
-  wk (and dp dq) (by simp [h])
-
-def or' {φ ψ : F} (h : φ ⋎ ψ ∈ Γ) (dpq : 𝓚 ⟹ φ :: ψ :: Γ) : 𝓚 ⟹ Γ :=
-  wk (or dpq) (by simp [h])
-
-def wkTail (d : 𝓚 ⟹ Γ) : 𝓚 ⟹ φ :: Γ := wk d (by simp)
-
-def wkAppendLeft (d : 𝓚 ⟹ Δ) : 𝓚 ⟹ Δ ++ Γ := wk d (by simp)
-
-def wkAppendRight (d : 𝓚 ⟹ Γ) : 𝓚 ⟹ Δ ++ Γ := wk d (by simp)
-
-def rotate₁ (d : 𝓚 ⟹ φ₂ :: φ₁ :: Γ) : 𝓚 ⟹ φ₁ :: φ₂ :: Γ := wk d (by simp)
-
-def rotate₂ (d : 𝓚 ⟹ φ₃ :: φ₁ :: φ₂ :: Γ) : 𝓚 ⟹ φ₁ :: φ₂ :: φ₃ :: Γ :=
-  wk d (by simpa using List.subset_cons_of_subset _ (List.subset_cons_of_subset _ <| by simp))
-
-def rotate₃ (d : 𝓚 ⟹ φ₄ :: φ₁ :: φ₂ :: φ₃ :: Γ) : 𝓚 ⟹ φ₁ :: φ₂ :: φ₃ :: φ₄ :: Γ :=
-  wk d (by simpa using
-    List.subset_cons_of_subset _ (List.subset_cons_of_subset _ <| List.subset_cons_of_subset _ <| by simp))
-
-variable {𝓚 𝓛 : K} {Γ : List F}
-
-alias cut := Tait.Cut.cut
-
-alias axm := Tait.Axiomatized.axm
-
-lemma cut! [Cut F K] (hp : 𝓚 ⟹! φ :: Δ) (hn : 𝓚 ⟹! ∼φ :: Δ) : 𝓚 ⟹! Δ := ⟨cut hp.get hn.get⟩
-
-lemma root! [Tait.Axiomatized F K] {φ} (h : φ ∈ 𝓚) : 𝓚 ⟹!. φ := ⟨axm h⟩
-
-def byAxm [Tait.Axiomatized F K] (φ) (h : φ ∈ 𝓚) (hΓ : φ ∈ Γ := by simp) : 𝓚 ⟹ Γ := wk (axm h) (by simp_all)
-
-lemma byAxm! [Tait.Axiomatized F K] (φ) (h : φ ∈ 𝓚) (hΓ : φ ∈ Γ := by simp) : 𝓚 ⟹! Γ := ⟨byAxm φ h hΓ⟩
-
-def ofAxiomSubset [Tait.Axiomatized F K] (h : 𝓚 ⊆ 𝓛) : 𝓚 ⟹ Γ → 𝓛 ⟹ Γ :=
-  Tait.Axiomatized.trans fun _ hq ↦ Tait.Axiomatized.axm (AdjunctiveSet.subset_iff.mp h _ hq)
-
-lemma of_axiom_subset [Tait.Axiomatized F K] (h : 𝓚 ⊆ 𝓛) : 𝓚 ⟹! Γ → 𝓛 ⟹! Γ := fun b ↦ ⟨ofAxiomSubset h b.get⟩
-
-instance system : Entailment K F := ⟨(· ⟹. ·)⟩
-
-instance [Tait.Axiomatized F K] : Entailment.Axiomatized K where
-  prfAxm := fun hf ↦ Tait.Axiomatized.axm <| hf
-  weakening := Tait.ofAxiomSubset
-
-lemma provable_bot_iff_derivable_nil [Cut F K] : 𝓚 ⟹! [] ↔ 𝓚 ⊢ ⊥ :=
-  ⟨fun b ↦ wk! b (by simp), fun b ↦ cut! b (by simpa using verum! _ _)⟩
-
-lemma waekerThan_of_subset [Tait.Axiomatized F K] (h : 𝓚 ⊆ 𝓛) : 𝓚 ⪯ 𝓛 := ⟨fun _ ↦ Entailment.Axiomatized.weakening! h⟩
-
-instance [Tait.Axiomatized F K] : Entailment.StrongCut K K where
-  cut {_ _ _ bs b} := Tait.Axiomatized.trans (fun _ hq ↦ bs hq) b
-
-instance [Cut F K] : DeductiveExplosion K where
-  dexp {𝓚 b φ} := wk (Tait.Cut.cut b (by simpa using verum _ _)) (by simp)
-
-/-
-instance : Entailment.Deduction K where
-  ofInsert {φ ψ 𝓚 b} := by {  }
-  inv {φ ψ 𝓚 b} :=
-    let h : cons φ 𝓚 ⟹ [∼φ ⋎ ψ, ψ] :=
-      wk (show cons φ 𝓚 ⟹ [∼φ ⋎ ψ] from ofEq (ofAxiomSubset (by simp) b) (by simp [DeMorgan.imply])) (by simp)
-    let n : cons φ 𝓚 ⟹ [∼(∼φ ⋎ ψ), ψ] :=
-      let hp : cons φ 𝓚 ⟹ [φ, ψ] := wk (show cons φ 𝓚 ⊢! φ from byAxm (by simp)) (by simp)
-      let hq : cons φ 𝓚 ⟹ [∼ψ, ψ] := em (φ := ψ) (by simp) (by simp)
-      ofEq (and hp hq) (by simp)
-    cut h n
--/
-
-lemma inconsistent_iff_provable [Cut F K] :
-    Inconsistent 𝓚 ↔ 𝓚 ⟹! [] :=
-  ⟨fun b ↦ ⟨cut (inconsistent_iff_provable_bot.mp b).get (by simpa using verum _ _)⟩,
-   fun h ↦ inconsistent_iff_provable_bot.mpr (wk! h (by simp))⟩
-
-lemma consistent_iff_unprovable [Tait.Axiomatized F K] [Cut F K] :
-    Consistent 𝓚 ↔ IsEmpty (𝓚 ⟹ []) :=
-  not_iff_not.mp <| by simp [not_consistent_iff_inconsistent, inconsistent_iff_provable]
-
-/-
-lemma provable_iff_inconsistent {φ} :
-    𝓚 ⊢ φ ↔ Inconsistent (cons (∼φ) 𝓚) := by
-  simp [inconsistent_iff_provable, deduction_iff, DeMorgan.imply]
+lemma derivable_iff_provable_disj {Γ : List F} : Nonempty (𝔇 (Γ : Multiset F)) ↔ 𝓟 ⊢ ⋁Γ := by
+  classical
   constructor
-  · intro h; exact cut! (of_axiom_subset (by simp) h) (root! <| by simp)
-  · rintro ⟨b⟩
-    exact ⟨by simpa using Tait.Axiomatized.proofOfContra b⟩
+  · rintro ⟨d⟩
+    have : 𝔇 ((Γ : Multiset F) + 0) := cast d
+    exact PrincipalEntailment.iff.mpr ⟨disj₂ this⟩
+  · intro h
+    obtain ⟨d₁⟩ := PrincipalEntailment.iff.mp h
+    have d₂ : 𝔇 ((Γ : Multiset F) + ⦃⋀(∼Γ)⦄) :=
+      conj₂ (.ofList Γ) fun φ h ↦
+        close φ ((Multiset.Traversal.ofList Γ).succ φ) (by simp) (by simp_all)
+    exact ⟨cast (eCut (Γ := 0) (Δ := (Γ : Multiset F)) d₁ d₂)⟩
 
-lemma refutable_iff_inconsistent {φ} :
-    𝓚 ⊢ ∼φ ↔ Inconsistent (cons φ 𝓚) := by simpa using provable_iff_inconsistent (𝓚 := 𝓚) (φ := ∼φ)
+end PrincipalEntailment
 
-lemma consistent_insert_iff_not_refutable {φ}  :
-    Entailment.Consistent (cons φ 𝓚) ↔ 𝓚 ⊬ ∼φ := by
-  simp [Entailment.Unprovable, refutable_iff_inconsistent, Entailment.not_inconsistent_iff_consistent]
+abbrev Pullback (𝔇 : Multiset F → Type*) {G : Type*} [LogicalConnective G]
+    [LogicalNeutral G] (f : G →ˡᶜ F) : Multiset G → Type _ := fun Γ ↦ 𝔇 (Γ.map f)
 
-lemma inconsistent_of_provable_and_refutable {φ} (bp : 𝓚 ⊢ φ) (br : 𝓚 ⊢ ∼φ) : Inconsistent 𝓚 :=
-  inconsistent_iff_provable.mpr <| cut! bp br
--/
+namespace Pullback
 
-instance [NegInvolutive F] [Cut F K] : Entailment.Cl 𝓚 where
-  mdp {φ ψ dpq dp} :=
-    let dpq : 𝓚 ⟹ [∼φ ⋎ ψ, ψ] := wk dpq (by simp [DeMorgan.imply])
-    let dnq : 𝓚 ⟹ [∼(∼φ ⋎ ψ), ψ] :=
-      let d : 𝓚 ⟹ [φ ⋏ ∼ψ, ψ] := and (wk dp <| by simp) (close ψ)
-      ofEq d (by simp)
-    cut dpq dnq
-  negEquiv {φ} := ofEq
-    (show 𝓚 ⊢! (φ ⋎ ∼φ ⋎ ⊥) ⋏ (φ ⋏ ⊤ ⋎ ∼φ) from
-      and (or <| rotate₁ <| or <| close φ) (or <| and (close φ) verum'))
-    (by simp [Axioms.NegEquiv, DeMorgan.imply, LogicalConnective.iff])
-  verum := verum _ _
-  implyK {φ ψ} :=
-    have : 𝓚 ⊢! ∼φ ⋎ ∼ψ ⋎ φ := or <| rotate₁ <| or <| close φ
-    ofEq this (by simp [DeMorgan.imply])
-  implyS {φ ψ χ} :=
-    have : 𝓚 ⊢! φ ⋏ ψ ⋏ ∼χ ⋎ φ ⋏ ∼ψ ⋎ ∼φ ⋎ χ :=
-      or <| rotate₁ <| or <| rotate₁ <| or <| rotate₃ <| and
-        (close φ)
-        (and (rotate₃ <| and (close φ) (close ψ)) (close χ))
-    ofEq this (by simp [DeMorgan.imply])
-  and₁ {φ ψ} :=
-    have : 𝓚 ⊢! (∼φ ⋎ ∼ψ) ⋎ φ := or <| or <| close φ
-    ofEq this (by simp [DeMorgan.imply])
-  and₂ {φ ψ} :=
-    have : 𝓚 ⊢! (∼φ ⋎ ∼ψ) ⋎ ψ := or <| or <| close ψ
-    ofEq this (by simp [DeMorgan.imply])
-  and₃ {φ ψ} :=
-    have : 𝓚 ⊢! ∼φ ⋎ ∼ψ ⋎ φ ⋏ ψ := or <| rotate₁ <| or <| rotate₁ <| and (close φ) (close ψ)
-    ofEq this (by simp [DeMorgan.imply])
-  or₁ {φ ψ} :=
-    have : 𝓚 ⊢! ∼φ ⋎ φ ⋎ ψ := or <| rotate₁ <| or <| close φ
-    ofEq this (by simp [DeMorgan.imply])
-  or₂ {φ ψ} :=
-    have : 𝓚 ⊢! ∼ψ ⋎ φ ⋎ ψ := or <| rotate₁ <| or <| close ψ
-    ofEq this (by simp [DeMorgan.imply])
-  or₃ {φ ψ χ} :=
-    have : 𝓚 ⊢! φ ⋏ ∼χ ⋎ ψ ⋏ ∼ χ ⋎ ∼φ ⋏ ∼ψ ⋎ χ :=
-      or <| rotate₁ <| or <| rotate₁ <| or <| and
-        (rotate₃ <| and (close φ) (close χ))
-        (rotate₂ <| and (close ψ) (close χ))
-    ofEq this (by simp [DeMorgan.imply])
-  dne {φ} :=
-    have : 𝓚 ⊢! ∼φ ⋎ φ := or <| close φ
-    ofEq this (by simp [DeMorgan.imply])
+variable {G : Type*} [LogicalConnective G] [LogicalNeutral G]
+  [TildeInvolutive G] [LogicalConnective.DeMorgan G] [LogicalNeutral.DeMorgan G] {f : G →ˡᶜ F}
 
-lemma wkCut [Cut F K] (hp : 𝓚 ⟹! φ :: Δ) (hn : 𝓚 ⟹! ∼φ :: Δ) : 𝓚 ⟹! Δ := ⟨cut hp.get hn.get⟩
+def cast {Γ : Multiset G} (d : 𝔇 Δ) (h : Δ = Γ.map f := by simp) : Pullback 𝔇 f Γ := by
+  unfold Pullback
+  exact h ▸ d
 
-def modusPonens [NegInvolutive F] [Cut F K] (b : 𝓚 ⊢! φ ➝ ψ) : 𝓚 ⟹ φ :: Γ → 𝓚 ⟹ ψ :: Γ := fun d ↦
-  cut (φ := φ)
-    (wk d <| by simp) <|
-    cut (φ := φ ➝ ψ)
-      (wk b <| by simp) <|
-      have : 𝓚 ⟹ φ ⋏ ∼ψ :: ∼φ :: ψ :: Γ := and (em' φ) (em' ψ)
-      ofEq this <| by simp [DeMorgan.imply]
+def uncast {Γ : Multiset G} (d : Pullback 𝔇 f Γ) (h : Δ = Γ.map f := by simp) : 𝔇 Δ := h ▸ d
 
-def modusPonens! [NegInvolutive F] [Cut F K] (b : 𝓚 ⊢ φ ➝ ψ) : 𝓚 ⟹! φ :: Γ → 𝓚 ⟹! ψ :: Γ := fun d ↦ ⟨modusPonens b.get d.get⟩
+instance oneSidedLK [OneSidedLK 𝔇] : OneSidedLK (Pullback 𝔇 f) where
+  weakening {Γ φ} d := cast <| Structural.weakening (Γ := Γ.map f) (φ := f φ) (uncast d (by simp))
+  contraction {Γ φ} d :=
+    cast <| Structural.contraction (Γ := Γ.map f) (φ := f φ) (uncast d (by simp))
+  identity φ := cast <| identity (𝔇 := 𝔇) (f φ)
+  verum := cast verum
+  and {Γ φ ψ} d₁ d₂ := cast <| and (Γ := Γ.map f) (φ := f φ) (ψ := f ψ)
+    (uncast d₁ (by simp)) (uncast d₂ (by simp))
+  or {Γ φ ψ} d := cast <| or (Γ := Γ.map f) (φ := f φ) (ψ := f ψ) (uncast d (by simp))
 
-def cutFalsum [Cut F K] (d : 𝓚 ⟹ ⊥ :: Γ) : 𝓚 ⟹ Γ := Tait.cut (φ := ⊥) (Tait.wk d <| by simp) (ofEq (verum _ Γ) <| by simp)
+instance cut [Cut 𝔇] : Cut (Pullback 𝔇 f) where
+  cut {Γ Δ φ} bp bn :=
+    have bp : 𝔇 (Γ.map f + ⦃f φ⦄) := uncast bp
+    have bn : 𝔇 (Δ.map f + ⦃∼f φ⦄) := uncast bn
+    cast (Cut.cut (φ := f φ) bp bn)
 
-def orReversion [Cut F K] (d : 𝓚 ⟹ φ ⋎ ψ :: Γ) : 𝓚 ⟹ φ :: ψ :: Γ :=
-  Tait.cut (φ := φ ⋎ ψ)
-    (wk d <| List.cons_subset_cons _ <| by simp)
-    ( have : 𝓚 ⟹ ∼φ ⋏ ∼ψ :: φ :: ψ :: Γ := and (em' φ) (em' ψ)
-      ofEq this (by simp) )
+instance {P : Type*} [Entailment P F] (𝓟 : P) [PrincipalEntailment 𝔇 𝓟] :
+    PrincipalEntailment (Pullback 𝔇 f) (Entailment.pullback 𝓟 f) where
+  iff {φ} := PrincipalEntailment.iff (φ := f φ)
 
-def disjConsOfAppend {Γ Δ} (d : 𝓚 ⟹ Γ ++ Δ) : 𝓚 ⟹ Γ.disj :: Δ :=
-  match Γ with
-  |     [] => wk d (by simp)
-  | φ :: Γ => or <|
-    have : 𝓚 ⟹ Γ ++ φ :: Δ := wk d <| by simp
-    wk (disjConsOfAppend this) (by simp)
+omit [TildeInvolutive F] [LogicalConnective.DeMorgan F] [LogicalNeutral.DeMorgan F]
+  [TildeInvolutive G] [LogicalConnective.DeMorgan G] [LogicalNeutral.DeMorgan G] in
+@[simp] lemma nonempty_iff {Γ} : Nonempty (Pullback 𝔇 f Γ) ↔ Nonempty (𝔇 (Γ.map f)) := by
+  simp [Pullback]
 
-def proofOfDerivation (d : 𝓚 ⟹ Γ) : 𝓚 ⊢! Γ.disj := disjConsOfAppend (Γ := Γ) (Δ := []) (ofEq d (by simp))
+omit [TildeInvolutive F] [LogicalConnective.DeMorgan F] [LogicalNeutral.DeMorgan F]
+  [TildeInvolutive G] [LogicalConnective.DeMorgan G] [LogicalNeutral.DeMorgan G] in
+@[simp] lemma isEmpty_iff {Γ} : IsEmpty (Pullback 𝔇 f Γ) ↔ IsEmpty (𝔇 (Γ.map f)) := by
+  simp [Pullback]
 
-def AppendOfDisjCons [Cut F K] {Γ Δ} (d : 𝓚 ⟹ Γ.disj :: Δ) : 𝓚 ⟹ Γ ++ Δ :=
-  match Γ with
-  |     [] => ofEq (cutFalsum d) (by simp)
-  | φ :: Γ =>
-    have : 𝓚 ⟹ Γ.disj :: φ :: Δ := wk (orReversion d) (by simp)
-    wk (AppendOfDisjCons this) (by simp)
+end Pullback
 
-def derivationOfProof [Cut F K] (d : 𝓚 ⊢! Γ.disj) : 𝓚 ⟹ Γ := ofEq (AppendOfDisjCons d) (by simp)
+end OneSidedLK
 
-lemma derivable_iff_provable_disj [Cut F K] : 𝓚 ⟹! Γ ↔ 𝓚 ⊢ Γ.disj :=
-  ⟨fun h ↦ ⟨proofOfDerivation h.get⟩, fun h ↦ ⟨derivationOfProof h.get⟩⟩
 
-end Tait
 
-end LO
+end FFL
 
 end

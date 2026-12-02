@@ -1,6 +1,7 @@
 module
 
 public import Foundation.FirstOrder.Arithmetic.Q.Basic
+public import Foundation.FirstOrder.Tarski.Monotone
 
 @[expose] public section
 /-!
@@ -8,49 +9,52 @@ public import Foundation.FirstOrder.Arithmetic.Q.Basic
 
 -/
 
-namespace LO.FirstOrder.Arithmetic
+namespace FFL.FirstOrder.Arithmetic
+
 
 namespace PeanoMinus.Axiom
 
-abbrev       addZero : Sentence ℒₒᵣ := “∀ x, x + 0 = x”
-abbrev      addAssoc : Sentence ℒₒᵣ := “∀ x y z, (x + y) + z = x + (y + z)”
-abbrev       addComm : Sentence ℒₒᵣ := “∀ x y, x + y = y + x”
-abbrev     addEqOfLt : Sentence ℒₒᵣ := “∀ x y, x < y → ∃ z, x + z = y”
-abbrev        zeroLe : Sentence ℒₒᵣ := “∀ x, 0 ≤ x”
-abbrev     zeroLtOne : Sentence ℒₒᵣ := “0 < 1”
-abbrev oneLeOfZeroLt : Sentence ℒₒᵣ := “∀ x, 0 < x → 1 ≤ x”
-abbrev      addLtAdd : Sentence ℒₒᵣ := “∀ x y z, x < y → x + z < y + z”
-abbrev       mulZero : Sentence ℒₒᵣ := “∀ x, x * 0 = 0”
-abbrev        mulOne : Sentence ℒₒᵣ := “∀ x, x * 1 = x”
-abbrev      mulAssoc : Sentence ℒₒᵣ := “∀ x y z, (x * y) * z = x * (y * z)”
-abbrev       mulComm : Sentence ℒₒᵣ := “∀ x y, x * y = y * x”
-abbrev      mulLtMul : Sentence ℒₒᵣ := “∀ x y z, x < y ∧ 0 < z → x * z < y * z”
-abbrev         distr : Sentence ℒₒᵣ := “∀ x y z, x * (y + z) = x * y + x * z”
-abbrev      ltIrrefl : Sentence ℒₒᵣ := “∀ x, x ≮ x”
-abbrev       ltTrans : Sentence ℒₒᵣ := “∀ x y z, x < y ∧ y < z → x < z”
-abbrev         ltTri : Sentence ℒₒᵣ := “∀ x y, x < y ∨ x = y ∨ x > y”
+abbrev addZero : ArithmeticSentence := “∀ x, x + 0 = x”
+abbrev addAssoc : ArithmeticSentence := “∀ x y z, (x + y) + z = x + (y + z)”
+abbrev addComm : ArithmeticSentence := “∀ x y, x + y = y + x”
+abbrev addEqOfLt : ArithmeticSentence := “∀ x y, x < y → ∃ z <⁺ y, x + z = y”
+abbrev zeroLe : ArithmeticSentence := “∀ x, 0 ≤ x”
+abbrev zeroLtOne : ArithmeticSentence := “0 < 1”
+abbrev oneLeOfZeroLt : ArithmeticSentence := “∀ x, 0 < x → 1 ≤ x”
+abbrev addLtAdd : ArithmeticSentence := “∀ x y z, x < y → x + z < y + z”
+abbrev mulZero : ArithmeticSentence := “∀ x, x * 0 = 0”
+abbrev mulOne : ArithmeticSentence := “∀ x, x * 1 = x”
+abbrev mulAssoc : ArithmeticSentence := “∀ x y z, (x * y) * z = x * (y * z)”
+abbrev mulComm : ArithmeticSentence := “∀ x y, x * y = y * x”
+abbrev mulLtMul : ArithmeticSentence := “∀ x y z, x < y ∧ 0 < z → x * z < y * z”
+abbrev distr : ArithmeticSentence := “∀ x y z, x * (y + z) = x * y + x * z”
+abbrev ltIrrefl : ArithmeticSentence := “∀ x, x ≮ x”
+abbrev ltTrans : ArithmeticSentence := “∀ x y z, x < y ∧ y < z → x < z”
+abbrev ltTri : ArithmeticSentence := “∀ x y, x < y ∨ x = y ∨ x > y”
 
 end PeanoMinus.Axiom
 
-inductive PeanoMinus : ArithmeticTheory
-  | equal         : ∀ φ ∈ 𝗘𝗤, PeanoMinus φ
-  | addZero       : PeanoMinus PeanoMinus.Axiom.addZero
-  | addAssoc      : PeanoMinus PeanoMinus.Axiom.addAssoc
-  | addComm       : PeanoMinus PeanoMinus.Axiom.addComm
-  | addEqOfLt     : PeanoMinus PeanoMinus.Axiom.addEqOfLt
-  | zeroLe        : PeanoMinus PeanoMinus.Axiom.zeroLe
-  | zeroLtOne     : PeanoMinus PeanoMinus.Axiom.zeroLtOne
-  | oneLeOfZeroLt : PeanoMinus PeanoMinus.Axiom.oneLeOfZeroLt
-  | addLtAdd      : PeanoMinus PeanoMinus.Axiom.addLtAdd
-  | mulZero       : PeanoMinus PeanoMinus.Axiom.mulZero
-  | mulOne        : PeanoMinus PeanoMinus.Axiom.mulOne
-  | mulAssoc      : PeanoMinus PeanoMinus.Axiom.mulAssoc
-  | mulComm       : PeanoMinus PeanoMinus.Axiom.mulComm
-  | mulLtMul      : PeanoMinus PeanoMinus.Axiom.mulLtMul
-  | distr         : PeanoMinus PeanoMinus.Axiom.distr
-  | ltIrrefl      : PeanoMinus PeanoMinus.Axiom.ltIrrefl
-  | ltTrans       : PeanoMinus PeanoMinus.Axiom.ltTrans
-  | ltTri         : PeanoMinus PeanoMinus.Axiom.ltTri
+inductive IsPeanoMinusAxiom : Sentence ℒₒᵣ → Prop
+  | equal         : ∀ φ ∈ 𝗘𝗤 ℒₒᵣ, IsPeanoMinusAxiom φ
+  | addZero       : IsPeanoMinusAxiom PeanoMinus.Axiom.addZero
+  | addAssoc      : IsPeanoMinusAxiom PeanoMinus.Axiom.addAssoc
+  | addComm       : IsPeanoMinusAxiom PeanoMinus.Axiom.addComm
+  | addEqOfLt     : IsPeanoMinusAxiom PeanoMinus.Axiom.addEqOfLt
+  | zeroLe        : IsPeanoMinusAxiom PeanoMinus.Axiom.zeroLe
+  | zeroLtOne     : IsPeanoMinusAxiom PeanoMinus.Axiom.zeroLtOne
+  | oneLeOfZeroLt : IsPeanoMinusAxiom PeanoMinus.Axiom.oneLeOfZeroLt
+  | addLtAdd      : IsPeanoMinusAxiom PeanoMinus.Axiom.addLtAdd
+  | mulZero       : IsPeanoMinusAxiom PeanoMinus.Axiom.mulZero
+  | mulOne        : IsPeanoMinusAxiom PeanoMinus.Axiom.mulOne
+  | mulAssoc      : IsPeanoMinusAxiom PeanoMinus.Axiom.mulAssoc
+  | mulComm       : IsPeanoMinusAxiom PeanoMinus.Axiom.mulComm
+  | mulLtMul      : IsPeanoMinusAxiom PeanoMinus.Axiom.mulLtMul
+  | distr         : IsPeanoMinusAxiom PeanoMinus.Axiom.distr
+  | ltIrrefl      : IsPeanoMinusAxiom PeanoMinus.Axiom.ltIrrefl
+  | ltTrans       : IsPeanoMinusAxiom PeanoMinus.Axiom.ltTrans
+  | ltTri         : IsPeanoMinusAxiom PeanoMinus.Axiom.ltTri
+
+abbrev PeanoMinus : ArithmeticTheory := Set.ofPred IsPeanoMinusAxiom
 
 notation "𝗣𝗔⁻" => PeanoMinus
 
@@ -60,7 +64,7 @@ open FirstOrder Arithmetic Language
 
 @[simp] lemma finite : Set.Finite 𝗣𝗔⁻ := by
   have : 𝗣𝗔⁻ =
-    𝗘𝗤 ∪
+    𝗘𝗤 ℒₒᵣ ∪
     { Axiom.addZero,
       Axiom.addAssoc,
       Axiom.addComm,
@@ -98,26 +102,27 @@ open FirstOrder Arithmetic Language
       case ltIrrefl => tauto
       case ltTrans => tauto
       case ltTri => tauto
-    · rintro (h | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
-      · exact equal _ h
-      · exact addZero
-      · exact addAssoc
-      · exact addComm
-      · exact addEqOfLt
-      · exact zeroLe
-      · exact zeroLtOne
-      · exact oneLeOfZeroLt
-      · exact addLtAdd
-      · exact mulZero
-      · exact mulOne
-      · exact mulAssoc
-      · exact mulComm
-      · exact mulLtMul
-      · exact distr
-      · exact ltIrrefl
-      · exact ltTrans
-      · exact ltTri
-  rw [this]; simp only [Set.finite_union, FirstOrder.Theory.EqAxiom.finite, true_and]
+    · rintro (h | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+        rfl | rfl | rfl | rfl)
+      · exact IsPeanoMinusAxiom.equal _ h
+      · exact IsPeanoMinusAxiom.addZero
+      · exact IsPeanoMinusAxiom.addAssoc
+      · exact IsPeanoMinusAxiom.addComm
+      · exact IsPeanoMinusAxiom.addEqOfLt
+      · exact IsPeanoMinusAxiom.zeroLe
+      · exact IsPeanoMinusAxiom.zeroLtOne
+      · exact IsPeanoMinusAxiom.oneLeOfZeroLt
+      · exact IsPeanoMinusAxiom.addLtAdd
+      · exact IsPeanoMinusAxiom.mulZero
+      · exact IsPeanoMinusAxiom.mulOne
+      · exact IsPeanoMinusAxiom.mulAssoc
+      · exact IsPeanoMinusAxiom.mulComm
+      · exact IsPeanoMinusAxiom.mulLtMul
+      · exact IsPeanoMinusAxiom.distr
+      · exact IsPeanoMinusAxiom.ltIrrefl
+      · exact IsPeanoMinusAxiom.ltTrans
+      · exact IsPeanoMinusAxiom.ltTri
+  rw [this]; simp only [Set.finite_union, FirstOrder.Theory.Eq.finite, true_and]
   apply Set.Finite.insert
   apply Set.Finite.insert
   apply Set.Finite.insert
@@ -136,25 +141,36 @@ open FirstOrder Arithmetic Language
   apply Set.Finite.insert
   apply Set.finite_singleton
 
+lemma equiv_singleton_finiteConj :
+    𝗣𝗔⁻ ≊ ({finite.toFinset.conj} : ArithmeticTheory) := by
+  have hConj : 𝗣𝗔⁻ ⊢ finite.toFinset.conj :=
+    Entailment.FConj_iff_forall_provable.mpr fun {σ} hσ ↦ Entailment.by_axm (by simp_all)
+  exact Entailment.Equiv.antisymm_iff.mpr
+    ⟨Entailment.WeakerThan.ofAxm! fun {σ} hσ ↦
+        Entailment.mdp (Entailment.left_Fconj_intro (by simp_all)) (Entailment.by_axm rfl),
+      Entailment.WeakerThan.ofAxm! fun {σ} hσ ↦ by
+        rcases hσ with rfl; exact hConj⟩
+
 set_option linter.flexible false in
-@[simp] instance : ℕ ⊧ₘ* 𝗣𝗔⁻ := ⟨by
+@[simp] instance models_PeanoMinus : ℕ↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := ⟨by
   intro σ h
-  rcases h <;> simp [models_iff]
+  rcases h <;> simp [models_iff, Semiformula.eval_bexsLTSucc]
   case addAssoc => intros; exact add_assoc _ _ _
   case addComm  => intros; exact add_comm _ _
   case mulAssoc => intros; exact mul_assoc _ _ _
   case mulComm  => intros; exact mul_comm _ _
-  case addEqOfLt => intro a b h; exact ⟨b - a, Nat.add_sub_of_le (le_of_lt h)⟩
+  case addEqOfLt => intro a b h; exact ⟨b - a, by omega, Nat.add_sub_of_le (le_of_lt h)⟩
   case oneLeOfZeroLt => intro n hn; exact hn
   case mulLtMul => intro a b c h hl; exact (mul_lt_mul_iff_left₀ hl).mpr h
   case distr => intros; exact Nat.mul_add _ _ _
   case ltTrans => intro a b c; exact Nat.lt_trans
   case ltTri => intros; exact Nat.lt_trichotomy _ _
   case equal h =>
-    have : ℕ ⊧ₘ* (𝗘𝗤 : ArithmeticTheory) := inferInstance
-    exact modelsTheory_iff.mp this h⟩
+    have : ℕ↓[ℒₒᵣ] ⊧* (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) := inferInstance
+    exact models_theory_iff.mp this _ h⟩
 
-instance : 𝗘𝗤 ⪯ 𝗣𝗔⁻ := Entailment.WeakerThan.ofSubset <| fun φ hp ↦ PeanoMinus.equal φ hp
+instance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗣𝗔⁻ :=
+  Entailment.WeakerThan.ofSubset fun φ hp ↦ IsPeanoMinusAxiom.equal φ hp
 
 end PeanoMinus
 
@@ -164,58 +180,72 @@ scoped instance : LE M := ⟨fun x y => x = y ∨ x < y⟩
 
 lemma le_def {x y : M} : x ≤ y ↔ x = y ∨ x < y := iff_of_eq rfl
 
-variable [M ⊧ₘ* 𝗣𝗔⁻]
+variable [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
 protected lemma add_zero' : ∀ x : M, x + 0 = x := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.addZero
+  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.addZero
 
 protected lemma add_assoc : ∀ x y z : M,  (x + y) + z = x + (y + z) := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.addAssoc
+  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.addAssoc
 
 protected lemma add_comm : ∀ x y : M,  x + y = y + x := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.addComm
+  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.addComm
 
-lemma add_eq_of_lt : ∀ x y : M, x < y → ∃ z, x + z = y := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.addEqOfLt
+lemma add_eq_of_lt_bounded : ∀ x y : M, x < y → ∃ z < y + 1, x + z = y := by
+  simpa [models_iff, Semiformula.eval_bexsLTSucc] using
+    Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.addEqOfLt
+
+lemma add_eq_of_lt : ∀ x y : M, x < y → ∃ z, x + z = y := fun x y h ↦
+  have ⟨z, _, hz⟩ := add_eq_of_lt_bounded x y h
+  ⟨z, hz⟩
 
 @[simp] protected lemma zero_le : ∀ x : M, 0 ≤ x := by
-  simpa [models_iff, Structure.le_iff_of_eq_of_lt] using ModelsTheory.models M PeanoMinus.zeroLe
+  have h := Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.zeroLe
+  simp only [models_iff] at h
+  exact h
 
 lemma zero_lt_one : (0 : M) < 1 := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.zeroLtOne
+  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.zeroLtOne
 
 lemma one_le_of_zero_lt : ∀ x : M, 0 < x → 1 ≤ x := by
-  simpa [models_iff, Structure.le_iff_of_eq_of_lt] using ModelsTheory.models M PeanoMinus.oneLeOfZeroLt
+  have h := Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.oneLeOfZeroLt
+  simp only [models_iff, Semiformula.eval_all, Nat.succ_eq_add_one, Nat.reduceAdd, Fin.Fin1.eq_one,
+    Fin.isValue, LogicalConnective.HomClass.map_imply, Semiformula.eval_operator, Matrix.comp₂,
+    Semiterm.val_operator, Matrix.comp₀, Tarski.Structure.numeral_eq_numeral,
+    ORingStructure.zero_eq_zero, Semiterm.val_bvar, Matrix.cons_val_fin_one,
+    Tarski.Structure.lt_iff_lt, Matrix.cons_val_zero, Matrix.cons_val_one,
+    ORingStructure.one_eq_one, LogicalConnective.Prop.arrow_eq] at h
+  exact h
 
 lemma add_lt_add : ∀ x y z : M, x < y → x + z < y + z := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.addLtAdd
+  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.addLtAdd
 
 protected lemma mul_zero' : ∀ x : M, x * 0 = 0 := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.mulZero
+  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulZero
 
 protected lemma mul_one : ∀ x : M, x * 1 = x := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.mulOne
+  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulOne
 
 protected lemma mul_assoc : ∀ x y z : M, (x * y) * z = x * (y * z) := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.mulAssoc
+  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulAssoc
 
 protected lemma mul_comm : ∀ x y : M, x * y = y * x := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.mulComm
+  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulComm
 
 lemma mul_lt_mul : ∀ x y z : M, x < y → 0 < z → x * z < y * z := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.mulLtMul
+  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulLtMul
 
 lemma mul_add_distr : ∀ x y z : M, x * (y + z) = x * y + x * z := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.distr
+  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.distr
 
 lemma lt_irrefl : ∀ x : M, ¬x < x := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.ltIrrefl
+  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.ltIrrefl
 
 protected lemma lt_trans : ∀ x y z : M, x < y → y < z → x < z := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.ltTrans
+  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.ltTrans
 
 lemma lt_tri : ∀ x y : M, x < y ∨ x = y ∨ y < x := by
-  simpa [models_iff] using ModelsTheory.models M PeanoMinus.ltTri
+  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.ltTri
 
 scoped instance : AddCommMonoid M where
   add_assoc := Arithmetic.add_assoc
@@ -254,7 +284,8 @@ noncomputable scoped instance : LinearOrder M where
         rintro (rfl | h) <;> simp [*] ⟩
   toDecidableLE := fun _ _ => Classical.dec _
 
-protected lemma zero_mul : ∀ x : M, 0 * x = 0 := fun x => by simpa [mul_comm] using Arithmetic.mul_zero' x
+protected lemma zero_mul : ∀ x : M, 0 * x = 0 := fun x => by
+  simpa [mul_comm] using Arithmetic.mul_zero' x
 
 scoped instance : CommSemiring M where
   left_distrib := Arithmetic.mul_add_distr
@@ -293,10 +324,14 @@ scoped instance : CanonicallyOrderedAdd M where
 scoped instance : IsOrderedAddMonoid M where
   add_le_add_left _ _ h z := (add_le_add_iff_right z).mpr h
 
-lemma numeral_eq_natCast : (n : ℕ) → (ORingStructure.numeral n : M) = n
+lemma numeral_eq_natCast_app : (n : ℕ) → (ORingStructure.numeral n : M) = n
   |     0 => rfl
   |     1 => by simp
-  | n + 2 => by simp [ORingStructure.numeral, numeral_eq_natCast (n + 1), add_assoc, one_add_one_eq_two]
+  | n + 2 => by
+    simp [ORingStructure.numeral, numeral_eq_natCast_app (n + 1), add_assoc, one_add_one_eq_two]
+
+lemma numeral_eq_natCast : (ORingStructure.numeral : ℕ → M) = Nat.cast := by
+  ext x; exact numeral_eq_natCast_app x
 
 lemma not_neg (x : M) : ¬x < 0 := by simp
 
@@ -324,19 +359,17 @@ lemma eq_nat_of_le_nat {n : ℕ} {x : M} : x ≤ n → ∃ m : ℕ, x = m := fun
   have : x < ↑(n + 1) := by simpa [←le_iff_lt_succ] using h
   exact eq_nat_of_lt_nat this
 
-instance models_R0_of_models_PeanoMinus : M ⊧ₘ* 𝗥₀ := modelsTheory_iff.mpr <| by
+instance models_R0_of_models_PeanoMinus : M↓[ℒₒᵣ] ⊧* 𝗥₀ := models_theory_iff.mpr <| by
   intro φ h
   rcases h
   case equal h =>
-    have : M ⊧ₘ* (𝗘𝗤 : ArithmeticTheory) := inferInstance
-    exact modelsTheory_iff.mp this h
+    have : M↓[ℒₒᵣ] ⊧* 𝗘𝗤 ℒₒᵣ := inferInstance
+    exact models_theory_iff.mp this _ h
   case Ω₁ n m =>
     simp [models_iff, numeral_eq_natCast]
   case Ω₂ n m =>
     simp [models_iff, numeral_eq_natCast]
-  case Ω₃ n m h =>
-    simp [models_iff, numeral_eq_natCast, h]
-  case Ω₄ n =>
+  case Ω₃ n =>
     suffices ∀ x : M, x < ↑n ↔ ∃ i < n, x = ↑i by simpa [models_iff, numeral_eq_natCast];
     intro x
     constructor
@@ -345,12 +378,12 @@ instance models_R0_of_models_PeanoMinus : M ⊧ₘ* 𝗥₀ := modelsTheory_iff.
 
 instance : 𝗥₀ ⪯ 𝗣𝗔⁻ := weakerThan_of_models.{0} _ _ fun _ _ _ ↦ inferInstance
 
-instance models_RobinsonQ_of_models_PeanoMinus : M ⊧ₘ* 𝗤 := modelsTheory_iff.mpr <| by
+instance models_RobinsonQ_of_models_PeanoMinus : M↓[ℒₒᵣ] ⊧* 𝗤 := models_theory_iff.mpr <| by
   intro φ h
   rcases h
   case equal h =>
-    have : M ⊧ₘ* (𝗘𝗤 : ArithmeticTheory) := inferInstance
-    exact modelsTheory_iff.mp this h
+    have : M↓[ℒₒᵣ] ⊧* 𝗘𝗤 ℒₒᵣ := inferInstance
+    exact models_theory_iff.mp this _ h
   case addSucc h =>
     suffices ∀ a b : M, a + (b + 1) = a + b + 1 by simpa [models_iff];
     simp [add_assoc]
@@ -364,33 +397,36 @@ instance models_RobinsonQ_of_models_PeanoMinus : M ⊧ₘ* 𝗤 := modelsTheory_
     suffices ∀ a b : M, a = 0 ∨ ∃ x, a = x + 1 by simpa [models_iff];
     intro a b;
     by_cases h : 0 < a;
-    . right; apply eq_succ_of_pos h;
-    . left; simpa using h;
+    · right; apply eq_succ_of_pos h;
+    · left; simpa using h;
   case ltDef h =>
-    suffices ∀ a b : M, a < b ↔ ∃ x, a + (x + 1) = b by simpa [models_iff];
+    suffices ∀ a b : M, a < b ↔ ∃ x, x + (a + 1) = b by simpa [models_iff];
     intro a b;
     apply Iff.trans lt_iff_exists_add;
     constructor;
-    . rintro ⟨a, ha₁, ha₂⟩;
+    · rintro ⟨a, ha₁, ha₂⟩;
       obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := eq_succ_of_pos ha₁;
       use b;
-      tauto;
-    . rintro ⟨a, ha⟩;
+      rw [ha₂, add_left_comm];
+    · rintro ⟨a, ha⟩;
       use (a + 1);
       constructor;
-      . simp;
-      . apply ha.symm;
+      · simp;
+      · rw [← ha, add_left_comm];
   all_goals simp [models_iff];
 
 instance : 𝗤 ⪯ 𝗣𝗔⁻ := weakerThan_of_models.{0} _ _ fun _ _ _ ↦ inferInstance
 
 variable {a b c : M}
 
-@[simp] lemma numeral_two_eq_two : (ORingStructure.numeral 2 : M) = 2 := by simp [numeral_eq_natCast]
+@[simp] lemma numeral_two_eq_two : (ORingStructure.numeral 2 : M) = 2 := by
+  simp [numeral_eq_natCast]
 
-@[simp] lemma numeral_three_eq_three : (ORingStructure.numeral 3 : M) = 3 := by simp [numeral_eq_natCast]
+@[simp] lemma numeral_three_eq_three : (ORingStructure.numeral 3 : M) = 3 := by
+  simp [numeral_eq_natCast]
 
-@[simp] lemma numeral_four_eq_four : (ORingStructure.numeral 4 : M) = 4 := by simp [numeral_eq_natCast]
+@[simp] lemma numeral_four_eq_four : (ORingStructure.numeral 4 : M) = 4 := by
+  simp [numeral_eq_natCast]
 
 lemma lt_succ_iff_le {x y : M} : x < y + 1 ↔ x ≤ y := Iff.symm le_iff_lt_succ
 
@@ -450,36 +486,45 @@ lemma two_pow_two_eq_four : 2 ^ 2 = (4 : M) := by
 lemma two_pos : (0 : M) < 2 := by exact _root_.two_pos
 
 @[simp] lemma le_mul_self (a : M) : a ≤ a * a := by
-  have : 0 ≤ a := by exact zero_le a
+  have : 0 ≤ a := Arithmetic.zero_le a
   rcases this with (rfl | pos) <;> simp [*, ←pos_iff_one_le]
 
 @[simp] lemma le_sq (a : M) : a ≤ a ^ 2 := by simp [sq]
 
-@[simp] lemma sq_le_sq : a ^ 2 ≤ b ^ 2 ↔ a ≤ b := by simpa [sq] using Iff.symm <| mul_self_le_mul_self_iff (by simp) (by simp)
+@[simp] lemma sq_le_sq : a ^ 2 ≤ b ^ 2 ↔ a ≤ b := by
+  simpa [sq] using Iff.symm <| mul_self_le_mul_self_iff (by simp) (by simp)
 
-@[simp] lemma sq_lt_sq : a ^ 2 < b ^ 2 ↔ a < b := by simpa [sq] using Iff.symm <| mul_self_lt_mul_self_iff (by simp) (by simp)
+@[simp] lemma sq_lt_sq : a ^ 2 < b ^ 2 ↔ a < b := by
+  simpa [sq] using Iff.symm <| mul_self_lt_mul_self_iff (by simp) (by simp)
 
-lemma le_mul_of_pos_right (h : 0 < b) : a ≤ a * b := le_mul_of_one_le_right (by simp) (pos_iff_one_le.mp h)
+lemma le_mul_of_pos_right (h : 0 < b) : a ≤ a * b :=
+  le_mul_of_one_le_right (by simp) (pos_iff_one_le.mp h)
 
-lemma le_mul_of_pos_left (h : 0 < b) : a ≤ b * a := le_mul_of_one_le_left (by simp) (pos_iff_one_le.mp h)
+lemma le_mul_of_pos_left (h : 0 < b) : a ≤ b * a :=
+  le_mul_of_one_le_left (by simp) (pos_iff_one_le.mp h)
 
 @[simp] lemma le_two_mul_left : a ≤ 2 * a := le_mul_of_pos_left (by simp)
 
-lemma lt_mul_of_pos_of_one_lt_right (pos : 0 < a) (h : 1 < b) : a < a * b := _root_.lt_mul_of_one_lt_right pos h
+lemma lt_mul_of_pos_of_one_lt_right (pos : 0 < a) (h : 1 < b) : a < a * b :=
+  _root_.lt_mul_of_one_lt_right pos h
 
-lemma lt_mul_of_pos_of_one_lt_left (pos : 0 < a) (h : 1 < b) : a < b * a := _root_.lt_mul_of_one_lt_left pos h
+lemma lt_mul_of_pos_of_one_lt_left (pos : 0 < a) (h : 1 < b) : a < b * a :=
+  _root_.lt_mul_of_one_lt_left pos h
 
 lemma mul_le_mul_left (h : b ≤ c) : a * b ≤ a * c := mul_le_mul_of_nonneg_left h (by simp)
 
 lemma mul_le_mul_right (h : b ≤ c) : b * a ≤ c * a := mul_le_mul_of_nonneg_right h (by simp)
 
-theorem lt_of_mul_lt_mul_left (h : a * b < a * c) : b < c := lt_of_mul_lt_mul_of_nonneg_left h (by simp)
+theorem lt_of_mul_lt_mul_left (h : a * b < a * c) : b < c :=
+  lt_of_mul_lt_mul_of_nonneg_left h (by simp)
 
-theorem lt_of_mul_lt_mul_right (h : b * a < c * a) : b < c := lt_of_mul_lt_mul_of_nonneg_right h (by simp)
+theorem lt_of_mul_lt_mul_right (h : b * a < c * a) : b < c :=
+  lt_of_mul_lt_mul_of_nonneg_right h (by simp)
 
 lemma pow_three (x : M) : x^3 = x * x * x := by rw [← two_add_one_eq_three, pow_add, sq]; simp
 
-lemma pow_four (x : M) : x^4 = x * x * x * x := by rw [← three_add_one_eq_four, pow_add, pow_three]; simp
+lemma pow_four (x : M) : x^4 = x * x * x * x := by
+  rw [← three_add_one_eq_four, pow_add, pow_three]; simp
 
 lemma pow_four_eq_sq_sq (x : M) : x^4 = (x^2)^2 := by simp [pow_four, sq, mul_assoc]
 
@@ -487,10 +532,11 @@ scoped instance : CovariantClass M M (· * ·) (· ≤ ·) := ⟨by intro; exact
 
 scoped instance : CovariantClass M M (· + ·) (· ≤ ·) := ⟨by intro; simp⟩
 
-scoped instance : CovariantClass M M (Function.swap (· * ·)) (· ≤ ·) := ⟨by intro; exact mul_le_mul_right⟩
+scoped instance : CovariantClass M M (Function.swap (· * ·)) (· ≤ ·) :=
+  ⟨by intro; exact mul_le_mul_right⟩
 
 @[simp] lemma one_lt_mul_self_iff {a : M} : 1 < a * a ↔ 1 < a :=
-  ⟨(fun h ↦ by push_neg at h ⊢; exact mul_le_one' h h).mtr, fun h ↦ one_lt_mul'' h h⟩
+  ⟨(fun h ↦ by push Not at h ⊢; exact mul_le_one' h h).mtr, fun h ↦ one_lt_mul'' h h⟩
 
 @[simp] lemma opos_lt_sq_pos_iff {a : M} : 0 < a^2 ↔ 0 < a := by simp [sq, pos_iff_ne_zero]
 
@@ -507,7 +553,7 @@ lemma lt_square_of_lt {a : M} (pos : 1 < a) : a < a^2 := by
 lemma two_mul_le_sq {i : M} (h : 2 ≤ i) : 2 * i ≤ i ^ 2 := by simpa [sq] using mul_le_mul_right h
 
 lemma two_mul_le_sq_add_one (i : M) : 2 * i ≤ i ^ 2 + 1 := by
-  rcases zero_le i with (rfl | pos)
+  rcases Arithmetic.zero_le i with (rfl | pos)
   · simp
   · rcases pos_iff_one_le.mp pos with (rfl | lt)
     · simp [one_add_one_eq_two]
@@ -538,10 +584,9 @@ open FirstOrder FirstOrder.Semiterm
     simp [Operator.npow_zero, Operator.val_comp, Matrix.empty_eq]
   case succ k IH =>
     simp [Operator.npow_succ, Operator.val_comp]
-    simp [Matrix.fun_eq_vec_two, pow_succ]
-    simp [IH]
+    simp [pow_succ, IH]
 
-instance : Structure.Monotone ℒₒᵣ M := ⟨
+instance : Tarski.Structure.Monotone ℒₒᵣ M := ⟨
   fun {k} f v₁ v₂ h ↦
   match k, f with
   | 0, Language.Zero.zero => by rfl
@@ -552,14 +597,14 @@ instance : Structure.Monotone ℒₒᵣ M := ⟨
 @[simp] lemma zero_ne_add_one (x : M) : 0 ≠ x + (1 : M) := ne_of_lt (by simp)
 
 @[simp] lemma nat_cast_inj {n m : ℕ} : (n : M) = (m : M) ↔ n = m := by
-  induction' n with n ih
-  · cases m <;> simp
-  · cases m <;> simp
+  induction n with
+  | zero => cases m <;> simp
+  | succ n ih => cases m <;> simp
 
 @[simp] lemma coe_coe_lt {n m : ℕ} : (n : M) < (m : M) ↔ n < m := by
-  induction' n with n ih
-  · cases m <;> simp
-  · cases m <;> simp
+  induction n with
+  | zero => cases m <;> simp
+  | succ n ih => cases m <;> simp
 
 lemma coe_add_one (x : ℕ) : ((x + 1 : ℕ) : M) = (x : M) + 1 := by simp
 
@@ -567,12 +612,14 @@ lemma eq_fin_of_lt_nat {n : ℕ} {x : M} (hx : x < (n : M)) : ∃ i : Fin n, x =
   rcases eq_nat_of_lt_nat hx with ⟨x, rfl⟩
   exact ⟨⟨x, by simpa using hx⟩, by simp⟩
 
-@[simp] lemma eval_ballLTSucc' {t : Semiterm ℒₒᵣ ξ n} {φ : Semiformula ℒₒᵣ ξ (n + 1)} :
-    Semiformula.Evalm M e ε (φ.ballLTSucc t) ↔ ∀ x ≤ Semiterm.valm M e ε t, Semiformula.Evalm M (x :> e) ε φ := by
+@[simp] lemma eval_ballLTSucc' {ξ : Type*} {n : ℕ} {t : ArithmeticSemiterm ξ n}
+    {φ : ArithmeticSemiformula ξ (n + 1)} {e : Fin n → M} {ε : ξ → M} :
+    (φ.ballLTSucc t).Eval e ε ↔ ∀ x ≤ t.val (M := M) e ε, φ.Eval (x :> e) ε := by
   simp [Semiformula.eval_ballLTSucc, lt_succ_iff_le]
 
-@[simp] lemma eval_bexsLTSucc' {t : Semiterm ℒₒᵣ ξ n} {φ : Semiformula ℒₒᵣ ξ (n + 1)} :
-    Semiformula.Evalm M e ε (φ.bexsLTSucc t) ↔ ∃ x ≤ Semiterm.valm M e ε t, Semiformula.Evalm M (x :> e) ε φ := by
+@[simp] lemma eval_bexsLTSucc' {ξ : Type*} {n : ℕ} {t : ArithmeticSemiterm ξ n}
+    {φ : ArithmeticSemiformula ξ (n + 1)} {e : Fin n → M} {ε : ξ → M} :
+    (φ.bexsLTSucc t).Eval e ε ↔ ∃ x ≤ t.val (M := M) e ε, φ.Eval (x :> e) ε := by
   simp [Semiformula.eval_bexsLTSucc, lt_succ_iff_le]
 
 variable (M)
@@ -590,8 +637,13 @@ variable {T : ArithmeticTheory} [𝗣𝗔⁻ ⪯ T]
 
 instance : 𝗥₀ ⪱ 𝗣𝗔⁻ :=
   Entailment.StrictlyWeakerThan.of_unprovable_provable
-    R0.unprovable_addZero (Entailment.by_axm _ PeanoMinus.addZero)
+    R0.unprovable_addZero (Entailment.by_axm IsPeanoMinusAxiom.addZero)
 
-instance (M : Type*) [ORingStructure M] [M ⊧ₘ* 𝗣𝗔⁻] : M ⊧ₘ* 𝗥₀ := models_of_subtheory (T := 𝗣𝗔⁻) inferInstance
+instance (M : Type*) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : M↓[ℒₒᵣ] ⊧* 𝗥₀ :=
+  models_of_subtheory (U := 𝗣𝗔⁻) inferInstance
 
-end LO.FirstOrder.Arithmetic
+instance : 𝗤 ⪱ 𝗣𝗔⁻ :=
+  Entailment.StrictlyWeakerThan.of_unprovable_provable RobinsonQ.unprovable_neSucc
+    <| complete.{0} _ _ fun _ _ _ ↦ by simp [models_iff]
+
+end FFL.FirstOrder.Arithmetic

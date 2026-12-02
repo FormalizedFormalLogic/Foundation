@@ -8,39 +8,46 @@ public import Foundation.FirstOrder.Arithmetic.Exponential.Log
 
 @[expose] public section
 
-namespace LO.FirstOrder.Arithmetic
+set_option autoImplicit true
+
+namespace FFL.FirstOrder.Arithmetic
+
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type*} [ORingStructure V]
 
 section
 
-variable [V ⊧ₘ* 𝗜𝚺₁]
+variable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 section model
 
 def Bit (i a : V) : Prop := LenBit (Exp.exp i) a
 
+/-- Support for `∈` notation over a model of arithmetic, implemented by binary encoding. -/
 instance : Membership V V := ⟨fun a i ↦ Bit i a⟩
 
-def _root_.LO.FirstOrder.Arithmetic.bitDef : 𝚺₀.Semisentence 2 := .mkSigma
+def _root_.FFL.FirstOrder.Arithmetic.bitDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
   “x y. ∃ z <⁺ y, !expDef z x ∧ !lenbitDef z y”
 
 set_option linter.flexible false in
-instance bit_defined : 𝚺₀-Relation[V] (· ∈ ·) via bitDef := .mk fun v ↦ by
+instance bit_defined : 𝚺ᴬ₀-Relation[V] (· ∈ ·) via bitDef := .mk fun v ↦ by
   simp [bitDef]
   constructor
   · rintro ⟨_, h⟩; exact h
   · intro h; exact ⟨by simp [h.le], h⟩
 
-instance mem_definable : 𝚺₀-Relation[V] (· ∈ ·) := bit_defined.to_definable
+instance mem_definable : 𝚺ᴬ₀-Relation[V] (· ∈ ·) := bit_defined.to_definable
 
-instance mem_definable' (ℌ : HierarchySymbol) : ℌ-Relation[V] (· ∈ ·) := mem_definable.of_zero
+instance mem_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
+    ℌ-Relation[V] (· ∈ ·) := mem_definable.of_zero
 
-instance mem_definable'' (ℌ : HierarchySymbol) : ℌ-Relation[V] Membership.mem := by
+instance mem_definable'' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
+    ℌ-Relation[V] Membership.mem := by
   simpa using (mem_definable' ℌ).retraction ![1, 0]
 
 lemma mem_absolute (i a : ℕ) : i ∈ a ↔ (i : V) ∈ (a : V) := by
-  simpa using Defined.shigmaZero_absolute V bit_defined bit_defined ![i, a]
+  simpa using Defined.sigmaZero_absolute V bit_defined bit_defined ![i, a]
 
 lemma mem_iff_bit {i a : V} : i ∈ a ↔ Bit i a := iff_of_eq rfl
 
@@ -48,22 +55,33 @@ lemma exp_le_of_mem {i a : V} (h : i ∈ a) : Exp.exp i ≤ a := LenBit.le h
 
 lemma lt_of_mem {i a : V} (h : i ∈ a) : i < a := lt_of_lt_of_le (lt_exp i) (exp_le_of_mem h)
 
-lemma not_mem_of_lt_exp {i a : V} (h : a < Exp.exp i) : i ∉ a := fun H ↦ by have := lt_of_le_of_lt (exp_le_of_mem H) h; simp at this
+lemma not_mem_of_lt_exp {i a : V} (h : a < Exp.exp i) : i ∉ a := fun H ↦ by
+  have := lt_of_le_of_lt (exp_le_of_mem H) h; simp at this
 
-@[definability] lemma HierarchySymbol.Definable.ball_mem (Γ m) {P : (Fin k → V) → V → Prop} {f : (Fin k → V) → V}
-    (hf : 𝚺-[m + 1].DefinableFunction f) (h : Γ-[m + 1].Definable (fun w ↦ P (w ·.succ) (w 0))) :
-    Γ-[m + 1].Definable (fun v ↦ ∀ x ∈ f v, P v x) := by
-  have : Γ-[m + 1].Definable (fun v ↦ ∀ x < f v, x ∈ f v → P v x) :=
-    .ball_lt hf (.imp (HierarchySymbol.Definable.comp₂ (P := (· ∈ ·)) (.var 0) (hf.retraction Fin.succ)) h)
-  exact this.of_iff <| by intro v; exact ⟨fun h x _ hxv ↦ h x hxv, fun h x hx ↦ h x (lt_of_mem hx) hx⟩
+@[definability] lemma _root_.FFL.FirstOrder.Bounding.HierarchySymbol.Definable.arithmetic_ball_mem
+    (Γ m) {P : (Fin k → V) → V → Prop}
+    {f : (Fin k → V) → V}
+    (hf : 𝚺ᴬ_[m + 1].DefinableFunction f) (h : Γᴬ_[m + 1].Definable (fun w ↦ P (w ·.succ) (w 0))) :
+    Γᴬ_[m + 1].Definable (fun v ↦ ∀ x ∈ f v, P v x) := by
+  have : Γᴬ_[m + 1].Definable (fun v ↦ ∀ x < f v, x ∈ f v → P v x) :=
+    .arithmetic_ball_lt hf
+      (.imp (Bounding.HierarchySymbol.Definable.comp₂ (P := (· ∈ ·)) (.var 0)
+        (hf.retraction Fin.succ)) h)
+  exact this.of_iff <| by intro v; exact ⟨fun h x _ hxv ↦ h x hxv,
+    fun h x hx ↦ h x (lt_of_mem hx) hx⟩
 
-@[definability] lemma HierarchySymbol.Definable.bexs_mem (Γ m) {P : (Fin k → V) → V → Prop} {f : (Fin k → V) → V}
-    (hf : 𝚺-[m + 1].DefinableFunction f) (h : Γ-[m + 1].Definable (fun w ↦ P (w ·.succ) (w 0))) :
-    Γ-[m + 1].Definable (fun v ↦ ∃ x ∈ f v, P v x) := by
-  have : Γ-[m + 1].Definable (fun v ↦ ∃ x < f v, x ∈ f v ∧ P v x) :=
-    .bexs_lt hf (.and (HierarchySymbol.Definable.comp₂ (P := (· ∈ ·)) (.var 0) (hf.retraction _)) h)
+@[definability] lemma _root_.FFL.FirstOrder.Bounding.HierarchySymbol.Definable.arithmetic_bexs_mem
+    (Γ m) {P : (Fin k → V) → V → Prop}
+    {f : (Fin k → V) → V}
+    (hf : 𝚺ᴬ_[m + 1].DefinableFunction f) (h : Γᴬ_[m + 1].Definable (fun w ↦ P (w ·.succ) (w 0))) :
+    Γᴬ_[m + 1].Definable (fun v ↦ ∃ x ∈ f v, P v x) := by
+  have : Γᴬ_[m + 1].Definable (fun v ↦ ∃ x < f v, x ∈ f v ∧ P v x) :=
+    .arithmetic_bexs_lt hf
+      (.and (Bounding.HierarchySymbol.Definable.comp₂ (P := (· ∈ ·)) (.var 0)
+        (hf.retraction _)) h)
   exact this.of_iff <| by
-    intro v; exact ⟨by rintro ⟨x, hx, hxv⟩; exact ⟨x, lt_of_mem hx, hx, hxv⟩, by rintro ⟨x, _, hx, hvx⟩; exact ⟨x, hx, hvx⟩⟩
+    intro v; exact ⟨by rintro ⟨x, hx, hxv⟩; exact ⟨x, lt_of_mem hx, hx, hxv⟩,
+      by rintro ⟨x, _, hx, hvx⟩; exact ⟨x, hx, hvx⟩⟩
 
 end model
 
@@ -76,29 +94,39 @@ instance : Semiformula.Operator.Mem ℒₒᵣ := ⟨⟨bitDef.val⟩⟩
 lemma operator_mem_def : Semiformula.Operator.Mem.mem.sentence = bitDef.val := by
   simp [Semiformula.Operator.Mem.mem]
 
-def ballIn (t : Semiterm ℒₒᵣ ξ n) (p : Semiformula ℒₒᵣ ξ (n + 1)) : Semiformula ℒₒᵣ ξ n := “∀ x < !!t, x ∈ !!(Rew.bShift t) → !p x ⋯”
+def ballIn (t : ArithmeticSemiterm ξ n) (p : ArithmeticSemiformula ξ (n + 1)) :
+    ArithmeticSemiformula ξ n := “∀ x < !!t, x ∈ !!(Rew.bShift t) → !p x ⋯”
 
-def bexsIn (t : Semiterm ℒₒᵣ ξ n) (p : Semiformula ℒₒᵣ ξ (n + 1)) : Semiformula ℒₒᵣ ξ n := “∃ x < !!t, x ∈ !!(Rew.bShift t) ∧ !p x ⋯”
+def bexsIn (t : ArithmeticSemiterm ξ n) (p : ArithmeticSemiformula ξ (n + 1)) :
+    ArithmeticSemiformula ξ n := “∃ x < !!t, x ∈ !!(Rew.bShift t) ∧ !p x ⋯”
 
-@[simp] lemma Hierarchy.bit {t u : Semiterm ℒₒᵣ μ n} : Hierarchy Γ s “!!t ∈ !!u” := by
+@[simp] lemma _root_.FFL.FirstOrder.Bounding.Hierarchy.arithmetic_bit
+    {t u : ArithmeticSemiterm μ n} :
+    ℬ[<, ℒₒᵣ].Hierarchy Γ s “!!t ∈ !!u” := by
   simp [Semiformula.Operator.operator, Matrix.fun_eq_vec_two, operator_mem_def]
 
-@[simp] lemma Hieralchy.ballIn {Γ m} (t : Semiterm ℒₒᵣ ξ n) (p : Semiformula ℒₒᵣ ξ (n + 1)) :
-    Hierarchy Γ m (ballIn t p) ↔ Hierarchy Γ m p := by
+@[simp] lemma _root_.FFL.FirstOrder.Bounding.Hierarchy.arithmetic_ballIn_iff {Γ m}
+    (t : ArithmeticSemiterm ξ n)
+    (p : ArithmeticSemiformula ξ (n + 1)) :
+    ℬ[<, ℒₒᵣ].Hierarchy Γ m (ballIn t p) ↔ ℬ[<, ℒₒᵣ].Hierarchy Γ m p := by
   simp only [Arithmetic.ballIn]
   simp [Semiformula.Operator.operator, operator_mem_def]
 
-@[simp] lemma Hieralchy.bexsIn {Γ m} (t : Semiterm ℒₒᵣ ξ n) (p : Semiformula ℒₒᵣ ξ (n + 1)) :
-    Hierarchy Γ m (bexsIn t p) ↔ Hierarchy Γ m p := by
+@[simp] lemma _root_.FFL.FirstOrder.Bounding.Hierarchy.arithmetic_bexsIn_iff {Γ m}
+    (t : ArithmeticSemiterm ξ n)
+    (p : ArithmeticSemiformula ξ (n + 1)) :
+    ℬ[<, ℒₒᵣ].Hierarchy Γ m (bexsIn t p) ↔ ℬ[<, ℒₒᵣ].Hierarchy Γ m p := by
   simp only [Arithmetic.bexsIn]
   simp [Semiformula.Operator.operator, operator_mem_def]
 
-def memRel : 𝚺₀.Semisentence 3 := .mkSigma
+def memRel : 𝚺ᴬ₀.Semisentence 3 := .mkSigma
   “R x y. ∃ p <⁺ (x + y + 1)², !pairDef p x y ∧ p ∈ R”
 
-def memRel₃ : 𝚺₀.Semisentence 4 := .mkSigma
-  “R x y z. ∃ yz <⁺ (y + z + 1)², !pairDef yz y z ∧ ∃ xyz <⁺ (x + yz + 1)², !pairDef xyz x yz ∧ xyz ∈ R”
+def memRel₃ : 𝚺ᴬ₀.Semisentence 4 := .mkSigma
+  “R x y z. ∃ yz <⁺ (y + z + 1)², !pairDef yz y z ∧
+    ∃ xyz <⁺ (x + yz + 1)², !pairDef xyz x yz ∧ xyz ∈ R”
 
+/-- The relation `⟪x, y⟫ ∈ R` in arithmetic, implemented by binary coding, as an operator. -/
 def memRelOpr : Semiformula.Operator ℒₒᵣ 3 := ⟨memRel.val⟩
 
 def memRel₃Opr : Semiformula.Operator ℒₒᵣ 4 := ⟨memRel₃.val⟩
@@ -120,25 +148,42 @@ macro_rules
     let binders' := binders.insertIdx 0 x
     `(bexsIn ⤫term(lit)[$binders* | $fbinders* | $t] ⤫formula(lit)[$binders'* | $fbinders* | $p])
 
+/-- `x ~[m] y` states that `⟪x, y⟫` is in `m`, where the notion of "in" is implemented by
+binary coding. -/
 syntax:45 first_order_term:45 " ∼[" first_order_term "]" first_order_term:0 : first_order_formula
 syntax:45 first_order_term:45 " ≁[" first_order_term "]" first_order_term:0 : first_order_formula
-syntax:45 ":⟪" first_order_term ", " first_order_term "⟫:∈ " first_order_term:0 : first_order_formula
-syntax:45 ":⟪" first_order_term ", " first_order_term ", " first_order_term "⟫:∈ " first_order_term:0 : first_order_formula
+syntax:45 ":⟪" first_order_term ", " first_order_term "⟫:∈ "
+  first_order_term:0 : first_order_formula
+syntax:45 ":⟪" first_order_term ", " first_order_term ", " first_order_term "⟫:∈ "
+  first_order_term:0 : first_order_formula
 
 macro_rules
-  | `(⤫formula(lit)[ $binders* | $fbinders* | $t₁:first_order_term ∼[ $u:first_order_term ] $t₂:first_order_term]) =>
-    `(memRelOpr.operator ![⤫term(lit)[$binders* | $fbinders* | $u], ⤫term(lit)[$binders* | $fbinders* | $t₁], ⤫term(lit)[$binders* | $fbinders* | $t₂]])
-  | `(⤫formula(lit)[ $binders* | $fbinders* | $t₁:first_order_term ≁[ $u:first_order_term ] $t₂:first_order_term]) =>
-    `(∼memRelOpr.operator ![⤫term(lit)[$binders* | $fbinders* | $u], ⤫term(lit)[$binders* | $fbinders* | $t₁], ⤫term(lit)[$binders* | $fbinders* | $t₂]])
-  | `(⤫formula(lit)[ $binders* | $fbinders* | :⟪$t₁:first_order_term, $t₂:first_order_term⟫:∈ $u:first_order_term]) =>
-    `(memRelOpr.operator ![⤫term(lit)[$binders* | $fbinders* | $u], ⤫term(lit)[$binders* | $fbinders* | $t₁], ⤫term(lit)[$binders* | $fbinders* | $t₂]])
-  | `(⤫formula(lit)[ $binders* | $fbinders* | :⟪$t₁:first_order_term, $t₂:first_order_term, $t₃:first_order_term⟫:∈ $u:first_order_term]) =>
-    `(memRel₃Opr.operator ![⤫term(lit)[$binders* | $fbinders* | $u], ⤫term(lit)[$binders* | $fbinders* | $t₁], ⤫term(lit)[$binders* | $fbinders* | $t₂], ⤫term(lit)[$binders* | $fbinders* | $t₃]])
+  | `(⤫formula(lit)[ $binders* | $fbinders* |
+      $t₁:first_order_term ∼[ $u:first_order_term ] $t₂:first_order_term]) =>
+    `(memRelOpr.operator ![⤫term(lit)[$binders* | $fbinders* | $u],
+      ⤫term(lit)[$binders* | $fbinders* | $t₁], ⤫term(lit)[$binders* | $fbinders* | $t₂]])
+  | `(⤫formula(lit)[ $binders* | $fbinders* |
+      $t₁:first_order_term ≁[ $u:first_order_term ] $t₂:first_order_term]) =>
+    `(∼memRelOpr.operator ![⤫term(lit)[$binders* | $fbinders* | $u],
+      ⤫term(lit)[$binders* | $fbinders* | $t₁], ⤫term(lit)[$binders* | $fbinders* | $t₂]])
+  | `(⤫formula(lit)[ $binders* | $fbinders* |
+      :⟪$t₁:first_order_term, $t₂:first_order_term⟫:∈ $u:first_order_term]) =>
+    `(memRelOpr.operator ![⤫term(lit)[$binders* | $fbinders* | $u],
+      ⤫term(lit)[$binders* | $fbinders* | $t₁], ⤫term(lit)[$binders* | $fbinders* | $t₂]])
+  | `(⤫formula(lit)[ $binders* | $fbinders* |
+      :⟪$t₁:first_order_term, $t₂:first_order_term, $t₃:first_order_term⟫:∈ $u:first_order_term]) =>
+    `(memRel₃Opr.operator ![⤫term(lit)[$binders* | $fbinders* | $u],
+      ⤫term(lit)[$binders* | $fbinders* | $t₁], ⤫term(lit)[$binders* | $fbinders* | $t₂],
+      ⤫term(lit)[$binders* | $fbinders* | $t₃]])
 
-@[simp] lemma Hierarchy.memRel {t₁ t₂ u : Semiterm ℒₒᵣ μ n} : Hierarchy Γ s “!!t₁ ∼[ !!u ] !!t₂” := by
+@[simp] lemma _root_.FFL.FirstOrder.Bounding.Hierarchy.arithmetic_memRel
+    {t₁ t₂ u : ArithmeticSemiterm μ n} :
+    ℬ[<, ℒₒᵣ].Hierarchy Γ s “!!t₁ ∼[ !!u ] !!t₂” := by
   simp [Semiformula.Operator.operator, Matrix.fun_eq_vec_two, memRelOpr]
 
-@[simp] lemma Hierarchy.memRel₃ {t₁ t₂ t₃ u : Semiterm ℒₒᵣ μ n} : Hierarchy Γ s “:⟪!!t₁, !!t₂, !!t₃⟫:∈ !!u” := by
+@[simp] lemma _root_.FFL.FirstOrder.Bounding.Hierarchy.arithmetic_memRel₃
+    {t₁ t₂ t₃ u : ArithmeticSemiterm μ n} :
+    ℬ[<, ℒₒᵣ].Hierarchy Γ s “:⟪!!t₁, !!t₂, !!t₃⟫:∈ !!u” := by
   simp [Semiformula.Operator.operator, Matrix.fun_eq_vec_two, memRel₃Opr]
 
 end notations
@@ -147,29 +192,34 @@ end mem
 
 section model
 
-scoped instance : Structure.Mem ℒₒᵣ V := ⟨by intro a b; simp [Semiformula.Operator.val, operator_mem_def]⟩
+scoped instance : Tarski.Structure.Mem ℒₒᵣ V :=
+  ⟨by intro a b; simp [Semiformula.Operator.val, operator_mem_def]⟩
 
-@[simp] lemma eval_ballIn {t : Semiterm ℒₒᵣ ξ n} {p : Semiformula ℒₒᵣ ξ (n + 1)} {e ε} :
-    Semiformula.Evalm V e ε (ballIn t p) ↔ ∀ x ∈ t.valm V e ε, Semiformula.Evalm V (x :> e) ε p := by
+@[simp] lemma eval_ballIn {t : ArithmeticSemiterm ξ n} {φ : ArithmeticSemiformula ξ (n + 1)}
+    {bv : Fin n → V} {fv : ξ → V} :
+    (ballIn t φ).Eval (M := V) bv fv ↔ ∀ x ∈ t.val bv fv, φ.Eval (x :> bv) fv := by
   suffices
-    (∀ x < t.valm V e ε, x ∈ t.valm V e ε → Semiformula.Evalm V (x :> e) ε p) ↔
-    ∀ x ∈ t.valm V e ε, Semiformula.Evalm V (x :> e) ε p by simpa [ballIn]
+    (∀ x < t.val bv fv, x ∈ t.val bv fv → φ.Eval (x :> bv) fv) ↔
+    ∀ x ∈ t.val bv fv, φ.Eval (x :> bv) fv by simpa [ballIn]
   constructor
   · intro h x hx; exact h x (lt_of_mem hx) hx
   · intro h x _ hx; exact h x hx
 
-@[simp] lemma eval_bexsIn {t : Semiterm ℒₒᵣ ξ n} {p : Semiformula ℒₒᵣ ξ (n + 1)} {e ε} :
-    Semiformula.Evalm V e ε (bexsIn t p) ↔ ∃ x ∈ t.valm V e ε, Semiformula.Evalm V (x :> e) ε p := by
+@[simp] lemma eval_bexsIn {t : ArithmeticSemiterm ξ n} {φ : ArithmeticSemiformula ξ (n + 1)}
+    {bv : Fin n → V} {fv : ξ → V} :
+    (bexsIn t φ).Eval (M := V) bv fv ↔ ∃ x ∈ t.val bv fv, φ.Eval (x :> bv) fv := by
   suffices
-    (∃ x < t.valm V e ε, x ∈ t.valm V e ε ∧ Semiformula.Evalm V (x :> e) ε p) ↔
-    ∃ x ∈ t.valm V e ε, Semiformula.Evalm V (x :> e) ε p by simpa [bexsIn]
+    (∃ x < t.val bv fv, x ∈ t.val bv fv ∧ φ.Eval (x :> bv) fv) ↔
+    ∃ x ∈ t.val bv fv, φ.Eval (x :> bv) fv by simpa [bexsIn]
   constructor
   · rintro ⟨x, _, hx, h⟩; exact ⟨x, hx, h⟩
   · rintro ⟨x, hx, h⟩; exact ⟨x, lt_of_mem hx, hx, h⟩
 
-instance memRel_defined : 𝚺₀-Relation₃ (fun r x y : V ↦ ⟪x, y⟫ ∈ r) via memRel := .mk fun v ↦ by simp [memRel]
+instance memRel_defined : 𝚺ᴬ₀-Relation₃ (fun r x y : V ↦ ⟪x, y⟫ ∈ r) via memRel :=
+  .mk fun v ↦ by simp [memRel]
 
-instance memRel₃_defined : 𝚺₀-Relation₄ (fun r x y z : V ↦ ⟪x, y, z⟫ ∈ r) via memRel₃ := .mk fun v ↦ by simp [memRel₃]
+instance memRel₃_defined : 𝚺ᴬ₀-Relation₄ (fun r x y z : V ↦ ⟪x, y, z⟫ ∈ r) via memRel₃ :=
+  .mk fun v ↦ by simp [memRel₃]
 
 @[simp] lemma eval_memRel {x y r : V} :
     memRelOpr.val ![r, x, y] ↔ ⟪x, y⟫ ∈ r := by
@@ -185,17 +235,19 @@ end model
 
 section model
 
-lemma mem_iff_mul_exp_add_exp_add {i a : V} : i ∈ a ↔ ∃ k, ∃ r < Exp.exp i, a = k * Exp.exp (i + 1) + Exp.exp i + r := by
-  simpa [mem_iff_bit, exp_succ] using lenbit_iff_add_mul (exp_pow2 i) (a := a)
+lemma mem_iff_mul_exp_add_exp_add {i a : V} :
+    i ∈ a ↔ ∃ k, ∃ r < Exp.exp i, a = k * Exp.exp (i + 1) + Exp.exp i + r := by
+  simpa [mem_iff_bit, exp_succ] using! lenbit_iff_add_mul (exp_pow2 i) (a := a)
 
-lemma not_mem_iff_mul_exp_add {i a : V} : i ∉ a ↔ ∃ k, ∃ r < Exp.exp i, a = k * Exp.exp (i + 1) + r := by
-  simpa [mem_iff_bit, exp_succ] using not_lenbit_iff_add_mul (exp_pow2 i) (a := a)
+lemma not_mem_iff_mul_exp_add {i a : V} :
+    i ∉ a ↔ ∃ k, ∃ r < Exp.exp i, a = k * Exp.exp (i + 1) + r := by
+  simpa [mem_iff_bit, exp_succ] using! not_lenbit_iff_add_mul (exp_pow2 i) (a := a)
 
 section empty
 
 scoped instance : EmptyCollection V := ⟨0⟩
 
-omit [V ⊧ₘ* 𝗜𝚺₁] in
+omit [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 lemma emptyset_def : (∅ : V) = 0 := rfl
 
 @[simp] lemma not_mem_empty (i : V) : i ∉ (∅ : V) := by simp [emptyset_def, mem_iff_bit, Bit]
@@ -230,7 +282,8 @@ noncomputable scoped instance : Insert V V := ⟨bitInsert⟩
 
 lemma insert_eq {i a : V} : insert i a = bitInsert i a := rfl
 
-lemma singleton_eq_insert (i : V) : ({i} : V) = insert i ∅ := by simp [singleton_def, insert, bitInsert, emptyset_def]
+lemma singleton_eq_insert (i : V) : ({i} : V) = insert i ∅ := by
+  simp [singleton_def, insert, bitInsert, emptyset_def]
 
 instance : LawfulSingleton V V where
   insert_empty_eq := fun x ↦ Eq.symm <| singleton_eq_insert x
@@ -239,13 +292,13 @@ instance : LawfulSingleton V V where
     i ∈ insert j a ↔ i = j ∨ i ∈ a := by
   by_cases h : j ∈ a <;> simp [h, insert_eq, bitInsert]
   · by_cases e : i = j <;> simp [h, e]
-  · simpa [exp_inj.eq_iff] using
+  · simpa [exp_inj.eq_iff] using!
       lenbit_add_pow2_iff_of_not_lenbit (exp_pow2 i) (exp_pow2 j) h
 
 @[simp] lemma mem_bitRemove_iff {i j a : V} :
     i ∈ bitRemove j a ↔ i ≠ j ∧ i ∈ a := by
   by_cases h : j ∈ a
-  · simpa [h, bitRemove, exp_inj.eq_iff] using
+  · simpa [h, bitRemove, exp_inj.eq_iff] using!
       lenbit_sub_pow2_iff_of_lenbit (exp_pow2 i) (exp_pow2 j) h
   · simp only [bitRemove, h, ↓reduceIte, ne_eq, iff_and_self]
     rintro _ rfl; contradiction
@@ -260,17 +313,20 @@ lemma insert_graph (b i a : V) :
         not_false_eq_true, true_and, false_or, forall_exists_index, and_imp]
       rintro x _ rfl rfl; rfl ⟩
 
-def _root_.LO.FirstOrder.Arithmetic.insertDef : 𝚺₀.Semisentence 3 := .mkSigma
+def _root_.FFL.FirstOrder.Arithmetic.insertDef : 𝚺ᴬ₀.Semisentence 3 := .mkSigma
   “b i a. (i ∈ a ∧ b = a) ∨ (i ∉ a ∧ ∃ e <⁺ b, !expDef e i ∧ b = a + e)”
 
-instance insert_defined : 𝚺₀-Function₂[V] insert via insertDef := .mk fun v ↦ by simp [insertDef, insert_graph]
+instance insert_defined : 𝚺ᴬ₀-Function₂[V] insert via insertDef :=
+  .mk fun v ↦ by simp [insertDef, insert_graph]
 
-instance insert_definable : 𝚺₀-Function₂[V] insert := insert_defined.to_definable
+instance insert_definable : 𝚺ᴬ₀-Function₂[V] insert := insert_defined.to_definable
 
-instance insert_definable' (Γ) : Γ-Function₂[V] insert := insert_definable.of_zero
+instance insert_definable' (Γ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
+    Γ-Function₂[V] insert := insert_definable.of_zero
 
 open Classical in
-lemma insert_le_of_le_of_le {i j a b : V} (hij : i ≤ j) (hab : a ≤ b) : insert i a ≤ b + Exp.exp j := by
+lemma insert_le_of_le_of_le {i j a b : V} (hij : i ≤ j) (hab : a ≤ b) :
+    insert i a ≤ b + Exp.exp j := by
   suffices (if i ∈ a then a else a + Exp.exp i) ≤ b + Exp.exp j by simpa [insert, bitInsert]
   by_cases hi : i ∈ a
   · simpa [hi] using le_trans hab (by simp)
@@ -278,13 +334,15 @@ lemma insert_le_of_le_of_le {i j a b : V} (hij : i ≤ j) (hab : a ≤ b) : inse
 
 lemma insert_absolute (x s : ℕ) :
     ((insert x s : ℕ) : V) = insert (x : V) (s : V) := by
-  have := DefinedFunction.shigmaZero_absolute_func V (k := 2) (f := fun v ↦ insert (v 0) (v 1)) (f' := fun v ↦ insert (v 0) (v 1))
+  have := DefinedFunction.sigmaZero_absolute_func V (k := 2) (f := fun v ↦ insert (v 0) (v 1))
+      (f' := fun v ↦ insert (v 0) (v 1))
       (φ := insertDef) insert_defined insert_defined ![x, s]
   simpa using this
 
 end insert
 
-lemma one_eq_singleton : (1 : V) = {∅} := by simp [singleton_eq_insert, insert, bitInsert, emptyset_def]
+lemma one_eq_singleton : (1 : V) = {∅} := by
+  simp [singleton_eq_insert, insert, bitInsert, emptyset_def]
 
 @[simp] lemma mem_singleton_iff {i j : V} :
     i ∈ ({j} : V) ↔ i = j := by simp [singleton_eq_insert, -insert_empty_eq]
@@ -305,10 +363,12 @@ lemma insert_eq_self_of_mem {i a : V} (h : i ∈ a) : insert i a = a := by
 lemma log_mem_of_pos {a : V} (h : 0 < a) : log a ∈ a :=
   mem_iff_mul_exp_add_exp_add.mpr
     ⟨0, a - Exp.exp (log a),
-      (tsub_lt_iff_left (exp_log_le_self h)).mpr (by rw [←two_mul]; exact lt_two_mul_exponential_log h),
+      (tsub_lt_iff_left (exp_log_le_self h)).mpr
+        (by rw [←two_mul]; exact lt_two_mul_exponential_log h),
       by simpa using Eq.symm <| add_tsub_self_of_le (exp_log_le_self h)⟩
 
-lemma le_log_of_mem {i a : V} (h : i ∈ a) : i ≤ log a := (exp_le_iff_le_log (pos_of_nonempty h)).mp (exp_le_of_mem h)
+lemma le_log_of_mem {i a : V} (h : i ∈ a) : i ≤ log a :=
+  (exp_le_iff_le_log (pos_of_nonempty h)).mp (exp_le_of_mem h)
 
 lemma succ_mem_iff_mem_div_two {i a : V} : i + 1 ∈ a ↔ i ∈ a / 2 := by
   simp [mem_iff_bit, Bit, LenBit.iff_rem, exp_succ, Arithmetic.div_mul]
@@ -325,16 +385,18 @@ lemma lt_exp_iff {a i : V} : a < Exp.exp i ↔ ∀ j ∈ a, j < i :=
 
 instance : HasSubset V := ⟨fun a b ↦ ∀ ⦃i⦄, i ∈ a → i ∈ b⟩
 
-def _root_.LO.FirstOrder.Arithmetic.bitSubsetDef : 𝚺₀.Semisentence 2 := .mkSigma
+def _root_.FFL.FirstOrder.Arithmetic.bitSubsetDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
   “a b. ∀ i < a, i ∈ a → i ∈ b”
 
-instance bitSubset_defined : 𝚺₀-Relation[V] Subset via bitSubsetDef := .mk fun v ↦ by
+instance bitSubset_defined : 𝚺ᴬ₀-Relation[V] Subset via bitSubsetDef := .mk fun v ↦ by
   simpa [bitSubsetDef]
     using ⟨by intro h x hx; exact h x (lt_of_mem hx) hx, by intro h x _ hx; exact h hx⟩
 
-instance bitSubset_definable : 𝚺₀-Relation[V] Subset := bitSubset_defined.to_definable₀
+instance bitSubset_definable : 𝚺ᴬ₀-Relation[V] Subset := bitSubset_defined.to_definable₀
 
-@[simp, definability] instance bitSubset_definable' (ℌ : HierarchySymbol) : ℌ-Relation[V] Subset := bitSubset_defined.to_definable₀
+@[simp, definability] instance bitSubset_definable'
+    (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
+    ℌ-Relation[V] Subset := bitSubset_defined.to_definable₀
 
 lemma subset_iff {a b : V} : a ⊆ b ↔ (∀ x ∈ a, x ∈ b) := by simp [HasSubset.Subset]
 
@@ -344,20 +406,28 @@ lemma subset_iff {a b : V} : a ⊆ b ↔ (∀ x ∈ a, x ∈ b) := by simp [HasS
   intro x hx; exact hbc (hab hx)
 
 lemma mem_exp_add_succ_sub_one (i j : V) : i ∈ Exp.exp (i + j + 1) - 1 := by
-  have : Exp.exp (i + j + 1) - 1 = (Exp.exp j - 1) * Exp.exp (i + 1) + Exp.exp i + (Exp.exp i - 1) := calc
-    Exp.exp (i + j + 1) - 1 = Exp.exp j * Exp.exp (i + 1) - 1                             := by simp [exp_add, ←mul_assoc, mul_comm]
-    _                   = Exp.exp j * Exp.exp (i + 1) - Exp.exp (i + 1) + Exp.exp (i + 1) - 1 := by rw [sub_add_self_of_le]; exact le_mul_of_pos_left (exp_pos j)
-    _                   = (Exp.exp j - 1) * Exp.exp (i + 1) + Exp.exp (i + 1) - 1         := by simp [sub_mul]
-    _                   = (Exp.exp j - 1) * Exp.exp (i + 1) + (Exp.exp i + Exp.exp i) - 1     := by simp [←two_mul, ←exp_succ i]
-    _                   = (Exp.exp j - 1) * Exp.exp (i + 1) + (Exp.exp i + Exp.exp i - 1)     := by rw [add_tsub_assoc_of_le]; simp [←two_mul, ←pos_iff_one_le]
-    _                   = (Exp.exp j - 1) * Exp.exp (i + 1) + Exp.exp i + (Exp.exp i - 1)     := by simp [add_assoc, add_tsub_assoc_of_le]
-  exact mem_iff_mul_exp_add_exp_add.mpr ⟨Exp.exp j - 1, Exp.exp i - 1, (tsub_lt_iff_left (by simp)).mpr $ by simp, this⟩
+  have : Exp.exp (i + j + 1) - 1 =
+      (Exp.exp j - 1) * Exp.exp (i + 1) + Exp.exp i + (Exp.exp i - 1) := calc
+    Exp.exp (i + j + 1) - 1 = Exp.exp j * Exp.exp (i + 1) - 1 := by
+      simp [exp_add, ←mul_assoc, mul_comm]
+    _ = Exp.exp j * Exp.exp (i + 1) - Exp.exp (i + 1) + Exp.exp (i + 1) - 1 := by
+      rw [sub_add_self_of_le]; exact le_mul_of_pos_left (exp_pos j)
+    _ = (Exp.exp j - 1) * Exp.exp (i + 1) + Exp.exp (i + 1) - 1 := by simp [sub_mul]
+    _ = (Exp.exp j - 1) * Exp.exp (i + 1) + (Exp.exp i + Exp.exp i) - 1 := by
+      simp [←two_mul, ←exp_succ i]
+    _ = (Exp.exp j - 1) * Exp.exp (i + 1) + (Exp.exp i + Exp.exp i - 1) := by
+      rw [add_tsub_assoc_of_le]; simp [←two_mul, ←pos_iff_one_le]
+    _ = (Exp.exp j - 1) * Exp.exp (i + 1) + Exp.exp i + (Exp.exp i - 1) := by
+      simp [add_assoc, add_tsub_assoc_of_le]
+  exact mem_iff_mul_exp_add_exp_add.mpr
+    ⟨Exp.exp j - 1, Exp.exp i - 1, (tsub_lt_iff_left (by simp)).mpr <| by simp, this⟩
 
 /-- under a = {0, 1, 2, ..., a - 1} -/
 noncomputable def under (a : V) : V := Exp.exp a - 1
 
 @[simp] lemma le_under (a : V) : a ≤ under a :=
-  le_iff_lt_succ.mpr (by simp [under, show Exp.exp a - 1 + 1 = Exp.exp a from sub_add_self_of_le (by simp)])
+  le_iff_lt_succ.mpr (by
+    simp [under, show Exp.exp a - 1 + 1 = Exp.exp a from sub_add_self_of_le (by simp)])
 
 @[simp] lemma mem_under_iff {i j : V} : i ∈ under j ↔ i < j := by
   constructor
@@ -371,7 +441,8 @@ noncomputable def under (a : V) : V := Exp.exp a - 1
     let k := j - (i + 1)
     have : j = i + k + 1 := calc
       j = i + (j - i)         := by rw [add_tsub_self_of_le (le_of_lt lt)]
-      _ = i + (j - i - 1 + 1) := by rw [sub_add_self_of_le <| le_tsub_of_add_le_left <| lt_iff_succ_le.mp lt]
+      _ = i + (j - i - 1 + 1) := by
+        rw [sub_add_self_of_le <| le_tsub_of_add_le_left <| lt_iff_succ_le.mp lt]
       _ = i + k + 1           := by simp [add_assoc, ←Arithmetic.sub_sub, k]
     rw [this]; exact mem_exp_add_succ_sub_one i k
 
@@ -384,14 +455,16 @@ private lemma under_graph (x y : V) : y = under x ↔ y + 1 = Exp.exp x := by
     have := congr_arg (· - 1) h
     simpa [under] using this
 
-def _root_.LO.FirstOrder.Arithmetic.underDef : 𝚺₀.Semisentence 2 := .mkSigma
+def _root_.FFL.FirstOrder.Arithmetic.underDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
   “y x. !expDef.val (y + 1) x”
 
-instance under_defined : 𝚺₀-Function₁[V] under via underDef := .mk fun v ↦ by simp [underDef, under_graph]
+instance under_defined : 𝚺ᴬ₀-Function₁[V] under via underDef :=
+  .mk fun v ↦ by simp [underDef, under_graph]
 
-instance under_definable : 𝚺₀-Function₁[V] under := under_defined.to_definable
+instance under_definable : 𝚺ᴬ₀-Function₁[V] under := under_defined.to_definable
 
-instance under_definable' (Γ) : Γ-Function₁[V] under := under_definable.of_zero
+instance under_definable' (Γ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
+    Γ-Function₁[V] under := under_definable.of_zero
 
 lemma eq_zero_of_subset_zero {a : V} : a ⊆ 0 → a = 0 := by
   intro h; by_contra A
@@ -407,7 +480,8 @@ lemma zero_mem_iff {a : V} : 0 ∉ a ↔ 2 ∣ a := by simp [mem_iff_bit, Bit, L
 
 @[simp] lemma zero_not_mem (a : V) : 0 ∉ 2 * a := by simp [mem_iff_bit, Bit, LenBit]
 
-@[simp] lemma zero_mem_double_add_one (a : V) : 0 ∈ 2 * a + 1 := by simp [mem_iff_bit, Bit, LenBit, ←mod_eq_zero_iff_dvd]
+@[simp] lemma zero_mem_double_add_one (a : V) : 0 ∈ 2 * a + 1 := by
+  simp [mem_iff_bit, Bit, LenBit, ←mod_eq_zero_iff_dvd]
 
 @[simp] lemma succ_mem_two_mul_iff {i a : V} : i + 1 ∈ 2 * a ↔ i ∈ a := by
   simp [mem_iff_bit, Bit, LenBit, exp_succ, div_cancel_left]
@@ -423,7 +497,7 @@ lemma le_of_subset {a b : V} (h : a ⊆ b) : a ≤ b := by
   case even b _ IH =>
     have IH : a / 2 ≤ b := IH (by simpa using subset_div_two h)
     have : 2 * (a / 2) = a :=
-      mul_div_self_of_dvd.mpr (zero_mem_iff.mp $ by intro ha; have : 0 ∈ 2 * b := h ha; simp_all)
+      mul_div_self_of_dvd.mpr (zero_mem_iff.mp <| by intro ha; have : 0 ∈ 2 * b := h ha; simp_all)
     simpa [this] using mul_le_mul_left (a := 2) IH
   case odd b IH =>
     have IH : a / 2 ≤ b := IH (by simpa [div_mul_add' b 2 one_lt_two] using subset_div_two h)
@@ -442,7 +516,7 @@ lemma nonempty_of_pos {a : V} (h : 0 < a) : ∃ i, i ∈ a := by
   simp [this] at h
 
 lemma eq_empty_or_nonempty (a : V) : a = ∅ ∨ ∃ i, i ∈ a := by
-  rcases zero_le a with (rfl | pos)
+  rcases Arithmetic.zero_le a with (rfl | pos)
   · simp [emptyset_def]
   · right; exact nonempty_of_pos pos
 
@@ -457,7 +531,7 @@ lemma isempty_iff {s : V} : s = ∅ ↔ ∀ x, x ∉ s := by
 @[simp] lemma empty_subset (s : V) : ∅ ⊆ s := by intro x; simp
 
 lemma lt_of_lt_log {a b : V} (pos : 0 < b) (h : ∀ i ∈ a, i < log b) : a < b := by
-  rcases zero_le a with (rfl | apos)
+  rcases Arithmetic.zero_le a with (rfl | apos)
   · exact pos
   by_contra A
   exact not_lt_of_ge (log_monotone <| show b ≤ a by simpa using A) (h (log a) (log_mem_of_pos apos))
@@ -489,21 +563,22 @@ end
 
 section
 
-variable {m : ℕ} [Fact (1 ≤ m)] [V ⊧ₘ* 𝗜𝗡𝗗 𝚺 m]
+variable {m : ℕ} [Fact (1 ≤ m)] [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 𝚺 m]
 
-lemma finset_comprehension_aux (Γ : Polarity) {P : V → Prop} (hP : Γ-[m]-Predicate P) (a : V) :
-  haveI : V ⊧ₘ* 𝗜𝚺₁ := mod_ISigma_of_le (show 1 ≤ m from Fact.out)
+lemma finset_comprehension_aux (Γ : Polarity) {P : V → Prop} (hP : Γᴬ_[m]-Predicate P) (a : V) :
+  haveI : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (show 1 ≤ m from Fact.out)
   ∃ s < Exp.exp a, ∀ i < a, i ∈ s ↔ P i := by
-  haveI : V ⊧ₘ* 𝗜𝚺₁ := mod_ISigma_of_le (show 1 ≤ m from Fact.out)
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (show 1 ≤ m from Fact.out)
   have : ∃ s < Exp.exp a, ∀ i < a, P i → i ∈ s :=
     ⟨under a, pred_lt_self_of_pos (by simp), fun i hi _ ↦ by simpa [mem_under_iff] using hi⟩
   rcases this with ⟨s, hsn, hs⟩
-  have : Γ.alt-[m]-Predicate (fun s : V ↦ ∀ i < a, P i → i ∈ s) := by
-    apply HierarchySymbol.Definable.ball_blt
+  have : Γ.altᴬ_[m].DefinablePred (fun s : V ↦ ∀ i < a, P i → i ∈ s) := by
+    apply Bounding.HierarchySymbol.Definable.arithmetic_ball_blt
     · simp
-    apply HierarchySymbol.Definable.imp
-    · simpa using HierarchySymbol.Definable.bcomp₁ (by definability)
-    · simpa using HierarchySymbol.Definable.bcomp₂ (by definability) (by definability)
+    apply Bounding.HierarchySymbol.Definable.imp
+    · simpa using Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₁ (by definability)
+    · simpa using Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₂
+        (by definability) (by definability)
   have : ∃ t, (∀ i < a, P i → i ∈ t) ∧ ∀ t' < t, ∃ x < a, P x ∧ x ∉ (t' : V) := by
     simpa using InductionOnHierarchy.least_number Γ.alt m this hs
   rcases this with ⟨t, ht, t_minimal⟩
@@ -520,18 +595,18 @@ lemma finset_comprehension_aux (Γ : Polarity) {P : V → Prop} (hP : Γ-[m]-Pre
     rcases hm (ht j hjn Hj); contradiction
   exact ⟨t, lt_of_le_of_lt t_le_s hsn, fun i hi ↦ ⟨this i hi, ht i hi⟩⟩
 
-theorem finset_comprehension {Γ} {P : V → Prop} (hP : Γ-[m]-Predicate P) (a : V) :
-    haveI : V ⊧ₘ* 𝗜𝚺₁ := mod_ISigma_of_le (show 1 ≤ m from Fact.out)
+theorem finset_comprehension {Γ} {P : V → Prop} (hP : Γᴬ_[m]-Predicate P) (a : V) :
+    haveI : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (show 1 ≤ m from Fact.out)
     ∃ s < Exp.exp a, ∀ i < a, i ∈ s ↔ P i :=
   match Γ with
   | 𝚺 => finset_comprehension_aux 𝚺 hP a
   | 𝚷 => finset_comprehension_aux 𝚷 hP a
   | 𝚫 => finset_comprehension_aux 𝚺 hP.of_delta a
 
-theorem finset_comprehension_exists_unique {P : V → Prop} (hP : Γ-[m]-Predicate P) (a : V) :
-    haveI : V ⊧ₘ* 𝗜𝚺₁ := mod_ISigma_of_le (show 1 ≤ m from Fact.out)
+theorem finset_comprehension_exists_unique {P : V → Prop} (hP : Γᴬ_[m]-Predicate P) (a : V) :
+    haveI : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (show 1 ≤ m from Fact.out)
     ∃! s, s < Exp.exp a ∧ ∀ i < a, i ∈ s ↔ P i := by
-  haveI : V ⊧ₘ* 𝗜𝚺₁ := mod_ISigma_of_le (show 1 ≤ m from Fact.out)
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (show 1 ≤ m from Fact.out)
   rcases finset_comprehension hP a with ⟨s, hs, Hs⟩
   exact ExistsUnique.intro s ⟨hs, Hs⟩ (by
     intro t ⟨ht, Ht⟩
@@ -550,15 +625,15 @@ end
 
 section
 
-variable [V ⊧ₘ* 𝗜𝚺₁]
+variable [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 instance : Fact (1 ≤ 1) := ⟨by rfl⟩
 
-theorem finset_comprehension₁ {P : V → Prop} (hP : Γ-[1]-Predicate P) (a : V) :
+theorem finset_comprehension₁ {P : V → Prop} (hP : Γᴬ_[1]-Predicate P) (a : V) :
     ∃ s < Exp.exp a, ∀ i < a, i ∈ s ↔ P i :=
   finset_comprehension hP a
 
-theorem finset_comprehension₁! {P : V → Prop} (hP : Γ-[1]-Predicate P) (a : V) :
+theorem finset_comprehension₁! {P : V → Prop} (hP : Γᴬ_[1]-Predicate P) (a : V) :
     ∃! s, s < Exp.exp a ∧ (∀ i < a, i ∈ s ↔ P i) := by
   rcases finset_comprehension₁ hP a with ⟨s, hs, Ha⟩
   exact ExistsUnique.intro s ⟨hs, Ha⟩
@@ -574,16 +649,28 @@ theorem finset_comprehension₁! {P : V → Prop} (hP : Γ-[1]-Predicate P) (a :
         have : x < a := exp_monotone.mp <| LE.le.trans_lt (exp_le_of_mem hx) hs
         exact (Hb x this).mpr <| (Ha x this).mp hx)
 
-theorem finite_comprehension₁! {P : V → Prop} (hP : Γ-[1]-Predicate P) (fin : ∃ m, ∀ i, P i → i < m)  :
+theorem finite_comprehension₁! {P : V → Prop} (hP : Γᴬ_[1]-Predicate P)
+    (fin : ∃ m, ∀ i, P i → i < m) :
     ∃! s : V, ∀ i, i ∈ s ↔ P i := by
-  rcases fin with ⟨m, mh⟩
+  rcases fin with ⟨m, hm⟩
   rcases finset_comprehension₁ hP m with ⟨s, hs, Hs⟩
   have H : ∀ i, i ∈ s ↔ P i :=
     fun i ↦ ⟨
       fun h ↦ (Hs i (exp_monotone.mp (lt_of_le_of_lt (exp_le_of_mem h) hs))).mp h,
-      fun h ↦ (Hs i (mh i h)).mpr h⟩
+      fun h ↦ (Hs i (hm i h)).mpr h⟩
   exact ExistsUnique.intro s H (fun s' H' ↦ mem_ext <| fun i ↦ by simp [H, H'])
+
+/-- A version of `finite_comprehension₁!` with an upper bound, given an explicit bound on
+the predicate. -/
+theorem finite_comprehension₁!_bound {m} {P : V → Prop} (hP : Γᴬ_[1]-Predicate P)
+    (hm : ∀ i, P i → i < m) :
+    Classical.choose! (finite_comprehension₁! hP ⟨m, hm⟩) < Exp.exp m := by
+  rcases finset_comprehension₁ hP m with ⟨s, hs, Hs⟩
+  refine lt_of_lt_log (exp_pos m) ?_
+  intro i himem
+  exact (log_exponential m).symm ▸
+    hm i ((Classical.choose!_spec (finite_comprehension₁! hP ⟨m, hm⟩) i).mp himem)
 
 end
 
-end LO.FirstOrder.Arithmetic
+end FFL.FirstOrder.Arithmetic

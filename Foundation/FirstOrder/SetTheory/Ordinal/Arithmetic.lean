@@ -1,635 +1,601 @@
 module
 
-public import Foundation.FirstOrder.SetTheory.Ordinal.Basic
-public import Foundation.FirstOrder.SetTheory.Recursion
+public import Foundation.FirstOrder.SetTheory.Recursion.SuccLimit
+
+/-!
+# Ordinal arithmetic
+
+This file defines ordinal addition and multiplication by transfinite recursion via
+`Recursion.SuccLimit`, establishes their definability, algebraic laws (monotonicity, associativity,
+left distributivity), ordinal subtraction, and ordinal division with remainder, and equips
+`Ordinal V` with `Add` and `Mul` instances.
+
+## References
+
+- [Sch14, Chapter 1]
+- [Jec03, Chapter 2]
+-/
 
 @[expose] public section
 
-namespace LO.FirstOrder.SetTheory
+namespace FFL.FirstOrder.SetTheory
 
-variable {V : Type*} [SetStructure V] [Nonempty V] [V ⊧ₘ* 𝗭]
+variable {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭] [V↓[ℒₛₑₜ] ⊧* 𝗭𝗙]
 
-namespace IsOrdinal
+/-! ### Ordinal addition -/
 
-open IsOrdinal
+/-- Blueprint for ordinal addition `β ↦ α + β` parameterized by `α`. -/
+def ordAddBlueprint : Recursion.SuccLimit.Blueprint 1 :=
+  .sUnion “y a. y = a” “y prev β a. !SetTheory.succ.dfn y prev”
 
-variable {α β γ : V}
+/-- Model-level transfinite recursion construction for ordinal addition. -/
+noncomputable def ordAddConstruction : Recursion.SuccLimit.Construction V ordAddBlueprint where
+  zero v := v 0
+  succ _ _ prev := succ prev
+  limit _ f := ⋃ˢ range f
+  zero_defined := .mk fun v ↦ by
+    simp [ordAddBlueprint, Recursion.SuccLimit.Blueprint.sUnion]
+  succ_defined := .mk fun v ↦ by
+    simp [ordAddBlueprint, Recursion.SuccLimit.Blueprint.sUnion]
+  limit_defined := .mk fun v ↦ by
+    simp [ordAddBlueprint, Recursion.SuccLimit.Blueprint.sUnion]
 
-/-! ### Ordinal addition (initial/successor stage) -/
+/-- Set-level ordinal addition `α + β` (defined by recursion in `β`). -/
+noncomputable def ordAdd (α β : V) : V :=
+  (ordAddConstruction (V := V)).result ![α] β
 
-section ordinalAddition
+def ordAdd.dfn : SetTheorySemisentence 3 :=
+  “y α β. !ordAddBlueprint.resultDef y β α”
 
+instance ordAdd.defined : ℒₛₑₜ-function₂[V] ordAdd via ordAdd.dfn := .mk fun v ↦ by
+  simpa [ordAdd.dfn, ordAdd, Matrix.constant_eq_singleton] using
+    (ordAddConstruction (V := V)).result_defined_iff ![v 0, v 2, v 1]
 
-/-- Successor-step function used for ordinal addition recursion. -/
-noncomputable def OrdinalAddSuccStep (x : V) : V := succ x
+instance ordAdd.definable : ℒₛₑₜ-function₂[V] ordAdd := ordAdd.defined.to_definable
 
-instance ordinalAddSuccStep_definable :
-    ℒₛₑₜ-function₁[V] OrdinalAddSuccStep := by
-  show ℒₛₑₜ-function₁[V] (fun x ↦ succ x)
-  definability
+@[simp] lemma ordAdd_empty (α : V) : ordAdd α ∅ = α :=
+  (ordAddConstruction (V := V)).result_empty ![α]
 
-lemma ordinalAddSuccStep_strict :
-    ∀ x : V, x ∈ OrdinalAddSuccStep x := by
-  intro x
-  simp [OrdinalAddSuccStep]
+@[simp] lemma ordAdd_zero (α : V) : ordAdd α 0 = α :=
+  (ordAddConstruction (V := V)).result_zero ![α]
 
-lemma ordinalAddSuccStep_extend :
-    ∀ u x : V, u ∈ x → u ∈ OrdinalAddSuccStep x := by
-  intro u x hux
-  simp [OrdinalAddSuccStep, mem_succ_iff, hux]
+@[simp] lemma ordAdd_succ (α β : V) [IsOrdinal β] :
+    ordAdd α (succ β) = succ (ordAdd α β) :=
+  (ordAddConstruction (V := V)).result_succ ![α] β
 
-variable [V ⊧ₘ* 𝗭𝗙]
+lemma ordAdd_limit (α : V) {β : V} (hβ : IsLimitOrdinal β) :
+    ordAdd α β = ⋃ˢ repl (ordAdd α) (by definability) β :=
+  (ordAddConstruction (V := V)).result_limit_sUnion ![α] (fun _ ↦ rfl) hβ
 
-/--
-Set-level ordinal-addition value obtained by specialized transfinite recursion:
-base value `a`, successor step `succ`, and limit step `⋃ˢ range`.
--/
-noncomputable def ordinalAddValue (a b : V) : V :=
-  transfiniteRecursionValueFn (SuccLimitRecursionStep a OrdinalAddSuccStep) b
+lemma mem_ordAdd_limit_iff (α : V) {β x : V} (hβ : IsLimitOrdinal β) :
+    x ∈ ordAdd α β ↔ ∃ γ ∈ β, x ∈ ordAdd α γ :=
+  (ordAddConstruction (V := V)).mem_result_limit_sUnion_iff ![α] (fun _ ↦ rfl) hβ
 
-lemma ordinalAddValue_isRecursionValueOfFunction (a b : V) (hb : IsOrdinal b) :
-    IsTransfiniteRecursionValueOfFunction
-      (SuccLimitRecursionStep a OrdinalAddSuccStep) b (ordinalAddValue a b) := by
-  exact (isTransfiniteRecursionValueOfFunction_iff_eq_transfiniteRecursionValueFn
-    (F := SuccLimitRecursionStep a OrdinalAddSuccStep)
-    (succLimitRecursionStep_definable a OrdinalAddSuccStep ordinalAddSuccStep_definable)
-    hb).2 rfl
+instance ordAdd_isOrdinal (α β : V) [hα : IsOrdinal α] [hβ : IsOrdinal β] :
+    IsOrdinal (ordAdd α β) := by
+  suffices ∀ γ : Ordinal V, IsOrdinal (ordAdd α γ.val) from this ⟨β, hβ⟩
+  apply transfinite_induction_cases (fun γ ↦ IsOrdinal (ordAdd α γ)) (by definability)
+  · simpa using hα
+  · intro γ ih
+    simpa [Ordinal.succ_val] using IsOrdinal.succ (α := ordAdd α γ.val) (h := ih)
+  · intro γ hlim ih
+    rw [ordAdd_limit α hlim]
+    refine IsOrdinal.sUnion fun x hx ↦ ?_
+    obtain ⟨δ, hδγ, rfl⟩ := (repl_spec _).mp hx
+    exact ih ⟨δ, IsOrdinal.of_mem (h := hlim.isOrdinal) hδγ⟩ hδγ
 
-omit [V ⊧ₘ* 𝗭𝗙] in
-private instance ordinalAddSuccStep_definable_step :
-    ℒₛₑₜ-function₁[V] (SuccLimitRecursionStep a OrdinalAddSuccStep) :=
-  succLimitRecursionStep_definable a OrdinalAddSuccStep ordinalAddSuccStep_definable
+lemma ordAdd_strictMono_right (α : V) {β γ : V} [IsOrdinal α] [IsOrdinal β] [hγ : IsOrdinal γ]
+    (h : β ∈ γ) : ordAdd α β ∈ ordAdd α γ := by
+  suffices ∀ γ' : Ordinal V, ∀ β' ∈ γ'.val, ordAdd α β' ∈ ordAdd α γ'.val from
+    this ⟨γ, hγ⟩ β h
+  apply transfinite_induction_cases
+    (fun γ' ↦ ∀ β' ∈ γ', ordAdd α β' ∈ ordAdd α γ') (by definability)
+  · intro _ hmem; exact (not_mem_empty hmem).elim
+  · intro δ ih β' hβ'
+    rw [Ordinal.succ_val, ordAdd_succ]
+    rcases mem_succ_iff.mp hβ' with rfl | hlt
+    · exact mem_succ_self _
+    · exact mem_succ_iff.mpr (Or.inr (ih β' hlt))
+  · intro δ hlim ih β' hβ'
+    have hsucc : succ β' ∈ δ.val := hlim.succ_mem hβ'
+    have : IsOrdinal β' := IsOrdinal.of_mem (h := δ.ordinal) hβ'
+    have h₁ : ordAdd α β' ∈ ordAdd α (succ β') := by
+      rw [ordAdd_succ]; exact mem_succ_self _
+    exact (mem_ordAdd_limit_iff α hlim).mpr ⟨succ β', hsucc, h₁⟩
 
-omit [V ⊧ₘ* 𝗭𝗙] in
-instance ordinalAddValue_definable (a : V) :
-    ℒₛₑₜ-function₁[V] (ordinalAddValue a) :=
-  transfiniteRecursionValueFn_definable
-    (F := SuccLimitRecursionStep a OrdinalAddSuccStep)
-    (succLimitRecursionStep_definable a OrdinalAddSuccStep ordinalAddSuccStep_definable)
+lemma ordAdd_mono_right (α : V) {β γ : V} [IsOrdinal α] [IsOrdinal β] [IsOrdinal γ]
+    (h : β ⊆ γ) : ordAdd α β ⊆ ordAdd α γ := by
+  rcases IsOrdinal.subset_iff.mp h with rfl | hlt
+  · exact subset_refl _
+  · exact IsOrdinal.subset_iff.mpr (Or.inr (ordAdd_strictMono_right α hlt))
 
-omit [V ⊧ₘ* 𝗭𝗙] in
-instance ordinalAddValue_definable_varInit :
-    ℒₛₑₜ-function₂[V] (fun a b ↦ ordinalAddValue a b) :=
-  transfiniteRecursionValueFnVar_definable
-    (Φ := fun a ↦ SuccLimitRecursionStep a OrdinalAddSuccStep)
-    (succLimitRecursionStep_definable_varInit
-      (F := OrdinalAddSuccStep) ordinalAddSuccStep_definable)
+lemma ordAdd_lt_iff_right (α : V) {β γ : V} [IsOrdinal α] [IsOrdinal β] [IsOrdinal γ] :
+    ordAdd α β ∈ ordAdd α γ ↔ β ∈ γ := by
+  constructor
+  · intro hlt
+    rcases IsOrdinal.mem_trichotomy β γ with h | rfl | h
+    · exact h
+    · exact (mem_irrefl _ hlt).elim
+    · exact (mem_asymm hlt (ordAdd_strictMono_right α h)).elim
+  · exact ordAdd_strictMono_right α
 
-omit [V ⊧ₘ* 𝗭𝗙] in
-instance ordinalAddValue_definable_left (b : V) :
-    ℒₛₑₜ-function₁[V] (fun a ↦ ordinalAddValue a b) := by
-  letI : ℒₛₑₜ-function₂[V] (fun a b ↦ ordinalAddValue a b) :=
-    ordinalAddValue_definable_varInit
-  definability
+lemma ordAdd_inj_right (α : V) {β γ : V} [IsOrdinal α] [IsOrdinal β] [IsOrdinal γ]
+    (h : ordAdd α β = ordAdd α γ) : β = γ := by
+  rcases IsOrdinal.mem_trichotomy β γ with hlt | heq | hgt
+  · exact (mem_irrefl _ (h ▸ ordAdd_strictMono_right α hlt)).elim
+  · exact heq
+  · exact (mem_irrefl _ (h ▸ ordAdd_strictMono_right α hgt)).elim
 
-@[simp] lemma ordinalAddValue_zero (a : V) :
-    ordinalAddValue a 0 = a := by
-  simp only [ordinalAddValue]
-  -- transfiniteRecursionValueFn (SuccLimitRecursionStep a OrdinalAddSuccStep) 0
-  -- = (SuccLimitRecursionStep a OrdinalAddSuccStep) (attemptOrDefault ... 0)
-  -- The recursion function at 0 is ∅, so SuccLimitRecursionStep on ∅ = a₀ = a.
-  unfold transfiniteRecursionValueFn
-  have hSdef : ℒₛₑₜ-function₁[V] (SuccLimitRecursionStep a OrdinalAddSuccStep) :=
-    ordinalAddSuccStep_definable_step
-  let αo : Ordinal V := IsOrdinal.toOrdinal (0 : V)
-  have hrf : IsAttemptGraph (SuccLimitRecursionStep a OrdinalAddSuccStep) 0
-      (attemptOrDefault (SuccLimitRecursionStep a OrdinalAddSuccStep) 0) :=
-    by
-      simpa [αo] using attemptOrDefault_notDefaultBranch_on
-        (F := SuccLimitRecursionStep a OrdinalAddSuccStep) hSdef αo
-  have hdom : domain (attemptOrDefault
-      (SuccLimitRecursionStep a OrdinalAddSuccStep) 0) = (0 : V) := hrf.2.2.1
-  have hdomEmpty : domain (attemptOrDefault
-      (SuccLimitRecursionStep a OrdinalAddSuccStep) 0) = (∅ : V) := by
-    simpa [zero_def] using hdom
-  simp [SuccLimitRecursionStep, hdomEmpty]
+@[simp] lemma ordAdd_zero_left (β : V) [hβ : IsOrdinal β] : ordAdd 0 β = β := by
+  suffices ∀ γ : Ordinal V, ordAdd 0 γ.val = γ.val from this ⟨β, hβ⟩
+  apply transfinite_induction_cases (fun γ ↦ ordAdd 0 γ = γ) (by definability)
+  · simp [zero_def]
+  · intro γ ih; simp [Ordinal.succ_val, ih]
+  · intro γ hlim ih
+    ext x
+    rw [mem_ordAdd_limit_iff 0 hlim]
+    constructor
+    · rintro ⟨δ, hδγ, hx⟩
+      have hEq : ordAdd 0 δ = δ := ih ⟨δ, IsOrdinal.of_mem (h := γ.ordinal) hδγ⟩ hδγ
+      exact γ.ordinal.transitive δ hδγ x (hEq ▸ hx)
+    · intro hx
+      have hsucc : succ x ∈ γ.val := hlim.succ_mem hx
+      have hEq : ordAdd 0 (succ x) = succ x :=
+        ih ⟨succ x, IsOrdinal.of_mem (h := γ.ordinal) hsucc⟩ hsucc
+      exact ⟨succ x, hsucc, hEq.symm ▸ mem_succ_self x⟩
 
-@[simp] lemma ordinalAddValue_succ (a β : V) (hβ : IsOrdinal β) :
-    ordinalAddValue a (succ β) =
-      succ (ordinalAddValue a β) := by
-  simp only [ordinalAddValue]
-  exact succLimitRecursionStep_successor_transfiniteRecursionValueFn
-    a OrdinalAddSuccStep ordinalAddSuccStep_definable hβ
+lemma subset_ordAdd_left (α β : V) [IsOrdinal α] [IsOrdinal β] : α ⊆ ordAdd α β := by
+  simpa using ordAdd_mono_right α (empty_subset β)
 
-lemma ordinalAddValue_isOrdinal
-    (a β : V) (ha : IsOrdinal a) (hβ : IsOrdinal β) :
-    IsOrdinal (ordinalAddValue a β) := by
-  simp only [ordinalAddValue]
-  exact succLimitRecursion_stageValue_isOrdinal_fn
-    a OrdinalAddSuccStep ordinalAddSuccStep_definable ha
-    (fun x hx ↦ by simp only [OrdinalAddSuccStep]; exact IsOrdinal.succ (α := x))
-    (IsOrdinal.succ (α := β)) β (by simp)
+lemma subset_ordAdd_right (α β : V) [IsOrdinal α] [IsOrdinal β] : β ⊆ ordAdd α β :=
+  strictIncreasing_subset_value (F := ordAdd α) (by definability)
+    (fun _ _ h ↦ ordAdd_strictMono_right α h)
+    (fun h ↦ ordAdd_isOrdinal α _ (hβ := h))
 
-lemma ordinalAddValue_strictIncreasing_right
-    (a : V) {β γ : V} (hγ : IsOrdinal γ) (hβγ : β ∈ γ) :
-    ordinalAddValue a β ∈ ordinalAddValue a γ := by
-  simp only [ordinalAddValue]
-  exact succLimitRecursion_strictIncreasing_fn
-    a OrdinalAddSuccStep ordinalAddSuccStep_definable
-    ordinalAddSuccStep_strict ordinalAddSuccStep_extend
-    (IsOrdinal.succ (α := γ)) β γ hβγ (by simp)
+lemma ordAdd_isLimitOrdinal (α : V) {β : V} [IsOrdinal α] (hβ : IsLimitOrdinal β) :
+    IsLimitOrdinal (ordAdd α β) := by
+  have : IsOrdinal β := hβ.isOrdinal
+  have hne : ordAdd α β ≠ ∅ := by
+    intro h0
+    have h₁ : ∅ ∈ β :=
+      IsOrdinal.empty_mem_iff_nonempty.mpr (ne_empty_iff_isNonempty.mp hβ.ne_empty)
+    exact not_mem_empty (h0 ▸ ordAdd_strictMono_right α h₁)
+  refine ⟨inferInstance, hne, fun x hx ↦ ?_⟩
+  obtain ⟨δ, hδβ, hxδ⟩ := (mem_ordAdd_limit_iff α hβ).mp hx
+  have : IsOrdinal δ := IsOrdinal.of_mem (h := hβ.isOrdinal) hδβ
+  have : IsOrdinal x := IsOrdinal.of_mem hxδ
+  have hx' : succ x ⊆ ordAdd α δ := Ordinal.subset_succ_iff.mpr hxδ
+  have hmem : succ x ∈ ordAdd α (succ δ) := by
+    rw [ordAdd_succ]
+    exact IsOrdinal.subset_iff.mp hx' |>.elim (fun h ↦ h ▸ mem_succ_self _)
+      (fun h ↦ mem_succ_iff.mpr (Or.inr h))
+  exact (mem_ordAdd_limit_iff α hβ).mpr ⟨succ δ, hβ.succ_mem hδβ, hmem⟩
 
-lemma ordinalAddValue_subset_right_of_initOrdinal
-    (a β γ : V) (ha : IsOrdinal a) (hβ : IsOrdinal β) (hγ : IsOrdinal γ)
-    (hβγ : β ⊆ γ) :
-    ordinalAddValue a β ⊆ ordinalAddValue a γ := by
-  by_cases hEq : β = γ
-  · subst hEq
-    simp
-  · have hβmemγ : β ∈ γ := (IsOrdinal.ssubset_iff (α := β) (β := γ)).1 ⟨hβγ, hEq⟩
-    have hlt : ordinalAddValue a β ∈ ordinalAddValue a γ :=
-      ordinalAddValue_strictIncreasing_right (a := a) (hγ := hγ) (hβγ := hβmemγ)
-    have hγord' : IsOrdinal (ordinalAddValue a γ) :=
-      ordinalAddValue_isOrdinal a γ ha hγ
-    exact hγord'.toIsTransitive.transitive _ hlt
+lemma ordAdd_assoc (α β γ : V) [IsOrdinal α] [IsOrdinal β] [hγ : IsOrdinal γ] :
+    ordAdd (ordAdd α β) γ = ordAdd α (ordAdd β γ) := by
+  suffices ∀ ξ : Ordinal V, ordAdd (ordAdd α β) ξ.val = ordAdd α (ordAdd β ξ.val) from
+    this ⟨γ, hγ⟩
+  apply transfinite_induction_cases
+    (fun ξ ↦ ordAdd (ordAdd α β) ξ = ordAdd α (ordAdd β ξ)) (by definability)
+  · simp
+  · intro ξ ih; simp [Ordinal.succ_val, ih]
+  · intro ξ hlim ih
+    have hlim' : IsLimitOrdinal (ordAdd β ξ.val) := ordAdd_isLimitOrdinal β hlim
+    ext x
+    rw [mem_ordAdd_limit_iff (ordAdd α β) hlim, mem_ordAdd_limit_iff α hlim']
+    constructor
+    · rintro ⟨δ, hδξ, hx⟩
+      have hδord : IsOrdinal δ := IsOrdinal.of_mem (h := ξ.ordinal) hδξ
+      have hEq := ih ⟨δ, hδord⟩ hδξ
+      exact ⟨ordAdd β δ, ordAdd_strictMono_right β hδξ, hEq ▸ hx⟩
+    · rintro ⟨η, hη, hx⟩
+      obtain ⟨δ, hδξ, hηδ⟩ := (mem_ordAdd_limit_iff β hlim).mp hη
+      have hδord : IsOrdinal δ := IsOrdinal.of_mem (h := ξ.ordinal) hδξ
+      have : IsOrdinal η := IsOrdinal.of_mem hηδ
+      have hx' : x ∈ ordAdd α (ordAdd β δ) :=
+        (ordAdd_mono_right α (IsOrdinal.subset_iff.mpr (Or.inr hηδ))) x hx
+      exact ⟨δ, hδξ, (ih ⟨δ, hδord⟩ hδξ).symm ▸ hx'⟩
 
-omit [V ⊧ₘ* 𝗭𝗙] in
-lemma ordinalAddRecursion_exists_max_right_le
-    (a : V) {α f : V}
-    (hrec : IsAttempt (SuccLimitRecursionRule a OrdinalAddSuccStep) α f)
-    (hstrict : IsStrictIncreasingOrdinalGraph f)
-    (hValOrd : ∀ β y, β ∈ α → ⟨β, y⟩ₖ ∈ f → IsOrdinal y)
-    (hself : ∀ β y, β ∈ α → ⟨β, y⟩ₖ ∈ f → β ⊆ y)
-    {γ : V} (hγ : IsOrdinal γ) (hale : a ⊆ γ) (hsuccγα : succ γ ∈ α) :
-    ∃ δ yδ, δ ∈ α ∧ ⟨δ, yδ⟩ₖ ∈ f ∧ yδ ⊆ γ ∧
-      ∀ η yη, η ∈ α → ⟨η, yη⟩ₖ ∈ f → yη ⊆ γ → η ⊆ δ :=
-  succLimitRecursion_exists_max_stage_le
-    (a₀ := a) (F := OrdinalAddSuccStep)
-    hrec hstrict hValOrd hself hγ hale hsuccγα
+lemma ordAdd_mono_left {α β : V} (γ : V) [IsOrdinal α] [IsOrdinal β] [hγ : IsOrdinal γ]
+    (h : α ⊆ β) : ordAdd α γ ⊆ ordAdd β γ := by
+  suffices ∀ ξ : Ordinal V, ordAdd α ξ.val ⊆ ordAdd β ξ.val from this ⟨γ, hγ⟩
+  apply transfinite_induction_cases (fun ξ ↦ ordAdd α ξ ⊆ ordAdd β ξ) (by definability)
+  · simpa using h
+  · intro ξ ih x hx
+    rw [Ordinal.succ_val, ordAdd_succ] at hx ⊢
+    rcases mem_succ_iff.mp hx with rfl | hlt
+    · exact IsOrdinal.subset_iff.mp ih |>.elim (fun hEq ↦ hEq ▸ mem_succ_self _)
+        (fun hlt' ↦ mem_succ_iff.mpr (Or.inr hlt'))
+    · exact mem_succ_iff.mpr (Or.inr (ih x hlt))
+  · intro ξ hlim ih x hx
+    obtain ⟨δ, hδξ, hxδ⟩ := (mem_ordAdd_limit_iff α hlim).mp hx
+    have hδord : IsOrdinal δ := IsOrdinal.of_mem (h := ξ.ordinal) hδξ
+    exact (mem_ordAdd_limit_iff β hlim).mpr ⟨δ, hδξ, ih ⟨δ, hδord⟩ hδξ x hxδ⟩
 
-omit [V ⊧ₘ* 𝗭𝗙] in
-lemma ordinalAddRecursion_exists_max_right_eq
-    (a : V) {γ α f : V}
-    (hαeq : α = succ (succ γ))
-    (hrec : IsAttempt (SuccLimitRecursionRule a OrdinalAddSuccStep) α f)
-    (hstrict : IsStrictIncreasingOrdinalGraph f)
-    (hValOrd : ∀ β y, β ∈ α → ⟨β, y⟩ₖ ∈ f → IsOrdinal y)
-    (hself : ∀ β y, β ∈ α → ⟨β, y⟩ₖ ∈ f → β ⊆ y)
-    (hγ : IsOrdinal γ) (hale : a ⊆ γ) :
-    ∃ δ yδ, δ ∈ α ∧ ⟨δ, yδ⟩ₖ ∈ f ∧ yδ = γ ∧
-      ∀ η yη, η ∈ α → ⟨η, yη⟩ₖ ∈ f → yη ⊆ γ → η ⊆ δ := by
-  have hsuccγα : succ γ ∈ α := by rw [hαeq]; simp
-  rcases ordinalAddRecursion_exists_max_right_le
-      (a := a) (hrec := hrec) (hstrict := hstrict) (hValOrd := hValOrd) (hself := hself)
-      (hγ := hγ) (hale := hale) (hsuccγα := hsuccγα) with
-    ⟨δ, yδ, hδα, hδyδ, hyδle, hmax⟩
-  obtain ⟨hαord, hfFunc, hfDom, hfRec⟩ := hrec
-  letI : IsFunction f := hfFunc
-  have hδord : IsOrdinal δ := IsOrdinal.of_mem hδα
-  have hyδord : IsOrdinal yδ := hValOrd δ yδ hδα hδyδ
-  by_cases hEq : yδ = γ
-  · refine ⟨δ, yδ, hδα, hδyδ, hEq, hmax⟩
-  · have hyδγ : yδ ∈ γ := by
-      letI : IsOrdinal yδ := hyδord
-      letI : IsOrdinal γ := hγ
-      rcases IsOrdinal.subset_iff (α := yδ) (β := γ) |>.1 hyδle with (h | h)
-      · exact (hEq h).elim
+/-- **Ordinal subtraction**: for any ordinals `α ⊆ γ`, there is a unique ordinal `δ` with
+`ordAdd α δ = γ`. -/
+theorem existsUnique_ordAdd_eq_of_subset {α γ : V} [IsOrdinal α] [hγ : IsOrdinal γ]
+    (h : α ⊆ γ) : ∃! δ : Ordinal V, ordAdd α δ.val = γ := by
+  have hP : ℒₛₑₜ-predicate[V] (fun ξ ↦ γ ⊆ ordAdd α ξ) := by definability
+  obtain ⟨δ, hδle, hleast⟩ := exists_minimal _ hP ⟨⟨γ, hγ⟩, subset_ordAdd_right α γ⟩
+  have hEq : ordAdd α δ.val = γ := by
+    rcases IsOrdinal.subset_iff.mp hδle with hEq | hlt
+    · exact hEq.symm
+    · exfalso
+      rcases δ.zero_or_succ_or_limit with rfl | ⟨β, rfl⟩ | hlim
+      · rw [Ordinal.bot_val_eq, ordAdd_empty] at hlt
+        exact mem_irrefl γ (h γ hlt)
+      · have hnot : ¬γ ⊆ ordAdd α β.val := fun hsub ↦
+          not_lt_of_ge (hleast β hsub) (Ordinal.lt_succ β)
+        have hβlt : ordAdd α β.val ∈ γ := by
+          rcases IsOrdinal.mem_trichotomy (ordAdd α β.val) γ with h₁ | rfl | h₁
+          · exact h₁
+          · exact (hnot (subset_refl _)).elim
+          · exact (hnot (IsOrdinal.subset_iff.mpr (Or.inr h₁))).elim
+        have hsucc : ordAdd α β.succ.val ⊆ γ := by
+          rw [Ordinal.succ_val, ordAdd_succ]
+          exact Ordinal.subset_succ_iff.mpr hβlt
+        exact mem_irrefl γ (hsucc γ hlt)
+      · obtain ⟨β, hβδ, hγβ⟩ := (mem_ordAdd_limit_iff α hlim).mp hlt
+        have hβord : IsOrdinal β := IsOrdinal.of_mem (h := δ.ordinal) hβδ
+        have hsub : γ ⊆ ordAdd α β := IsOrdinal.subset_iff.mpr (Or.inr hγβ)
+        exact not_lt_of_ge (hleast ⟨β, hβord⟩ hsub) hβδ
+  exact ExistsUnique.intro δ hEq fun δ' hδ' ↦
+    Ordinal.ext (ordAdd_inj_right α (hδ'.trans hEq.symm))
+
+/-! ### Ordinal multiplication -/
+
+/-- Blueprint for ordinal multiplication `β ↦ α * β` parameterized by `α`. -/
+def ordMulBlueprint : Recursion.SuccLimit.Blueprint 1 :=
+  .sUnion “y a. !isEmpty y” “y prev β a. !ordAdd.dfn y prev a”
+
+/-- Model-level transfinite recursion construction for ordinal multiplication. -/
+noncomputable def ordMulConstruction : Recursion.SuccLimit.Construction V ordMulBlueprint where
+  zero _ := ∅
+  succ v _ prev := ordAdd prev (v 0)
+  limit _ f := ⋃ˢ range f
+  zero_defined := .mk fun v ↦ by
+    simp [ordMulBlueprint, Recursion.SuccLimit.Blueprint.sUnion, isEmpty_iff_eq_empty]
+  succ_defined := .mk fun v ↦ by
+    simp [ordMulBlueprint, Recursion.SuccLimit.Blueprint.sUnion]
+  limit_defined := .mk fun v ↦ by
+    simp [ordMulBlueprint, Recursion.SuccLimit.Blueprint.sUnion]
+
+/-- Set-level ordinal multiplication `α * β` (defined by recursion in `β`). -/
+noncomputable def ordMul (α β : V) : V :=
+  (ordMulConstruction (V := V)).result ![α] β
+
+def ordMul.dfn : SetTheorySemisentence 3 :=
+  “y α β. !ordMulBlueprint.resultDef y β α”
+
+instance ordMul.defined : ℒₛₑₜ-function₂[V] ordMul via ordMul.dfn := .mk fun v ↦ by
+  simpa [ordMul.dfn, ordMul, Matrix.constant_eq_singleton] using
+    (ordMulConstruction (V := V)).result_defined_iff ![v 0, v 2, v 1]
+
+instance ordMul.definable : ℒₛₑₜ-function₂[V] ordMul := ordMul.defined.to_definable
+
+@[simp] lemma ordMul_empty (α : V) : ordMul α ∅ = ∅ :=
+  (ordMulConstruction (V := V)).result_empty ![α]
+
+@[simp] lemma ordMul_zero (α : V) : ordMul α 0 = 0 := by
+  simp [zero_def]
+
+@[simp] lemma ordMul_succ (α β : V) [IsOrdinal β] :
+    ordMul α (succ β) = ordAdd (ordMul α β) α :=
+  (ordMulConstruction (V := V)).result_succ ![α] β
+
+lemma ordMul_limit (α : V) {β : V} (hβ : IsLimitOrdinal β) :
+    ordMul α β = ⋃ˢ repl (ordMul α) (by definability) β :=
+  (ordMulConstruction (V := V)).result_limit_sUnion ![α] (fun _ ↦ rfl) hβ
+
+lemma mem_ordMul_limit_iff (α : V) {β x : V} (hβ : IsLimitOrdinal β) :
+    x ∈ ordMul α β ↔ ∃ γ ∈ β, x ∈ ordMul α γ :=
+  (ordMulConstruction (V := V)).mem_result_limit_sUnion_iff ![α] (fun _ ↦ rfl) hβ
+
+instance ordMul_isOrdinal (α β : V) [IsOrdinal α] [hβ : IsOrdinal β] :
+    IsOrdinal (ordMul α β) := by
+  suffices ∀ γ : Ordinal V, IsOrdinal (ordMul α γ.val) from this ⟨β, hβ⟩
+  apply transfinite_induction_cases (fun γ ↦ IsOrdinal (ordMul α γ)) (by definability)
+  · simp
+  · intro γ ih
+    rw [Ordinal.succ_val, ordMul_succ]
+    exact ordAdd_isOrdinal (ordMul α γ.val) α (hα := ih)
+  · intro γ hlim ih
+    rw [ordMul_limit α hlim]
+    refine IsOrdinal.sUnion fun x hx ↦ ?_
+    obtain ⟨δ, hδγ, rfl⟩ := (repl_spec _).mp hx
+    exact ih ⟨δ, IsOrdinal.of_mem (h := hlim.isOrdinal) hδγ⟩ hδγ
+
+@[simp] lemma ordMul_zero_left (β : V) [hβ : IsOrdinal β] : ordMul 0 β = 0 := by
+  suffices ∀ γ : Ordinal V, ordMul 0 γ.val = 0 from this ⟨β, hβ⟩
+  apply transfinite_induction_cases (fun γ ↦ ordMul 0 γ = 0) (by definability)
+  · simp [zero_def]
+  · intro γ ih; simp [Ordinal.succ_val, ih]
+  · intro γ hlim ih
+    ext x
+    rw [mem_ordMul_limit_iff 0 hlim]
+    constructor
+    · rintro ⟨δ, hδγ, hx⟩
+      have hEq : ordMul 0 δ = 0 := ih ⟨δ, IsOrdinal.of_mem (h := γ.ordinal) hδγ⟩ hδγ
+      exact (not_mem_empty (zero_def (V := V) ▸ hEq ▸ hx)).elim
+    · intro hx; exact (not_mem_empty (zero_def (V := V) ▸ hx)).elim
+
+@[simp] lemma ordMul_one_right (α : V) [IsOrdinal α] : ordMul α 1 = α := by
+  have h1 : (1 : V) = succ (0 : V) := rfl
+  rw [h1, ordMul_succ, ordMul_zero, ordAdd_zero_left]
+
+@[simp] lemma ordMul_one_left (β : V) [hβ : IsOrdinal β] : ordMul 1 β = β := by
+  suffices ∀ γ : Ordinal V, ordMul 1 γ.val = γ.val from this ⟨β, hβ⟩
+  apply transfinite_induction_cases (fun γ ↦ ordMul 1 γ = γ) (by definability)
+  · simp
+  · intro γ ih
+    have h1 : (1 : V) = succ (0 : V) := rfl
+    rw [Ordinal.succ_val, ordMul_succ, ih, h1, ordAdd_succ, ordAdd_zero]
+  · intro γ hlim ih
+    ext x
+    rw [mem_ordMul_limit_iff 1 hlim]
+    constructor
+    · rintro ⟨δ, hδγ, hx⟩
+      have hEq : ordMul 1 δ = δ := ih ⟨δ, IsOrdinal.of_mem (h := γ.ordinal) hδγ⟩ hδγ
+      exact γ.ordinal.transitive δ hδγ x (hEq ▸ hx)
+    · intro hx
+      have hsucc : succ x ∈ γ.val := hlim.succ_mem hx
+      have hEq : ordMul 1 (succ x) = succ x :=
+        ih ⟨succ x, IsOrdinal.of_mem (h := γ.ordinal) hsucc⟩ hsucc
+      exact ⟨succ x, hsucc, hEq.symm ▸ mem_succ_self x⟩
+
+lemma ordMul_strictMono_right {α β γ : V} [IsOrdinal α] [IsOrdinal β] [hγ : IsOrdinal γ]
+    (hα0 : (0 : V) ∈ α) (h : β ∈ γ) : ordMul α β ∈ ordMul α γ := by
+  suffices ∀ γ' : Ordinal V, ∀ β' ∈ γ'.val, ordMul α β' ∈ ordMul α γ'.val from
+    this ⟨γ, hγ⟩ β h
+  apply transfinite_induction_cases
+    (fun γ' ↦ ∀ β' ∈ γ', ordMul α β' ∈ ordMul α γ') (by definability)
+  · intro _ hmem; exact (not_mem_empty hmem).elim
+  · intro δ ih β' hβ'
+    rw [Ordinal.succ_val, ordMul_succ]
+    have hstep : ordMul α δ.val ∈ ordAdd (ordMul α δ.val) α := by
+      simpa using ordAdd_strictMono_right (ordMul α δ.val) hα0
+    rcases mem_succ_iff.mp hβ' with rfl | hlt
+    · exact hstep
+    · exact IsTransitive.mem_trans IsOrdinal.toIsTransitive (ih β' hlt) hstep
+  · intro δ hlim ih β' hβ'
+    have hsucc : succ β' ∈ δ.val := hlim.succ_mem hβ'
+    have : IsOrdinal β' := IsOrdinal.of_mem (h := δ.ordinal) hβ'
+    have hstep : ordMul α β' ∈ ordMul α (succ β') := by
+      rw [ordMul_succ]; simpa using ordAdd_strictMono_right (ordMul α β') hα0
+    exact (mem_ordMul_limit_iff α hlim).mpr ⟨succ β', hsucc, hstep⟩
+
+lemma ordMul_mono_right (α : V) {β γ : V} [IsOrdinal α] [IsOrdinal β] [IsOrdinal γ]
+    (h : β ⊆ γ) : ordMul α β ⊆ ordMul α γ := by
+  by_cases hα0 : α = 0
+  · subst hα0; simp
+  · have hpos : (0 : V) ∈ α := by
+      simpa [zero_def] using IsOrdinal.empty_mem_iff_nonempty.mpr
+        (ne_empty_iff_isNonempty.mp (zero_def (V := V) ▸ hα0))
+    rcases IsOrdinal.subset_iff.mp h with rfl | hlt
+    · exact subset_refl _
+    · exact IsOrdinal.subset_iff.mpr (Or.inr (ordMul_strictMono_right hpos hlt))
+
+lemma ordMul_lt_iff_right {α β γ : V} [IsOrdinal α] [IsOrdinal β] [IsOrdinal γ]
+    (hα0 : (0 : V) ∈ α) : ordMul α β ∈ ordMul α γ ↔ β ∈ γ := by
+  constructor
+  · intro hlt
+    rcases IsOrdinal.mem_trichotomy β γ with h | rfl | h
+    · exact h
+    · exact (mem_irrefl _ hlt).elim
+    · exact (mem_asymm hlt (ordMul_strictMono_right hα0 h)).elim
+  · exact ordMul_strictMono_right hα0
+
+lemma ordMul_inj_right {α β γ : V} [IsOrdinal α] [IsOrdinal β] [IsOrdinal γ]
+    (hα0 : (0 : V) ∈ α) (h : ordMul α β = ordMul α γ) : β = γ := by
+  rcases IsOrdinal.mem_trichotomy β γ with hlt | heq | hgt
+  · exact (mem_irrefl _ (h ▸ ordMul_strictMono_right hα0 hlt)).elim
+  · exact heq
+  · exact (mem_irrefl _ (h ▸ ordMul_strictMono_right hα0 hgt)).elim
+
+lemma subset_ordMul_right {α β : V} [IsOrdinal α] [IsOrdinal β] (hα0 : (0 : V) ∈ α) :
+    β ⊆ ordMul α β :=
+  strictIncreasing_subset_value (F := ordMul α) (by definability)
+    (fun _ _ h ↦ ordMul_strictMono_right hα0 h)
+    (fun h ↦ ordMul_isOrdinal α _ (hβ := h))
+
+lemma ordMul_isLimitOrdinal {α β : V} [IsOrdinal α] (hα0 : (0 : V) ∈ α)
+    (hβ : IsLimitOrdinal β) : IsLimitOrdinal (ordMul α β) := by
+  have : IsOrdinal β := hβ.isOrdinal
+  have hne : ordMul α β ≠ ∅ := by
+    intro h0
+    have h₁ : ∅ ∈ β :=
+      IsOrdinal.empty_mem_iff_nonempty.mpr (ne_empty_iff_isNonempty.mp hβ.ne_empty)
+    exact not_mem_empty (h0 ▸ ordMul_strictMono_right hα0 h₁)
+  refine ⟨inferInstance, hne, fun x hx ↦ ?_⟩
+  obtain ⟨δ, hδβ, hxδ⟩ := (mem_ordMul_limit_iff α hβ).mp hx
+  have : IsOrdinal δ := IsOrdinal.of_mem (h := hβ.isOrdinal) hδβ
+  have : IsOrdinal x := IsOrdinal.of_mem hxδ
+  have hx' : succ x ⊆ ordMul α δ := Ordinal.subset_succ_iff.mpr hxδ
+  have hstep : ordMul α δ ∈ ordMul α (succ δ) := ordMul_strictMono_right hα0 (mem_succ_self δ)
+  have hmem : succ x ∈ ordMul α (succ δ) :=
+    IsOrdinal.subset_iff.mp hx' |>.elim (fun h ↦ h ▸ hstep)
+      (fun h ↦ IsTransitive.mem_trans IsOrdinal.toIsTransitive h hstep)
+  exact (mem_ordMul_limit_iff α hβ).mpr ⟨succ δ, hβ.succ_mem hδβ, hmem⟩
+
+lemma ordMul_add_distrib_left (α β γ : V) [IsOrdinal α] [IsOrdinal β] [hγ : IsOrdinal γ] :
+    ordMul α (ordAdd β γ) = ordAdd (ordMul α β) (ordMul α γ) := by
+  by_cases hα0 : α = 0
+  · subst hα0; simp
+  · have hpos : (0 : V) ∈ α := by
+      simpa [zero_def] using IsOrdinal.empty_mem_iff_nonempty.mpr
+        (ne_empty_iff_isNonempty.mp (zero_def (V := V) ▸ hα0))
+    suffices ∀ ξ : Ordinal V,
+        ordMul α (ordAdd β ξ.val) = ordAdd (ordMul α β) (ordMul α ξ.val) from
+      this ⟨γ, hγ⟩
+    apply transfinite_induction_cases
+      (fun ξ ↦ ordMul α (ordAdd β ξ) = ordAdd (ordMul α β) (ordMul α ξ)) (by definability)
+    · simp
+    · intro ξ ih
+      rw [Ordinal.succ_val, ordAdd_succ, ordMul_succ, ih, ordMul_succ, ordAdd_assoc]
+    · intro ξ hlim ih
+      have hlim1 : IsLimitOrdinal (ordAdd β ξ.val) := ordAdd_isLimitOrdinal β hlim
+      have hlim2 : IsLimitOrdinal (ordMul α ξ.val) := ordMul_isLimitOrdinal hpos hlim
+      ext x
+      rw [mem_ordMul_limit_iff α hlim1, mem_ordAdd_limit_iff (ordMul α β) hlim2]
+      constructor
+      · rintro ⟨η, hη, hx⟩
+        obtain ⟨δ, hδξ, hηδ⟩ := (mem_ordAdd_limit_iff β hlim).mp hη
+        have hδord : IsOrdinal δ := IsOrdinal.of_mem (h := ξ.ordinal) hδξ
+        have : IsOrdinal η := IsOrdinal.of_mem hηδ
+        have hx' : x ∈ ordMul α (ordAdd β δ) :=
+          (ordMul_mono_right α (IsOrdinal.subset_iff.mpr (Or.inr hηδ))) x hx
+        exact ⟨ordMul α δ, ordMul_strictMono_right hpos hδξ, (ih ⟨δ, hδord⟩ hδξ) ▸ hx'⟩
+      · rintro ⟨η, hη, hx⟩
+        obtain ⟨δ, hδξ, hηδ⟩ := (mem_ordMul_limit_iff α hlim).mp hη
+        have hδord : IsOrdinal δ := IsOrdinal.of_mem (h := ξ.ordinal) hδξ
+        have : IsOrdinal η := IsOrdinal.of_mem hηδ
+        have hx' : x ∈ ordAdd (ordMul α β) (ordMul α δ) :=
+          (ordAdd_mono_right (ordMul α β) (IsOrdinal.subset_iff.mpr (Or.inr hηδ))) x hx
+        exact ⟨ordAdd β δ, ordAdd_strictMono_right β hδξ, (ih ⟨δ, hδord⟩ hδξ).symm ▸ hx'⟩
+
+lemma ordMul_assoc (α β γ : V) [IsOrdinal α] [IsOrdinal β] [hγ : IsOrdinal γ] :
+    ordMul (ordMul α β) γ = ordMul α (ordMul β γ) := by
+  by_cases hβ0 : β = 0
+  · subst hβ0; simp
+  · have hpos : (0 : V) ∈ β := by
+      simpa [zero_def] using IsOrdinal.empty_mem_iff_nonempty.mpr
+        (ne_empty_iff_isNonempty.mp (zero_def (V := V) ▸ hβ0))
+    suffices ∀ ξ : Ordinal V, ordMul (ordMul α β) ξ.val = ordMul α (ordMul β ξ.val) from
+      this ⟨γ, hγ⟩
+    apply transfinite_induction_cases
+      (fun ξ ↦ ordMul (ordMul α β) ξ = ordMul α (ordMul β ξ)) (by definability)
+    · simp
+    · intro ξ ih
+      rw [Ordinal.succ_val, ordMul_succ, ih, ordMul_succ, ordMul_add_distrib_left]
+    · intro ξ hlim ih
+      have hlim' : IsLimitOrdinal (ordMul β ξ.val) := ordMul_isLimitOrdinal hpos hlim
+      ext x
+      rw [mem_ordMul_limit_iff (ordMul α β) hlim, mem_ordMul_limit_iff α hlim']
+      constructor
+      · rintro ⟨δ, hδξ, hx⟩
+        have hδord : IsOrdinal δ := IsOrdinal.of_mem (h := ξ.ordinal) hδξ
+        exact ⟨ordMul β δ, ordMul_strictMono_right hpos hδξ, (ih ⟨δ, hδord⟩ hδξ) ▸ hx⟩
+      · rintro ⟨η, hη, hx⟩
+        obtain ⟨δ, hδξ, hηδ⟩ := (mem_ordMul_limit_iff β hlim).mp hη
+        have hδord : IsOrdinal δ := IsOrdinal.of_mem (h := ξ.ordinal) hδξ
+        have : IsOrdinal η := IsOrdinal.of_mem hηδ
+        have hx' : x ∈ ordMul α (ordMul β δ) :=
+          (ordMul_mono_right α (IsOrdinal.subset_iff.mpr (Or.inr hηδ))) x hx
+        exact ⟨δ, hδξ, (ih ⟨δ, hδord⟩ hδξ).symm ▸ hx'⟩
+
+/-- **Ordinal division with remainder**: for any ordinal `α` with `0 ∈ α` and any ordinal `γ`, there
+exist unique ordinals `δ, ρ` with `ρ ∈ α` and `ordAdd (ordMul α δ) ρ = γ`. -/
+theorem existsUnique_ordMul_add_eq {α γ : V} [IsOrdinal α] [hγ : IsOrdinal γ]
+    (hα0 : (0 : V) ∈ α) :
+    ∃! p : Ordinal V × Ordinal V, p.2.val ∈ α ∧ ordAdd (ordMul α p.1.val) p.2.val = γ := by
+  have hP : ℒₛₑₜ-predicate[V] (fun ξ ↦ γ ∈ ordMul α ξ) := by definability
+  have hex : ∃ ξ : Ordinal V, γ ∈ ordMul α ξ.val := by
+    use ⟨succ γ, inferInstance⟩
+    have h₁ : γ ⊆ ordMul α γ := subset_ordMul_right hα0
+    have h₂ : ordMul α γ ∈ ordMul α (succ γ) := ordMul_strictMono_right hα0 (mem_succ_self γ)
+    rcases IsOrdinal.subset_iff.mp h₁ with hEq | hlt
+    · exact Eq.subst (motive := fun x ↦ x ∈ ordMul α (succ γ)) hEq.symm h₂
+    · exact IsTransitive.mem_trans IsOrdinal.toIsTransitive hlt h₂
+  obtain ⟨ξ, hξgt, hleast⟩ := exists_minimal _ hP hex
+  rcases ξ.zero_or_succ_or_limit with rfl | ⟨δ, rfl⟩ | hlim
+  · exact (not_mem_empty (ordMul_empty α ▸ hξgt)).elim
+  · have hδle : ordMul α δ.val ⊆ γ := by
+      have hnot : γ ∉ ordMul α δ.val := fun hlt ↦
+        not_lt_of_ge (hleast δ hlt) (Ordinal.lt_succ δ)
+      rcases IsOrdinal.mem_trichotomy (ordMul α δ.val) γ with h | rfl | h
+      · exact IsOrdinal.subset_iff.mpr (Or.inr h)
+      · exact subset_refl _
+      · exact (hnot h).elim
+    obtain ⟨ρ, hρeq, _⟩ := existsUnique_ordAdd_eq_of_subset hδle
+    have hρlt : ρ.val ∈ α := by
+      rw [Ordinal.succ_val, ordMul_succ] at hξgt
+      exact (ordAdd_lt_iff_right (ordMul α δ.val)).mp (hρeq.symm ▸ hξgt)
+    refine ExistsUnique.intro (δ, ρ) ⟨hρlt, hρeq⟩ ?_
+    rintro ⟨δ', ρ'⟩ ⟨hρ'lt, hρ'eq⟩
+    have hδEq : δ' = δ := by
+      have hlt_contra {d₁ d₂ r₁ r₂ : Ordinal V} (hr₁ : r₁.val ∈ α)
+          (heq : ordAdd (ordMul α d₁.val) r₁.val = ordAdd (ordMul α d₂.val) r₂.val)
+          (hd : d₁ < d₂) : False := by
+        have h₁ : ordAdd (ordMul α d₁.val) r₁.val ∈ ordMul α d₁.succ.val := by
+          rw [Ordinal.succ_val, ordMul_succ]; exact ordAdd_strictMono_right _ hr₁
+        have h₂ : ordMul α d₁.succ.val ⊆ ordMul α d₂.val :=
+          ordMul_mono_right α (Ordinal.subset_succ_iff.mpr hd)
+        have h₃ : ordMul α d₂.val ⊆ ordAdd (ordMul α d₂.val) r₂.val := subset_ordAdd_left _ _
+        exact mem_irrefl _ (h₃ _ (h₂ _ (heq ▸ h₁)))
+      rcases lt_trichotomy δ' δ with h | h | h
+      · exact (hlt_contra hρ'lt (hρ'eq.trans hρeq.symm) h).elim
       · exact h
-    have hδ_sub_yδ : δ ⊆ yδ := hself δ yδ hδα hδyδ
-    have hδ_sub_γ : δ ⊆ γ := subset_trans hδ_sub_yδ (hγ.toIsTransitive.transitive _ hyδγ)
-    have hδγ : δ ∈ γ := by
-      letI : IsOrdinal δ := hδord
-      letI : IsOrdinal γ := hγ
-      rcases IsOrdinal.subset_iff (α := δ) (β := γ) |>.1 hδ_sub_γ with (hEq' | hMem')
-      · rw [hEq'] at hδ_sub_yδ
-        exact ((mem_irrefl yδ) (hδ_sub_yδ _ hyδγ)).elim
-      · exact hMem'
-    have hsuccδ_sub_γ : succ δ ⊆ γ := by
-      intro t ht
-      rcases show t = δ ∨ t ∈ δ by simpa [mem_succ_iff] using ht with (rfl | htδ)
-      · exact hδγ
-      · exact hγ.toIsTransitive.transitive _ hδγ _ htδ
-    have hsuccδ_in_succγ : succ δ ∈ succ γ := by
-      simp only [mem_succ_iff]
-      haveI : IsOrdinal (succ δ) := IsOrdinal.succ
-      haveI : IsOrdinal γ := hγ
-      exact (IsOrdinal.subset_iff (α := succ δ) (β := γ)).1 hsuccδ_sub_γ
-    have hsuccδ_in_α : succ δ ∈ α :=
-      hαord.toIsTransitive.transitive _ hsuccγα _ hsuccδ_in_succγ
-    have hsucc_sub_α : succ δ ⊆ α := hαord.toIsTransitive.transitive _ hsuccδ_in_α
-    rcases mem_domain_iff.mp (by rw [hfDom]; exact hsuccδ_in_α) with ⟨yS, hsuccδyS⟩
-    have hyS_rule : SuccLimitRecursionRule a OrdinalAddSuccStep yS (f ↾ (succ δ)) :=
-      (hfRec (succ δ) hsuccδ_in_α yS).1 hsuccδyS
-    have hdom_succδ : domain (f ↾ (succ δ)) = succ δ := by
-      simp [domain_restrict_eq, hfDom, inter_eq_right_of_subset hsucc_sub_α]
-    have hyS_eq : yS = succ yδ := by
-      rcases hyS_rule with (h0 | hs | hL)
-      · have : succ δ = (∅ : V) := by simpa [hdom_succδ] using h0.1
-        have : δ ∈ (∅ : V) := by simpa [this] using (show δ ∈ succ δ by simp)
-        exact (not_mem_empty this).elim
-      · rcases hs with ⟨δ', x, hdb, hδ'x, hxyS⟩
-        have hdb' : succ δ' = succ δ := by simpa [hdom_succδ] using hdb.symm
-        have : δ' = δ := succ_inj hdb'
-        rw [this] at hδ'x
-        have hδx : ⟨δ, x⟩ₖ ∈ f := (kpair_mem_restrict_iff.mp hδ'x).1
-        have : x = yδ := IsFunction.unique hδx hδyδ
-        subst this
-        have h := hxyS
-        simp only [OrdinalAddSuccStep] at h
-        exact h
-      · exact (hL.2.1 δ (by simp [hdom_succδ])).elim
-    have hySle : yS ⊆ γ := by
-      have hsuccyδ_sub_γ : succ yδ ⊆ γ := by
-        intro t ht
-        rcases show t = yδ ∨ t ∈ yδ by simpa [mem_succ_iff] using ht with (rfl | htyδ)
-        · exact hyδγ
-        · exact hγ.toIsTransitive.transitive _ hyδγ _ htyδ
-      simpa [hyS_eq] using hsuccyδ_sub_γ
-    have hsuccδ_sub_δ : succ δ ⊆ δ := hmax (succ δ) yS hsuccδ_in_α hsuccδyS hySle
-    have : δ ∈ δ := hsuccδ_sub_δ _ (by simp)
-    exact ((mem_irrefl δ) this).elim
+      · exact (hlt_contra hρlt (hρeq.trans hρ'eq.symm) h).elim
+    subst hδEq
+    have hρEq : ρ' = ρ := Ordinal.ext (ordAdd_inj_right (ordMul α δ'.val) (hρ'eq.trans hρeq.symm))
+    exact Prod.ext rfl hρEq
+  · obtain ⟨β, hβξ, hγβ⟩ := (mem_ordMul_limit_iff α hlim).mp hξgt
+    have hβord : IsOrdinal β := IsOrdinal.of_mem (h := ξ.ordinal) hβξ
+    exact (not_lt_of_ge (hleast ⟨β, hβord⟩ hγβ) hβξ).elim
 
-lemma ordinalAddValue_exists_right_eq_of_subset
-    (a γ : V) (ha : IsOrdinal a) (hγ : IsOrdinal γ) (hale : a ⊆ γ) :
-    ∃ δ : Ordinal V, ordinalAddValue a δ.val = γ := by
-  let G : V → V := SuccLimitRecursionStep a OrdinalAddSuccStep
-  have hGdef : ℒₛₑₜ-function₁[V] G := succLimitRecursionStep_definable a OrdinalAddSuccStep ordinalAddSuccStep_definable
-  let f : V := attemptOrDefault G (succ (succ γ))
-  let α := succ (succ γ)
-  have hα : IsOrdinal α := IsOrdinal.succ
-  let αo : Ordinal V := IsOrdinal.toOrdinal α
-  have hfRecGraph : IsAttemptGraph G α f :=
-    by
-      simpa [αo] using attemptOrDefault_notDefaultBranch_on (F := G) hGdef αo
-  -- Convert the function-graph recursion for `G` into the specialized rule recursion.
-  have hrec : IsAttempt (SuccLimitRecursionRule a OrdinalAddSuccStep) α f := by
-    -- TODO: This looks similar to earlier code, is it compressible?
-    letI : IsFunction f := hfRecGraph.2.1
-    refine ⟨hα, hfRecGraph.2.1, hfRecGraph.2.2.1, ?_⟩
-    intro β hβα y
-    have hiffG : ⟨β, y⟩ₖ ∈ f ↔ Function.Graph G y (f ↾ β) :=
-      hfRecGraph.2.2.2 β hβα y
-    constructor
-    · intro hβy
-      have hyG : Function.Graph G y (f ↾ β) := hiffG.1 hβy
-      have hyEq : y = SuccLimitRecursionStep a OrdinalAddSuccStep (f ↾ β) := by
-        simpa [G, Function.Graph] using hyG
-      have hstep :
-          SuccLimitRecursionRule a OrdinalAddSuccStep (SuccLimitRecursionStep a OrdinalAddSuccStep (f ↾ β)) (f ↾ β) :=
-        succLimitRecursionStep_spec a OrdinalAddSuccStep (hr := IsFunction.restrict _ _)
-      rwa [← hyEq] at hstep
-    · intro hyRule
-      have hstep :
-          SuccLimitRecursionRule a OrdinalAddSuccStep (SuccLimitRecursionStep a OrdinalAddSuccStep (f ↾ β)) (f ↾ β) :=
-        succLimitRecursionStep_spec a OrdinalAddSuccStep (hr := IsFunction.restrict _ _)
-      have hyEq :
-          y = SuccLimitRecursionStep a OrdinalAddSuccStep (f ↾ β) :=
-        (succLimitRecursionRule_functionLike a OrdinalAddSuccStep (f ↾ β) (IsFunction.restrict _ _)).unique
-          hyRule hstep
-      exact hiffG.2 (by simp [G, Function.Graph, hyEq])
-  have hstrict : IsStrictIncreasingOrdinalGraph f :=
-    succLimitRecursion_strictIncreasing
-      (a₀ := a) (F := OrdinalAddSuccStep)
-      ordinalAddSuccStep_strict ordinalAddSuccStep_extend hrec
-  have hValOrd : ∀ β y, β ∈ α → ⟨β, y⟩ₖ ∈ f → IsOrdinal y :=
-    succLimitRecursion_stageValue_isOrdinal
-      (a₀ := a) (F := OrdinalAddSuccStep) ha
-      (by
-        intro x hx
-        simp only [OrdinalAddSuccStep]
-        exact IsOrdinal.succ (α := x))
-      hrec
-  have hAddDef : ℒₛₑₜ-function₁[V] (ordinalAddValue a) := ordinalAddValue_definable a
-  have hstrictRel :
-      ∀ β γ yβ yγ : V, IsOrdinal β → IsOrdinal γ → β ∈ γ →
-        (yβ = ordinalAddValue a β) → (yγ = ordinalAddValue a γ) → yβ ∈ yγ := by
-    intro β' γ' yβ yγ hβ hγ' hβγ hyβ hyγ
-    rcases hyβ with rfl
-    rcases hyγ with rfl
-    exact ordinalAddValue_strictIncreasing_right (a := a) (hγ := hγ') (hβγ := hβγ)
-  have hself : ∀ β y, β ∈ α → ⟨β, y⟩ₖ ∈ f → β ⊆ y := by
-    intro β y hβα hβy
-    have hβord : IsOrdinal β := IsOrdinal.of_mem hβα
-    have hyord : IsOrdinal y := hValOrd β y hβα hβy
-    have hy : y = transfiniteRecursionValueFn G β :=
-      (kpair_mem_attemptOrDefault_iff_eq_transfiniteRecursionValueFn_of_mem
-        (F := G) hGdef hα hβα).1 hβy
-    have hyeqAdd : y = ordinalAddValue a β := by simpa [G, ordinalAddValue] using hy
-    have hnot : ¬ y ∈ β := by
-      intro hyβ
-      have hnotAdd := strictIncreasing_function_no_value_lt_self
-        (F := ordinalAddValue a)
-        (hFdef := hAddDef)
-        (hFstrict := by
-          intro β' γ' hβ' hγ' hβγ'
-          exact ordinalAddValue_strictIncreasing_right (a := a) (hγ := hγ') (hβγ := hβγ'))
-        β hβord
-      exact hnotAdd (by simpa [hyeqAdd] using hyβ)
-    letI : IsOrdinal β := hβord
-    letI : IsOrdinal y := hyord
-    rcases IsOrdinal.mem_trichotomy (α := y) (β := β) with (hyβ | hEq | hβy)
-    · exact (hnot hyβ).elim
-    · simp [hEq]
-    · exact (IsOrdinal.subset_iff (α := β) (β := y)).2 (Or.inr hβy)
-  rcases ordinalAddRecursion_exists_max_right_eq
-      (a := a) (γ := γ) (α := α) (f := f) (hαeq := rfl)
-      (hrec := hrec) (hstrict := hstrict) (hValOrd := hValOrd) (hself := hself)
-      (hγ := hγ) (hale := hale) with
-    ⟨δ, yδ, hδα, hδyδ, hyδeqγ, hmax⟩
-  have hδord : IsOrdinal δ := IsOrdinal.of_mem hδα
-  have hyδ : yδ = transfiniteRecursionValueFn G δ :=
-    (kpair_mem_attemptOrDefault_iff_eq_transfiniteRecursionValueFn_of_mem
-      (F := G) hGdef hα hδα).1 hδyδ
-  have hyδeqAdd : yδ = ordinalAddValue a δ := by simpa [G, ordinalAddValue] using hyδ
-  refine ⟨⟨δ, hδord⟩, ?_⟩
-  simpa [hyδeqγ] using hyδeqAdd.symm
-
-end ordinalAddition
-
-end IsOrdinal
+/-! ### Algebraic instances on `Ordinal V` -/
 
 namespace Ordinal
 
-variable [V ⊧ₘ* 𝗭𝗙]
+noncomputable instance : Add (Ordinal V) :=
+  ⟨fun α β ↦ ⟨ordAdd α.val β.val, inferInstance⟩⟩
 
-/--
-Current set-level value of ordinal addition.
-This is the first stage of ordinal arithmetic development: base and successor equations.
--/
-noncomputable def addValue (α β : Ordinal V) : V :=
-  IsOrdinal.ordinalAddValue α.val β.val
+noncomputable instance : Mul (Ordinal V) :=
+  ⟨fun α β ↦ ⟨ordMul α.val β.val, inferInstance⟩⟩
 
-@[simp] lemma addValue_bot (α : Ordinal V) : addValue α ⊥ = α.val := by
-  simp only [addValue, bot_val_eq]
-  exact IsOrdinal.ordinalAddValue_zero (a := α.val)
+@[simp] lemma add_val (α β : Ordinal V) : (α + β).val = ordAdd α.val β.val := rfl
 
-@[simp] lemma addValue_succ (α β : Ordinal V) :
-    addValue α β.succ = succ (addValue α β) := by
-  simp [addValue, succ_val]
+@[simp] lemma mul_val (α β : Ordinal V) : (α * β).val = ordMul α.val β.val := rfl
 
-lemma addValue_strictIncreasing_right (α : Ordinal V) {β γ : Ordinal V} (hβγ : β < γ) :
-    addValue α β ∈ addValue α γ := by
-  simpa [addValue] using
-    IsOrdinal.ordinalAddValue_strictIncreasing_right (a := α.val) (hγ := γ.ordinal) (hβγ := hβγ)
+@[simp] lemma add_bot (α : Ordinal V) : α + ⊥ = α := Ordinal.ext (ordAdd_empty α.val)
 
-end Ordinal
+@[simp] lemma bot_add (α : Ordinal V) : ⊥ + α = α :=
+  Ordinal.ext (by simp [← zero_def])
 
-namespace IsOrdinal
+@[simp] lemma add_succ (α β : Ordinal V) : α + β.succ = (α + β).succ :=
+  Ordinal.ext (ordAdd_succ α.val β.val)
 
-variable {α β γ : V}
+lemma add_assoc (α β γ : Ordinal V) : α + β + γ = α + (β + γ) :=
+  Ordinal.ext (ordAdd_assoc α.val β.val γ.val)
 
-/-! ### Ordinal multiplication (initial/successor stage) -/
+lemma add_lt_add_left {α β γ : Ordinal V} (h : β < γ) : α + β < α + γ :=
+  ordAdd_strictMono_right α.val h
 
-section ordinalMultiplication
+lemma add_le_add_left {α β γ : Ordinal V} (h : β ≤ γ) : α + β ≤ α + γ :=
+  ordAdd_mono_right α.val h
 
-variable [V ⊧ₘ* 𝗭𝗙]
+lemma add_le_add_right {α β γ : Ordinal V} (h : α ≤ β) : α + γ ≤ β + γ :=
+  ordAdd_mono_left γ.val h
 
-/-- Successor-step function for right-multiplication by `a`: maps `x` to `x + a`. -/
-noncomputable def OrdinalMulSuccStep (a x : V) : V := ordinalAddValue x a
+lemma existsUnique_add_eq_of_le {α γ : Ordinal V} (h : α ≤ γ) : ∃! δ : Ordinal V, α + δ = γ := by
+  simpa [Ordinal.ext_iff] using existsUnique_ordAdd_eq_of_subset h
 
-omit [V ⊧ₘ* 𝗭𝗙] in
-instance ordinalMulSuccStep_definable (a : V) :
-    ℒₛₑₜ-function₁[V] (OrdinalMulSuccStep a) := by
-  show ℒₛₑₜ-function₁[V] (fun x ↦ ordinalAddValue x a)
-  exact ordinalAddValue_definable_left a
+@[simp] lemma mul_bot (α : Ordinal V) : α * ⊥ = ⊥ := Ordinal.ext (ordMul_empty α.val)
 
-omit [V ⊧ₘ* 𝗭𝗙] in
-instance ordinalMulSuccStep_definable_varLeft :
-    ℒₛₑₜ-function₂[V] (fun a x ↦ OrdinalMulSuccStep a x) := by
-  show ℒₛₑₜ-function₂[V] (fun a x ↦ ordinalAddValue x a)
-  letI : ℒₛₑₜ-function₂[V] (fun a b ↦ ordinalAddValue a b) :=
-    ordinalAddValue_definable_varInit
-  definability
+@[simp] lemma bot_mul (α : Ordinal V) : ⊥ * α = ⊥ :=
+  Ordinal.ext (by simp [← zero_def])
 
-lemma ordinalMulSuccStep_strict_of_pos
-    (a : V) (ha : IsOrdinal a) (ha0 : (0 : V) ∈ a) :
-    ∀ x : V, x ∈ OrdinalMulSuccStep a x := by
-  intro x
-  simp only [OrdinalMulSuccStep]
-  have hxlt : ordinalAddValue x 0 ∈ ordinalAddValue x a :=
-    ordinalAddValue_strictIncreasing_right (a := x) (hγ := ha) (hβγ := ha0)
-  simpa using hxlt
+@[simp] lemma mul_succ (α β : Ordinal V) : α * β.succ = α * β + α :=
+  Ordinal.ext (ordMul_succ α.val β.val)
 
-omit [V ⊧ₘ* 𝗭𝗙] in
-lemma ordinalMulSuccStep_extend_of_pos
-    (a : V)
-    (hStepExtend : ∀ u x : V, u ∈ x → u ∈ OrdinalMulSuccStep a x) :
-    ∀ u x : V, u ∈ x → u ∈ OrdinalMulSuccStep a x := hStepExtend
+lemma mul_add (α β γ : Ordinal V) : α * (β + γ) = α * β + α * γ :=
+  Ordinal.ext (ordMul_add_distrib_left α.val β.val γ.val)
 
-/--
-Set-level ordinal multiplication value (as recursion in the right argument):
-base value `0`, successor step `x ↦ x + a`, and limit step `⋃ˢ range`.
--/
-noncomputable def ordinalMulValue (a b : V) : V :=
-  transfiniteRecursionValueFn (SuccLimitRecursionStep (0 : V) (OrdinalMulSuccStep a)) b
+lemma mul_assoc (α β γ : Ordinal V) : α * β * γ = α * (β * γ) :=
+  Ordinal.ext (ordMul_assoc α.val β.val γ.val)
 
-omit [V ⊧ₘ* 𝗭𝗙] in
-private instance ordinalMulSuccStep_definable_step (a : V) :
-    ℒₛₑₜ-function₁[V] (SuccLimitRecursionStep (0 : V) (OrdinalMulSuccStep a)) :=
-  succLimitRecursionStep_definable (0 : V) (OrdinalMulSuccStep a) (ordinalMulSuccStep_definable a)
+lemma mul_lt_mul_left {α β γ : Ordinal V} (hα : ⊥ < α) (h : β < γ) : α * β < α * γ :=
+  ordMul_strictMono_right (zero_def (V := V) ▸ hα) h
 
-omit [V ⊧ₘ* 𝗭𝗙] in
-instance ordinalMulValue_definable (a : V) :
-    ℒₛₑₜ-function₁[V] (ordinalMulValue a) :=
-  transfiniteRecursionValueFn_definable
-    (F := SuccLimitRecursionStep (0 : V) (OrdinalMulSuccStep a))
-    (ordinalMulSuccStep_definable_step a)
+lemma mul_le_mul_left {α β γ : Ordinal V} (h : β ≤ γ) : α * β ≤ α * γ :=
+  ordMul_mono_right α.val h
 
-omit [V ⊧ₘ* 𝗭𝗙] in
-instance ordinalMulValue_definable_varInit :
-    ℒₛₑₜ-function₂[V] (fun a b ↦ ordinalMulValue a b) :=
-  transfiniteRecursionValueFnVar_definable
-    (Φ := fun a ↦ SuccLimitRecursionStep (0 : V) (OrdinalMulSuccStep a))
-    (succLimitRecursionStep_definable_varF (0 : V)
-      (F := fun a ↦ OrdinalMulSuccStep a) ordinalMulSuccStep_definable_varLeft)
-
-@[simp] lemma ordinalMulValue_zero (a : V) :
-    ordinalMulValue a 0 = (0 : V) := by
-  simp only [ordinalMulValue]
-  unfold transfiniteRecursionValueFn
-  have hSdef : ℒₛₑₜ-function₁[V] (SuccLimitRecursionStep (0 : V) (OrdinalMulSuccStep a)) :=
-    ordinalMulSuccStep_definable_step a
-  let αo : Ordinal V := IsOrdinal.toOrdinal (0 : V)
-  have hrf : IsAttemptGraph (SuccLimitRecursionStep (0 : V) (OrdinalMulSuccStep a)) 0
-      (attemptOrDefault (SuccLimitRecursionStep (0 : V) (OrdinalMulSuccStep a)) 0) :=
-    by
-      simpa [αo] using attemptOrDefault_notDefaultBranch_on
-        (F := SuccLimitRecursionStep (0 : V) (OrdinalMulSuccStep a)) hSdef αo
-  have hdom : domain (attemptOrDefault
-      (SuccLimitRecursionStep (0 : V) (OrdinalMulSuccStep a)) 0) = (0 : V) := hrf.2.2.1
-  have hdomEmpty : domain (attemptOrDefault
-      (SuccLimitRecursionStep (0 : V) (OrdinalMulSuccStep a)) 0) = (∅ : V) := by
-    simpa [zero_def] using hdom
-  simp [SuccLimitRecursionStep, hdomEmpty]
-
-@[simp] lemma ordinalMulValue_succ (a β : V) (hβ : IsOrdinal β) :
-    ordinalMulValue a (succ β) =
-      ordinalAddValue (ordinalMulValue a β) a := by
-  simp only [ordinalMulValue]
-  exact succLimitRecursionStep_successor_transfiniteRecursionValueFn
-    (0 : V) (OrdinalMulSuccStep a) (ordinalMulSuccStep_definable a) hβ
-
-lemma ordinalMulValue_strictIncreasing_right_of_left_pos
-    (a : V) (ha : IsOrdinal a) (ha0 : (0 : V) ∈ a)
-    (hStepExtend : ∀ u x : V, u ∈ x → u ∈ OrdinalMulSuccStep a x)
-    {β γ : V} (hγ : IsOrdinal γ) (hβγ : β ∈ γ) :
-    ordinalMulValue a β ∈ ordinalMulValue a γ := by
-  simp only [ordinalMulValue]
-  exact succLimitRecursion_strictIncreasing_fn
-    (0 : V) (OrdinalMulSuccStep a) (ordinalMulSuccStep_definable a)
-    (ordinalMulSuccStep_strict_of_pos a ha ha0) hStepExtend
-    (IsOrdinal.succ (α := γ)) β γ hβγ (by simp)
-
-lemma ordinalMulValue_exists_right_mul_add_eq_of_pos
-    (a γ : V) (ha : IsOrdinal a) (ha0 : (0 : V) ∈ a) (hγ : IsOrdinal γ)
-    (hStepExtend : ∀ u x : V, u ∈ x → u ∈ OrdinalMulSuccStep a x) :
-    ∃ δ ρ : Ordinal V,
-      ordinalAddValue (ordinalMulValue a δ.val) ρ.val = γ ∧
-      ρ.val ∈ a := by
-  let G : V → V := SuccLimitRecursionStep (0 : V) (OrdinalMulSuccStep a)
-  have hGdef : ℒₛₑₜ-function₁[V] G := ordinalMulSuccStep_definable_step a
-  let f : V := attemptOrDefault G (succ (succ γ))
-  let α := succ (succ γ)
-  have hα : IsOrdinal α := IsOrdinal.succ
-  let αo : Ordinal V := IsOrdinal.toOrdinal α
-  have hfRecGraph : IsAttemptGraph G α f :=
-    by
-      simpa [αo] using attemptOrDefault_notDefaultBranch_on (F := G) hGdef αo
-  have hrec : IsAttempt
-      (SuccLimitRecursionRule (0 : V) (OrdinalMulSuccStep a)) α f := by
-    -- TODO: This looks similar to earlier code, is it compressible?
-    letI : IsFunction f := hfRecGraph.2.1
-    refine ⟨hα, hfRecGraph.2.1, hfRecGraph.2.2.1, ?_⟩
-    intro β hβα y
-    have hiffG : ⟨β, y⟩ₖ ∈ f ↔ Function.Graph G y (f ↾ β) :=
-      hfRecGraph.2.2.2 β hβα y
-    constructor
-    · intro hβy
-      have hyEq : y = SuccLimitRecursionStep (0 : V) (OrdinalMulSuccStep a) (f ↾ β) := by
-        simpa [G, Function.Graph] using hiffG.1 hβy
-      have hstep := succLimitRecursionStep_spec (0 : V) (OrdinalMulSuccStep a)
-        (hr := IsFunction.restrict f β)
-      rwa [← hyEq] at hstep
-    · intro hyRule
-      have hstep := succLimitRecursionStep_spec (0 : V) (OrdinalMulSuccStep a)
-        (hr := IsFunction.restrict f β)
-      have hyEq := (succLimitRecursionRule_functionLike (0 : V) (OrdinalMulSuccStep a)
-        (f ↾ β) (IsFunction.restrict f β)).unique hyRule hstep
-      exact hiffG.2 (by simp [G, Function.Graph, hyEq])
-  have hstrict : IsStrictIncreasingOrdinalGraph f :=
-    succLimitRecursion_strictIncreasing
-      (a₀ := (0 : V)) (F := OrdinalMulSuccStep a)
-      (ordinalMulSuccStep_strict_of_pos a ha ha0) hStepExtend hrec
-  have hValOrd : ∀ β y, β ∈ α → ⟨β, y⟩ₖ ∈ f → IsOrdinal y :=
-    succLimitRecursion_stageValue_isOrdinal
-      (a₀ := (0 : V)) (F := OrdinalMulSuccStep a) (by infer_instance)
-      (by
-        intro x hx
-        simp only [OrdinalMulSuccStep]
-        exact ordinalAddValue_isOrdinal x a hx ha)
-      hrec
-  have hMulDef : ℒₛₑₜ-function₁[V] (ordinalMulValue a) := ordinalMulValue_definable a
-  have hstrictRel :
-      ∀ β γ yβ yγ : V, IsOrdinal β → IsOrdinal γ → β ∈ γ →
-        (yβ = ordinalMulValue a β) → (yγ = ordinalMulValue a γ) → yβ ∈ yγ := by
-    intro β' γ' yβ yγ hβ hγ' hβγ hyβ hyγ
-    rcases hyβ with rfl; rcases hyγ with rfl
-    exact ordinalMulValue_strictIncreasing_right_of_left_pos
-      (a := a) (ha := ha) (ha0 := ha0) (hStepExtend := hStepExtend) (hγ := hγ') (hβγ := hβγ)
-  have hself : ∀ β y, β ∈ α → ⟨β, y⟩ₖ ∈ f → β ⊆ y := by
-    intro β y hβα hβy
-    have hβord : IsOrdinal β := IsOrdinal.of_mem hβα
-    have hyord : IsOrdinal y := hValOrd β y hβα hβy
-    have hyeqMul : y = ordinalMulValue a β := by
-      simpa [G, ordinalMulValue] using
-        (kpair_mem_attemptOrDefault_iff_eq_transfiniteRecursionValueFn_of_mem
-          (F := G) hGdef hα hβα).1 hβy
-    have hnot : ¬ y ∈ β := by
-      intro hyβ
-      exact (strictIncreasing_function_no_value_lt_self
-        (F := ordinalMulValue a)
-        (hFdef := hMulDef)
-        (hFstrict := by
-          intro β' γ' hβ' hγ' hβγ'
-          exact ordinalMulValue_strictIncreasing_right_of_left_pos
-            (a := a) (ha := ha) (ha0 := ha0) (hStepExtend := hStepExtend) (hγ := hγ') (hβγ := hβγ'))
-        β hβord) (by simpa [hyeqMul] using hyβ)
-    letI : IsOrdinal β := hβord; letI : IsOrdinal y := hyord
-    rcases IsOrdinal.mem_trichotomy (α := y) (β := β) with (hyβ | hEq | hβy)
-    · exact (hnot hyβ).elim
-    · simp [hEq]
-    · exact (IsOrdinal.subset_iff (α := β) (β := y)).2 (Or.inr hβy)
-  have hsuccγα : succ γ ∈ α := by simp [α]
-  rcases succLimitRecursion_exists_max_stage_le
-      (a₀ := (0 : V)) (F := OrdinalMulSuccStep a)
-      (hrec := hrec) (hstrict := hstrict) (hValOrd := hValOrd) (hself := hself)
-      (hξord := hγ) (ha₀le := empty_subset γ) (hsuccξα := hsuccγα) with
-    ⟨δ, yδ, hδα, hδyδ, hyδleγ, hmax⟩
-  have hδord : IsOrdinal δ := IsOrdinal.of_mem hδα
-  have hyδord : IsOrdinal yδ := hValOrd δ yδ hδα hδyδ
-  rcases ordinalAddValue_exists_right_eq_of_subset yδ γ hyδord hγ hyδleγ with ⟨ρ, hρeq⟩
-  have hρord : IsOrdinal ρ.val := ρ.ordinal
-  by_cases hρlt : ρ.val ∈ a
-  · have hyδeqMul : yδ = ordinalMulValue a δ := by
-      simpa [G, ordinalMulValue] using
-        (kpair_mem_attemptOrDefault_iff_eq_transfiniteRecursionValueFn_of_mem
-          (F := G) hGdef hα hδα).1 hδyδ
-    refine ⟨⟨δ, hδord⟩, ρ, ?_, hρlt⟩
-    simpa [hyδeqMul] using hρeq
-  · have ha_sub_ρ : a ⊆ ρ.val := by
-      letI : IsOrdinal a := ha; letI : IsOrdinal ρ.val := hρord
-      rcases IsOrdinal.mem_trichotomy (α := ρ.val) (β := a) with (hρa | hEq | haρ)
-      · exact (hρlt hρa).elim
-      · simp [hEq]
-      · exact hρord.toIsTransitive.transitive _ haρ
-    have hsuccδ_in_α : succ δ ∈ α := by
-      have hδ_sub_γ : δ ⊆ γ := subset_trans (hself δ yδ hδα hδyδ) hyδleγ
-      letI : IsOrdinal δ := hδord; letI : IsOrdinal γ := hγ
-      rcases (IsOrdinal.subset_iff (α := δ) (β := γ)).1 hδ_sub_γ with (hEq | hMem)
-      · rw [hEq]; exact hsuccγα
-      · have hsuccδ_sub_γ : succ δ ⊆ γ := by
-          intro t ht
-          rcases show t = δ ∨ t ∈ δ by simpa [mem_succ_iff] using ht with (rfl | htδ)
-          · exact hMem
-          · exact hγ.toIsTransitive.transitive _ hMem _ htδ
-        haveI : IsOrdinal (succ δ) := IsOrdinal.succ
-        rcases (IsOrdinal.subset_iff (α := succ δ) (β := γ)).1 hsuccδ_sub_γ with (hEq' | hMem')
-        · rw [hEq']; exact hα.toIsTransitive.transitive _ hsuccγα _ (by simp)
-        · exact hα.toIsTransitive.transitive _ hsuccγα _ (by simp [mem_succ_iff, hMem'])
-    have hsucc_sub_α : succ δ ⊆ α := hα.toIsTransitive.transitive _ hsuccδ_in_α
-    rcases mem_domain_iff.mp (by rw [hfRecGraph.2.2.1]; exact hsuccδ_in_α) with ⟨yS, hsuccδyS⟩
-    have hySrule :=
-      (hrec.2.2.2 (succ δ) hsuccδ_in_α yS).1 hsuccδyS
-    have hdom_succδ : domain (f ↾ (succ δ)) = succ δ := by
-      simp only [domain_restrict_eq, hfRecGraph.2.2.1, inter_eq_right_of_subset hsucc_sub_α]
-    have hyS_eq_add : yS = ordinalAddValue yδ a := by
-      rcases hySrule with (h0 | hs | hL)
-      · have : succ δ = (∅ : V) := by simpa [hdom_succδ] using h0.1
-        have hδsucc : δ ∈ succ (V := V) δ := by simp
-        have hδempty : δ ∈ (∅ : V) := by simpa only [this] using hδsucc
-        exact (not_mem_empty hδempty).elim
-      · rcases hs with ⟨δ', x, hdom', hδ'x, hxyS⟩
-        have hδ' : δ' = δ := succ_inj (by simpa [hdom_succδ] using hdom'.symm)
-        rw [hδ'] at hδ'x
-        haveI : IsFunction f := hfRecGraph.2.1
-        have hx_eq : x = yδ := IsFunction.unique (kpair_mem_restrict_iff.mp hδ'x).1 hδyδ
-        subst hx_eq; exact hxyS
-      · exact (hL.2.1 δ (by simp [hdom_succδ])).elim
-    have hyS_sub_γ : yS ⊆ γ := by
-      have : ordinalAddValue yδ a ⊆ ordinalAddValue yδ ρ.val :=
-        ordinalAddValue_subset_right_of_initOrdinal yδ a ρ.val hyδord ha hρord ha_sub_ρ
-      simpa [hyS_eq_add, hρeq] using this
-    have hsuccδ_sub_δ : succ δ ⊆ δ := hmax (succ δ) yS hsuccδ_in_α hsuccδyS hyS_sub_γ
-    exact (mem_irrefl δ (hsuccδ_sub_δ _ (by simp))).elim
-
-end ordinalMultiplication
-
-end IsOrdinal
-
-namespace Ordinal
-
-variable [V ⊧ₘ* 𝗭𝗙]
-
-/-- Current set-level value of ordinal multiplication. -/
-noncomputable def mulValue (α β : Ordinal V) : V :=
-  IsOrdinal.ordinalMulValue α.val β.val
-
-@[simp] lemma mulValue_bot (α : Ordinal V) : mulValue α ⊥ = (0 : V) := by
-  simp only [mulValue, bot_val_eq]
-  exact IsOrdinal.ordinalMulValue_zero (a := α.val)
-
-@[simp] lemma mulValue_succ (α β : Ordinal V) :
-    mulValue α β.succ = IsOrdinal.ordinalAddValue (mulValue α β) α.val := by
-  simp [mulValue, succ_val]
+lemma existsUnique_mul_add_eq {α γ : Ordinal V} (hα : ⊥ < α) :
+    ∃! p : Ordinal V × Ordinal V, p.2 < α ∧ α * p.1 + p.2 = γ := by
+  simpa [Ordinal.ext_iff, Ordinal.lt_def] using
+    existsUnique_ordMul_add_eq (α := α.val) (γ := γ.val) (zero_def (V := V) ▸ hα)
 
 end Ordinal
+
+end FFL.FirstOrder.SetTheory

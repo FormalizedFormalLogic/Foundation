@@ -10,17 +10,16 @@ This file defines a characterization of the system/proof/provability/calculus of
 Also defines soundness and completeness.
 
 ## Main Definitions
-* `LO.Entailment S F`: a general framework of deductive system `S` for formulae `F`.
-* `LO.Entailment.Inconsistent 𝓢`: a proposition that states that all formulae in `F` is provable from `𝓢`.
-* `LO.Entailment.Consistent 𝓢`: a proposition that states that `𝓢` is not inconsistent.
-* `LO.Entailment.Sound 𝓢 𝓜`: provability from `𝓢` implies satisfiability on `𝓜`.
-* `LO.Entailment.Complete 𝓢 𝓜`: satisfiability on `𝓜` implies provability from `𝓢`.
+* `FFL.Entailment S F`: a general framework of deductive system `S` for formulae `F`.
+* `FFL.Entailment.Inconsistent 𝓢`: a proposition that states that all formulae in `F` is provable
+  from `𝓢`.
+* `FFL.Entailment.Consistent 𝓢`: a proposition that states that `𝓢` is not inconsistent.
+* `FFL.Entailment.Sound 𝓢 𝓜`: provability from `𝓢` implies satisfiability on `𝓜`.
+* `FFL.Entailment.Complete 𝓢 𝓜`: satisfiability on `𝓜` implies provability from `𝓢`.
 
 ## Notation
-* `𝓢 ⊢! φ`: a type of formalized proofs of `φ : F` from deductive system `𝓢 : S`.
-* `𝓢 ⊢ φ`: a proposition that states there is a proof of `φ` from `𝓢`, i.e. `φ` is provable from `𝓢`.
+* `𝓢 ⊢ φ`: a proposition that states `φ` is provable from `𝓢`.
 * `𝓢 ⊬ φ`: a proposition that states `φ` is not provable from `𝓢`.
-* `𝓢 ⊢!* T`: a type of formalized proofs for each formulae in a set `T` from `𝓢`.
 * `𝓢 ⊢* T`: a proposition that states each formulae in `T` is provable from `𝓢`.
 
 -/
@@ -28,13 +27,13 @@ Also defines soundness and completeness.
 
 @[expose] public section
 
-namespace LO
+namespace FFL
 
 /-- Entailment relation on proof system `S` and formula `F` -/
 class Entailment (S : Type*) (F : outParam Type*) where
-  Prf : S → F → Type*
+  Entails : S → F → Prop
 
-infix:45 " ⊢! " => Entailment.Prf
+infix:45 " ⊢ " => Entailment.Entails
 
 namespace Entailment
 
@@ -44,23 +43,13 @@ section
 
 variable (𝓢 : S)
 
-/-- Proposition that states `φ` is provable. -/
-def Provable (φ : F) : Prop := Nonempty (𝓢 ⊢! φ)
-
 /-- Abbreviation for unprovability. -/
-abbrev Unprovable (φ : F) : Prop := ¬Provable 𝓢 φ
-
-infix:45 " ⊢ " => Provable
+abbrev Unprovable (φ : F) : Prop := ¬𝓢 ⊢ φ
 
 infix:45 " ⊬ " => Unprovable
 
-/-- Proofs of set of formulae. -/
-def PrfSet (s : Set F) : Type _ := {φ : F} → φ ∈ s → 𝓢 ⊢! φ
-
 /-- Proposition for existance of proofs of set of formulae. -/
 def ProvableSet (s : Set F) : Prop := ∀ {φ}, φ ∈ s → 𝓢 ⊢ φ
-
-infix:45 " ⊢!* " => PrfSet
 
 infix:45 " ⊢* " => ProvableSet
 
@@ -69,22 +58,7 @@ def theory : Set F := {φ | 𝓢 ⊢ φ}
 
 end
 
-def cast {𝓢 : S} {φ ψ : F} (e : φ = ψ) (b : 𝓢 ⊢! φ) : 𝓢 ⊢! ψ := e ▸ b
-
-@[grind ⇒] lemma cast! {𝓢 : S} {φ ψ : F} (e : φ = ψ) (b : 𝓢 ⊢ φ) : 𝓢 ⊢ ψ := ⟨cast e b.some⟩
-
-lemma unprovable_iff_isEmpty {𝓢 : S} {φ : F} :
-    𝓢 ⊬ φ ↔ IsEmpty (𝓢 ⊢! φ) := by simp [Provable, Unprovable]
-
-noncomputable def Provable.get {𝓢 : S} {φ : F} (h : 𝓢 ⊢ φ) : 𝓢 ⊢! φ :=
-  Classical.choice h
-
-lemma provableSet_iff {𝓢 : S} {s : Set F} :
-    𝓢 ⊢* s ↔ Nonempty (𝓢 ⊢!* s) := by
-  simp [ProvableSet, PrfSet, Provable, Classical.nonempty_pi, ←imp_iff_not_or]
-
-noncomputable def ProvableSet.get {𝓢 : S} {s : Set F} (h : 𝓢 ⊢* s) : 𝓢 ⊢!* s :=
-  Classical.choice (α := 𝓢 ⊢!* s) (provableSet_iff.mp h : Nonempty (𝓢 ⊢!* s))
+@[grind ⇒] lemma cast {𝓢 : S} {φ ψ : F} (b : 𝓢 ⊢ φ) (e : φ = ψ := by simp) : 𝓢 ⊢ ψ := e ▸ b
 
 /-- Provability strength relation of proof systems -/
 class WeakerThan (𝓢 : S) (𝓣 : T) : Prop where
@@ -117,7 +91,8 @@ lemma WeakerThan.wk (h : 𝓢 ⪯ 𝓣) {φ} : 𝓢 ⊢ φ → 𝓣 ⊢ φ := @h
 
 lemma WeakerThan.pbl [h : 𝓢 ⪯ 𝓣] {φ} : 𝓢 ⊢ φ → 𝓣 ⊢ φ := @h.subset φ
 
-@[trans] lemma WeakerThan.trans : 𝓢 ⪯ 𝓣 → 𝓣 ⪯ 𝓤 → 𝓢 ⪯ 𝓤 := fun w₁ w₂ ↦ ⟨Set.Subset.trans w₁.subset w₂.subset⟩
+@[trans] lemma WeakerThan.trans : 𝓢 ⪯ 𝓣 → 𝓣 ⪯ 𝓤 → 𝓢 ⪯ 𝓤 :=
+  fun w₁ w₂ ↦ ⟨Set.Subset.trans w₁.subset w₂.subset⟩
 
 instance : Trans (α := S) (β := T) (γ := U) (· ⪯ ·) (· ⪯ ·) (· ⪯ ·) where
   trans := WeakerThan.trans
@@ -130,27 +105,29 @@ lemma not_weakerThan_iff : ¬𝓢 ⪯ 𝓣 ↔ (∃ φ, 𝓢 ⊢ φ ∧ 𝓣 ⊬
 lemma strictlyWeakerThan_iff : 𝓢 ⪱ 𝓣 ↔ (∀ {φ}, 𝓢 ⊢ φ → 𝓣 ⊢ φ) ∧ (∃ φ, 𝓢 ⊬ φ ∧ 𝓣 ⊢ φ) := by
   constructor
   · rintro ⟨wt, nwt⟩
-    exact ⟨weakerThan_iff.mp wt, by rcases not_weakerThan_iff.mp nwt with ⟨φ, ht, hs⟩; exact ⟨φ, hs, ht⟩⟩
+    exact ⟨weakerThan_iff.mp wt, by
+      rcases not_weakerThan_iff.mp nwt with ⟨φ, ht, hs⟩; exact ⟨φ, hs, ht⟩⟩
   · rintro ⟨h, φ, hs, ht⟩
     exact ⟨weakerThan_iff.mpr h, not_weakerThan_iff.mpr ⟨φ, ht, hs⟩⟩
 
 lemma swt_of_swt_of_wt : 𝓢 ⪱ 𝓣 → 𝓣 ⪯ 𝓤 → 𝓢 ⪱ 𝓤 := by
   rintro ⟨h₁, nh₁⟩ h₂
   constructor
-  . exact WeakerThan.trans h₁ h₂
+  · exact WeakerThan.trans h₁ h₂
   · intro h
     exact nh₁ (WeakerThan.trans h₂ h)
 
 lemma swt_of_wt_of_swt : 𝓢 ⪯ 𝓣 → 𝓣 ⪱ 𝓤 → 𝓢 ⪱ 𝓤 := by
   rintro h₁ ⟨h₂, nh₂⟩
   constructor
-  . exact WeakerThan.trans h₁ h₂
+  · exact WeakerThan.trans h₁ h₂
   · intro h
     exact nh₂ (WeakerThan.trans h h₁)
 
 instance [𝓢 ⪱ 𝓣] : 𝓢 ⪯ 𝓣 := StrictlyWeakerThan.weakerThan
 
-lemma StrictlyWeakerThan.trans : 𝓢 ⪱ 𝓣 → 𝓣 ⪱ 𝓤 → 𝓢 ⪱ 𝓤 := fun h₁ h₂ ↦ swt_of_swt_of_wt h₁ h₂.weakerThan
+lemma StrictlyWeakerThan.trans : 𝓢 ⪱ 𝓣 → 𝓣 ⪱ 𝓤 → 𝓢 ⪱ 𝓤 :=
+  fun h₁ h₂ ↦ swt_of_swt_of_wt h₁ h₂.weakerThan
 
 instance : Trans (α := S) (β := T) (γ := U) (· ⪱ ·) (· ⪯ ·) (· ⪱ ·) where
   trans := swt_of_swt_of_wt
@@ -167,15 +144,16 @@ lemma StrictlyWeakerThan.of_unprovable_provable {𝓢 : S} {𝓣 : T} [𝓢 ⪯ 
     (hS : 𝓢 ⊬ φ) (hT : 𝓣 ⊢ φ) : 𝓢 ⪱ 𝓣 := ⟨inferInstance, fun h ↦ hS (h.wk hT)⟩
 
 lemma Equiv.iff : 𝓢 ≊ 𝓣 ↔ (∀ φ, 𝓢 ⊢ φ ↔ 𝓣 ⊢ φ) :=
-  ⟨fun e ↦ by simpa [Set.ext_iff, theory] using e.eq, fun e ↦ ⟨by simpa [Set.ext_iff, theory] using e⟩⟩
+  ⟨fun e ↦ by simpa [Set.ext_iff, theory] using e.eq,
+    fun e ↦ ⟨by simpa [Set.ext_iff, theory] using e⟩⟩
 
 @[instance, simp, refl] protected lemma Equiv.refl (𝓢 : S) : 𝓢 ≊ 𝓢 := ⟨rfl⟩
 
-@[symm, grind] lemma Equiv.symm : 𝓢 ≊ 𝓣 → 𝓣 ≊ 𝓢 := fun e ↦ ⟨Eq.symm e.eq⟩
+@[symm, grind .] lemma Equiv.symm : 𝓢 ≊ 𝓣 → 𝓣 ≊ 𝓢 := fun e ↦ ⟨Eq.symm e.eq⟩
 
 @[trans] lemma Equiv.trans : 𝓢 ≊ 𝓣 → 𝓣 ≊ 𝓤 → 𝓢 ≊ 𝓤 := fun e₁ e₂ ↦ ⟨Eq.trans e₁.eq e₂.eq⟩
 
-@[grind]
+@[grind =]
 lemma Equiv.antisymm_iff : 𝓢 ≊ 𝓣 ↔ 𝓢 ⪯ 𝓣 ∧ 𝓣 ⪯ 𝓢 := by
   constructor
   · intro e
@@ -185,7 +163,7 @@ lemma Equiv.antisymm_iff : 𝓢 ≊ 𝓣 ↔ 𝓢 ⪯ 𝓣 ∧ 𝓣 ⪯ 𝓢 := 
 
 alias ⟨_, Equiv.antisymm⟩ := Equiv.antisymm_iff
 
-@[grind] lemma Equiv.le : 𝓢 ≊ 𝓣 → 𝓢 ⪯ 𝓣 := fun e ↦ ⟨by rw [e.eq]⟩
+@[grind ->] lemma Equiv.le : 𝓢 ≊ 𝓣 → 𝓢 ⪯ 𝓣 := fun e ↦ ⟨by rw [e.eq]⟩
 
 instance : Trans (α := S) (β := T) (γ := U) (· ≊ ·) (· ≊ ·) (· ≊ ·) where
   trans := Equiv.trans
@@ -205,7 +183,7 @@ instance : Trans (α := S) (β := T) (γ := U) (· ≊ ·) (· ⪱ ·) (· ⪱ �
 instance : Trans (α := S) (β := T) (γ := U) (· ⪱ ·) (· ≊ ·) (· ⪱ ·) where
   trans h₁ h₂ := swt_of_swt_of_wt h₁ h₂.le
 
-@[grind]
+@[grind =]
 lemma iff_strictlyWeakerThan_weakerThan_not_equiv : 𝓢 ⪱ 𝓣 ↔ 𝓢 ⪯ 𝓣 ∧ ¬(𝓢 ≊ 𝓣) := by
   constructor
   · rintro ⟨_, _⟩; grind;
@@ -220,7 +198,7 @@ lemma Incomparable.of_unprovable
   (h₂ : ∃ ψ, 𝓣 ⊢ ψ ∧ 𝓢 ⊬ ψ)
   : Incomparable (𝓢 : S) (𝓣 : T) := by
   constructor <;>
-  . apply Entailment.not_weakerThan_iff.mpr;
+  · apply Entailment.not_weakerThan_iff.mpr;
     assumption;
 
 end WeakerThan
@@ -241,13 +219,13 @@ lemma inconsistent_iff_theory_eq {𝓢 : S} :
     Inconsistent 𝓢 ↔ theory 𝓢 = Set.univ := by
   simp [Inconsistent, Set.ext_iff, theory]
 
-lemma not_inconsistent_iff_consistent {𝓢 : S} :
+@[simp] lemma not_inconsistent_iff_consistent {𝓢 : S} :
     ¬Inconsistent 𝓢 ↔ Consistent 𝓢 :=
   ⟨fun h ↦ ⟨h⟩, by rintro ⟨h⟩; exact h⟩
 
 alias ⟨_, Consistent.not_inc⟩ := not_inconsistent_iff_consistent
 
-lemma not_consistent_iff_inconsistent {𝓢 : S} :
+@[simp] lemma not_consistent_iff_inconsistent {𝓢 : S} :
     ¬Consistent 𝓢 ↔ Inconsistent 𝓢 := by simp [←not_inconsistent_iff_consistent]
 
 alias ⟨_, Inconsistent.not_con⟩ := not_consistent_iff_inconsistent
@@ -274,20 +252,17 @@ lemma Consistent.of_le {𝓢 : S} {𝓣 : T} (h𝓢 : Consistent 𝓢) (h : 𝓣
 
 variable (S)
 
-class DeductiveExplosion [LogicalConnective F] where
-  dexp {𝓢 : S} : 𝓢 ⊢! ⊥ → (φ : F) → 𝓢 ⊢! φ
+class DeductiveExplosion [LogicalNeutral F] where
+  dexp {𝓢 : S} : 𝓢 ⊢ ⊥ → (φ : F) → 𝓢 ⊢ φ
 
 variable {S}
 
 section
 
-variable [LogicalConnective F] [DeductiveExplosion S]
-
-def DeductiveExplosion.dexp! {𝓢 : S} (h : 𝓢 ⊢ ⊥) (φ : F) : 𝓢 ⊢ φ := by
-  rcases h with ⟨b⟩; exact ⟨dexp b φ⟩
+variable [LogicalNeutral F] [DeductiveExplosion S]
 
 lemma inconsistent_iff_provable_bot {𝓢 : S} :
-    Inconsistent 𝓢 ↔ 𝓢 ⊢ ⊥ := ⟨fun h ↦ h ⊥, fun h φ ↦ DeductiveExplosion.dexp! h φ⟩
+    Inconsistent 𝓢 ↔ 𝓢 ⊢ ⊥ := ⟨fun h ↦ h ⊥, fun h φ ↦ DeductiveExplosion.dexp h φ⟩
 
 alias ⟨_, inconsistent_of_provable⟩ := inconsistent_iff_provable_bot
 
@@ -295,7 +270,8 @@ lemma consistent_iff_unprovable_bot {𝓢 : S} :
     Consistent 𝓢 ↔ 𝓢 ⊬ ⊥ := by
   simp [inconsistent_iff_provable_bot, ←not_inconsistent_iff_consistent]
 
-alias ⟨Consistent.not_bot, _⟩ := consistent_iff_unprovable_bot
+@[simp, grind .] lemma Consistent.not_bot {𝓢 : S} [Consistent 𝓢] : 𝓢 ⊬ ⊥ :=
+  consistent_iff_unprovable_bot.mp inferInstance
 
 end
 
@@ -303,7 +279,7 @@ end
 
 section
 
-variable [LogicalConnective F] (𝓢 : S)
+variable [Tilde F] (𝓢 : S)
 
 /-- `𝓢` is complete if, for every formula, either it or its negation is provable by `𝓢`. -/
 class Complete : Prop where
@@ -312,17 +288,29 @@ class Complete : Prop where
 /-- A formula `φ` is independent from `𝓢` if, neither it nor its negation is provable by `𝓢`. -/
 def Independent (φ : F) : Prop := 𝓢 ⊬ φ ∧ 𝓢 ⊬ ∼φ
 
-/-- A proof system is incomplete if and only if there exists a formula that is both unprovable and irrefutable. -/
+/-- A proof system is incomplete if and only if there exists a formula that is both unprovable
+and irrefutable. -/
 class Incomplete : Prop where
   indep : ∃ φ, Independent 𝓢 φ
 
-variable {𝓢}
+variable {𝓢 : S} {𝓣 : T}
 
 lemma complete_def : Complete 𝓢 ↔ ∀ φ, 𝓢 ⊢ φ ∨ 𝓢 ⊢ ∼φ :=
   ⟨fun h ↦ h.con, Complete.mk⟩
 
 lemma incomplete_def : Incomplete 𝓢 ↔ ∃ φ, Independent 𝓢 φ :=
   ⟨fun h ↦ h.indep, Incomplete.mk⟩
+
+omit [Tilde F] in
+lemma Equiv.unprovable (e : 𝓢 ≊ 𝓣) {φ : F} : 𝓢 ⊬ φ ↔ 𝓣 ⊬ φ :=
+  not_congr <| Equiv.iff.mp e φ
+
+lemma Equiv.incomplete (e : 𝓢 ≊ 𝓣) : Incomplete 𝓢 → Incomplete 𝓣 := by
+  rintro ⟨φ, hφ⟩
+  exact ⟨φ, e.unprovable.mp hφ.1, e.unprovable.mp hφ.2⟩
+
+lemma Equiv.incomplete_iff (e : 𝓢 ≊ 𝓣) : Incomplete 𝓢 ↔ Incomplete 𝓣 :=
+  ⟨e.incomplete, e.symm.incomplete⟩
 
 @[simp] lemma not_complete_iff_incomplete : ¬Complete 𝓢 ↔ Incomplete 𝓢 := by
   simp [complete_def, incomplete_def, Independent, not_or]
@@ -340,14 +328,13 @@ end
 variable (S T)
 
 class Axiomatized [AdjunctiveSet F S] where
-  prfAxm {𝓢 : S} : 𝓢 ⊢!* AdjunctiveSet.set 𝓢
-  weakening {𝓢 𝓣 : S} : 𝓢 ⊆ 𝓣 → 𝓢 ⊢! φ → 𝓣 ⊢! φ
+  prfAxm {𝓢 : S} : 𝓢 ⊢* AdjunctiveSet.set 𝓢
+  weakening {𝓢 𝓣 : S} (h : 𝓢 ⊆ 𝓣 := by simp) {φ : F} : 𝓢 ⊢ φ → 𝓣 ⊢ φ
 
-alias byAxm := Axiomatized.prfAxm
 alias wk := Axiomatized.weakening
 
 class StrongCut [AdjunctiveSet F T] where
-  cut {𝓢 : S} {𝓣 : T} {φ} : 𝓢 ⊢!* AdjunctiveSet.set 𝓣 → 𝓣 ⊢! φ → 𝓢 ⊢! φ
+  cut {𝓢 : S} {𝓣 : T} {φ} : 𝓢 ⊢* AdjunctiveSet.set 𝓣 → 𝓣 ⊢ φ → 𝓢 ⊢ φ
 
 variable {S T}
 
@@ -355,30 +342,25 @@ section Axiomatized
 
 namespace Axiomatized
 
-variable [AdjunctiveSet F S] [Axiomatized S] {𝓢 𝓣 : S}
+variable [AdjunctiveSet F S] [Axiomatized S] {𝓢 𝓣 : S} {φ ψ : F}
 
-@[simp] lemma provable_axm (𝓢 : S) : 𝓢 ⊢* AdjunctiveSet.set 𝓢 := fun hf ↦ ⟨prfAxm hf⟩
+lemma by_axm {𝓢 : S} (h : φ ∈ 𝓢) : 𝓢 ⊢ φ := prfAxm (by simp [h])
 
-lemma axm_subset (𝓢 : S) : AdjunctiveSet.set 𝓢 ⊆ theory 𝓢 := fun _ hp ↦ provable_axm 𝓢 hp
+@[simp] lemma provable_refl (𝓢 : S) : 𝓢 ⊢* AdjunctiveSet.set 𝓢 := prfAxm
 
-protected def adjoin (φ : F) (𝓢 : S) : adjoin φ 𝓢 ⊢! φ := prfAxm (by simp)
+lemma axm_subset (𝓢 : S) : AdjunctiveSet.set 𝓢 ⊆ theory 𝓢 := fun _ hp ↦ provable_refl 𝓢 hp
 
-@[simp] def adjoin! (φ : F) (𝓢 : S) : adjoin φ 𝓢 ⊢ φ := provable_axm _ (by simp)
+@[simp] protected lemma adjoin (φ : F) (𝓢 : S) : adjoin φ 𝓢 ⊢ φ := prfAxm (by simp)
 
-lemma le_of_subset (h : 𝓢 ⊆ 𝓣) : 𝓢 ⪯ 𝓣 := ⟨by rintro φ ⟨b⟩; exact ⟨weakening h b⟩⟩
+lemma le_of_subset (h : 𝓢 ⊆ 𝓣) : 𝓢 ⪯ 𝓣 := ⟨fun _ ↦ weakening h⟩
 
-lemma weakening! (h : 𝓢 ⊆ 𝓣 := by simp) {φ} : 𝓢 ⊢ φ → 𝓣 ⊢ φ := by rintro ⟨b⟩; exact ⟨weakening h b⟩
+abbrev weakerThanOfSubset (h : 𝓢 ⊆ 𝓣) : 𝓢 ⪯ 𝓣 := ⟨fun _ ↦ weakening h⟩
 
-def weakerThanOfSubset (h : 𝓢 ⊆ 𝓣) : 𝓢 ⪯ 𝓣 := ⟨fun _ ↦ weakening! h⟩
-
-def toAdjoin {𝓢 : S} : 𝓢 ⊢! ψ → adjoin φ 𝓢 ⊢! ψ := fun b ↦ wk (by simp) b
-
-def to_adjoin {𝓢 : S} : 𝓢 ⊢ ψ → adjoin φ 𝓢 ⊢ ψ := fun b ↦ weakening! (by simp) b
+theorem to_adjoin {𝓢 : S} : 𝓢 ⊢ ψ → adjoin φ 𝓢 ⊢ ψ := weakening
 
 end Axiomatized
 
-alias by_axm := Axiomatized.provable_axm
-alias wk! := Axiomatized.weakening!
+alias by_axm := Axiomatized.by_axm
 
 section axiomatized
 
@@ -394,41 +376,20 @@ lemma Inconsistent.of_supset {𝓢 𝓣 : S} (h𝓢 : Inconsistent 𝓢) (h : �
 
 end axiomatized
 
-namespace StrongCut
+abbrev WeakerThan.ofAxm! [AdjunctiveSet F S] [StrongCut S S] {𝓢₁ 𝓢₂ : S}
+    (B : 𝓢₂ ⊢* AdjunctiveSet.set 𝓢₁) : 𝓢₁ ⪯ 𝓢₂ := ⟨fun _ b ↦ StrongCut.cut B b⟩
 
-variable [AdjunctiveSet F T] [StrongCut S T]
-
-lemma cut! {𝓢 : S} {𝓣 : T} {φ : F} (H : 𝓢 ⊢* AdjunctiveSet.set 𝓣) (hp : 𝓣 ⊢ φ) : 𝓢 ⊢ φ := by
-  rcases hp with ⟨b⟩; exact ⟨StrongCut.cut H.get b⟩
-
-end StrongCut
-
-noncomputable def WeakerThan.ofAxm! [AdjunctiveSet F S] [StrongCut S S] {𝓢₁ 𝓢₂ : S} (B : 𝓢₂ ⊢* AdjunctiveSet.set 𝓢₁) :
-    𝓢₁ ⪯ 𝓢₂ := ⟨fun _ b ↦ StrongCut.cut! B b⟩
-
-def WeakerThan.ofSubset [AdjunctiveSet F S] [Axiomatized S] {𝓢 𝓣 : S} (h : 𝓢 ⊆ 𝓣) : 𝓢 ⪯ 𝓣 := ⟨fun _ ↦ wk! h⟩
+abbrev WeakerThan.ofSubset [AdjunctiveSet F S] [Axiomatized S] {𝓢 𝓣 : S} (h : 𝓢 ⊆ 𝓣) : 𝓢 ⪯ 𝓣 :=
+  ⟨fun _ ↦ Axiomatized.weakening h⟩
 
 /-! ### Compactness -/
 
 variable (S)
 
 class Compact [AdjunctiveSet F S] where
-  Γ {𝓢 : S} {φ : F} : 𝓢 ⊢! φ → S
-  ΓPrf {𝓢 : S} {φ : F} (b : 𝓢 ⊢! φ) : Γ b ⊢! φ
-  Γ_subset {𝓢 : S} {φ : F} (b : 𝓢 ⊢! φ) : Γ b ⊆ 𝓢
-  Γ_finite {𝓢 : S} {φ : F} (b : 𝓢 ⊢! φ) : AdjunctiveSet.Finite (Γ b)
+  finite_provable {𝓢 : S} {φ : F} : 𝓢 ⊢ φ → ∃ 𝓕 : S, 𝓕 ⊆ 𝓢 ∧ AdjunctiveSet.Finite 𝓕 ∧ 𝓕 ⊢ φ
 
 variable {S}
-
-namespace Compact
-
-variable [AdjunctiveSet F S] [Compact S]
-
-lemma finite_provable {𝓢 : S} (h : 𝓢 ⊢ φ) : ∃ 𝓕 : S, 𝓕 ⊆ 𝓢 ∧ AdjunctiveSet.Finite 𝓕 ∧ 𝓕 ⊢ φ := by
-  rcases h with ⟨b⟩
-  exact ⟨Γ b, Γ_subset b, Γ_finite b, ⟨ΓPrf b⟩⟩
-
-end Compact
 
 end Axiomatized
 
@@ -436,17 +397,21 @@ end Entailment
 
 namespace Entailment
 
-variable {S : Type*} {F : Type*} [LogicalConnective F] [Entailment S F]
+variable {S : Type*} {F : Type*} [LogicalConnective F] [LogicalNeutral F] [Entailment S F]
 
 section
 
 variable [DeductiveExplosion S] [AdjunctiveSet F S] [Axiomatized S] [Compact S]
 
+omit [LogicalConnective F] in
 lemma inconsistent_compact {𝓢 : S} :
     Inconsistent 𝓢 ↔ ∃ 𝓕 : S, 𝓕 ⊆ 𝓢 ∧ AdjunctiveSet.Finite 𝓕 ∧ Inconsistent 𝓕 :=
-  ⟨fun H ↦ by rcases Compact.finite_provable (H ⊥) with ⟨𝓕, h𝓕, fin, h⟩; exact ⟨𝓕, h𝓕, fin, inconsistent_of_provable h⟩, by
+  ⟨fun H ↦ by
+    rcases Compact.finite_provable (H ⊥) with ⟨𝓕, h𝓕, fin, h⟩
+    exact ⟨𝓕, h𝓕, fin, inconsistent_of_provable h⟩, by
     rintro ⟨𝓕, h𝓕, _, H⟩; exact H.of_supset h𝓕⟩
 
+omit [LogicalConnective F] in
 lemma consistent_compact {𝓢 : S} :
     Consistent 𝓢 ↔ ∀ 𝓕 : S, 𝓕 ⊆ 𝓢 → AdjunctiveSet.Finite 𝓕 → Consistent 𝓕 := by
   simp [←not_inconsistent_iff_consistent, inconsistent_compact (𝓢 := 𝓢)]
@@ -458,8 +423,8 @@ end
 variable (S)
 
 class Deduction [Adjoin F S] where
-  ofInsert {φ ψ : F} {𝓢 : S} : adjoin φ 𝓢 ⊢! ψ → 𝓢 ⊢! φ ➝ ψ
-  inv {φ ψ : F} {𝓢 : S} : 𝓢 ⊢! φ ➝ ψ → adjoin φ 𝓢 ⊢! ψ
+  ofInsert {φ ψ : F} {𝓢 : S} : adjoin φ 𝓢 ⊢ ψ → 𝓢 ⊢ φ 🡒 ψ
+  inv {φ ψ : F} {𝓢 : S} : 𝓢 ⊢ φ 🡒 ψ → adjoin φ 𝓢 ⊢ ψ
 
 variable {S}
 
@@ -469,15 +434,8 @@ variable [Adjoin F S] [Deduction S] {𝓢 : S} {φ ψ : F}
 
 alias deduction := Deduction.ofInsert
 
-lemma Deduction.of_insert! (h : adjoin φ 𝓢 ⊢ ψ) : 𝓢 ⊢ φ ➝ ψ := by
-  rcases h with ⟨b⟩; exact ⟨Deduction.ofInsert b⟩
-
-alias deduction! := Deduction.of_insert!
-
-lemma Deduction.inv! (h : 𝓢 ⊢ φ ➝ ψ) : adjoin φ 𝓢 ⊢ ψ := by
-  rcases h with ⟨b⟩; exact ⟨Deduction.inv b⟩
-
-lemma deduction_iff : adjoin φ 𝓢 ⊢ ψ ↔ 𝓢 ⊢ φ ➝ ψ := ⟨deduction!, Deduction.inv!⟩
+omit [LogicalNeutral F] in
+lemma deduction_iff : adjoin φ 𝓢 ⊢ ψ ↔ 𝓢 ⊢ φ 🡒 ψ := ⟨deduction, Deduction.inv⟩
 
 end deduction
 
@@ -507,8 +465,8 @@ lemma not_provable_of_countermodel {φ : F} (hp : 𝓜 ⊭ φ) : 𝓢 ⊬ φ :=
 lemma consistent_of_meaningful : Semantics.Meaningful 𝓜 → Entailment.Consistent 𝓢 :=
   fun H ↦ ⟨fun h ↦ by rcases H with ⟨φ, hf⟩; exact hf (Sound.sound (h φ))⟩
 
-lemma consistent_of_model [LogicalConnective F] [Semantics.Bot M] (𝓜 : M) [Sound 𝓢 𝓜] : Entailment.Consistent 𝓢 :=
-  consistent_of_meaningful (𝓜 := 𝓜) inferInstance
+lemma consistent_of_model [LogicalNeutral F] [Semantics.Bot M] (𝓜 : M) [Sound 𝓢 𝓜] :
+    Entailment.Consistent 𝓢 := consistent_of_meaningful (𝓜 := 𝓜) inferInstance
 
 lemma modelsSet_of_prfSet {T : Set F} (b : 𝓢 ⊢* T) : 𝓜 ⊧* T :=
   ⟨fun _ hf ↦ sound (b hf)⟩
@@ -521,7 +479,8 @@ variable {𝓢 : S} {T : Set F} [Sound 𝓢 (Semantics.models M T)]
 
 lemma consequence_of_provable {φ : F} : 𝓢 ⊢ φ → T ⊨[M] φ := sound
 
-lemma consistent_of_satisfiable [LogicalConnective F] [∀ 𝓜 : M, Semantics.Meaningful 𝓜] : Semantics.Satisfiable M T → Entailment.Consistent 𝓢 :=
+lemma consistent_of_satisfiable [∀ 𝓜 : M, Semantics.Meaningful 𝓜] :
+    Semantics.Satisfiable M T → Entailment.Consistent 𝓢 :=
   fun H ↦ consistent_of_meaningful (Semantics.meaningful_iff_satisfiableSet.mp H)
 
 end
@@ -535,7 +494,7 @@ section
 variable {𝓢 : S} {𝓜 : M} [Complete 𝓢 𝓜]
 
 lemma exists_countermodel_of_not_provable {φ : F} (h : 𝓢 ⊬ φ) : 𝓜 ⊭ φ := by
-  contrapose! h;
+  contrapose h;
   simpa using Complete.complete (𝓢 := 𝓢) h;
 
 lemma meaningful_of_consistent : Entailment.Consistent 𝓢 → Semantics.Meaningful 𝓜 := by
@@ -552,12 +511,13 @@ variable {𝓢 : S} {s : Set F} [Complete 𝓢 (Semantics.models M s)]
 
 lemma provable_of_consequence {φ : F} : s ⊨[M] φ → 𝓢 ⊢ φ := complete
 
-lemma provable_iff_consequence [Sound 𝓢 (Semantics.models M s)] {φ : F} : s ⊨[M] φ ↔ 𝓢 ⊢ φ := ⟨complete, Sound.sound⟩
+lemma provable_iff_consequence [Sound 𝓢 (Semantics.models M s)] {φ : F} : s ⊨[M] φ ↔ 𝓢 ⊢ φ :=
+  ⟨complete, Sound.sound⟩
 
 
 section
 
-variable [LogicalConnective F] [∀ 𝓜 : M, Semantics.Meaningful 𝓜]
+variable [∀ 𝓜 : M, Semantics.Meaningful 𝓜]
 
 lemma satisfiable_of_consistent :
     Entailment.Consistent 𝓢 → Semantics.Satisfiable M s :=
@@ -567,7 +527,8 @@ lemma inconsistent_of_unsatisfiable :
     ¬Semantics.Satisfiable M s → Entailment.Inconsistent 𝓢 := by
   contrapose; simpa [←Entailment.not_consistent_iff_inconsistent] using satisfiable_of_consistent
 
-lemma consistent_iff_satisfiable [Sound 𝓢 (Semantics.models M s)] : Entailment.Consistent 𝓢 ↔ Semantics.Satisfiable M s :=
+lemma consistent_iff_satisfiable [Sound 𝓢 (Semantics.models M s)] :
+    Entailment.Consistent 𝓢 ↔ Semantics.Satisfiable M s :=
   ⟨satisfiable_of_consistent, Sound.consistent_of_satisfiable⟩
 
 end
@@ -583,6 +544,53 @@ end Complete
 
 end
 
-end LO
+namespace Entailment
+
+variable (S : Type*) {F G : Type*} [Entailment S F]
+
+structure Pullback (f : G → F) : Type _ where
+  forget : S
+
+variable {S}
+
+abbrev pullback (𝓢 : S) (f : G → F) : Pullback S f := ⟨𝓢⟩
+
+instance (f : G → F) : Entailment (Pullback S f) G where
+  Entails := fun 𝓢 φ ↦ 𝓢.forget ⊢ f φ
+
+namespace Pullback
+
+section basics
+
+variable {f : G → F}
+
+omit [Entailment S F] in
+@[simp] lemma pullback_forget (𝓢 : S) : (pullback 𝓢 f).forget = 𝓢 := rfl
+
+@[simp] lemma provable_iff {𝓢 : S} {φ : G} : pullback 𝓢 f ⊢ φ ↔ 𝓢 ⊢ f φ := by rfl
+
+@[simp] lemma unprovable_iff {𝓢 : S} {φ : G} : pullback 𝓢 f ⊬ φ ↔ 𝓢 ⊬ f φ := by rfl
+
+@[simp] lemma provableSet_iff {𝓢 : S} {s : Set G} : pullback 𝓢 f ⊢* s ↔ 𝓢 ⊢* f '' s := by
+  simp [ProvableSet]
+
+@[simp] lemma theory_eq (𝓢 : S) : theory (pullback 𝓢 f) = f ⁻¹' theory 𝓢 := rfl
+
+lemma weakerThan (𝓢 𝓣 : S) (h : 𝓢 ⪯ 𝓣) : pullback 𝓢 f ⪯ pullback 𝓣 f := by
+  simp_all [Entailment.weakerThan_iff]
+
+lemma inconsistent {𝓢 : S} : Inconsistent 𝓢 → Inconsistent (pullback 𝓢 f) := by
+  simp_all [Inconsistent]
+
+lemma consistent {𝓢 : S} : Consistent (pullback 𝓢 f) → Consistent 𝓢 := by
+  contrapose; simpa using inconsistent
+
+end basics
+
+end Pullback
+
+end Entailment
+
+end FFL
 
 end

@@ -1,8 +1,10 @@
 module
 
 public import Foundation.SecondOrder.Syntax.Formula
+public import Foundation.FirstOrder.Syntax.Classical.Rew
 
 @[expose] public section
+set_option autoImplicit true
 
 namespace Fin
 
@@ -25,7 +27,7 @@ def retrusion (f : Fin n → Fin m) : Fin (n + 1) → Fin (m + 1) := 0 :> fun i 
 
 end Fin
 
-namespace LO.SecondOrder
+namespace FFL.SecondOrder
 
 open FirstOrder
 
@@ -44,10 +46,10 @@ def rewAux (ω : Rew L ξ₁ n₁ ξ₂ n₂) : Semiformula L Ξ ξ₁ N n₁ �
   |        ⊥ => ⊥
   |    φ ⋏ ψ => rewAux ω φ ⋏ rewAux ω ψ
   |    φ ⋎ ψ => rewAux ω φ ⋎ rewAux ω ψ
-  |     ∀⁰ φ => ∀⁰ rewAux ω.q φ
-  |     ∃⁰ φ => ∃⁰ rewAux ω.q φ
-  |     ∀¹ φ => ∀¹ rewAux ω φ
-  |     ∃¹ φ => ∃¹ rewAux ω φ
+  |     ∀¹ φ => ∀¹ rewAux ω.q φ
+  |     ∃¹ φ => ∃¹ rewAux ω.q φ
+  |     ∀² φ => ∀² rewAux ω φ
+  |     ∃² φ => ∃² rewAux ω φ
 
 lemma rewAux_neg (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L Ξ ξ₁ N n₁) :
     rewAux ω (∼φ) = ∼rewAux ω φ := by
@@ -60,7 +62,7 @@ def rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) : Semiformula L Ξ ξ₁ N n₁ →ˡ
   map_neg' φ := rewAux_neg _ _
   map_and' _ _ := rfl
   map_or' _ _ := rfl
-  map_imply' _ _ := by simp [DeMorgan.imply, rewAux, rewAux_neg]
+  map_imply' _ _ := by simp [LogicalConnective.DeMorgan.imply, rewAux, rewAux_neg]
 
 instance : Rewriting L ξ₁ (Semiformula L Ξ ξ₁ N) ξ₂ (Semiformula L Ξ ξ₂ N) where
   app := rew
@@ -70,7 +72,7 @@ instance : Rewriting L ξ₁ (Semiformula L Ξ ξ₁ N) ξ₂ (Semiformula L Ξ 
 lemma rew_rel (ω : Rew L ξ₁ n₁ ξ₂ n₂) {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ₁ n₁) :
     ω ▹ (rel r v : Semiformula L Ξ ξ₁ N n₁) = rel r fun i ↦ ω (v i) := rfl
 
-lemma rew_rel' (ω : Rew L ξ₁ n₁ ξ₂ n₂) {k} {r : L.Rel k} {v : Fin k → Semiterm L ξ₁ n₁} :
+lemma rew_rel_eq_comp (ω : Rew L ξ₁ n₁ ξ₂ n₂) {k} {r : L.Rel k} {v : Fin k → Semiterm L ξ₁ n₁} :
     ω ▹ (rel r v : Semiformula L Ξ ξ₁ N n₁) = rel r (ω ∘ v) := rfl
 
 lemma rew_nrel (ω : Rew L ξ₁ n₁ ξ₂ n₂) {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ₁ n₁) :
@@ -89,23 +91,25 @@ lemma rew_nrel (ω : Rew L ξ₁ n₁ ξ₂ n₂) {k} (r : L.Rel k) (v : Fin k �
     ω ▹ (t ∉& X : Semiformula L Ξ ξ₁ N n₁) = (ω t) ∉& X := rfl
 
 @[simp] lemma rew_all₀ (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L Ξ ξ₁ N (n₁ + 1)) :
-    ω ▹ (∀⁰ φ) = ∀⁰ (ω.q ▹ φ) := rfl
+    ω ▹ (∀¹ φ) = ∀¹ (ω.q ▹ φ) := rfl
 
 @[simp] lemma rew_exs₀ (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L Ξ ξ₁ N (n₁ + 1)) :
-    ω ▹ (∃⁰ φ) = ∃⁰ (ω.q ▹ φ) := rfl
+    ω ▹ (∃¹ φ) = ∃¹ (ω.q ▹ φ) := rfl
 
 @[simp] lemma rew_all₁ (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L Ξ ξ₁ (N + 1) n₁) :
-    ω ▹ (∀¹ φ) = ∀¹ (ω ▹ φ) := rfl
+    ω ▹ (∀² φ) = ∀² (ω ▹ φ) := rfl
 
 @[simp] lemma rew_exs₁ (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L Ξ ξ₁ (N + 1) n₁) :
-    ω ▹ (∃¹ φ) = ∃¹ (ω ▹ φ) := rfl
+    ω ▹ (∃² φ) = ∃² (ω ▹ φ) := rfl
 
 instance : ReflectiveRewriting L ξ (Semiformula L Ξ ξ N) where
   id_app (φ) := by induction φ using rec' <;> simp [rew_rel, rew_nrel, *]
 
-instance : TransitiveRewriting L ξ₁ (Semiformula L Ξ ξ₁ N) ξ₂ (Semiformula L Ξ ξ₂ N) ξ₃ (Semiformula L Ξ ξ₃ N) where
+instance : TransitiveRewriting L
+    ξ₁ (Semiformula L Ξ ξ₁ N) ξ₂ (Semiformula L Ξ ξ₂ N) ξ₃ (Semiformula L Ξ ξ₃ N) where
   comp_app {n₁ n₂ n₃ ω₁₂ ω₂₃ φ} := by
-    induction φ using rec' generalizing n₂ n₃ <;> simp [rew_rel, rew_nrel, Rew.comp_app, Rew.q_comp, *]
+    induction φ using rec' generalizing n₂ n₃ <;>
+      simp [rew_rel, rew_nrel, Rew.comp_app, Rew.q_comp, *]
 
 def bmapAux (f : Fin N → Fin M) : Semiformula L Ξ ξ N n → Semiformula L Ξ ξ M n
   |  rel R v => rel R v
@@ -118,10 +122,10 @@ def bmapAux (f : Fin N → Fin M) : Semiformula L Ξ ξ N n → Semiformula L Ξ
   |        ⊥ => ⊥
   |    φ ⋏ ψ => φ.bmapAux f ⋏ ψ.bmapAux f
   |    φ ⋎ ψ => φ.bmapAux f ⋎ ψ.bmapAux f
-  |     ∀⁰ φ => ∀⁰ φ.bmapAux f
-  |     ∃⁰ φ => ∃⁰ φ.bmapAux f
-  |     ∀¹ φ => ∀¹ φ.bmapAux (Fin.retrusion f)
-  |     ∃¹ φ => ∃¹ φ.bmapAux (Fin.retrusion f)
+  |     ∀¹ φ => ∀¹ φ.bmapAux f
+  |     ∃¹ φ => ∃¹ φ.bmapAux f
+  |     ∀² φ => ∀² φ.bmapAux (Fin.retrusion f)
+  |     ∃² φ => ∃² φ.bmapAux (Fin.retrusion f)
 
 lemma bmapAux_neg {f : Fin N → Fin M} (φ : Semiformula L Ξ ξ N n) :
     (∼φ).bmapAux f = ∼(φ.bmapAux f) := by
@@ -134,7 +138,7 @@ def bmap (f : Fin N → Fin M) : Semiformula L Ξ ξ N n →ˡᶜ Semiformula L 
   map_neg' φ := bmapAux_neg _
   map_and' _ _ := rfl
   map_or' _ _ := rfl
-  map_imply' _ _ := by simp [DeMorgan.imply, bmapAux_neg, bmapAux]
+  map_imply' _ _ := by simp [LogicalConnective.DeMorgan.imply, bmapAux_neg, bmapAux]
 
 section bmap
 
@@ -159,16 +163,16 @@ variable {f : Fin N → Fin M}
     (t ∉& X : Semiformula L Ξ ξ N n).bmap f = t ∉& X := rfl
 
 @[simp] lemma bmap_all₀ (φ : Semiformula L Ξ ξ N (n + 1)) :
-    (∀⁰ φ).bmap f = ∀⁰ (φ.bmap f) := rfl
+    (∀¹ φ).bmap f = ∀¹ (φ.bmap f) := rfl
 
 @[simp] lemma bmap_exs₀ (φ : Semiformula L Ξ ξ N (n + 1)) :
-    (∃⁰ φ).bmap f = ∃⁰ (φ.bmap f) := rfl
+    (∃¹ φ).bmap f = ∃¹ (φ.bmap f) := rfl
 
 @[simp] lemma bmap_all₁ (φ : Semiformula L Ξ ξ (N + 1) n) :
-    (∀¹ φ).bmap f = ∀¹ (φ.bmap (Fin.retrusion f)) := rfl
+    (∀² φ).bmap f = ∀² (φ.bmap (Fin.retrusion f)) := rfl
 
 @[simp] lemma bmap_exs₁ (φ : Semiformula L Ξ ξ (N + 1) n) :
-    (∃¹ φ).bmap f = ∃¹ (φ.bmap (Fin.retrusion f)) := rfl
+    (∃² φ).bmap f = ∃² (φ.bmap (Fin.retrusion f)) := rfl
 
 lemma bmap_comp {M N n} (f : Fin N → Fin M) (g : Fin M → Fin P) (φ : Semiformula L Ξ ξ N n) :
     (φ.bmap f).bmap g = φ.bmap (g ∘ f) := by
@@ -181,8 +185,8 @@ lemma bmap_comm (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L Ξ ξ₁ 
   match φ with
   | .rel R v | .nrel R v | t ∈# X | t ∉# X | t ∈& X | t ∉& X | ⊤ | ⊥ => rfl
   | φ ⋏ ψ | φ ⋎ ψ => simp [bmap_comm ω φ, bmap_comm ω ψ]
-  | ∀⁰ φ | ∃⁰ φ => simp [bmap_comm ω.q φ]
-  | ∀¹ φ | ∃¹ φ => simp [bmap_comm ω φ]
+  | ∀¹ φ | ∃¹ φ => simp [bmap_comm ω.q φ]
+  | ∀² φ | ∃² φ => simp [bmap_comm ω φ]
 
 end Semiformula
 
@@ -233,10 +237,10 @@ def appAux (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ) : Semiformula L Ξ₁ ξ N₁ n
   |         ⊥ => ⊥
   |     φ ⋏ ψ => Ω.appAux φ ⋏ Ω.appAux ψ
   |     φ ⋎ ψ => Ω.appAux φ ⋎ Ω.appAux ψ
-  |      ∀⁰ φ => ∀⁰ Ω.appAux φ
-  |      ∃⁰ φ => ∃⁰ Ω.appAux φ
-  |      ∀¹ φ => ∀¹ Ω𐞥.appAux φ
-  |      ∃¹ φ => ∃¹ Ω𐞥.appAux φ
+  |      ∀¹ φ => ∀¹ Ω.appAux φ
+  |      ∃¹ φ => ∃¹ Ω.appAux φ
+  |      ∀² φ => ∀² Ω𐞥.appAux φ
+  |      ∃² φ => ∃² Ω𐞥.appAux φ
 
 lemma appAux_neg (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ) (φ : Semiformula L Ξ₁ ξ N₁ n) :
     Ω.appAux (∼φ) = ∼Ω.appAux φ := by
@@ -249,7 +253,7 @@ def app (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ) : Semiformula L Ξ₁ ξ N₁ n �
   map_neg' := by simp [appAux_neg]
   map_and' _ _ := rfl
   map_or' _ _ := rfl
-  map_imply' _ _ := by simp [DeMorgan.imply, appAux_neg, appAux]
+  map_imply' _ _ := by simp [LogicalConnective.DeMorgan.imply, appAux_neg, appAux]
 
 local infix:73 " • " => app
 
@@ -276,24 +280,25 @@ variable (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ)
     Ω • (t ∉& X : Semiformula L Ξ₁ ξ N₁ n) = ∼(Ω.fv X)/[t] := rfl
 
 @[simp] lemma app_all₀ (φ : Semiformula L Ξ₁ ξ N₁ (n + 1)) :
-    Ω • (∀⁰ φ) = ∀⁰ Ω • φ := rfl
+    Ω • (∀¹ φ) = ∀¹ Ω • φ := rfl
 
 @[simp] lemma app_exs₀ (φ : Semiformula L Ξ₁ ξ N₁ (n + 1)) :
-    Ω • (∃⁰ φ) = ∃⁰ Ω • φ := rfl
+    Ω • (∃¹ φ) = ∃¹ Ω • φ := rfl
 
 @[simp] lemma app_all₁ (φ : Semiformula L Ξ₁ ξ (N₁ + 1) n) :
-    Ω • (∀¹ φ) = ∀¹ Ω𐞥 • φ := rfl
+    Ω • (∀² φ) = ∀² Ω𐞥 • φ := rfl
 
 @[simp] lemma app_exs₁ (φ : Semiformula L Ξ₁ ξ (N₁ + 1) n) :
-    Ω • (∃¹ φ) = ∃¹ Ω𐞥 • φ := rfl
+    Ω • (∃² φ) = ∃² Ω𐞥 • φ := rfl
 
 end
 
-lemma app_comm_subst {N₁ N₂} (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ) (v : Fin n₁ → Semiterm L ξ n₂) (φ : Semiformula L Ξ₁ ξ N₁ n₁) :
+lemma app_comm_subst {N₁ N₂} (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ) (v : Fin n₁ → Semiterm L ξ n₂)
+    (φ : Semiformula L Ξ₁ ξ N₁ n₁) :
     Ω • (FirstOrder.Rew.subst v ▹ φ) = FirstOrder.Rew.subst v ▹ (Ω • φ) := by
   induction φ using Semiformula.rec' generalizing N₂ n₂ <;>
-    simp [*, ←FirstOrder.TransitiveRewriting.comp_app, FirstOrder.Rew.subst_comp_subst, FirstOrder.Rew.q_subst,
-      Semiformula.rew_rel, Semiformula.rew_nrel]
+    simp [*, ←FirstOrder.TransitiveRewriting.comp_app, FirstOrder.Rew.subst_comp_subst,
+      FirstOrder.Rew.q_subst, Semiformula.rew_rel, Semiformula.rew_nrel]
 
 protected def id : Rew L Ξ N Ξ N ξ where
   bv X := #0 ∈# X
@@ -341,7 +346,8 @@ lemma bLeft_q (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ) (f : Fin N₂ → Fin N₃) 
   · cases X using Fin.cases <;> simp [q_bv_succ, bLeft_bv, bmap_comp]
   · simp [q_fv, bLeft_fv, bmap_comp]
 
-lemma app_bmap_eq_bLeft (f : Fin N₂ → Fin N₃) (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ) (φ : Semiformula L Ξ₁ ξ N₁ n) :
+lemma app_bmap_eq_bLeft (f : Fin N₂ → Fin N₃) (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ)
+    (φ : Semiformula L Ξ₁ ξ N₁ n) :
     (Ω • φ).bmap f = Ω.bLeft f • φ := by
   induction φ using Semiformula.rec' generalizing N₂ N₃ <;> simp [*, bmap_comm, bLeft_q]
 
@@ -374,7 +380,8 @@ lemma bmap_app_eq (f : Fin N₀ → Fin N₁) (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ 
   · cases X using Fin.cases <;> simp [comp, app_bmap_eq_bLeft, bmap_app_eq]
   · simp [comp, app_bmap_eq_bLeft, bmap_app_eq]
 
-lemma app_comp (Ω₂₃ : Rew L Ξ₂ N₂ Ξ₃ N₃ ξ) (Ω₁₂ : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ) (φ : Semiformula L Ξ₁ ξ N₁ n) :
+lemma app_comp (Ω₂₃ : Rew L Ξ₂ N₂ Ξ₃ N₃ ξ) (Ω₁₂ : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ)
+    (φ : Semiformula L Ξ₁ ξ N₁ n) :
     (Ω₂₃.comp Ω₁₂) • φ = Ω₂₃ • (Ω₁₂ • φ) := by
   induction φ using Semiformula.rec' generalizing N₂ N₃ <;> simp [*, app_comm_subst]
 
@@ -481,15 +488,16 @@ end subst
 
 end Rew
 
-namespace Semistatement
+namespace Semiproposition
 
-abbrev free₀ (φ : Semistatement L N (n + 1)) : Semistatement L N n := FirstOrder.Rewriting.free φ
+abbrev free₀ (φ : Semiproposition L N (n + 1)) : Semiproposition L N n :=
+  FirstOrder.Rewriting.free φ
 
-abbrev shift₀ (φ : Semistatement L N n) : Semistatement L N n := FirstOrder.Rewriting.shift φ
+abbrev shift₀ (φ : Semiproposition L N n) : Semiproposition L N n := FirstOrder.Rewriting.shift φ
 
-abbrev free₁ (φ : Semistatement L (N + 1) n) : Semistatement L N n := Rew.free.app φ
+abbrev free₁ (φ : Semiproposition L (N + 1) n) : Semiproposition L N n := Rew.free.app φ
 
-abbrev shift₁ (φ : Semistatement L N n) : Semistatement L N n := Rew.shift.app φ
+abbrev shift₁ (φ : Semiproposition L N n) : Semiproposition L N n := Rew.shift.app φ
 
 abbrev subst₁ (φ : Semiformula L Ξ₁ ξ N₁ n) (Φ : Fin N₁ → Semiformula L Ξ₁ ξ N₂ 1) :
     Semiformula L Ξ₁ ξ N₂ n := (Rew.subst Φ).app φ
@@ -510,14 +518,15 @@ meta def unexpsnderSubst : Unexpander
 
 end Notation
 
-end Semistatement
+end Semiproposition
 
 namespace Semisentence
 
-@[coe] abbrev emb (φ : Semisentence L N n) : Semiformula L Ξ ξ N n := Rew.emb.app (FirstOrder.Rewriting.emb φ)
+@[coe] abbrev emb (φ : Semisentence L N n) : Semiformula L Ξ ξ N n :=
+  Rew.emb.app (FirstOrder.Rewriting.emb φ)
 
 instance : Coe (Semisentence L N n) (Semiformula L Ξ ξ N n) := ⟨emb⟩
 
 end Semisentence
 
-end LO.SecondOrder
+end FFL.SecondOrder

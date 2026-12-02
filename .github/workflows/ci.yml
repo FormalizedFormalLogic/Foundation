@@ -7,6 +7,10 @@ on:
   pull_request:
     branches:
       - master
+  merge_group:
+    branches:
+      - master
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -14,74 +18,129 @@ concurrency:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+env:
+  LAKE_ARTIFACT_CACHE: true
+  LAKE_RESTORE_ARTIFACTS: true
+  LAKE_NO_CACHE: true
 
 jobs:
   build:
     name: Build project
     runs-on: ubuntu-latest
-    needs: mk-all-check
     steps:
-      - uses: actions/checkout@v6
-      - name: Setup elan
-        run: |
-          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Print lake and lean version
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 100
+      - uses: ./.github/actions/setup-lean
+      - name: Print tool versions
         run: |
           lake --version
           lean --version
 
-      # Restore project cache
-      - name: Get Mathlib cache
-        run: lake exe cache get
-      - name: Restore cache
-        id: cache-restore
-        uses: actions/cache/restore@v5
-        with:
-          path: .lake/Foundation-x86_64-unknown-linux-gnu.tar.gz
-          # NOTE: including github branch name and SHA for avoding cache key reserving problem
-          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-${{ github.ref_name }}-${{ github.sha }}
-          restore-keys: |
-            lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-${{ github.ref_name }}
-            lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}
-      - name: Unpack project cache
-        if: hashFiles('.lake/Foundation-x86_64-unknown-linux-gnu.tar.gz') != ''
-        run: lake unpack
-
-      - name: Build Foundation
-        run: lake build Foundation
-
-      - name: Build docs
-        run: lake build Foundation:docs
-
-      - name: Pack project cache
-        run: lake pack
-      - name: Save project cache
-        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        id: cache-save
-        uses: actions/cache/save@v5
-        with:
-          path: .lake/Foundation-x86_64-unknown-linux-gnu.tar.gz
-          key: ${{ steps.cache-restore.outputs.cache-primary-key }}
-
-      - uses: ts-graphviz/setup-graphviz@v2
-      - name: Generate import graph
+      - run: lake build Foundation --wfail
+      # `lake check` sandboxes the project with `bwrap`, which the runner image does not ship and
+      # whose user namespaces Ubuntu 24.04 restricts for unprivileged users by default.
+      - name: Install bubblewrap
         run: |
-          lake exe graph ./import_graph.png
-          lake exe graph ./import_graph.pdf
-          lake exe graph ./import_graph.html
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: just kernel-check
 
-      - name: Upload lean artifacts
-        uses: actions/upload-artifact@v7
+      # A merge-queue commit becomes `master` as is, so publishing it there lets the push run that
+      # follows, and the jobs below, restore it instead of compiling it again.
+      - name: Save remote cache
+        if: >-
+          github.event_name == 'merge_group' ||
+          (github.event_name == 'push' && github.ref == 'refs/heads/master')
+        env:
+          LAKE_CONFIG: lake-cache.toml
+          LAKE_CACHE_KEY: ${{ secrets.LAKE_CACHE_KEY }}
+        run: |
+          lake build --no-build -o .lake/outputs.jsonl Foundation
+          lake cache put \
+            .lake/outputs.jsonl \
+            --service ffl-upload \
+            --repo FormalizedFormalLogic/Foundation
+
+  # The jobs below only produce what `deploy` publishes from `master`; `workflow_dispatch` lets a
+  # branch try them out.
+  import-graph:
+    name: Generate import graph
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v7
         with:
-          name: lean-artifacts
+          fetch-depth: 100
+      - uses: ./.github/actions/setup-lean
+      - uses: ts-graphviz/setup-graphviz@v2
+
+      - run: lake build Foundation
+      - run: just import-graph
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: import-graph
           path: |
-            .lake/build/doc
             import_graph.png
             import_graph.pdf
             import_graph.html
+          retention-days: 1
+
+  zoo:
+    name: Generate zoo
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 100
+      - uses: ./.github/actions/setup-lean
+      - uses: typst-community/setup-typst@v5
+
+      - run: lake build Foundation
+      - run: just zoo
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zoo
+          path: pages/zoo
+          retention-days: 1
+
+  docs:
+    name: Generate docs
+    # `ubuntu-latest` moved to 26.04, where doc-gen runs out of memory (ENOMEM) right after `coreDocs`.
+    runs-on: ubuntu-24.04
+    needs: build
+    if: github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 100
+      - uses: ./.github/actions/setup-lean
+
+      # doc-gen's database of core and dependency modules takes most of its ~20 minutes to fill,
+      # and only changes with the toolchain and the dependencies. `fromDb` renders just the import
+      # closure of `Foundation`, so rows left behind by removed modules never reach the output.
+      - name: Restore doc-gen database
+        uses: actions/cache@v6
+        with:
+          path: |
+            .lake/build/api-docs.db*
+            .lake/build/doc-data
+          key: doc-gen-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: doc-gen-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - run: lake build Foundation
+      - run: just docs
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: docs
+          path: .lake/build/doc
           retention-days: 1
           include-hidden-files: true
 
@@ -89,32 +148,35 @@ jobs:
     name: Check references.bib format
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+      - uses: extractions/setup-just@v4
       - name: Install bibtool
         run: |
           sudo apt-get update
           sudo apt-get install -y bibtool
-      - name: Format references.bib
+      - name: Check references.bib is formatted
         run: |
-          bibtool -r .bibtoolrsc -i references.bib -o references.bib.formatted
-      - name: Check if formatted correctly
-        run: |
-          diff -u references.bib references.bib.formatted || (echo "references.bib is not formatted" && exit 1)
+          just format-references
+          if [ -n "$(git diff)" ]; then
+            echo "references.bib is not formatted. Please run 'just format-references' and commit the changes."
+            exit 1
+          fi
 
   mk-all-check:
     name: Check mk_all executed
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+      - uses: extractions/setup-just@v4
       - name: Setup elan
         run: |
-          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Check mk_all executed
         run: |
-          lake exe mk_all --module
+          just mk-all
           if [ -n "$(git diff)" ]; then
-            echo "Files were modified by mk_all. Please run 'lake exe mk_all --module' and commit the changes."
+            echo "Files were modified by mk_all. Please run 'just mk-all' and commit the changes."
             exit 1
           fi
 
@@ -124,25 +186,33 @@ jobs:
     if: github.ref == 'refs/heads/master'
     needs:
       - build
+      - import-graph
+      - zoo
+      - docs
       - check-references
+      - mk-all-check
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: pandoc/actions/setup@v1
 
-      - name: Download lean artifacts
-        uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v8
         with:
-          name: lean-artifacts
-      - name: Copy from artifacts to pages
-        run: |
-          cp -r "$GITHUB_WORKSPACE/.lake/build/doc" pages/docs
-          cp "$GITHUB_WORKSPACE/import_graph.png" \
-             "$GITHUB_WORKSPACE/import_graph.pdf" \
-             "$GITHUB_WORKSPACE/import_graph.html" \
-             pages/
+          name: import-graph
+          path: pages
+      - uses: actions/download-artifact@v8
+        with:
+          name: zoo
+          path: pages/zoo
+      - uses: actions/download-artifact@v8
+        with:
+          name: docs
+          path: pages/docs
 
       - name: Compile README.md to index.html
         run: |
@@ -155,8 +225,8 @@ jobs:
            --metadata title="FormalizedFormalLogic/Foundation" \
            --output pages/index.html
 
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: pages
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deployment

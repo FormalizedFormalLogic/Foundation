@@ -1,42 +1,50 @@
 module
 
 public import Foundation.FirstOrder.Arithmetic.Schemata
+public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 
 @[expose] public section
+set_option autoImplicit true
 /-!
 # Basic properties of theory $\mathsf{IOpen}$
 
 -/
 
-namespace LO.FirstOrder.Arithmetic
+namespace FFL.FirstOrder.Arithmetic
+
+open scoped FFL.FirstOrder.Bounding FFL.FirstOrder.Arithmetic
 
 variable {V : Type*} [ORingStructure V]
 
 section IOpen
 
-variable [V ⊧ₘ* 𝗜𝗢𝗽𝗲𝗻]
+variable [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻]
 
-instance : V ⊧ₘ* 𝗣𝗔⁻ := models_of_subtheory <| inferInstanceAs (V ⊧ₘ* 𝗜𝗢𝗽𝗲𝗻)
+instance : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻 := inferInstance
+  models_of_subtheory this
 
-instance : V ⊧ₘ* InductionScheme ℒₒᵣ Semiformula.Open := models_of_subtheory <| inferInstanceAs (V ⊧ₘ* 𝗜𝗢𝗽𝗲𝗻)
+instance : V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ Semiformula.Open :=
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻 := inferInstance
+  models_of_subtheory this
 
 @[elab_as_elim]
 lemma succ_induction {P : V → Prop}
-    (hP : ∃ p : Semiformula ℒₒᵣ V 1, p.Open ∧ ∀ x, P x ↔ Semiformula.Evalm V ![x] id p)
+    (hP : ∃ φ : ArithmeticSemiformula V 1, φ.Open ∧ ∀ x, P x ↔ φ.Eval ![x] id)
     (zero : P 0) (succ : ∀ x, P x → P (x + 1)) : ∀ x, P x :=
   InductionScheme.succ_induction (C := Semiformula.Open) (by
-    rcases hP with ⟨p, hp, hhp⟩
-    haveI : Inhabited V := Classical.inhabited_of_nonempty'
-    refine ⟨p.enumarateFVar, Rew.rewriteMap p.idxOfFVar ▹ p, by simp [hp], ?_⟩
+    rcases hP with ⟨φ, hp, hhp⟩
+    have : Inhabited V := Classical.inhabited_of_nonempty'
+    refine ⟨φ.enumerateFVar, Rew.rewriteMap φ.idxOfFVar ▹ φ, by simp [hp], ?_⟩
     intro x
     simp only [hhp, Nat.succ_eq_add_one, Nat.reduceAdd, Semiformula.eval_rewriteMap]
-    exact Semiformula.eval_iff_of_funEqOn p (by
+    exact Semiformula.eval_iff_of_funEqOn φ (by
       intro z hz
-      simp [Semiformula.enumarateFVar_idxOfFVar (Semiformula.mem_fvarList_iff_fvar?.mpr hz)]))
+      simp [Semiformula.enumerateFVar_idxOfFVar (Semiformula.mem_fvarList_iff_fvar?.mpr hz)]))
     zero succ
 
 lemma least_number {P : V → Prop}
-    (hP : ∃ p : Semiformula ℒₒᵣ V 1, p.Open ∧ ∀ x, P x ↔ Semiformula.Evalm V ![x] id p)
+    (hP : ∃ φ : ArithmeticSemiformula V 1, φ.Open ∧ ∀ x, P x ↔ φ.Eval ![x] id)
     (zero : P 0) {a} (counterex : ¬P a) : ∃ x, P x ∧ ¬P (x + 1) := by
   by_contra A
   have : ∀ x, P x := by
@@ -56,7 +64,8 @@ section div
 lemma div_exists_unique_pos (a : V) {b} (pos : 0 < b) : ∃! u, b * u ≤ a ∧ a < b * (u + 1) := by
   have : ∃ u, b * u ≤ a ∧ a < b * (u + 1) := by
     have : a < b * (a + 1) → ∃ u, b * u ≤ a ∧ a < b * (u + 1) := by
-      simpa using least_number (P := fun u ↦ b * u ≤ a) ⟨“x. &b * x ≤ &a”, by simp, by intro x; simp⟩
+      simpa using least_number (P := fun u ↦ b * u ≤ a)
+        ⟨“x. &b * x ≤ &a”, by simp, by intro x; simp⟩
     have hx : a < b * (a + 1) := by
       have : a + 0 < b * a + b :=
         add_lt_add_of_le_of_lt (le_mul_self_of_pos_left pos) pos
@@ -67,23 +76,26 @@ lemma div_exists_unique_pos (a : V) {b} (pos : 0 < b) : ∃! u, b * u ≤ a ∧ 
     intro u' hu'
     by_contra ne
     wlog lt : u < u'
-    · exact this a pos u' hu' u hu (Ne.symm ne) (Ne.lt_of_le ne $ by simpa using lt)
+    · exact this a pos u' hu' u hu (Ne.symm ne) (Ne.lt_of_le ne <| by simpa using lt)
     have : a < a := by calc
       a < b * (u + 1) := hu.2
       _ ≤ b * u'      := (mul_le_mul_iff_right₀ pos).mpr (lt_iff_succ_le.mp lt)
       _ ≤ a           := hu'.1
     exact LT.lt.false this)
 
-lemma div_exists_unique (a b : V) : ∃! u, (0 < b → b * u ≤ a ∧ a < b * (u + 1)) ∧ (b = 0 → u = 0) := by
+lemma div_exists_unique (a b : V) :
+    ∃! u, (0 < b → b * u ≤ a ∧ a < b * (u + 1)) ∧ (b = 0 → u = 0) := by
   have : 0 ≤ b := by exact Arithmetic.zero_le b
   rcases this with (rfl | pos) <;> simp [*]
   · simpa [pos_iff_ne_zero.mp pos] using div_exists_unique_pos a pos
 
 noncomputable scoped instance : Div V := ⟨fun a b ↦ Classical.choose! (div_exists_unique a b)⟩
 
-lemma mul_div_le_pos (a : V) (h : 0 < b) : b * (a / b) ≤ a := ((Classical.choose!_spec (div_exists_unique a b)).1 h).1
+lemma mul_div_le_pos (a : V) (h : 0 < b) : b * (a / b) ≤ a :=
+  ((Classical.choose!_spec (div_exists_unique a b)).1 h).1
 
-lemma lt_mul_div_succ (a : V) (h : 0 < b) : a < b * (a / b + 1) := ((Classical.choose!_spec (div_exists_unique a b)).1 h).2
+lemma lt_mul_div_succ (a : V) (h : 0 < b) : a < b * (a / b + 1) :=
+  ((Classical.choose!_spec (div_exists_unique a b)).1 h).2
 
 lemma eq_mul_div_add_of_pos (a : V) {b} (hb : 0 < b) : ∃ r < b, a = b * (a / b) + r := by
   let r := a - b * (a / b)
@@ -97,15 +109,18 @@ lemma eq_mul_div_add_of_pos (a : V) {b} (hb : 0 < b) : ∃ r < b, a = b * (a / b
           _ = a               := e.symm
     simp at this, e⟩
 
-@[simp] lemma div_spec_zero (a : V) : a / 0 = 0 := (Classical.choose!_spec (div_exists_unique a 0)).2 (by simp)
+@[simp] lemma div_spec_zero (a : V) : a / 0 = 0 :=
+  (Classical.choose!_spec (div_exists_unique a 0)).2 (by simp)
 
-lemma div_graph {a b c : V} : c = a / b ↔ ((0 < b → b * c ≤ a ∧ a < b * (c + 1)) ∧ (b = 0 → c = 0)) :=
+lemma div_graph {a b c : V} :
+    c = a / b ↔ ((0 < b → b * c ≤ a ∧ a < b * (c + 1)) ∧ (b = 0 → c = 0)) :=
   Classical.choose!_eq_iff_right _
 
-def _root_.LO.FirstOrder.Arithmetic.divDef : 𝚺₀.Semisentence 3 :=
+def _root_.FFL.FirstOrder.Arithmetic.divDef : 𝚺ᴬ₀.Semisentence 3 :=
   .mkSigma “c a b. (0 < b → b * c ≤ a ∧ a < b * (c + 1)) ∧ (b = 0 → c = 0)”
 
-instance div_defined : 𝚺₀-Function₂[V] HDiv.hDiv via divDef := .mk fun v ↦ by simp [div_graph, divDef]
+instance div_defined : 𝚺ᴬ₀-Function₂[V] HDiv.hDiv via divDef := .mk fun v ↦ by
+  simp [div_graph, divDef]
 
 lemma div_spec_of_pos' (a : V) (h : 0 < b) : ∃ v < b, a = (a / b) * b + v := by
   simpa [mul_comm] using eq_mul_div_add_of_pos a h
@@ -117,43 +132,48 @@ lemma div_eq_of {b : V} (hb : b * c ≤ a) (ha : a < b * (c + 1)) : a / b = c :=
 lemma div_mul_add (a b : V) {r} (hr : r < b) : (a * b + r) / b = a :=
   div_eq_of (by simp [mul_comm]) (by simp [mul_comm b a, mul_add, hr])
 
-lemma div_mul_add' (a b : V) {r} (hr : r < b) : (b * a + r) / b = a := by simpa [mul_comm] using div_mul_add a b hr
+lemma div_mul_add' (a b : V) {r} (hr : r < b) : (b * a + r) / b = a := by
+  simpa [mul_comm] using div_mul_add a b hr
 
 @[simp] lemma zero_div (a : V) : 0 / a = 0 := by
-  rcases zero_le a with (rfl | pos)
+  rcases Arithmetic.zero_le a with (rfl | pos)
   · simp
   · exact div_eq_of (by simp) (by simpa)
 
 lemma div_mul (a b c : V) : a / (b * c) = a / b / c := by
-  rcases zero_le b with (rfl | hb)
+  rcases Arithmetic.zero_le b with (rfl | hb)
   · simp
-  rcases zero_le c with (rfl | hc)
+  rcases Arithmetic.zero_le c with (rfl | hc)
   · simp
   exact div_eq_of
     (by calc
-          b * c * (a / b / c) ≤ b * (a / b) := by simpa [mul_assoc] using mul_le_mul_left (mul_div_le_pos (a / b) hc)
+          b * c * (a / b / c) ≤ b * (a / b) := by
+            simpa [mul_assoc] using mul_le_mul_left (mul_div_le_pos (a / b) hc)
           _                   ≤ a := mul_div_le_pos a hb)
     (by calc
           a < b * (a / b + 1)         := lt_mul_div_succ a hb
-          _ ≤ b * c * (a / b / c + 1) := by simpa [mul_assoc] using mul_le_mul_left (lt_iff_succ_le.mp <| lt_mul_div_succ (a / b) hc))
+          _ ≤ b * c * (a / b / c + 1) := by
+            simpa [mul_assoc] using
+              mul_le_mul_left (lt_iff_succ_le.mp <| lt_mul_div_succ (a / b) hc))
 
 @[simp] lemma mul_div_le (a b : V) : b * (a / b) ≤ a := by
-  have : 0 ≤ b := by exact zero_le b
+  have : 0 ≤ b := by exact Arithmetic.zero_le b
   rcases this with (rfl | pos)
   · simp
   · rcases eq_mul_div_add_of_pos a pos with ⟨v, _, e⟩
     simpa [← e] using show b * (a / b) ≤ b * (a / b) + v from le_self_add
 
 @[simp] lemma div_le (a b : V) : a / b ≤ a := by
-  have : 0 ≤ b := zero_le b
+  have : 0 ≤ b := Arithmetic.zero_le b
   rcases this with (rfl | pos)
   · simp
-  · have : 1 * (a / b) ≤ b * (a / b) := mul_le_mul_of_nonneg_right (le_iff_lt_succ.mpr (by simp [pos])) (by simp)
+  · have : 1 * (a / b) ≤ b * (a / b) :=
+      mul_le_mul_of_nonneg_right (le_iff_lt_succ.mpr (by simp [pos])) (by simp)
     simpa using le_trans this (mul_div_le a b)
 
-instance div_polybounded : Bounded₂ ((· / ·) : V → V → V) := ⟨#0, λ _ ↦ by simp⟩
+instance div_polybounded : Bounded₂ ((· / ·) : V → V → V) := ⟨#0, fun _ ↦ by simp⟩
 
-instance div_definable : 𝚺₀-Function₂ ((· / ·) : V → V → V) := div_defined.to_definable _
+instance div_definable : 𝚺ᴬ₀-Function₂ ((· / ·) : V → V → V) := div_defined.to_definable _
 
 @[simp] lemma div_mul_le (a b : V) : a / b * b ≤ a := by rw [mul_comm]; exact mul_div_le _ _
 
@@ -163,7 +183,7 @@ lemma lt_mul_div (a : V) {b} (pos : 0 < b) : a < b * (a / b + 1) := by
        _ < b * (a / b + 1) := by simp [mul_add, hv]
 
 @[simp] lemma div_one (a : V) : a / 1 = a :=
-  le_antisymm (by simp) (le_iff_lt_succ.mpr $ by simpa using lt_mul_div a one_pos)
+  le_antisymm (by simp) (le_iff_lt_succ.mpr <| by simpa using lt_mul_div a one_pos)
 
 lemma div_add_mul_self (a c : V) {b} (pos : 0 < b) : (a + c * b) / b = a / b + c := by
   rcases div_spec_of_pos' a pos with ⟨r, hr, ex⟩
@@ -188,7 +208,7 @@ lemma div_mul_add_self' (a c : V) {b} (pos : 0 < b) : (b * a + c) / b = a + c / 
   simpa using div_mul_add 0 b h
 
 @[simp] lemma div_sq (a : V) : a^2 / a = a := by
-  rcases zero_le a with (rfl | pos)
+  rcases Arithmetic.zero_le a with (rfl | pos)
   · simp
   · simp [sq, pos]
 
@@ -204,14 +224,14 @@ lemma div_mul_add_self' (a c : V) {b} (pos : 0 < b) : (b * a + c) / b = a + c / 
   simpa using div_add_mul_self a 1 pos
 
 lemma mul_div_self_of_dvd {a b : V} : a * (b / a) = b ↔ a ∣ b := by
-  rcases zero_le a with (rfl | pos)
+  rcases Arithmetic.zero_le a with (rfl | pos)
   · simp [eq_comm]
   · constructor
     · intro e; rw [←e]; simp
     · rintro ⟨r, rfl⟩; simp [pos]
 
 lemma div_lt_of_pos_of_one_lt {a b : V} (ha : 0 < a) (hb : 1 < b) : a / b < a := by
-  rcases zero_le (a / b) with (e | lt)
+  rcases Arithmetic.zero_le (a / b) with (e | lt)
   · simp [←e, ha]
   · exact lt_of_lt_of_le (lt_mul_of_one_lt_left lt hb) (mul_div_le a b)
 
@@ -220,7 +240,7 @@ lemma le_two_mul_div_two_add_one (a : V) : a ≤ 2 * (a / 2) + 1 := by
   exact le_iff_lt_succ.mpr (by simpa [add_assoc, one_add_one_eq_two, mul_add] using this)
 
 lemma div_monotone {a b : V} (h : a ≤ b) (c : V) : a / c ≤ b / c := by
-  rcases zero_le c with (rfl | pos)
+  rcases Arithmetic.zero_le c with (rfl | pos)
   · simp
   by_contra A
   have : b / c + 1 ≤ a / c := succ_le_iff_lt.mpr (by simpa using A)
@@ -239,9 +259,11 @@ lemma div_lt_of_lt_mul {a b c : V} (h : a < b * c) : a / c < b := by
     _ ≤ a         := by simp
   simp_all
 
-lemma div_cancel_left {c} (pos : 0 < c) (a b : V) : (c * a) / (c * b) = a / b := by simp [div_mul, pos]
+lemma div_cancel_left {c} (pos : 0 < c) (a b : V) : (c * a) / (c * b) = a / b := by
+  simp [div_mul, pos]
 
-lemma div_cancel_right {c} (pos : 0 < c) (a b : V) : (a * c) / (b * c) = a / b := by simp [mul_comm _ c, div_cancel_left pos]
+lemma div_cancel_right {c} (pos : 0 < c) (a b : V) : (a * c) / (b * c) = a / b := by
+  simp [mul_comm _ c, div_cancel_left pos]
 
 @[simp] lemma two_mul_add_one_div_two (a : V) : (2 * a + 1) / 2 = a := by simp [div_mul_add_self']
 
@@ -257,16 +279,16 @@ noncomputable scoped instance : Mod V := ⟨rem⟩
 
 lemma mod_def (a b : V) : a % b = a - b * (a / b) := rfl
 
-def _root_.LO.FirstOrder.Arithmetic.remDef : 𝚺₀.Semisentence 3 :=
+def _root_.FFL.FirstOrder.Arithmetic.remDef : 𝚺ᴬ₀.Semisentence 3 :=
   .mkSigma “c a b. ∃ d <⁺ a, !divDef.val d a b ∧ !subDef.val c a (b * d)”
 
 lemma rem_graph (a b c : V) : a = b % c ↔ ∃ x ≤ b, (x = b / c ∧ a = b - c * x) := by
   simp [mod_def]
 
-instance rem_defined : 𝚺₀-Function₂[V] HMod.hMod via remDef := .mk fun v ↦ by
+instance rem_defined : 𝚺ᴬ₀-Function₂[V] HMod.hMod via remDef := .mk fun v ↦ by
   simp [remDef, rem_graph, Semiformula.eval_substs, le_iff_lt_succ]
 
-instance rem_definable : 𝚺₀-Function₂[V] HMod.hMod := rem_defined.to_definable _
+instance rem_definable : 𝚺ᴬ₀-Function₂[V] HMod.hMod := rem_defined.to_definable _
 
 lemma div_add_mod (a b : V) : b * (a / b) + (a % b) = a :=
   add_tsub_self_of_le (mul_div_le a b)
@@ -276,7 +298,7 @@ lemma div_add_mod (a b : V) : b * (a / b) + (a % b) = a :=
 @[simp] lemma zero_mod (a : V) : 0 % a = 0 := by simp [mod_def]
 
 @[simp] lemma mod_self (a : V) : a % a = 0 := by
-  rcases zero_le a with (rfl | h)
+  rcases Arithmetic.zero_le a with (rfl | h)
   · simp
   · simp [mod_def, h]
 
@@ -284,7 +306,8 @@ lemma mod_mul_add_of_lt (a b : V) {r} (hr : r < b) : (a * b + r) % b = r := by
   simp [mod_def, div_mul_add a b hr, mul_comm]
 
 @[simp] lemma mod_mul_add (a c : V) (pos : 0 < b) : (a * b + c) % b = c % b := by
-  simp [mod_def, div_mul_add_self, pos, mul_add, ←Arithmetic.sub_sub, show b * a = a * b from mul_comm _ _]
+  simp [mod_def, div_mul_add_self, pos, mul_add, ←Arithmetic.sub_sub,
+    show b * a = a * b from mul_comm _ _]
 
 @[simp] lemma mod_add_mul (a b : V) (pos : 0 < c) : (a + b * c) % c = a % c := by
   simp [add_comm a (b * c), pos]
@@ -296,7 +319,7 @@ lemma mod_mul_add_of_lt (a b : V) {r} (hr : r < b) : (a * b + r) % b = r := by
   simp [mul_comm b a, pos]
 
 @[simp] lemma mod_mul_self_left (a b : V) : (a * b) % b = 0 := by
-  rcases zero_le b with (rfl | h)
+  rcases Arithmetic.zero_le b with (rfl | h)
   · simp
   · simpa using mod_mul_add_of_lt a b h
 
@@ -337,15 +360,17 @@ lemma mod_add_remove_left_of_dvd {a b m : V} (h : m ∣ a) (pos : 0 < m) : (a + 
 
 lemma mod_add {a b m : V} (pos : 0 < m) : (a + b) % m = (a % m + b % m) % m := calc
   (a + b) % m = ((m * (a / m) + a % m) + (m * (b / m) + b % m)) % m := by simp [div_add_mod]
-  _           = (m * (a / m) + m * (b / m) + (a % m) + (b % m)) % m := by simp [←add_assoc, add_right_comm]
+  _           = (m * (a / m) + m * (b / m) + (a % m) + (b % m)) % m := by
+    simp [←add_assoc, add_right_comm]
   _           = (a % m + b % m) % m                                 := by simp [add_assoc, pos]
 
 lemma mod_mul {a b m : V} (pos : 0 < m) : (a * b) % m = ((a % m) * (b % m)) % m := calc
   (a * b) % m = ((m * (a / m) + (a % m)) * (m * (b / m) + b % m)) % m := by simp [div_add_mod]
-  _           = ((a % m) * (b % m)) % m                               := by simp [add_mul, mul_add, pos, mul_left_comm _ m, add_assoc, mul_assoc]
+  _           = ((a % m) * (b % m)) % m                               := by
+    simp [add_mul, mul_add, pos, mul_left_comm _ m, add_assoc, mul_assoc]
 
 @[simp] lemma mod_div (a b : V) : a % b / b = 0 := by
-  rcases zero_le b with (rfl | pos)
+  rcases Arithmetic.zero_le b with (rfl | pos)
   · simp
   · exact div_eq_zero_of_lt b (by simp [pos])
 
@@ -394,7 +419,7 @@ section sqrt
 lemma sqrt_exists_unique (a : V) : ∃! x, x * x ≤ a ∧ a < (x + 1) * (x + 1) := by
   have : ∃ x, x * x ≤ a ∧ a < (x + 1) * (x + 1) := by
     have : a < (a + 1) * (a + 1) → ∃ x, x * x ≤ a ∧ a < (x + 1) * (x + 1) := by
-      simpa using least_number (P := λ x ↦ x * x ≤ a) ⟨“x. x * x ≤ &a”, by simp, by simp⟩
+      simpa using least_number (P := fun x ↦ x * x ≤ a) ⟨“x. x * x ≤ &a”, by simp, by simp⟩
     have hn : a < (a + 1) * (a + 1) := calc
       a ≤ a * a             := le_mul_self a
       _ < a * a + 1         := lt_add_one (a * a)
@@ -405,7 +430,7 @@ lemma sqrt_exists_unique (a : V) : ∃! x, x * x ≤ a ∧ a < (x + 1) * (x + 1)
     intro y hy
     by_contra ne
     wlog lt : x < y
-    · exact this a y hy x hx (Ne.symm ne) (Ne.lt_of_le ne $ by simpa using lt)
+    · exact this a y hy x hx (Ne.symm ne) (Ne.lt_of_le ne <| by simpa using lt)
     have : a < a := calc
       a < (x + 1) * (x + 1) := hx.2
       _ ≤ y * y             := mul_self_le_mul_self (by simp) (lt_iff_succ_le.mp lt)
@@ -416,20 +441,25 @@ noncomputable def sqrt (a : V) : V := Classical.choose! (sqrt_exists_unique a)
 
 prefix:75 "√" => sqrt
 
-@[simp] lemma sqrt_spec_le (a : V) : √a * √a ≤ a := (Classical.choose!_spec (sqrt_exists_unique a)).1
+@[simp] lemma sqrt_spec_le (a : V) : √a * √a ≤ a :=
+  (Classical.choose!_spec (sqrt_exists_unique a)).1
 
-@[simp] lemma sqrt_spec_lt (a : V) : a < (√a + 1) * (√a + 1) := (Classical.choose!_spec (sqrt_exists_unique a)).2
+@[simp] lemma sqrt_spec_lt (a : V) : a < (√a + 1) * (√a + 1) :=
+  (Classical.choose!_spec (sqrt_exists_unique a)).2
 
-lemma sqrt_graph {a b : V} : b = √a ↔ b * b ≤ a ∧ a < (b + 1) * (b + 1) := Classical.choose!_eq_iff_right _
+lemma sqrt_graph {a b : V} : b = √a ↔ b * b ≤ a ∧ a < (b + 1) * (b + 1) :=
+  Classical.choose!_eq_iff_right _
 
-def _root_.LO.FirstOrder.Arithmetic.sqrtDef : 𝚺₀.Semisentence 2 :=
+def _root_.FFL.FirstOrder.Arithmetic.sqrtDef : 𝚺ᴬ₀.Semisentence 2 :=
   .mkSigma “b a. b * b ≤ a ∧ a < (b + 1) * (b + 1)”
 
-instance sqrt_defined : 𝚺₀-Function₁[V] sqrt via sqrtDef := .mk fun v ↦ by simp [sqrt_graph, sqrtDef]
+instance sqrt_defined : 𝚺ᴬ₀-Function₁[V] sqrt via sqrtDef := .mk fun v ↦ by
+  simp [sqrt_graph, sqrtDef]
 
-instance sqrt_definable : 𝚺₀-Function₁[V] sqrt := sqrt_defined.to_definable
+instance sqrt_definable : 𝚺ᴬ₀-Function₁[V] sqrt := sqrt_defined.to_definable
 
-lemma eq_sqrt (x a : V) : x * x ≤ a ∧ a < (x + 1) * (x + 1) → x = √a := Classical.choose_uniq (sqrt_exists_unique a)
+lemma eq_sqrt (x a : V) : x * x ≤ a ∧ a < (x + 1) * (x + 1) → x = √a :=
+  Classical.choose_uniq (sqrt_exists_unique a)
 
 lemma sqrt_eq_of_le_of_lt {x a : V} (le : x * x ≤ a) (lt : a < (x + 1) * (x + 1)) : √a = x :=
   Eq.symm <| eq_sqrt x a ⟨le, lt⟩
@@ -454,7 +484,8 @@ lemma sqrt_two : √(2 : V) = 1 :=
   Eq.symm <| eq_sqrt 1 2 (by simp [one_add_one_eq_two])
 
 lemma sqrt_three : √(3 : V) = 1 :=
-  Eq.symm <| eq_sqrt 1 3 <| by simp [one_add_one_eq_two, two_mul_two_eq_four, ←three_add_one_eq_four]
+  Eq.symm <| eq_sqrt 1 3 <| by
+    simp [one_add_one_eq_two, two_mul_two_eq_four, ←three_add_one_eq_four]
 
 @[simp] lemma sqrt_four : √(4 : V) = 2 := by
   simp [←two_mul_two_eq_four]
@@ -493,7 +524,7 @@ lemma sqrt_le_of_le_sq {a b : V} : a ≤ b^2 → √a ≤ b := by
 
 lemma sq_lt_of_lt_sqrt {a b : V} : a < √b → a^2 < b := by
   intro h; by_contra A
-  exact not_le.mpr h (sqrt_le_of_le_sq $ show b ≤ a^2 from by simpa using A)
+  exact not_le.mpr h (sqrt_le_of_le_sq <| show b ≤ a^2 from by simpa using A)
 
 end sqrt
 
@@ -501,9 +532,8 @@ end sqrt
 
 section pair
 
-open Classical
-
 -- https://github.com/leanprover-community/mathlib4/blob/b075cdd0e6ad8b5a3295e7484b2ae59e9b2ec2a7/Mathlib/Data/Nat/Pairing.lean#L37
+open scoped Classical in
 noncomputable def pair (a b : V) : V := if a < b then b * b + a else a * a + a + b
 
 --notation "⟪" a ", " b "⟫" => pair a b
@@ -527,17 +557,20 @@ lemma pair_graph {a b c : V} :
   · simp [h, show ¬b ≤ a from by simpa using h]
   · simp [h, show b ≤ a from by simpa using h]
 
-def _root_.LO.FirstOrder.Arithmetic.pairDef : 𝚺₀.Semisentence 3 :=
+def _root_.FFL.FirstOrder.Arithmetic.pairDef : 𝚺ᴬ₀.Semisentence 3 :=
   .mkSigma “c a b. (a < b ∧ c = b * b + a) ∨ (b ≤ a ∧ c = a * a + a + b)”
 
-instance pair_defined : 𝚺₀-Function₂[V] pair via pairDef := .mk fun v ↦ by simp [pair_graph, pairDef]
+instance pair_defined : 𝚺ᴬ₀-Function₂[V] pair via pairDef := .mk fun v ↦ by
+  simp [pair_graph, pairDef]
 
-instance pair_definable : 𝚺₀-Function₂[V] pair := pair_defined.to_definable
+instance pair_definable : 𝚺ᴬ₀-Function₂[V] pair := pair_defined.to_definable
 
 instance : Bounded₂ (pair : V → V → V) :=
-  ⟨‘x y. (y * y + x) + (x * x + x + y)’, by intro v; simp [pair]; split_ifs <;> try simp [*]⟩
+  ⟨‘x y. (y * y + x) + (x * x + x + y)’, by intro v; simp [pair]; split_ifs <;> simp [*]⟩
 
-noncomputable def unpair (a : V) : V × V := if a - √a * √a < √a then (a - √a * √a, √a) else (√a, a - √a * √a - √a)
+open scoped Classical in
+noncomputable def unpair (a : V) : V × V :=
+  if a - √a * √a < √a then (a - √a * √a, √a) else (√a, a - √a * √a - √a)
 
 noncomputable abbrev pi₁ (a : V) : V := (unpair a).1
 
@@ -547,7 +580,7 @@ prefix: 80 "π₁" => pi₁
 
 prefix: 80 "π₂" => pi₂
 
-@[simp] lemma pair_unpair (a : V) : ⟪π₁ a, π₂ a⟫ = a := by
+@[simp, grind =] lemma pair_unpair (a : V) : ⟪π₁ a, π₂ a⟫ = a := by
   simp only [pi₁, unpair, pi₂]
   split_ifs with h
   · simp [pair, h]
@@ -556,26 +589,30 @@ prefix: 80 "π₂" => pi₂
     have : √a ≤ a - √a * √a := by simpa using h
     calc
       √a * √a + √a + (a - √a * √a - √a) = √a * √a + (√a + (a - √a * √a - √a)) := by simp [add_assoc]
-      _                                 = √a * √a + (a - √a * √a)             := by simp [add_tsub_self_of_le this]
-      _                                 = a                                   := add_tsub_self_of_le (by simp)
+      _                                 = √a * √a + (a - √a * √a)             := by
+        simp [add_tsub_self_of_le this]
+      _                                 = a := add_tsub_self_of_le (by simp)
 
-@[simp] lemma unpair_pair (a b : V) : unpair ⟪a, b⟫ = (a, b) := by
+@[simp, grind =] lemma unpair_pair (a b : V) : unpair ⟪a, b⟫ = (a, b) := by
   simp only [pair]; split_ifs with h
-  · have : √(b * b + a) = b := sqrt_eq_of_le_of_le (by simp) (by simpa using le_trans (le_of_lt h) (by simp))
+  · have : √(b * b + a) = b :=
+      sqrt_eq_of_le_of_le (by simp) (by simpa using le_trans (le_of_lt h) (by simp))
     simp [unpair, this, show ¬b ≤ a from by simpa using h]
   · have : √(a * a + (a + b)) = a :=
       sqrt_eq_of_le_of_le (by simp) (by simp [two_mul, show b ≤ a from by simpa using h])
     simp [unpair, this, add_assoc]
 
-@[simp] lemma pi₁_pair (a b : V) : π₁ ⟪a, b⟫ = a := by simp [pi₁]
+@[simp, grind =] lemma pi₁_pair (a b : V) : π₁ ⟪a, b⟫ = a := by simp [pi₁]
 
-@[simp] lemma pi₂_pair (a b : V) : π₂ ⟪a, b⟫ = b := by simp [pi₂]
+@[simp, grind =] lemma pi₂_pair (a b : V) : π₂ ⟪a, b⟫ = b := by simp [pi₂]
 
-noncomputable def pairEquiv : V × V ≃ V := ⟨Function.uncurry pair, unpair, fun ⟨a, b⟩ => unpair_pair a b, pair_unpair⟩
+noncomputable def pairEquiv : V × V ≃ V :=
+  ⟨Function.uncurry pair, unpair, fun ⟨a, b⟩ => unpair_pair a b, pair_unpair⟩
 
 @[simp] lemma pi₁_le_self (a : V) : π₁ a ≤ a := by simp [pi₁, unpair]; split_ifs <;> simp
 
-@[simp] lemma pi₂_le_self (a : V) : π₂ a ≤ a := by simp [pi₂, unpair]; split_ifs <;> simp [add_assoc]
+@[simp] lemma pi₂_le_self (a : V) : π₂ a ≤ a := by
+  simp [pi₂, unpair]; split_ifs <;> simp [add_assoc]
 
 @[simp] lemma le_pair_left (a b : V) : a ≤ ⟪a, b⟫ := by simpa using pi₁_le_self ⟪a, b⟫
 
@@ -592,29 +629,29 @@ instance : Bounded₁ (pi₁ : V → V) := ⟨#0, by intro v; simp⟩
 
 instance : Bounded₁ (pi₂ : V → V) := ⟨#0, by intro v; simp⟩
 
-def _root_.LO.FirstOrder.Arithmetic.pi₁Def : 𝚺₀.Semisentence 2 :=
+def _root_.FFL.FirstOrder.Arithmetic.pi₁Def : 𝚺ᴬ₀.Semisentence 2 :=
   .mkSigma “x p. ∃ y <⁺ p, !pairDef p x y”
 
-def _root_.LO.FirstOrder.Arithmetic.pi₂Def : 𝚺₀.Semisentence 2 :=
+def _root_.FFL.FirstOrder.Arithmetic.pi₂Def : 𝚺ᴬ₀.Semisentence 2 :=
   .mkSigma “y p. ∃ x <⁺ p, !pairDef p x y”
 
 set_option linter.flexible false in
-instance pi₁_defined : 𝚺₀-Function₁[V] pi₁ via pi₁Def := .mk fun v ↦ by
+instance pi₁_defined : 𝚺ᴬ₀-Function₁[V] pi₁ via pi₁Def := .mk fun v ↦ by
   simp [pi₁Def]
   constructor
   · rintro ⟨a, _, e⟩; simp [show v 1 = ⟪v 0, a⟫ from e]
   · intro h; exact ⟨π₂ v 1, by simp,  by simp [h]⟩
 
-instance pi₁_definable : 𝚺₀-Function₁[V] pi₁ := pi₁_defined.to_definable₀
+instance pi₁_definable : 𝚺ᴬ₀-Function₁[V] pi₁ := pi₁_defined.to_definable₀
 
 set_option linter.flexible false in
-instance pi₂_defined : 𝚺₀-Function₁ (pi₂ : V → V) via pi₂Def := .mk fun v ↦ by
+instance pi₂_defined : 𝚺ᴬ₀-Function₁ (pi₂ : V → V) via pi₂Def := .mk fun v ↦ by
   simp [pi₂Def]
   constructor
   · rintro ⟨a, _, e⟩; simp [show v 1 = ⟪a, v 0⟫ from e]
   · intro h; exact ⟨π₁ v 1, by simp, by simp [h]⟩
 
-instance pi₂_definable : 𝚺₀-Function₁ (pi₂ : V → V) := pi₂_defined.to_definable₀
+instance pi₂_definable : 𝚺ᴬ₀-Function₁ (pi₂ : V → V) := pi₂_defined.to_definable₀
 
 lemma pair_lt_pair_left {a₁ a₂ : V} (h : a₁ < a₂) (b) : ⟪a₁, b⟫ < ⟪a₂, b⟫ := by
   by_cases h₁ : a₁ < b
@@ -624,7 +661,9 @@ lemma pair_lt_pair_left {a₁ a₂ : V} (h : a₁ < a₂) (b) : ⟪a₁, b⟫ < 
     · suffices b * b + a₁ < a₂ * a₂ + a₂ + b by simpa [pair, h₂, h]
       calc
         b * b + a₁ < b * b + b        := by simpa using h₁
-        _          ≤ a₂ * a₂ + a₂     := add_le_add (mul_le_mul (by simpa using h₂) (by simpa using h₂) (by simp) (by simp)) (by simpa using h₂)
+        _          ≤ a₂ * a₂ + a₂     :=
+          add_le_add (mul_le_mul (by simpa using h₂) (by simpa using h₂) (by simp) (by simp))
+            (by simpa using h₂)
         _          ≤ a₂ * a₂ + a₂ + b := by simp
   · simp [pair, h₁]
     simpa [show ¬a₂ < b by simpa using le_trans (by simpa using h₁) (le_of_lt h)]
@@ -641,7 +680,8 @@ lemma pair_lt_pair_right (a : V) {b₁ b₂} (h : b₁ < b₂) : ⟪a, b₁⟫ <
   · by_cases h₂ : a < b₂
     · suffices a * a + a + b₁ < b₂ * b₂ + a by simpa [pair, h₁, h₂, h]
       calc
-        a * a + a + b₁ < (a + 1) * (a + 1) + b₁ := by simpa [add_mul_self_eq] using lt_succ_iff_le.mpr (by simp)
+        a * a + a + b₁ < (a + 1) * (a + 1) + b₁ := by
+          simpa [add_mul_self_eq] using lt_succ_iff_le.mpr (by simp)
         _              ≤ b₂ * b₂ + b₁           := by simpa [←sq, succ_le_iff_lt] using h₂
         _              ≤ b₂ * b₂ + a            := by simpa using h₁
     · simp [pair, h₁, h₂, h]
@@ -661,30 +701,35 @@ lemma pair_lt_pair {a₁ a₂ b₁ b₂ : V} (ha : a₁ < a₂) (hb : b₁ < b�
     ⟪a₁, b₁⟫ < ⟪a₂, b₁⟫ := pair_lt_pair_left ha b₁
     _        < ⟪a₂, b₂⟫ := pair_lt_pair_right a₂ hb
 
-@[simp] lemma pair_polybound (a b : V) : ⟪a, b⟫ ≤ (a + b + 1)^2 := by
+@[simp] lemma pair_polybound (a b : V) : ⟪a, b⟫ ≤ (a + b + 1) ^ 2 := by
   by_cases h : a < b <;> simp [pair, h, sq, add_mul_self_eq, two_mul]
   · simp [←add_assoc, add_right_comm _ a]; simp [add_right_comm _ (b * b)]
   · simp [←add_assoc, add_right_comm _ b]; simp [add_right_comm _ a]; simp [add_assoc]
 
-@[simp] lemma pair_ext_iff {a₁ a₂ b₁ b₂ : V} : ⟪a₁, b₁⟫ = ⟪a₂, b₂⟫ ↔ a₁ = a₂ ∧ b₁ = b₂ :=
-  ⟨fun e ↦ ⟨by simpa using congr_arg (π₁ ·) e, by simpa using congr_arg (π₂ ·) e⟩, by rintro ⟨rfl, rfl⟩; simp⟩
+@[simp, grind =>] lemma pair_ext_iff {a₁ a₂ b₁ b₂ : V} : ⟪a₁, b₁⟫ = ⟪a₂, b₂⟫ ↔ a₁ = a₂ ∧ b₁ = b₂ :=
+  ⟨fun e ↦ ⟨by simpa using congr_arg (π₁ ·) e, by simpa using congr_arg (π₂ ·) e⟩,
+    by rintro ⟨rfl, rfl⟩; simp⟩
 
 section
 
-def _root_.LO.FirstOrder.Arithmetic.pair₃Def : 𝚺₀.Semisentence 4 :=
+def _root_.FFL.FirstOrder.Arithmetic.pair₃Def : 𝚺ᴬ₀.Semisentence 4 :=
   .mkSigma “p a b c. ∃ bc <⁺ p, !pairDef p a bc ∧ !pairDef bc b c”
 
-def _root_.LO.FirstOrder.Arithmetic.pair₄Def : 𝚺₀.Semisentence 5 :=
-  .mkSigma “p a b c d. ∃ bcd <⁺ p, ∃ cd <⁺ bcd, !pairDef p a bcd ∧ !pairDef bcd b cd ∧ !pairDef cd c d”
+def _root_.FFL.FirstOrder.Arithmetic.pair₄Def : 𝚺ᴬ₀.Semisentence 5 :=
+  .mkSigma “p a b c d.
+    ∃ bcd <⁺ p, ∃ cd <⁺ bcd, !pairDef p a bcd ∧ !pairDef bcd b cd ∧ !pairDef cd c d”
 
-def _root_.LO.FirstOrder.Arithmetic.pair₅Def : 𝚺₀.Semisentence 6 :=
-  .mkSigma “p a b c d e. ∃ bcde <⁺ p, ∃ cde <⁺ bcde, ∃ de <⁺ cde, !pairDef p a bcde ∧ !pairDef bcde b cde ∧ !pairDef cde c de ∧ !pairDef de d e”
+def _root_.FFL.FirstOrder.Arithmetic.pair₅Def : 𝚺ᴬ₀.Semisentence 6 :=
+  .mkSigma “p a b c d e.
+    ∃ bcde <⁺ p, ∃ cde <⁺ bcde, ∃ de <⁺ cde,
+      !pairDef p a bcde ∧ !pairDef bcde b cde ∧ !pairDef cde c de ∧ !pairDef de d e”
 
-def _root_.LO.FirstOrder.Arithmetic.pair₆Def : 𝚺₀.Semisentence 7 :=
+def _root_.FFL.FirstOrder.Arithmetic.pair₆Def : 𝚺ᴬ₀.Semisentence 7 :=
   .mkSigma “p a b c d e f. ∃ bcdef <⁺ p, !pair₅Def bcdef b c d e f ∧ !pairDef p a bcdef”
 
-theorem fegergreg (v : Fin 4 → ℕ) : v (0 : Fin (Nat.succ 1)).succ.succ = v 2 := by { simp only [Nat.succ_eq_add_one,
-  Nat.reduceAdd, Fin.isValue, Fin.succ_zero_eq_one, Fin.succ_one_eq_two] }
+theorem fin2 (v : Fin 4 → ℕ) : v (0 : Fin (Nat.succ 1)).succ.succ = v 2 := by {
+  simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, Fin.succ_zero_eq_one,
+    Fin.succ_one_eq_two] }
 
 theorem fin4 {n} : (2 : Fin (n + 3)).succ = 3 := rfl
 
@@ -694,22 +739,27 @@ theorem fin4 {n} : (2 : Fin (n + 3)).succ = 3 := rfl
 
 example (v : Fin 4 → ℕ) : v (2 : Fin 3).succ = v 3 := by simp
 
-theorem ss (v : Fin 4 → ℕ) : v (Fin.succ (0 : Fin (Nat.succ 1))).succ = v 2 := by { simp [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, Fin.succ_zero_eq_one, Fin.succ_one_eq_two] }
+theorem ss (v : Fin 4 → ℕ) : v (Fin.succ (0 : Fin (Nat.succ 1))).succ = v 2 := by {
+  simp [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, Fin.succ_zero_eq_one,
+    Fin.succ_one_eq_two] }
 
 set_option linter.flexible false in
-instance pair₃_defined : 𝚺₀-Function₃[V] (⟪·, ·, ·⟫) via pair₃Def := .mk fun v ↦ by
+instance pair₃_defined : 𝚺ᴬ₀-Function₃[V] (⟪·, ·, ·⟫) via pair₃Def := .mk fun v ↦ by
   simp [pair₃Def]; intro h; simp [h]
 
 set_option linter.flexible false in
-instance pair₄_defined : 𝚺₀-Function₄[V] (⟪·, ·, ·, ·⟫) via pair₄Def := .mk fun v ↦ by
+instance pair₄_defined : 𝚺ᴬ₀-Function₄[V] (⟪·, ·, ·, ·⟫) via pair₄Def := .mk fun v ↦ by
   simp [pair₄Def]; intro e; simp [e]
 
 set_option linter.flexible false in
-instance pair₅_defined : 𝚺₀.DefinedFunction (fun v : Fin 5 → V ↦ (⟪v 0, v 1, v 2, v 3, v 4⟫)) pair₅Def := .mk fun v ↦ by
+instance pair₅_defined :
+    𝚺ᴬ₀.DefinedFunction (fun v : Fin 5 → V ↦ (⟪v 0, v 1, v 2, v 3, v 4⟫)) pair₅Def := .mk fun v ↦ by
   simp [pair₅Def]; intro e; simp [e]
 
 set_option linter.flexible false in
-instance pair₆_defined : 𝚺₀.DefinedFunction (fun v : Fin 6 → V ↦ (⟪v 0, v 1, v 2, v 3, v 4, v 5⟫)) pair₆Def := .mk fun v ↦ by
+instance pair₆_defined :
+    𝚺ᴬ₀.DefinedFunction (fun v : Fin 6 → V ↦ (⟪v 0, v 1, v 2, v 3, v 4, v 5⟫)) pair₆Def :=
+  .mk fun v ↦ by
   simp [pair₆Def]; intro e; simp [e]
 
 end
@@ -727,27 +777,30 @@ noncomputable def unNpair : {n : ℕ} → Fin n → V → V
   | _ + 1, i, x => Fin.cases (π₁ x) (fun i ↦ unNpair i (π₂ x)) i
 
 @[simp] lemma unNpair_npair {n} (i : Fin n) (v : Fin n → V) : unNpair i (npair v) = v i := by
-  induction' n with n ih
-  · simpa [npair, unNpair] using i.elim0
-  · cases i using Fin.cases <;> simp [npair, unNpair, *]
+  induction n with
+  | zero => simpa [npair, unNpair] using i.elim0
+  | succ n ih => cases i using Fin.cases <;> simp [npair, unNpair, *]
 
 section
 
-def _root_.LO.FirstOrder.Arithmetic.unNpairDef : {n : ℕ} → (i : Fin n) → 𝚺₀.Semisentence 2
+def _root_.FFL.FirstOrder.Arithmetic.unNpairDef : {n : ℕ} → (i : Fin n) → 𝚺ᴬ₀.Semisentence 2
   | 0,     i => i.elim0
   | n + 1, i =>
     Fin.cases pi₁Def (fun i ↦ .mkSigma “z v. ∃ r <⁺ v, !pi₂Def r v ∧ !(unNpairDef i) z r”) i
 
-instance unNpair_defined {n} (i : Fin n) : 𝚺₀-Function₁[V] unNpair i via unNpairDef i := by
-  induction' n with n ih
-  · exact i.elim0
-  · refine ⟨?_⟩
+instance unNpair_defined {n} (i : Fin n) : 𝚺ᴬ₀-Function₁[V] unNpair i via unNpairDef i := by
+  induction n with
+  | zero => exact i.elim0
+  | succ n ih =>
+    refine ⟨?_⟩
     intro v
-    cases' i using Fin.cases with i
-    · simp [unNpairDef, unNpair]
-    · simp [unNpairDef, unNpair, (ih i).iff]
+    cases i using Fin.cases with
+    | zero => simp [unNpairDef, unNpair]
+    | succ i => simp [unNpairDef, unNpair, (ih i).iff]
 
-@[definability, simp] instance unNpair_definable {n} (i : Fin n) (Γ) : Γ-Function₁ (unNpair i : V → V) :=
+@[definability, simp] instance unNpair_definable {n} (i : Fin n)
+    (Γ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
+    Γ-Function₁ (unNpair i : V → V) :=
   (unNpair_defined i).to_definable₀
 
 end
@@ -756,7 +809,8 @@ lemma nat_cast_pair (n m : ℕ) : (⟪n, m⟫ : ℕ) = ⟪(↑n : V), (↑m : V)
 
 lemma nat_pair_eq (m n : ℕ) : ⟪n, m⟫ = Nat.pair n m := by simp [pair, Nat.pair]
 
-lemma coe_pair_eq_pair_coe (n m : ℕ) : (Nat.pair n m : V) = ⟪(↑n : V), (↑m : V)⟫ := by simp [←nat_pair_eq, nat_cast_pair]
+lemma coe_pair_eq_pair_coe (n m : ℕ) : (Nat.pair n m : V) = ⟪(↑n : V), (↑m : V)⟫ := by
+  simp [←nat_pair_eq, nat_cast_pair]
 
 end pair
 
@@ -765,33 +819,39 @@ end IOpen
 /-! ### Polynomial induction -/
 
 @[elab_as_elim]
-lemma polynomial_induction [V ⊧ₘ* 𝗣𝗔⁻] (Γ m) [V ⊧ₘ* 𝗜𝗡𝗗 Γ m]
-    {P : V → Prop} (hP : Γ-[m]-Predicate P)
+lemma polynomial_induction [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (Γ m) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ m]
+    {P : V → Prop} (hP : Γᴬ_[m]-Predicate P)
     (zero : P 0) (even : ∀ x > 0, P x → P (2 * x)) (odd : ∀ x, P x → P (2 * x + 1)) : ∀ x, P x := by
-  haveI : V ⊧ₘ* 𝗜𝗢𝗽𝗲𝗻 := models_of_subtheory <| inferInstanceAs (V ⊧ₘ* 𝗜𝗡𝗗 Γ m)
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ m := inferInstance
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻 := models_of_subtheory this
   intro x; induction x using InductionOnHierarchy.order_induction
   · exact Γ
   · exact m
   · exact hP
   case inst => exact inferInstance
   case ind x IH =>
-    rcases zero_le x with (rfl | pos)
+    rcases Arithmetic.zero_le x with (rfl | pos)
     · exact zero
     · have : x / 2 < x := div_lt_of_pos_of_one_lt pos one_lt_two
       rcases even_or_odd' x with (hx | hx)
-      · simpa [←hx] using even (x / 2) (by by_contra A; simp at A; simp [show x = 0 from by simpa [A] using hx] at pos) (IH (x / 2) this)
+      · simpa [←hx] using even (x / 2)
+          (by by_contra A; simp at A; simp [show x = 0 from by simpa [A] using hx] at pos)
+          (IH (x / 2) this)
       · simpa [←hx] using odd (x / 2) (IH (x / 2) this)
 
-@[elab_as_elim] lemma sigma0_polynomial_induction [V ⊧ₘ* 𝗜𝚺₀] {P : V → Prop} (hP : 𝚺₀-Predicate P)
+@[elab_as_elim] lemma sigma0_polynomial_induction [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] {P : V → Prop}
+    (hP : 𝚺ᴬ₀-Predicate P)
     (zero : P 0) (even : ∀ x > 0, P x → P (2 * x)) (odd : ∀ x, P x → P (2 * x + 1)) : ∀ x, P x :=
   polynomial_induction 𝚺 0 (P := P) hP zero even odd
 
-@[elab_as_elim] lemma sigma1_polynomial_induction [V ⊧ₘ* 𝗜𝚺₁] {P : V → Prop} (hP : 𝚺₁-Predicate P)
+@[elab_as_elim] lemma sigma1_polynomial_induction [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {P : V → Prop}
+    (hP : 𝚺ᴬ₁-Predicate P)
     (zero : P 0) (even : ∀ x > 0, P x → P (2 * x)) (odd : ∀ x, P x → P (2 * x + 1)) : ∀ x, P x :=
   polynomial_induction 𝚺 1 (P := P) hP zero even odd
 
-@[elab_as_elim] lemma pi1_polynomial_induction [V ⊧ₘ* 𝗜𝚺₁] {P : V → Prop} (hP : 𝚷₁-Predicate P)
+@[elab_as_elim] lemma pi1_polynomial_induction [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+    {P : V → Prop} (hP : 𝚷ᴬ₁-Predicate P)
     (zero : P 0) (even : ∀ x > 0, P x → P (2 * x)) (odd : ∀ x, P x → P (2 * x + 1)) : ∀ x, P x :=
   polynomial_induction 𝚷 1 (P := P) hP zero even odd
 
-end LO.FirstOrder.Arithmetic
+end FFL.FirstOrder.Arithmetic

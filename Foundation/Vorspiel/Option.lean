@@ -1,18 +1,37 @@
 module
 
-public import Mathlib.Logic.Denumerable
-public import Mathlib.Logic.Equiv.List
+public import Mathlib.Data.Option.Basic
 
 @[expose] public section
 
 namespace Option
 
-lemma pure_eq_some (a : α) : pure a = some a := rfl
+variable {α : Type*}
 
-@[simp]
-lemma toList_eq_iff {o : Option α} {a} : o.toList = [a] ↔ o = some a := by
-  rcases o <;> simp
+inductive IsSubsetOf : Option α → Option α → Prop
+| none {o : Option α} : IsSubsetOf none o
+| some (a : α) : IsSubsetOf (some a) (some a)
+
+instance : HasSubset (Option α) := ⟨IsSubsetOf⟩
+
+@[simp] lemma none_subset (o : Option α) : none ⊆ o := IsSubsetOf.none
+
+@[simp] lemma some_subset_some_self (a : α) : some a ⊆ some a := IsSubsetOf.some a
+
+@[simp] lemma subset_none_iff (o : Option α) : o ⊆ none ↔ o = none := by
+  cases o
+  · simp
+  · simpa using nofun
+
+@[simp] lemma some_subset_some {a b : α} :
+    some a ⊆ some b ↔ a = b := by
+  constructor
+  · rintro ⟨⟩
+    rfl
+  · rintro rfl
+    exact IsSubsetOf.some a
+
+lemma subset_iff (o₁ o₂ : Option α) : o₁ ⊆ o₂ ↔ ∀ a, a ∈ o₁ → a ∈ o₂ := by
+  cases o₁ <;> cases o₂ <;> simp [eq_comm]
 
 end Option
-
-end

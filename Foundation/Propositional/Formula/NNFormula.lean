@@ -4,9 +4,9 @@ public import Foundation.Logic.LogicSymbol
 
 @[expose] public section
 
-namespace LO.Propositional
+namespace FFL.Propositional
 
-inductive NNFormula (α : Type u) : Type u where
+inductive NNFormula (α : Type*) : Type _ where
   | verum  : NNFormula α
   | falsum : NNFormula α
   | atom   : α → NNFormula α
@@ -16,7 +16,7 @@ inductive NNFormula (α : Type u) : Type u where
 
 namespace NNFormula
 
-variable {α : Type u} {α₁ : Type u₁} {α₂ : Type u₂} {α₃ : Type u₃}
+variable {α : Type*}
 
 def neg : NNFormula α → NNFormula α
   | verum   => falsum
@@ -30,10 +30,12 @@ lemma neg_neg (φ : NNFormula α) : neg (neg φ) = φ :=
   by induction φ <;> simp [*, neg]
 
 instance : LogicalConnective (NNFormula α) where
-  tilde := neg
   arrow := fun φ ψ => or (neg φ) ψ
   wedge := and
   vee := or
+  tilde := neg
+
+instance : LogicalNeutral (NNFormula α) where
   top := verum
   bot := falsum
 
@@ -76,25 +78,27 @@ end ToString
 
 lemma neg_eq (φ : NNFormula α) : ∼φ = neg φ := rfl
 
-lemma imp_eq (φ ψ : NNFormula α) : φ ➝ ψ = ∼φ ⋎ ψ := rfl
+lemma imp_eq (φ ψ : NNFormula α) : φ 🡒 ψ = ∼φ ⋎ ψ := rfl
 
-lemma iff_eq (φ ψ : NNFormula α) : φ ⭤ ψ = (∼φ ⋎ ψ) ⋏ (∼ψ ⋎ φ) := rfl
+lemma iff_eq (φ ψ : NNFormula α) : φ 🡘 ψ = (∼φ ⋎ ψ) ⋏ (∼ψ ⋎ φ) := rfl
 
 @[simp] lemma and_inj (φ₁ ψ₁ φ₂ ψ₂ : NNFormula α) : φ₁ ⋏ φ₂ = ψ₁ ⋏ ψ₂ ↔ φ₁ = ψ₁ ∧ φ₂ = ψ₂ :=
-by simp [Wedge.wedge]
+  Iff.of_eq <| and.injEq _ _ _ _
 
 @[simp] lemma or_inj (φ₁ ψ₁ φ₂ ψ₂ : NNFormula α) : φ₁ ⋎ φ₂ = ψ₁ ⋎ ψ₂ ↔ φ₁ = ψ₁ ∧ φ₂ = ψ₂ :=
-by simp [Vee.vee]
+  Iff.of_eq <| or.injEq _ _ _ _
 
-instance : DeMorgan (NNFormula α) where
-  verum := rfl
-  falsum := rfl
+instance : TildeInvolutive (NNFormula α) where
+  tilde_involutive := neg_neg
+
+instance : LogicalConnective.DeMorgan (NNFormula α) where
   and := by simp
   or := by simp
   imply := by simp [imp_eq]
 
-instance : NegInvolutive (NNFormula α) where
-  neg_involutive := by simp
+instance : LogicalNeutral.DeMorgan (NNFormula α) where
+  verum := rfl
+  falsum := rfl
 
 def complexity : NNFormula α → ℕ
 | ⊤       => 0
@@ -112,20 +116,24 @@ def complexity : NNFormula α → ℕ
 
 @[simp] lemma complexity_natom (a : α) : complexity (natom a) = 0 := rfl
 
-@[simp] lemma complexity_and (φ ψ : NNFormula α) : complexity (φ ⋏ ψ) = max φ.complexity ψ.complexity + 1 := rfl
-@[simp] lemma complexity_and' (φ ψ : NNFormula α) : complexity (and φ ψ) = max φ.complexity ψ.complexity + 1 := rfl
+@[simp] lemma complexity_and (φ ψ : NNFormula α) :
+    complexity (φ ⋏ ψ) = max φ.complexity ψ.complexity + 1 := rfl
+@[simp] lemma complexity_and' (φ ψ : NNFormula α) :
+    complexity (and φ ψ) = max φ.complexity ψ.complexity + 1 := rfl
 
-@[simp] lemma complexity_or (φ ψ : NNFormula α) : complexity (φ ⋎ ψ) = max φ.complexity ψ.complexity + 1 := rfl
-@[simp] lemma complexity_or' (φ ψ : NNFormula α) : complexity (or φ ψ) = max φ.complexity ψ.complexity + 1 := rfl
+@[simp] lemma complexity_or (φ ψ : NNFormula α) :
+    complexity (φ ⋎ ψ) = max φ.complexity ψ.complexity + 1 := rfl
+@[simp] lemma complexity_or' (φ ψ : NNFormula α) :
+    complexity (or φ ψ) = max φ.complexity ψ.complexity + 1 := rfl
 
 @[elab_as_elim]
-def cases' {C : NNFormula α → Sort w}
-    (hverum  : C ⊤)
+def cases' {C : NNFormula α → Sort*}
+    (hverum : C ⊤)
     (hfalsum : C ⊥)
-    (hatom   : ∀ a : α, C (atom a))
-    (hnatom  : ∀ a : α, C (natom a))
-    (hand    : ∀ (φ ψ : NNFormula α), C (φ ⋏ ψ))
-    (hor     : ∀ (φ ψ : NNFormula α), C (φ ⋎ ψ)) : (φ : NNFormula α) → C φ
+    (hatom : ∀ a : α, C (atom a))
+    (hnatom : ∀ a : α, C (natom a))
+    (hand : ∀ (φ ψ : NNFormula α), C (φ ⋏ ψ))
+    (hor : ∀ (φ ψ : NNFormula α), C (φ ⋎ ψ)) : (φ : NNFormula α) → C φ
   | ⊤       => hverum
   | ⊥       => hfalsum
   | atom a  => hatom a
@@ -134,19 +142,25 @@ def cases' {C : NNFormula α → Sort w}
   | φ ⋎ ψ   => hor φ ψ
 
 @[elab_as_elim]
-def rec' {C : NNFormula α → Sort w}
-  (hverum  : C ⊤)
+def rec' {C : NNFormula α → Sort*}
+  (hverum : C ⊤)
   (hfalsum : C ⊥)
-  (hatom   : ∀ a : α, C (atom a))
-  (hnatom  : ∀ a : α, C (natom a))
-  (hand    : ∀ (φ ψ : NNFormula α), C φ → C ψ → C (φ ⋏ ψ))
-  (hor     : ∀ (φ ψ : NNFormula α), C φ → C ψ → C (φ ⋎ ψ)) : (φ : NNFormula α) → C φ
+  (hatom : ∀ a : α, C (atom a))
+  (hnatom : ∀ a : α, C (natom a))
+  (hand : ∀ (φ ψ : NNFormula α), C φ → C ψ → C (φ ⋏ ψ))
+  (hor : ∀ (φ ψ : NNFormula α), C φ → C ψ → C (φ ⋎ ψ)) : (φ : NNFormula α) → C φ
   | ⊤       => hverum
   | ⊥       => hfalsum
   | atom a  => hatom a
   | natom a => hnatom a
-  | φ ⋏ ψ   => hand φ ψ (rec' hverum hfalsum hatom hnatom hand hor φ) (rec' hverum hfalsum hatom hnatom hand hor ψ)
-  | φ ⋎ ψ   => hor φ ψ (rec' hverum hfalsum hatom hnatom hand hor φ) (rec' hverum hfalsum hatom hnatom hand hor ψ)
+  | φ ⋏ ψ   =>
+    hand φ ψ
+      (rec' hverum hfalsum hatom hnatom hand hor φ)
+      (rec' hverum hfalsum hatom hnatom hand hor ψ)
+  | φ ⋎ ψ   =>
+    hor φ ψ
+      (rec' hverum hfalsum hatom hnatom hand hor φ)
+      (rec' hverum hfalsum hatom hnatom hand hor ψ)
 
 @[simp] lemma complexity_neg (φ : NNFormula α) : complexity (∼φ) = complexity φ :=
   by induction φ using rec' <;> simp [*]
@@ -157,17 +171,17 @@ variable [DecidableEq α]
 
 def hasDecEq : (φ ψ : NNFormula α) → Decidable (φ = ψ)
   | ⊤,       ψ => by cases ψ using cases' <;>
-      { simp; try { exact isFalse not_false }; try { exact isTrue trivial } }
+      { simp only [reduceCtorEq]; first | exact isFalse not_false | exact isTrue trivial }
   | ⊥,       ψ => by cases ψ using cases' <;>
-      { simp; try { exact isFalse not_false }; try { exact isTrue trivial } }
+      { simp only [reduceCtorEq]; first | exact isFalse not_false | exact isTrue trivial }
   | atom a,  ψ => by
-      cases ψ using cases' <;> try { simp; exact isFalse not_false }
-      simp; exact decEq _ _
+      cases ψ using cases' <;> try { simp only [reduceCtorEq]; exact isFalse not_false }
+      simp only [atom.injEq]; exact decEq _ _
   | natom a, ψ => by
-      cases ψ using cases' <;> try { simp; exact isFalse not_false }
-      simp; exact decEq _ _
+      cases ψ using cases' <;> try { simp only [reduceCtorEq]; exact isFalse not_false }
+      simp only [natom.injEq]; exact decEq _ _
   | φ ⋏ ψ,   χ => by
-      cases χ using cases' <;> try { simp; exact isFalse not_false }
+      cases χ using cases' <;> try { simp only [reduceCtorEq]; exact isFalse not_false }
       case hand φ' ψ' =>
         exact match hasDecEq φ φ' with
         | isTrue hp =>
@@ -176,7 +190,7 @@ def hasDecEq : (φ ψ : NNFormula α) → Decidable (φ = ψ)
           | isFalse hq => isFalse (by simp [hp, hq])
         | isFalse hp => isFalse (by simp [hp])
   | φ ⋎ ψ,   χ => by
-      cases χ using cases' <;> try { simp; exact isFalse not_false }
+      cases χ using cases' <;> try { simp only [reduceCtorEq]; exact isFalse not_false }
       case hor φ' ψ' =>
         exact match hasDecEq φ φ' with
         | isTrue hp =>
@@ -196,5 +210,5 @@ end NNFormula
 
 abbrev Theory (α : Type*) := Set (NNFormula α)
 
-end LO.Propositional
+end FFL.Propositional
 end

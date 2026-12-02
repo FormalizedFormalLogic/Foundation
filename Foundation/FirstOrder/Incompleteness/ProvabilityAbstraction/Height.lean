@@ -4,41 +4,38 @@ public import Foundation.FirstOrder.Incompleteness.Examples
 public import Foundation.Vorspiel.ENat
 
 @[expose] public section
-namespace LO.FirstOrder
+namespace FFL.FirstOrder
 
 variable {L : Language} [L.ReferenceableBy L] {T₀ T : Theory L}
 
 open ProvabilityAbstraction
-open Classical
 
 namespace ProvabilityAbstraction
 
 variable {𝔅 : Provability T₀ T}
 
+open scoped Classical in
 noncomputable def Provability.height (𝔅 : Provability T₀ T) : ENat := ENat.find (T ⊢ 𝔅^[·] ⊥)
 
 @[simp]
-lemma neg_iterated_prov (φ : Sentence L) : ∼(𝔅^[n] φ) = 𝔅.dia^[n] (∼φ) := by
+lemma neg_iterated_prov {n : ℕ} (φ : Sentence L) : ∼(𝔅^[n] φ) = 𝔅.dia^[n] (∼φ) := by
   induction n generalizing φ <;> simp [Provability.dia, *]
 
-lemma boxBot_monotone [T₀ ⪯ T] [𝔅.HBL] : n ≤ m → T ⊢ 𝔅^[n] ⊥ ➝ 𝔅^[m] ⊥ := by
-  revert m
-  suffices ∀ k, T ⊢ 𝔅^[n] ⊥ ➝ 𝔅^[n + k] ⊥ by
-    intro m hnm
-    simpa [Nat.add_sub_of_le hnm] using this (m - n)
-  intro k
-  induction k
-  case zero => simp
-  case succ k ih =>
-    simp only [← add_assoc, Function.iterate_succ_apply']
-    have b₀ : T ⊢ 𝔅^[n] ⊥ ➝ 𝔅 (𝔅^[n] ⊥) := by
-      match n with
-      | 0 => simp;
-      | n + 1 =>
-        have : T ⊢ 𝔅 ((𝔅)^[n] ⊥) ➝ 𝔅 (𝔅 ((𝔅)^[n] ⊥)) := Entailment.WeakerThan.pbl $ 𝔅.D3;
-        simpa only [Function.iterate_succ_apply'] using this
-    have b₁ : T ⊢ 𝔅 (𝔅^[n] ⊥) ➝ 𝔅 (𝔅^[n + k] ⊥) := Entailment.WeakerThan.pbl $ 𝔅.mono ih;
-    cl_prover [b₀, b₁]
+/-- The `n`-times iterated consistency `∼𝔅^[n] ⊥`. -/
+def Provability.conItr (𝔅 : Provability T₀ T) (n : ℕ) : Sentence L := ∼𝔅^[n] ⊥
+
+lemma Provability.provable_boxItr_bot_mono [𝔅.HBL3] {n m : ℕ} (h : n ≤ m) :
+    T₀ ⊢ 𝔅^[n] ⊥ 🡒 𝔅^[m] ⊥ := by
+  induction m, h using Nat.le_induction with
+  | base => exact Entailment.C_id
+  | succ m _ ih =>
+    suffices T₀ ⊢ 𝔅^[m] ⊥ 🡒 𝔅^[m + 1] ⊥ from Entailment.C_trans ih this;
+    rcases m with _ | m;
+    · exact Entailment.efq;
+    · simpa only [Function.iterate_succ_apply'] using 𝔅.D3;
+
+lemma boxBot_monotone [T₀ ⪯ T] [𝔅.HBL] {n m : ℕ} (h : n ≤ m) : T ⊢ 𝔅^[n] ⊥ 🡒 𝔅^[m] ⊥ :=
+  Entailment.WeakerThan.pbl <| 𝔅.provable_boxItr_bot_mono h
 
 lemma iIncon_unprovable_of_sigma1_sound [𝔅.Kreisel] [Entailment.Consistent T] : ∀ n, T ⊬ 𝔅^[n] ⊥
   |     0 => Entailment.consistent_iff_unprovable_bot.mp inferInstance
@@ -59,18 +56,15 @@ lemma height_lt_pos_of_boxBot (hSound : ∀ {σ}, T₀ ⊢ 𝔅 σ → T ⊢ σ)
   {n : ℕ} (pos : 0 < n) (h : T₀ ⊢ 𝔅^[n] ⊥) : 𝔅.height < n := by
   have e : n.pred.succ = n := Eq.symm <| (Nat.sub_eq_iff_eq_add pos).mp rfl
   have : T₀ ⊢ 𝔅 (𝔅^[n.pred] ⊥) := by rwa [←Function.iterate_succ_apply' (f := 𝔅), e];
-  have : 𝔅.height ≤ n.pred := height_le_of_boxBot $ hSound this
-  have : 𝔅.height < n := by
-    rw [←e]
-    exact lt_of_le_of_lt this <| ENat.coe_lt_coe.mpr <| by simp
-  exact this
+  have : 𝔅.height ≤ n.pred := height_le_of_boxBot <| hSound this
+  rw [←e]
+  exact lt_of_le_of_lt this <| ENat.natCast_lt_natCast.mpr <| by simp
 
 lemma height_le_iff_boxBot [T₀ ⪯ T] [𝔅.HBL] {n : ℕ} :
     𝔅.height ≤ n ↔ T ⊢ 𝔅^[n] ⊥ := by
   constructor
   · intro h
-    have : ∃ m ≤ n, T ⊢ (↑𝔅)^[m] ⊥ := ENat.exists_of_find_le _ n h
-    rcases this with ⟨m, hmn, hm⟩
+    obtain ⟨m, hmn, hm⟩ := ENat.exists_of_find_le _ n h
     exact boxBot_monotone hmn ⨀ hm
   · exact height_le_of_boxBot
 
@@ -78,9 +72,8 @@ lemma height_eq_top_of_sound_and_consistent [𝔅.Kreisel] [Entailment.Consisten
   height_eq_top_iff.mpr iIncon_unprovable_of_sigma1_sound
 
 @[grind =>]
-lemma height_eq_zero_of_inconsistent (h : Entailment.Inconsistent T) : 𝔅.height = 0 := by
-  suffices 𝔅.height ≤ 0 from nonpos_iff_eq_zero.mp this
-  simpa using height_le_of_boxBot (n := 0) (h ⊥)
+lemma height_eq_zero_of_inconsistent (h : Entailment.Inconsistent T) : 𝔅.height = 0 :=
+  le_bot_iff.mp <| height_le_of_boxBot (n := 0) (h ⊥)
 
 end Provability
 
@@ -89,13 +82,48 @@ end ProvabilityAbstraction
 
 open ProvabilityAbstraction
 
-noncomputable abbrev ArithmeticTheory.height (T : ArithmeticTheory) [T.Δ₁] : ℕ∞ := T.standardProvability.height
+noncomputable abbrev ArithmeticTheory.height (T : ArithmeticTheory) [T.Δ₁] : ℕ∞ :=
+  T.standardProvability.height
 
 namespace Arithmetic
 
 @[grind =]
-lemma height_eq_top_of_sigma1_sound (T : ArithmeticTheory) [T.Δ₁] [ArithmeticTheory.SoundOnHierarchy T 𝚺 1] : T.height = ⊤ :=
+lemma height_eq_top_of_sigma1_sound (T : ArithmeticTheory) [T.Δ₁]
+    [ArithmeticTheory.SoundOnHierarchy T 𝚺 1] : T.height = ⊤ :=
   T.standardProvability.height_eq_top_of_sound_and_consistent
+
+section
+
+variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {n : ℕ}
+
+lemma models_boxBot_iff : ℕ↓[ℒₒᵣ] ⊧ T.standardProvability^[n + 1] ⊥ ↔ T.height ≤ n := by
+  simpa [Function.iterate_succ_apply', models_standardProvability_iff] using
+    Provability.height_le_iff_boxBot.symm;
+
+open _root_.FFL.Entailment in
+/-- `T + ¬Con(T)` proves its own inconsistency, so its height is `1`. -/
+lemma height_union_incon_eq_one [Consistent T] : (T ∪ T.Incon).height = 1 := by
+  have hle : (T ∪ T.Incon).height ≤ 1 := by
+    apply Provability.height_le_of_boxBot (n := 1)
+    have h₁ : T ∪ T.Incon ⊢ T.standardProvability ⊥ :=
+      of_NN (by_axm (by simp) : T ∪ T.Incon ⊢ ∼T.consistent.val)
+    have h₂ : T ∪ T.Incon ⊢ T.standardProvability ⊥ 🡒 (T ∪ T.Incon).standardProvability ⊥ :=
+      WeakerThan.pbl <| provable_standardProvability_imp_of_Δ₁Class_subset
+        (fun _ _ _ _ hp ↦ Theory.Δ₁Class.mem_union.mpr (.inl hp)) ⊥
+    exact h₂ ⨀ h₁
+  have hne : (T ∪ T.Incon).height ≠ 0 := fun h ↦ consistent_unprovable T <| by
+    have : T ∪ T.Incon ⊢ ⊥ := Provability.height_le_iff_boxBot (n := 0) |>.mp h.le
+    refine provable_iff_inconsistent_adjoin.mpr <| inconsistent_iff_provable_bot.mpr ?_
+    simp only [Set.union_singleton] at this
+    exact this
+  cases hn : (T ∪ T.Incon).height using ENat.recTopCoe with
+  | top => simp [hn] at hle
+  | coe m =>
+    have : m ≤ 1 := ENat.natCast_le_natCast.mp (hn ▸ hle)
+    have : m ≠ 0 := fun h ↦ hne (by rw [hn, h, ENat.natCast_zero])
+    rw [show m = 1 by omega, ENat.natCast_one]
+
+end
 
 @[simp, grind =]
 lemma ISigma1_height_eq_top : 𝗜𝚺₁.height = ⊤ := height_eq_top_of_sigma1_sound 𝗜𝚺₁
@@ -105,4 +133,4 @@ lemma Peano_height_eq_top : 𝗣𝗔.height = ⊤ := height_eq_top_of_sigma1_sou
 
 end Arithmetic
 
-end LO.FirstOrder
+end FFL.FirstOrder
