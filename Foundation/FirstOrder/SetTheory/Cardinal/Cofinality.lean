@@ -280,9 +280,9 @@ def IsLimitCardinal (κ : V) : Prop :=
 instance IsLimitCardinal.definable : ℒₛₑₜ-predicate[V] IsLimitCardinal := by
   unfold IsLimitCardinal; definability
 
-/-- `κ` is weakly inaccessible if it is a regular limit cardinal. -/
+/-- `κ` is weakly inaccessible if it is an uncountable regular limit cardinal. -/
 def IsWeaklyInaccessible (κ : V) : Prop :=
-  IsLimitCardinal κ ∧ IsRegular κ
+  IsLimitCardinal κ ∧ IsRegular κ ∧ κ ≠ ω
 
 instance IsWeaklyInaccessible.definable : ℒₛₑₜ-predicate[V] IsWeaklyInaccessible := by
   unfold IsWeaklyInaccessible; definability
