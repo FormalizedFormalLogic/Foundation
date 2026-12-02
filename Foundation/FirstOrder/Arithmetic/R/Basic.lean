@@ -173,32 +173,6 @@ variable [M↓[ℒₒᵣ] ⊧* 𝗥₀]
   rw [Model.rel_iff, Matrix.fun_eq_vec_two (fun i ↦ (v i : M))]
   simp [cobhamTranslation, Semiformula.Operator.val]
 
-instance : (cobhamTranslation.Model M)↓[ℒₒᵣ] ⊧* 𝗥 := by
-  constructor
-  rintro σ (⟨_, hσ⟩ | n)
-  · cases hσ
-    case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
-    case Ω₁ n m =>
-      simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
-        Matrix.constant_eq_singleton] using numeral_add_numeral (M := M) n m
-    case Ω₂ n m =>
-      simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
-        Matrix.constant_eq_singleton] using numeral_mul_numeral (M := M) n m
-    case Ω₃ n =>
-      simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
-        Semiformula.Operator.LT.sentence_eq, Semiformula.Operator.Eq.sentence_eq,
-        Semiformula.Operator.val]
-        using fun x : cobhamTranslation.Model M ↦ cobhamLT_numeral_iff_exists (x := (x : M))
-  · suffices ∀ x : cobhamTranslation.Model M,
-        ((x : M) = numeral n ∨ (x : M) <ᶜ numeral n) ∨ numeral n = (x : M) ∨ numeral n <ᶜ (x : M) by
-      simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
-        Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.LT.sentence_eq,
-        Semiformula.Operator.Eq.sentence_eq, Semiformula.Operator.val]
-    intro x
-    by_cases h : (x : M) = numeral n
-    · exact Or.inl <| Or.inl h
-    · exact (cobhamLE_numeral_or n).imp (Or.inr ⟨·, h⟩) (Or.inr ⟨·, Ne.symm h⟩)
-
 end cobhamTranslation
 
 end model
@@ -207,8 +181,32 @@ end R0
 
 instance : 𝗥₀ ⊳ 𝗥 where
   trln := R0.cobhamTranslation
-  interpret_theory φ hφ := complete.{0} _ _ fun _ _ _ ↦
-    Model.translate_iff.mpr <| models_theory_iff.mp inferInstance φ hφ
+  interpret_theory σ hσ := complete.{0} _ _ fun M _ _ ↦ by
+    rw [Model.translate_iff]
+    rcases hσ with ⟨_, hσ⟩ | n
+    · cases hσ
+      case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
+      case Ω₁ n m =>
+        simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
+          Matrix.constant_eq_singleton] using numeral_add_numeral (M := M) n m
+      case Ω₂ n m =>
+        simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
+          Matrix.constant_eq_singleton] using numeral_mul_numeral (M := M) n m
+      case Ω₃ n =>
+        simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
+          Semiformula.Operator.LT.sentence_eq, Semiformula.Operator.Eq.sentence_eq,
+          Semiformula.Operator.val]
+          using fun x : R0.cobhamTranslation.Model M ↦ cobhamLT_numeral_iff_exists (x := (x : M))
+    · suffices ∀ x : R0.cobhamTranslation.Model M,
+          ((x : M) = numeral n ∨ (x : M) <ᶜ numeral n) ∨
+            numeral n = (x : M) ∨ numeral n <ᶜ (x : M) by
+        simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
+          Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.LT.sentence_eq,
+          Semiformula.Operator.Eq.sentence_eq, Semiformula.Operator.val]
+      intro x
+      by_cases h : (x : M) = numeral n
+      · exact Or.inl <| Or.inl h
+      · exact (cobhamLE_numeral_or n).imp (Or.inr ⟨·, h⟩) (Or.inr ⟨·, Ne.symm h⟩)
 
 instance : 𝗥 ⊳ 𝗥₀ := DirectInterpretation.ofWeakerThan 𝗥 𝗥₀
 
