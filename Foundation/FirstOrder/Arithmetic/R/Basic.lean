@@ -135,72 +135,54 @@ def cobhamTranslation : DirectTranslation 𝗥₀ ℒₒᵣ where
   preserve_eq := complete.{0} _ _ fun M _ _ ↦ by
     simp [models_iff, Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq]
 
-section model
-
-variable {M : Type*} [ORingStructure M]
-
-@[simp]
-lemma cobhamTranslation_dom (x : M) : cobhamTranslation.Dom x := by
-  simp [dom_iff, cobhamTranslation, Semiformula.Operator.val]
-
-namespace cobhamTranslation
-
-variable [M↓[ℒₒᵣ] ⊧* 𝗥₀]
-
-@[simp] lemma val_eq {ξ n} {ε : ξ → cobhamTranslation.Model M}
-    {e : Fin n → cobhamTranslation.Model M} {t : Semiterm ℒₒᵣ ξ n} :
-    (t.val (M := cobhamTranslation.Model M) e ε : M) =
-      t.val (M := M) (fun x ↦ e x) (fun x ↦ ε x) :=
-  match t with
-  |        #x => by simp
-  |        &x => by simp
-  | .func f v => by
-    have ih (i) : ((v i).val (M := cobhamTranslation.Model M) e ε : M) =
-        (v i).val (M := M) (fun x ↦ e x) (fun x ↦ ε x) := val_eq
-    have h := Model.eval_func (π := cobhamTranslation) f (fun i ↦ (v i).val e ε)
-    rw [Semiterm.val_func, Semiterm.val_func]
-    simp only [Function.comp_def, ← ih]
-    exact h
-
-@[simp] lemma operator_val {k} (o : Semiterm.Operator ℒₒᵣ k)
-    (v : Fin k → cobhamTranslation.Model M) :
-    (Semiterm.Operator.val (M := cobhamTranslation.Model M) v o : M) =
-      Semiterm.Operator.val (fun i ↦ (v i : M)) o := by
-  simp [Semiterm.Operator.val, Empty.eq_elim]
-
-@[simp] lemma rel_lt_iff (v : Fin 2 → cobhamTranslation.Model M) :
-    Tarski.Structure.rel (Language.LT.lt : Language.Rel ℒₒᵣ 2) v ↔ CobhamLT (v 0 : M) (v 1) := by
-  rw [Model.rel_iff, Matrix.fun_eq_vec_two (fun i ↦ (v i : M))]
-  simp [cobhamTranslation, Semiformula.Operator.val]
-
-end cobhamTranslation
-
-end model
-
 end R0
 
 instance : 𝗥₀ ⊳ 𝗥 where
   trln := R0.cobhamTranslation
   interpret_theory σ hσ := complete.{0} _ _ fun M _ _ ↦ by
-    rw [Model.translate_iff]
+    apply Model.translate_iff.mpr
+    have val_eq {n} (e : Fin n → R0.cobhamTranslation.Model M)
+        (ε : Empty → R0.cobhamTranslation.Model M) (t : Semiterm ℒₒᵣ Empty n) :
+        (t.val (M := R0.cobhamTranslation.Model M) e ε : M) =
+          t.val (M := M) (fun x ↦ e x) (fun x ↦ ε x) := by
+      induction t with
+      | bvar x => rfl
+      | fvar x => exact x.elim
+      | func f v ih =>
+        rw [Semiterm.val_func, Semiterm.val_func]
+        simp only [Function.comp_def, ← ih]
+        exact Model.eval_func (M := M) (π := R0.cobhamTranslation) f _
+    have operator_val {k} (o : Semiterm.Operator ℒₒᵣ k)
+        (v : Fin k → R0.cobhamTranslation.Model M) :
+        (Semiterm.Operator.val (M := R0.cobhamTranslation.Model M) v o : M) =
+          Semiterm.Operator.val (fun i ↦ (v i : M)) o := by
+      simp [Semiterm.Operator.val, Empty.eq_elim, val_eq]
+    have rel_lt_iff (v : Fin 2 → R0.cobhamTranslation.Model M) :
+        Tarski.Structure.rel (Language.LT.lt : Language.Rel ℒₒᵣ 2) v ↔ (v 0 : M) <ᶜ v 1 := by
+      rw [Model.rel_iff, Matrix.fun_eq_vec_two (fun i ↦ (v i : M))]
+      simp [R0.cobhamTranslation, Semiformula.Operator.val]
     rcases hσ with ⟨_, hσ⟩ | n
     · cases hσ
       case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
       case Ω₁ n m =>
-        simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
+        simpa [models_iff, ← Model.val_inj_iff, val_eq, operator_val, rel_lt_iff,
+          Matrix.comp_vecCons', Matrix.empty_eq,
           Matrix.constant_eq_singleton] using numeral_add_numeral (M := M) n m
       case Ω₂ n m =>
-        simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
+        simpa [models_iff, ← Model.val_inj_iff, val_eq, operator_val, rel_lt_iff,
+          Matrix.comp_vecCons', Matrix.empty_eq,
           Matrix.constant_eq_singleton] using numeral_mul_numeral (M := M) n m
       case Ω₃ n =>
-        simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
+        simpa [models_iff, ← Model.val_inj_iff, val_eq, operator_val, rel_lt_iff,
+          Matrix.comp_vecCons', Matrix.empty_eq,
           Semiformula.Operator.LT.sentence_eq, Semiformula.Operator.Eq.sentence_eq,
           Semiformula.Operator.val]
           using fun x : R0.cobhamTranslation.Model M ↦ cobhamLT_numeral_iff_exists (x := (x : M))
     · suffices ∀ x : R0.cobhamTranslation.Model M,
           ((x : M) = numeral n ∨ (x : M) <ᶜ numeral n) ∨
             numeral n = (x : M) ∨ numeral n <ᶜ (x : M) by
-        simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
+        simpa [models_iff, ← Model.val_inj_iff, val_eq, operator_val, rel_lt_iff,
+          Matrix.comp_vecCons', Matrix.empty_eq,
           Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.LT.sentence_eq,
           Semiformula.Operator.Eq.sentence_eq, Semiformula.Operator.val]
       intro x
