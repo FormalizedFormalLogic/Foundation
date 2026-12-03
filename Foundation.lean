@@ -144,6 +144,9 @@ public import Foundation.FirstOrder.SetTheory.Cardinal.Power
 public import Foundation.FirstOrder.SetTheory.Choice.Basic
 public import Foundation.FirstOrder.SetTheory.Definability.Definable
 public import Foundation.FirstOrder.SetTheory.Definability.Hierarchy
+public import Foundation.FirstOrder.SetTheory.Filter.Basic
+public import Foundation.FirstOrder.SetTheory.Filter.Ramsey
+public import Foundation.FirstOrder.SetTheory.Filter.Uniform
 public import Foundation.FirstOrder.SetTheory.FunctionSet
 public import Foundation.FirstOrder.SetTheory.LoewenheimSkolem
 public import Foundation.FirstOrder.SetTheory.NaturalNumberRec
