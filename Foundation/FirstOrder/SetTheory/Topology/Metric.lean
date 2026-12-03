@@ -1304,7 +1304,7 @@ theorem weightedMetricSequenceProduct_topologicalSpace_eq {M : V} (hM : IsMetric
           (boundedMetric_isMetricOn hMn)).metricBall_open hfn hδPos
       exact mem_sep_iff.mpr
         ⟨mem_power_iff.mpr (by unfold weightedCyl productCylinder; exact sep_subset),
-          n, hnω, _, hOpenW, rfl⟩
+          Or.inr ⟨n, hnω, _, hOpenW, rfl⟩⟩
     let ℱ : V := repl (weightedCyl M f δ.val) (weightedCyl_definable M f δ.val) (succ N)
     have h0sN : (0 : V) ∈ succ N := zero_mem_of_ne_zero_mem_ω (ω_succ_closed hNω) fun h ↦
       not_mem_empty (zero_def (V := V) ▸ h ▸ mem_succ_self N)
@@ -1396,7 +1396,9 @@ theorem weightedMetricSequenceProduct_topologicalSpace_eq {M : V} (hM : IsMetric
     have hSubOpen : ∀ W ∈ productSubbasis (metricTopologicalSpaceSequence M) (ω : V),
         W ∈ metricTopology d X := by
       intro W hWsub
-      obtain ⟨hWX, n, hnω, O, hOopen, rfl⟩ := mem_sep_iff.mp hWsub
+      obtain ⟨hWX, hSide⟩ := mem_sep_iff.mp hWsub
+      rcases hSide with rfl | ⟨n, hnω, O, hOopen, rfl⟩
+      · exact hDistX.metricTopology_isTopologyOn.space_mem
       refine mem_basisTopology_iff.mpr ⟨mem_power_iff.mp hWX, fun f hf ↦ ?_⟩
       obtain ⟨hfX, hfnO⟩ := mem_sep_iff.mp hf
       have hMn := (hM.2.2 n hnω).2

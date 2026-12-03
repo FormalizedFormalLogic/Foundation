@@ -1262,15 +1262,18 @@ instance productSpace.definable : ℒₛₑₜ-function₂[V] productSpace := by
   change ℒₛₑₜ-relation₃[V] (fun P F I ↦ P = productSpace F I)
   rw [h]; set_definability
 
-/-- Subbasis of open cylinders for the product topology on `productSpace F I`. -/
+/-- Subbasis of open cylinders (together with the whole carrier as unit, essential for empty
+index sets) for the product topology on `productSpace F I`. -/
 noncomputable def productSubbasis (F I : V) : V :=
   sep (℘ (productSpace F I))
-    (fun W ↦ ∃ i ∈ I, ∃ U ∈ Topology.topology (F ‘ i), W = productCylinder F I i U)
+    (fun W ↦ W = productSpace F I ∨
+      ∃ i ∈ I, ∃ U ∈ Topology.topology (F ‘ i), W = productCylinder F I i U)
     (by
-      have h : (fun W : V ↦ ∃ i ∈ I, ∃ U ∈ Topology.topology (F ‘ i),
-            W = productCylinder F I i U) =
-          fun W ↦ ∃ i ∈ I, ∃ U ∈ Topology.topology (F ‘ i),
-            ∀ f, f ∈ W ↔ f ∈ productSpace F I ∧ f ‘ i ∈ U := by
+      have h : (fun W : V ↦ W = productSpace F I ∨
+            ∃ i ∈ I, ∃ U ∈ Topology.topology (F ‘ i), W = productCylinder F I i U) =
+          fun W ↦ W = productSpace F I ∨
+            ∃ i ∈ I, ∃ U ∈ Topology.topology (F ‘ i),
+              ∀ f, f ∈ W ↔ f ∈ productSpace F I ∧ f ‘ i ∈ U := by
         funext W; apply propext
         simp only [mem_ext_iff, productCylinder, mem_sep_iff]
       rw [h]; set_definability)
@@ -1278,12 +1281,39 @@ noncomputable def productSubbasis (F I : V) : V :=
 instance productSubbasis.definable : ℒₛₑₜ-function₂[V] productSubbasis := by
   have h : (fun S F I : V ↦ S = productSubbasis F I) =
       fun S F I ↦ ∀ W, W ∈ S ↔ W ∈ ℘ (productSpace F I) ∧
-        ∃ i ∈ I, ∃ U ∈ Topology.topology (F ‘ i),
-          ∀ f, f ∈ W ↔ f ∈ productSpace F I ∧ f ‘ i ∈ U := by
+        (W = productSpace F I ∨ ∃ i ∈ I, ∃ U ∈ Topology.topology (F ‘ i),
+          ∀ f, f ∈ W ↔ f ∈ productSpace F I ∧ f ‘ i ∈ U) := by
     funext S F I; apply propext
     simp only [mem_ext_iff, productSubbasis, productCylinder, mem_sep_iff]
   change ℒₛₑₜ-relation₃[V] (fun S F I ↦ S = productSubbasis F I)
   rw [h]; set_definability
+
+@[simp] lemma mem_productSubbasis_or_carrier_iff {F I W : V} :
+    W ∈ productSubbasis F I ↔ W ⊆ productSpace F I ∧
+      (W = productSpace F I ∨
+        ∃ i ∈ I, ∃ U ∈ Topology.topology (F ‘ i), W = productCylinder F I i U) := by
+  simp only [productSubbasis, mem_sep_iff, mem_power_iff]
+
+lemma mem_productSubbasis_iff {F I W : V} (hF : IsTopologicalFamilyOn F I) [IsNonempty I] :
+    W ∈ productSubbasis F I ↔ W ⊆ productSpace F I ∧
+      ∃ i ∈ I, ∃ U ∈ Topology.topology (F ‘ i), W = productCylinder F I i U := by
+  constructor
+  · intro hW
+    obtain ⟨hWsub, hSide⟩ := mem_productSubbasis_or_carrier_iff.mp hW
+    refine ⟨hWsub, ?_⟩
+    rcases hSide with rfl | hCyl
+    · obtain ⟨i, hi⟩ := (inferInstance : IsNonempty I).nonempty
+      refine ⟨i, hi, Topology.space (F ‘ i), (hF.2.2 i hi).2.space_mem_topology, ?_⟩
+      ext f
+      simp only [productCylinder, mem_sep_iff]
+      exact ⟨fun hf ↦ ⟨hf, (mem_sep_iff.mp hf).2 i hi⟩, And.left⟩
+    · exact hCyl
+  · intro hW
+    exact mem_productSubbasis_or_carrier_iff.mpr ⟨hW.1, Or.inr hW.2⟩
+
+lemma productSpace_mem_productSubbasis (F I : V) :
+    productSpace F I ∈ productSubbasis F I :=
+  mem_productSubbasis_or_carrier_iff.mpr ⟨subset_refl _, Or.inl rfl⟩
 
 /-- Product topology on `productSpace F I`. -/
 noncomputable def productTopology (F I : V) : V :=
@@ -1323,23 +1353,32 @@ lemma mem_indexedSpaceUnion_of_mem_space {F I i x : V} (hF : IsTopologicalFamily
       mem_singleton_iff.mpr rfl⟩
   exact mem_sep_iff.mpr ⟨mem_sUnion_iff.mpr ⟨Topology.space (F ‘ i), hXmem, hx⟩, i, hi, hx⟩
 
-lemma productSubbasis_isSubbasis {F I : V} (hF : IsTopologicalFamilyOn F I) (hI : IsNonempty I) :
+lemma productSubbasis_isSubbasis_unconditional (F I : V) :
     IsSubbasisOn (productSubbasis F I) (productSpace F I) := by
-  obtain ⟨i₀, hi₀⟩ := hI.nonempty
   ext f
-  simp only [mem_sUnion_iff, productSubbasis, mem_sep_iff, mem_power_iff]
   constructor
-  · rintro ⟨W, ⟨hWsub, _⟩, hfW⟩; exact hWsub f hfW
   · intro hf
-    have hXopen : Topology.space (F ‘ i₀) ∈ Topology.topology (F ‘ i₀) :=
-      (hF.2.2 i₀ hi₀).2.space_mem_topology
-    refine ⟨productCylinder F I i₀ (Topology.space (F ‘ i₀)),
-      ⟨sep_subset, i₀, hi₀, Topology.space (F ‘ i₀), hXopen, rfl⟩,
-      mem_sep_iff.mpr ⟨hf, (mem_sep_iff.mp hf).2 i₀ hi₀⟩⟩
+    obtain ⟨W, hW, hfW⟩ := mem_sUnion_iff.mp hf
+    exact (mem_productSubbasis_or_carrier_iff.mp hW).1 f hfW
+  · intro hf
+    exact mem_sUnion_iff.mpr ⟨productSpace F I, productSpace_mem_productSubbasis F I, hf⟩
 
-lemma productTopology_isTopologyOn {F I : V} (hF : IsTopologicalFamilyOn F I) (hI : IsNonempty I) :
+lemma productSubbasis_isSubbasis {F I : V} (_hF : IsTopologicalFamilyOn F I) (_hI : IsNonempty I) :
+    IsSubbasisOn (productSubbasis F I) (productSpace F I) :=
+  productSubbasis_isSubbasis_unconditional F I
+
+lemma productTopology_isTopologyOn_unconditional (F I : V) :
     IsTopologyOn (productTopology F I) (productSpace F I) :=
-  (productSubbasis_isSubbasis hF hI).subbasisTopology_isTopologyOn
+  (productSubbasis_isSubbasis_unconditional F I).subbasisTopology_isTopologyOn
+
+lemma productTopology_isTopologyOn {F I : V} (_hF : IsTopologicalFamilyOn F I)
+    (_hI : IsNonempty I) : IsTopologyOn (productTopology F I) (productSpace F I) :=
+  productTopology_isTopologyOn_unconditional F I
+
+lemma productTopologicalSpace_isTopologicalSpace_unconditional (F I : V) :
+    IsTopologicalSpace (productTopologicalSpace F I) := by
+  simpa [IsTopologicalSpace, productTopologicalSpace] using
+    productTopology_isTopologyOn_unconditional (V := V) F I
 
 lemma productTopologicalSpace_isTopologicalSpace {F I : V} (hF : IsTopologicalFamilyOn F I)
     (hI : IsNonempty I) : IsTopologicalSpace (productTopologicalSpace F I) := by
@@ -1617,10 +1656,11 @@ private instance prodUpdateAt.definable : ℒₛₑₜ-function₃[V] prodUpdate
   change ℒₛₑₜ-relation₄[V] (fun f x i y ↦ f = prodUpdateAt x i y)
   rw [h]; set_definability
 
-private lemma prodCoordOf_spec {F W : V} (hW : W ∈ productSubbasis F (ω : V)) :
-    IsProdCoord F W (prodCoordOf F W) := by
+private lemma prodCoordOf_spec {F W : V} (hF : IsTopologicalFamilyOn F (ω : V))
+    (hW : W ∈ productSubbasis F (ω : V)) : IsProdCoord F W (prodCoordOf F W) := by
   classical
-  obtain ⟨_, i, hiω, Vopen, hVopen, hWeq⟩ := mem_sep_iff.mp hW
+  have : IsNonempty (ω : V) := ⟨0, zero_mem_ω⟩
+  obtain ⟨_, i, hiω, Vopen, hVopen, hWeq⟩ := (mem_productSubbasis_iff hF).mp hW
   have hex : ∃ i : Ordinal V, IsProdCoord F W i.val :=
     ⟨⟨i, IsOrdinal.nat hiω⟩, hiω, Vopen, hVopen, hWeq⟩
   have hdef : prodCoordOf F W =
@@ -1681,7 +1721,7 @@ private lemma product_openSlice {F x ℱ n enum i : V}
     have hkn : k ∈ n := hksub k (mem_succ_self k)
     have hWℱ : enum ‘ k ∈ ℱ := hEnum.2.2 ▸ value_mem_range hEnum.1 hkn
     by_cases hci : prodCoordOf F (enum ‘ k) = i
-    · obtain ⟨_, Vopen, hVopen, hWeq⟩ := prodCoordOf_spec (hℱsub _ hWℱ)
+    · obtain ⟨_, Vopen, hVopen, hWeq⟩ := prodCoordOf_spec hF (hℱsub _ hWℱ)
       rw [hci] at hVopen hWeq
       refine ⟨Uprev ∩ Vopen, hTi.inter_mem hUprevOpen hVopen, fun y ↦ ?_⟩
       simp only [mem_inter_iff, hUprevSpec, mem_succ_iff]
@@ -1764,7 +1804,7 @@ theorem productTopologicalSpace_separable_of_dense_sequences {F E : V}
   obtain ⟨_, ℱ, hℱsub, ⟨n, hnω, hℱeq⟩, hℱne, rfl⟩ := mem_sep_iff.mp hBmem
   obtain ⟨enum, hEnum⟩ := hℱeq.symm.exists_bijective
   have hCoordSeq : prodCoordSeq F n enum ∈ (ω : V) ^ n := funOfRepl_mem_function fun k hk ↦
-    (prodCoordOf_spec (hℱsub _ (hEnum.2.2 ▸ value_mem_range hEnum.1 hk))).1
+    (prodCoordOf_spec hF (hℱsub _ (hEnum.2.2 ▸ value_mem_range hEnum.1 hk))).1
   obtain ⟨N, hNω, hNbound⟩ := exists_bound_ω_of_mem_fun hnω hCoordSeq
   have hMeet : ∀ i ∈ (ω : V), ∃ m ∈ (ω : V), (E ‘ i) ‘ m ∈ prodSlice F x ℱ i := by
     intro i hiω
@@ -1791,7 +1831,7 @@ theorem productTopologicalSpace_separable_of_dense_sequences {F E : V}
         exact ⟨m, hmω, hmω, h1, h2⟩
   let p : V := densePrefixPoint E N c
   have hpB : p ∈ ⋂ˢ ℱ := mem_sInter_iff.mpr ⟨hℱne, fun W hW ↦ by
-    obtain ⟨hiω, Vopen, _, hWeq⟩ := prodCoordOf_spec (hℱsub W hW)
+    obtain ⟨hiω, Vopen, _, hWeq⟩ := prodCoordOf_spec hF (hℱsub W hW)
     let i := prodCoordOf F W
     have hiN : i ∈ N := by
       obtain ⟨k, hkW⟩ := mem_range_iff.mp (hEnum.2.2.symm ▸ hW)
