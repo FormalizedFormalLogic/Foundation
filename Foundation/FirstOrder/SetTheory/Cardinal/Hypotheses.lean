@@ -421,6 +421,12 @@ def IsInaccessible (κ : V) : Prop :=
 instance IsInaccessible.definable : ℒₛₑₜ-predicate[V] IsInaccessible := by
   unfold IsInaccessible; zdef
 
+theorem IsInaccessible.omega_mem {κ : V} (h : IsInaccessible κ) : (ω : V) ∈ κ := by
+  have : IsOrdinal κ := h.1.1.1
+  rcases IsOrdinal.subset_iff.mp h.1.2.1 with he | hm
+  · exact (h.2.2 he.symm).elim
+  · exact hm
+
 lemma IsFinite.cardLT_of_omega_subset {X κ : V} (hX : IsFinite X)
     (hωκ : (ω : V) ⊆ κ) : X <# κ := by
   obtain ⟨n, hn, he⟩ := hX

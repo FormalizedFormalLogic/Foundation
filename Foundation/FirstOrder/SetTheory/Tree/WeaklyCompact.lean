@@ -676,12 +676,6 @@ theorem realized_pairProfile_homogeneous {κ C c b : V} (hκ : IsCardinal κ)
   · rw [unordered_pair_comm, ← hxi, ← hyj]
     exact (hEdges j (hI j hjI) i (hI i hiI) hji).trans (hVal j hjI)
 
-theorem IsInaccessible.omega_mem {κ : V} (h : IsInaccessible κ) : (ω : V) ∈ κ := by
-  have : IsOrdinal κ := h.1.1.1
-  rcases IsOrdinal.subset_iff.mp h.1.2.1 with he | hm
-  · exact (h.2.2 he.symm).elim
-  · exact hm
-
 theorem IsInaccessible.homogeneous_pairs_of_treeProperty {κ C c : V}
     (h : IsInaccessible κ) (hAC : HasChoice V) (hTP : HasTreeProperty κ)
     (hC : C <# κ) (hc : c ∈ C ^ subsetsOfCardinality κ 2) :
