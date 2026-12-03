@@ -63,37 +63,40 @@ instance [M↓[ℒₒᵣ] ⊧* 𝗥] : M↓[ℒₒᵣ] ⊧* 𝗥₀ := (models_i
 end
 
 instance : ℕ↓[ℒₒᵣ] ⊧* 𝗥 := by
-  rw [models_iff_models_R0]
+  apply models_iff_models_R0.mpr;
   and_intros
   · infer_instance
   · intro n x
     simpa using Nat.lt_trichotomy x n |>.elim (Or.inr ∘ Or.inl) (Or.imp_right Or.inr)
 
-instance : Entailment.Consistent 𝗥 :=
-  let : ℕ↓[ℒₒᵣ] ⊧* 𝗥 := inferInstance
-  Sound.consistent_of_satisfiable ⟨_, this⟩
+instance : Entailment.Consistent 𝗥 := Sound.consistent_of_satisfiable ⟨_,
+  show ℕ↓[ℒₒᵣ] ⊧* 𝗥 by exact inferInstance
+⟩
 
 instance : 𝗥 ⪯ 𝗤 := weakerThan_of_models.{0} _ _ fun M _ _ ↦ by
   have succ_add (d : M) (n : ℕ) : d + 1 + numeral n = d + numeral n + 1 := by
     induction n with
     | zero => simp
     | succ n ih => rw [← numeral_add_one, Arithmetic.add_succ, ih, Arithmetic.add_succ]
-  refine models_iff_models_R0.mpr ⟨inferInstance, fun n x ↦ ?_⟩
-  induction n with
-  | zero =>
-    rcases zero_or_succ x with rfl | ⟨y, rfl⟩
-    · exact Or.inl rfl
-    · exact Or.inr <| Or.inr <| Arithmetic.lt_def.mpr ⟨y, by simp⟩
-  | succ n ih =>
-    rcases ih with rfl | h | h
-    · exact Or.inr <| Or.inl <| numeral_lt_of_lt (by omega)
-    · obtain ⟨m, hm, rfl⟩ := iff_lt_numeral_exists_numeral.mp h
-      exact Or.inr <| Or.inl <| numeral_lt_of_lt (by omega)
-    · obtain ⟨c, rfl⟩ := Arithmetic.lt_def.mp h
-      rcases zero_or_succ c with rfl | ⟨d, rfl⟩
-      · exact Or.inl <| by rw [numeral_add_one, numeral_zero_add]
-      · refine Or.inr <| Or.inr <| Arithmetic.lt_def.mpr ⟨d, ?_⟩
-        rw [numeral_add_one n, succ_add, Arithmetic.add_succ]
+  apply models_iff_models_R0.mpr;
+  constructor;
+  · infer_instance;
+  · intro n x;
+    induction n with
+    | zero =>
+      rcases zero_or_succ x with rfl | ⟨y, rfl⟩
+      · exact Or.inl rfl
+      · exact Or.inr <| Or.inr <| Arithmetic.lt_def.mpr ⟨y, by simp⟩
+    | succ n ih =>
+      rcases ih with rfl | h | h
+      · exact Or.inr <| Or.inl <| numeral_lt_of_lt (by omega)
+      · obtain ⟨m, hm, rfl⟩ := iff_lt_numeral_exists_numeral.mp h
+        exact Or.inr <| Or.inl <| numeral_lt_of_lt (by omega)
+      · obtain ⟨c, rfl⟩ := Arithmetic.lt_def.mp h
+        rcases zero_or_succ c with rfl | ⟨d, rfl⟩
+        · exact Or.inl <| by rw [numeral_add_one, numeral_zero_add]
+        · refine Or.inr <| Or.inr <| Arithmetic.lt_def.mpr ⟨d, ?_⟩
+          rw [numeral_add_one n, succ_add, Arithmetic.add_succ]
 
 instance : R0.Countermodel.OmegaAddOne↓[ℒₒᵣ] ⊧* 𝗥 :=
   models_iff_models_R0.mpr ⟨inferInstance, fun n x ↦ by
