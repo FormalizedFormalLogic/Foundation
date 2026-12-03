@@ -133,6 +133,11 @@ public import Foundation.FirstOrder.SetTheory.Basic
 public import Foundation.FirstOrder.SetTheory.Basic.Hierarchy
 public import Foundation.FirstOrder.SetTheory.Basic.Misc
 public import Foundation.FirstOrder.SetTheory.Basic.Model
+public import Foundation.FirstOrder.SetTheory.BooleanAlgebra.Basic
+public import Foundation.FirstOrder.SetTheory.BooleanAlgebra.Completion
+public import Foundation.FirstOrder.SetTheory.BooleanAlgebra.Distributivity
+public import Foundation.FirstOrder.SetTheory.BooleanAlgebra.Saturation
+public import Foundation.FirstOrder.SetTheory.BooleanAlgebra.Stone
 public import Foundation.FirstOrder.SetTheory.Cardinal.Aleph
 public import Foundation.FirstOrder.SetTheory.Cardinal.Arithmetic
 public import Foundation.FirstOrder.SetTheory.Cardinal.Basic
