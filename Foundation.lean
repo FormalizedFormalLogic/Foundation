@@ -161,6 +161,14 @@ public import Foundation.FirstOrder.SetTheory.Filter.Ramsey
 public import Foundation.FirstOrder.SetTheory.Filter.Uniform
 public import Foundation.FirstOrder.SetTheory.FunctionSet
 public import Foundation.FirstOrder.SetTheory.LoewenheimSkolem
+public import Foundation.FirstOrder.SetTheory.Measure.Additivity
+public import Foundation.FirstOrder.SetTheory.Measure.Basic
+public import Foundation.FirstOrder.SetTheory.Measure.Ideal
+public import Foundation.FirstOrder.SetTheory.Measure.IdealTree
+public import Foundation.FirstOrder.SetTheory.Measure.Measurable
+public import Foundation.FirstOrder.SetTheory.Measure.Normal
+public import Foundation.FirstOrder.SetTheory.Measure.RealValued
+public import Foundation.FirstOrder.SetTheory.Measure.Series
 public import Foundation.FirstOrder.SetTheory.NaturalNumberRec
 public import Foundation.FirstOrder.SetTheory.Order.Basic
 public import Foundation.FirstOrder.SetTheory.Order.Operations
