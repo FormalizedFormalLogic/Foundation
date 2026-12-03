@@ -167,6 +167,10 @@ public import Foundation.FirstOrder.SetTheory.Order.Operations
 public import Foundation.FirstOrder.SetTheory.Order.OrderType
 public import Foundation.FirstOrder.SetTheory.Ordinal
 public import Foundation.FirstOrder.SetTheory.Ordinal.Arithmetic
+public import Foundation.FirstOrder.SetTheory.Partition.DeltaSystem
+public import Foundation.FirstOrder.SetTheory.Partition.DushnikMiller
+public import Foundation.FirstOrder.SetTheory.Partition.ErdosRado
+public import Foundation.FirstOrder.SetTheory.Partition.Relation
 public import Foundation.FirstOrder.SetTheory.Quotient
 public import Foundation.FirstOrder.SetTheory.Rayo
 public import Foundation.FirstOrder.SetTheory.Real.Basic
@@ -186,6 +190,13 @@ public import Foundation.FirstOrder.SetTheory.Topology.CantorBendixson
 public import Foundation.FirstOrder.SetTheory.Topology.Metric
 public import Foundation.FirstOrder.SetTheory.TransitiveClosure
 public import Foundation.FirstOrder.SetTheory.TransitiveModel
+public import Foundation.FirstOrder.SetTheory.Tree.Aronszajn
+public import Foundation.FirstOrder.SetTheory.Tree.Basic
+public import Foundation.FirstOrder.SetTheory.Tree.Cut
+public import Foundation.FirstOrder.SetTheory.Tree.Kurepa
+public import Foundation.FirstOrder.SetTheory.Tree.SuslinLine
+public import Foundation.FirstOrder.SetTheory.Tree.SuslinNormal
+public import Foundation.FirstOrder.SetTheory.Tree.WeaklyCompact
 public import Foundation.FirstOrder.SetTheory.Universe
 public import Foundation.FirstOrder.SetTheory.Z.Basic
 public import Foundation.FirstOrder.SetTheory.Z.Model
