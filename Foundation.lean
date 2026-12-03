@@ -161,6 +161,9 @@ public import Foundation.FirstOrder.SetTheory.Recursion
 public import Foundation.FirstOrder.SetTheory.Recursion.Blueprint
 public import Foundation.FirstOrder.SetTheory.Recursion.Seq
 public import Foundation.FirstOrder.SetTheory.Recursion.SuccLimit
+public import Foundation.FirstOrder.SetTheory.Regularity.Hierarchy
+public import Foundation.FirstOrder.SetTheory.Regularity.Mostowski
+public import Foundation.FirstOrder.SetTheory.Regularity.Recursion
 public import Foundation.FirstOrder.SetTheory.Schemata
 public import Foundation.FirstOrder.SetTheory.Topology.BaireCategory
 public import Foundation.FirstOrder.SetTheory.Topology.Basic
