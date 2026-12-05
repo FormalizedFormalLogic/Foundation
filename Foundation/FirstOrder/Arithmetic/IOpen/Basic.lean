@@ -173,7 +173,7 @@ lemma div_mul (a b c : V) : a / (b * c) = a / b / c := by
 
 instance div_polybounded : Bounded₂ ((· / ·) : V → V → V) := ⟨#0, fun _ ↦ by simp⟩
 
-instance div_definable : 𝚺ᴬ₀-Function₂ ((· / ·) : V → V → V) := div_defined.to_definable _
+instance div_definable : 𝚺ᴬ₀-Function₂ ((· / ·) : V → V → V) := div_defined.to_definable
 
 @[simp] lemma div_mul_le (a b : V) : a / b * b ≤ a := by rw [mul_comm]; exact mul_div_le _ _
 
@@ -288,7 +288,7 @@ lemma rem_graph (a b c : V) : a = b % c ↔ ∃ x ≤ b, (x = b / c ∧ a = b - 
 instance rem_defined : 𝚺ᴬ₀-Function₂[V] HMod.hMod via remDef := .mk fun v ↦ by
   simp [remDef, rem_graph, Semiformula.eval_substs, le_iff_lt_succ]
 
-instance rem_definable : 𝚺ᴬ₀-Function₂[V] HMod.hMod := rem_defined.to_definable _
+instance rem_definable : 𝚺ᴬ₀-Function₂[V] HMod.hMod := rem_defined.to_definable
 
 lemma div_add_mod (a b : V) : b * (a / b) + (a % b) = a :=
   add_tsub_self_of_le (mul_div_le a b)
