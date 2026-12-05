@@ -525,7 +525,7 @@ lemma Reach.disjunction (hθσ : V ⊧/![] σ ↔ ∃ w, V ⊧/![w] θ.val) (h :
     obtain ⟨⟨y, hy⟩, hy₁, hy₂⟩ := exists_cheapest (ι := {z // z ∈ next M x})
       (fun z ↦ Toll T M σ θ V z.1)
       (fun z ↦ FFL.FirstOrder.Bounding.HierarchySymbol.Defined.to_definable
-        (.mkSigma ((tollSigma T M θ z.1).val/[#0, ⌜T.modifiedSolovay M σ θ z.1⌝]))
+        (φ := .mkSigma ((tollSigma T M θ z.1).val/[#0, ⌜T.modifiedSolovay M σ θ z.1⌝]))
         (.mk fun v ↦ by simp))
       (fun z ↦ ord M z.1) ⟨⟨z, hz⟩, (payable_iff_exists_toll hθσ).mp hzp⟩;
     have hs : Move T M σ θ V x y := ⟨hy, fun z hz ↦ hy₁ ⟨z, hz⟩, fun z hz ↦ hy₂ ⟨z, hz⟩⟩;

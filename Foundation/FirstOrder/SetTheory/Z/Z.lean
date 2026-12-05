@@ -1,6 +1,7 @@
 module
 
 public import Foundation.FirstOrder.SetTheory.BST.BST
+public import Foundation.FirstOrder.SetTheory.Definability.BoundedBST
 public import Foundation.FirstOrder.SetTheory.Z.Model
 
 /-!
@@ -12,6 +13,8 @@ reference: Ralf Schindler, "Set Theory, Exploring Independence and Truth" [Sch14
 @[expose] public section
 
 namespace FFL.FirstOrder.SetTheory
+
+open scoped FFL.FirstOrder.Bounding
 
 variable {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗭]
 
@@ -57,6 +60,20 @@ noncomputable def sep (x : V) (P : V → Prop) (hP : ℒₛₑₜ-predicate P :=
 
 @[simp] lemma sep_subset {P : V → Prop} {hP : ℒₛₑₜ-predicate P} {x : V} :
     sep x P (hP := hP) ⊆ x := by intro z; simp; tauto
+
+lemma sep.definableBounded (P : V → Prop) [hP : 𝚺ᴸ₀.DefinablePred P] :
+    DefinableBoundedFunction₁ (fun x : V ↦ sep x P) := by
+  constructor
+  · exact ⟨#0, by intro v; exact sep_subset⟩
+  · have hmem : 𝚺ᴸ₀.Definable (fun v : Fin 2 → V ↦ v 0 ∈ v 1) :=
+      Bounding.HierarchySymbol.Definable.lévy_mem 0 1
+    have hpred : 𝚺ᴸ₀.Definable (fun v : Fin 2 → V ↦ P (v 0)) :=
+      Bounding.HierarchySymbol.Definable.retraction hP ![0]
+    exact (hmem.and hpred).of_iff (fun v ↦ by simp)
+
+lemma sep.definable₀ (P : V → Prop) [𝚺ᴸ₀.DefinablePred P] :
+    𝚺ᴸ₀.DefinableFunction₁ (fun x : V ↦ sep x P) :=
+  (sep.definableBounded P).toDefinableFunction
 
 section set_notation
 
@@ -107,9 +124,8 @@ def sInter.dfn₀ : 𝚺ᴸ₀.Semisentence 2 := .mkSigma
       .ball (by rfl) (by simp) (.ball (by rfl) (by simp)
         (.or (.bexs (by rfl) (by simp) (.nrel _ _ _ _)) (.rel _ _ _ _)))⟩)
 
-instance sInter.definable₀ : 𝚺ᴸ₀.DefinableFunction₁ (sInter : V → V) :=
-  Bounding.HierarchySymbol.Defined.to_definable sInter.dfn₀
-    ⟨by
+instance sInter.defined₀ : 𝚺ᴸ₀-Function₁[V] sInter via sInter.dfn₀ :=
+  ⟨by
       intro v
       simpa [sInter.dfn₀] using
         (show ((∀ z ∈ v 0, ∃ a ∈ v 1, ∀ y ∈ v 1, z ∈ y) ∧
@@ -139,6 +155,9 @@ instance sInter.definable₀ : 𝚺ᴸ₀.DefinableFunction₁ (sInter : V → V
               · exact Or.inr (mem_sInter_iff.mpr ⟨⟨a, ha⟩, hall⟩)
               · push Not at hall
                 exact Or.inl hall)⟩
+
+instance sInter.definable₀ : 𝚺ᴸ₀.DefinableFunction₁ (sInter : V → V) :=
+  sInter.defined₀.to_definable
 
 @[simp] lemma mem_sInter_iff_of_nonempty {x z : V} [hx : IsNonempty x] :
     z ∈ ⋂ˢ x ↔ ∀ y ∈ x, z ∈ y := by
@@ -186,9 +205,8 @@ def inter.dfn₀ : 𝚺ᴸ₀.Semisentence 3 := .mkSigma
     exact ⟨.ball (by rfl) (by simp) (.and (.rel _ _ _ _) (.rel _ _ _ _)),
       .ball (by rfl) (by simp) (.or (.nrel _ _ _ _) (.rel _ _ _ _))⟩)
 
-instance inter.definable₀ : 𝚺ᴸ₀.DefinableFunction₂ (Inter.inter : V → V → V) :=
-  Bounding.HierarchySymbol.Defined.to_definable inter.dfn₀
-    ⟨by
+instance inter.defined₀ : 𝚺ᴸ₀-Function₂[V] Inter.inter via inter.dfn₀ :=
+  ⟨by
       intro v
       simpa [inter.dfn₀] using
         (show ((∀ z ∈ v 0, z ∈ v 1 ∧ z ∈ v 2) ∧
@@ -212,6 +230,9 @@ instance inter.definable₀ : 𝚺ᴸ₀.DefinableFunction₂ (Inter.inter : V �
               by_cases hy : z ∈ v 2
               · exact Or.inr (mem_inter_iff.mpr ⟨hx, hy⟩)
               · exact Or.inl hy)⟩
+
+instance inter.definable₀ : 𝚺ᴸ₀.DefinableFunction₂ (Inter.inter : V → V → V) :=
+  inter.defined₀.to_definable
 
 @[simp] lemma inter_self (x : V) : x ∩ x = x := by ext; simp
 
@@ -272,9 +293,8 @@ def sdiff.dfn₀ : 𝚺ᴸ₀.Semisentence 3 := .mkSigma
     exact ⟨.ball (by rfl) (by simp) (.and (.rel _ _ _ _) (.nrel _ _ _ _)),
       .ball (by rfl) (by simp) (.or (.rel _ _ _ _) (.rel _ _ _ _))⟩)
 
-instance sdiff.definable₀ : 𝚺ᴸ₀.DefinableFunction₂ (SDiff.sdiff : V → V → V) :=
-  Bounding.HierarchySymbol.Defined.to_definable sdiff.dfn₀
-    ⟨by
+instance sdiff.defined₀ : 𝚺ᴸ₀-Function₂[V] SDiff.sdiff via sdiff.dfn₀ :=
+  ⟨by
       intro v
       simpa [sdiff.dfn₀] using
         (show ((∀ z ∈ v 0, z ∈ v 1 ∧ z ∉ v 2) ∧
@@ -298,6 +318,9 @@ instance sdiff.definable₀ : 𝚺ᴸ₀.DefinableFunction₂ (SDiff.sdiff : V �
               by_cases hy : z ∈ v 2
               · exact Or.inl hy
               · exact Or.inr (mem_sdiff_iff.mpr ⟨hx, hy⟩))⟩
+
+instance sdiff.definable₀ : 𝚺ᴸ₀.DefinableFunction₂ (SDiff.sdiff : V → V → V) :=
+  sdiff.defined₀.to_definable
 
 @[simp] lemma sdiff_empty (x : V) : x \ ∅ = x := by ext; simp
 
@@ -353,14 +376,117 @@ def kpair.dfn : SetTheorySemisentence 3 :=
 instance kpair.defined : ℒₛₑₜ-function₂[V] kpair via kpair.dfn :=
   ⟨by intro v; simp [kpair.dfn, kpair, ←pair_eq_doubleton]⟩
 
-instance kpair.definable : ℒₛₑₜ-function₂[V] kpair := kpair.defined.to_definable
+def kpair.dfn₀ : 𝚺ᴸ₀.Semisentence 3 := .mkSigma
+  “k x y. ∃ a ∈ k, (x ∈ a ∧ ∀ z ∈ a, z = x) ∧
+    ∃ b ∈ k, (x ∈ b ∧ y ∈ b ∧ ∀ z ∈ b, z = x ∨ z = y) ∧
+      ∀ t ∈ k, t = a ∨ t = b” (by
+    apply Bounding.Hierarchy.bexs (by rfl) (by simp)
+    simp only [Bounding.Hierarchy.and_iff]
+    constructor
+    · exact ⟨.rel _ _ _ _, .ball (by rfl) (by simp) (.rel _ _ _ _)⟩
+    · apply Bounding.Hierarchy.bexs (by rfl) (by simp)
+      simp only [Bounding.Hierarchy.and_iff]
+      exact ⟨⟨.rel _ _ _ _, .rel _ _ _ _,
+        .ball (by rfl) (by simp) (.or (.rel _ _ _ _) (.rel _ _ _ _))⟩,
+        .ball (by rfl) (by simp) (.or (.rel _ _ _ _) (.rel _ _ _ _))⟩)
+
+instance kpair.defined₀ : 𝚺ᴸ₀-Function₂[V] kpair via kpair.dfn₀ :=
+  ⟨by
+    intro v
+    simpa [kpair.dfn₀] using
+      (show (∃ a ∈ v 0, (v 1 ∈ a ∧ ∀ z ∈ a, z = v 1) ∧
+        ∃ b ∈ v 0, (v 1 ∈ b ∧ v 2 ∈ b ∧ ∀ z ∈ b, z = v 1 ∨ z = v 2) ∧
+          ∀ t ∈ v 0, t = a ∨ t = b) ↔ v 0 = kpair (v 1) (v 2) from by
+        constructor
+        · rintro ⟨a, hak, ⟨hxa, ha⟩, b, hbk, ⟨hxb, hyb, hb⟩, hk⟩
+          have haeq : a = {v 1} := by
+            apply mem_ext
+            intro z
+            exact ⟨fun hz ↦ mem_singleton_iff.mpr (ha z hz), by
+              intro hz
+              rcases mem_singleton_iff.mp hz
+              exact hxa⟩
+          have hbeq : b = doubleton (v 1) (v 2) := by
+            apply mem_ext
+            intro z
+            exact ⟨fun hz ↦ mem_doubleton_iff.mpr (hb z hz), by
+              intro hz
+              rcases mem_doubleton_iff.mp hz with (rfl | rfl) <;> assumption⟩
+          apply mem_ext
+          intro t
+          rw [haeq] at hak hk
+          rw [hbeq] at hbk hk
+          simp only [kpair, pair_eq_doubleton, mem_doubleton_iff]
+          exact ⟨hk t, fun h ↦ by rcases h with (rfl | rfl) <;> assumption⟩
+        · intro h
+          rw [h]
+          exact ⟨{v 1}, by simp [kpair], ⟨by simp, by simp⟩,
+            doubleton (v 1) (v 2), by rw [←pair_eq_doubleton]; simp [kpair],
+            ⟨by simp, by simp, by simp⟩, by
+              intro t ht
+              simpa [kpair, pair_eq_doubleton] using ht⟩)⟩
+
+instance kpair.definable₀ : 𝚺ᴸ₀.DefinableFunction₂ (kpair : V → V → V) :=
+  kpair.defined₀.to_definable
 
 def kpair.π₁.dfn : SetTheorySemisentence 2 := “p₁ x. ∀ i, !sInter.dfn i x → !sUnion.dfn p₁ i”
 
 instance kpair.π₁.defined : ℒₛₑₜ-function₁[V] kpair.π₁ via kpair.π₁.dfn :=
   ⟨by intro v; simp [kpair.π₁.dfn, π₁]⟩
 
-instance kpair.π₁.definable : ℒₛₑₜ-function₁[V] kpair.π₁ := kpair.π₁.defined.to_definable
+lemma kpair.mem_π₁_iff {x w : V} : w ∈ kpair.π₁ x ↔
+    ∃ b ∈ x, ∃ a ∈ b, (∀ c ∈ x, a ∈ c) ∧ w ∈ a := by
+  simp only [π₁, mem_sUnion_iff, mem_sInter_iff]
+  constructor
+  · rintro ⟨a, ⟨⟨b, hb⟩, hall⟩, hwa⟩
+    exact ⟨b, hb, a, hall b hb, hall, hwa⟩
+  · rintro ⟨b, hb, a, hab, hall, hwa⟩
+    exact ⟨a, ⟨⟨b, hb⟩, hall⟩, hwa⟩
+
+def kpair.π₁.dfn₀ : 𝚺ᴸ₀.Semisentence 2 := .mkSigma
+  “p x. (∀ w ∈ p, ∃ b ∈ x, ∃ a ∈ b, (∀ c ∈ x, a ∈ c) ∧ w ∈ a) ∧
+    (∀ b ∈ x, ∀ a ∈ b, ∀ w ∈ a, (∃ c ∈ x, a ∉ c) ∨ w ∈ p)” (by
+    simp only [Bounding.Hierarchy.and_iff]
+    exact ⟨.ball (by rfl) (by simp) (.bexs (by rfl) (by simp)
+      (.bexs (by rfl) (by simp)
+        (.and (.ball (by rfl) (by simp) (.rel _ _ _ _)) (.rel _ _ _ _)))),
+      .ball (by rfl) (by simp) (.ball (by rfl) (by simp)
+        (.ball (by rfl) (by simp)
+          (.or (.bexs (by rfl) (by simp) (.nrel _ _ _ _)) (.rel _ _ _ _))))⟩)
+
+instance kpair.π₁.defined₀ : 𝚺ᴸ₀-Function₁[V] kpair.π₁ via kpair.π₁.dfn₀ :=
+  ⟨by
+    intro v
+    simpa [kpair.π₁.dfn₀] using
+      (show ((∀ w ∈ v 0, ∃ b ∈ v 1, ∃ a ∈ b,
+        (∀ c ∈ v 1, a ∈ c) ∧ w ∈ a) ∧
+        (∀ b ∈ v 1, ∀ a ∈ b, ∀ w ∈ a,
+          (∃ c ∈ v 1, a ∉ c) ∨ w ∈ v 0)) ↔ v 0 = kpair.π₁ (v 1) from by
+        constructor
+        · rintro ⟨h₁, h₂⟩
+          apply mem_ext
+          intro w
+          constructor
+          · intro hw
+            exact kpair.mem_π₁_iff.mpr (h₁ w hw)
+          · intro hw
+            obtain ⟨b, hb, a, hab, hall, hwa⟩ := kpair.mem_π₁_iff.mp hw
+            rcases h₂ b hb a hab w hwa with (⟨c, hc, hnc⟩ | hp)
+            · exact (hnc (hall c hc)).elim
+            · exact hp
+        · intro h
+          rw [h]
+          constructor
+          · intro w hw
+            exact kpair.mem_π₁_iff.mp hw
+          · intro b hb a hab w hwa
+            by_cases hall : ∀ c ∈ v 1, a ∈ c
+            · exact Or.inr (kpair.mem_π₁_iff.mpr ⟨b, hb, a, hab, hall, hwa⟩)
+            · push Not at hall
+              exact Or.inl hall)⟩
+
+instance kpair.π₁.definable₀ : 𝚺ᴸ₀.DefinableFunction₁ (kpair.π₁ : V → V) :=
+  kpair.π₁.defined₀.to_definable
 
 def kpair.π₂.dfn : SetTheorySemisentence 2 :=
   “p₂ x. ∀ u, !sUnion.dfn u x → ∀ i, !sInter.dfn i x →
@@ -381,7 +507,101 @@ instance kpair.π₂.defined : ℒₛₑₜ-function₁[V] kpair.π₂ via kpair
         congr; ext
         simp only [mem_sep_iff]; grind⟩
 
-instance kpair.π₂.definable : ℒₛₑₜ-function₁[V] kpair.π₂ := kpair.π₂.defined.to_definable
+lemma sUnion_eq_sInter_iff (x : V) :
+    ⋃ˢ x = ⋂ˢ x ↔ ∀ b ∈ x, ∀ a ∈ b, ∀ c ∈ x, a ∈ c := by
+  constructor
+  · intro h b hb a hab c hc
+    have ha : a ∈ ⋃ˢ x := mem_sUnion_iff.mpr ⟨b, hb, hab⟩
+    exact (mem_sInter_iff.mp (h ▸ ha)).2 c hc
+  · intro h
+    apply mem_ext
+    intro a
+    constructor
+    · intro ha
+      obtain ⟨b, hb, hab⟩ := mem_sUnion_iff.mp ha
+      exact mem_sInter_iff.mpr ⟨⟨b, hb⟩, h b hb a hab⟩
+    · intro ha
+      obtain ⟨⟨b, hb⟩, hall⟩ := mem_sInter_iff.mp ha
+      exact mem_sUnion_iff.mpr ⟨b, hb, hall b hb⟩
+
+def kpair.π₂.allowDef : 𝚺ᴸ₀.Semisentence 2 := .mkSigma
+  “a x. (∃ c ∈ x, a ∉ c) ∨
+    (∀ b ∈ x, ∀ t ∈ b, ∀ c ∈ x, t ∈ c)” (by
+    simp only [Bounding.Hierarchy.or_iff]
+    exact ⟨.bexs (by rfl) (by simp) (.nrel _ _ _ _),
+      .ball (by rfl) (by simp) (.ball (by rfl) (by simp)
+        (.ball (by rfl) (by simp) (.rel _ _ _ _)))⟩)
+
+lemma kpair.mem_π₂_iff {x w : V} : w ∈ kpair.π₂ x ↔
+    ∃ b ∈ x, ∃ a ∈ b, w ∈ a ∧
+      ((∃ c ∈ x, a ∉ c) ∨ ∀ b ∈ x, ∀ t ∈ b, ∀ c ∈ x, t ∈ c) := by
+  constructor
+  · intro hw
+    obtain ⟨a, ha, hwa⟩ := mem_sUnion_iff.mp hw
+    obtain ⟨haU, haS⟩ := mem_sep_iff.mp ha
+    obtain ⟨b, hb, hab⟩ := mem_sUnion_iff.mp haU
+    by_cases hall : ∀ c ∈ x, a ∈ c
+    · have hI : a ∈ ⋂ˢ x := mem_sInter_iff.mpr ⟨⟨b, hb⟩, hall⟩
+      exact ⟨b, hb, a, hab, hwa, Or.inr ((sUnion_eq_sInter_iff x).mp (haS hI))⟩
+    · push Not at hall
+      exact ⟨b, hb, a, hab, hwa, Or.inl hall⟩
+  · rintro ⟨b, hb, a, hab, hwa, hallow⟩
+    apply mem_sUnion_iff.mpr
+    use a
+    constructor
+    · apply mem_sep_iff.mpr
+      constructor
+      · exact mem_sUnion_iff.mpr ⟨b, hb, hab⟩
+      · intro haI
+        rcases hallow with (⟨c, hc, hnc⟩ | heq)
+        · exact (hnc ((mem_sInter_iff.mp haI).2 c hc)).elim
+        · exact (sUnion_eq_sInter_iff x).mpr heq
+    · exact hwa
+
+def kpair.π₂.dfn₀ : 𝚺ᴸ₀.Semisentence 2 := .mkSigma
+  “p x. (∀ w ∈ p, ∃ b ∈ x, ∃ a ∈ b,
+      w ∈ a ∧ !kpair.π₂.allowDef.val a x) ∧
+    (∀ b ∈ x, ∀ a ∈ b, ∀ w ∈ a,
+      !kpair.π₂.allowDef.val a x → w ∈ p)” (by
+    simp only [Bounding.Hierarchy.and_iff]
+    constructor
+    · exact .ball (by rfl) (by simp) (.bexs (by rfl) (by simp)
+        (.bexs (by rfl) (by simp) (.and (.rel _ _ _ _)
+          (kpair.π₂.allowDef.sigma_prop.rew _))))
+    · exact .ball (by rfl) (by simp) (.ball (by rfl) (by simp)
+        (.ball (by rfl) (by simp) (Bounding.Hierarchy.imp_iff.mpr
+          ⟨Bounding.Hierarchy.zero_iff.mp (kpair.π₂.allowDef.sigma_prop.rew _),
+            .rel _ _ _ _⟩))))
+
+instance kpair.π₂.defined₀ : 𝚺ᴸ₀-Function₁[V] kpair.π₂ via kpair.π₂.dfn₀ :=
+  ⟨by
+    intro v
+    suffices h : ((∀ w ∈ v 0, ∃ b ∈ v 1, ∃ a ∈ b,
+        w ∈ a ∧ ((∃ c ∈ v 1, a ∉ c) ∨
+          ∀ b ∈ v 1, ∀ t ∈ b, ∀ c ∈ v 1, t ∈ c)) ∧
+      (∀ b ∈ v 1, ∀ a ∈ b, ∀ w ∈ a,
+        ((∃ c ∈ v 1, a ∉ c) ∨
+          ∀ b ∈ v 1, ∀ t ∈ b, ∀ c ∈ v 1, t ∈ c) → w ∈ v 0)) ↔
+      v 0 = kpair.π₂ (v 1) by
+      simpa [kpair.π₂.dfn₀, kpair.π₂.allowDef] using h
+    constructor
+    · rintro ⟨h₁, h₂⟩
+      apply mem_ext
+      intro w
+      exact ⟨fun hw ↦ kpair.mem_π₂_iff.mpr (h₁ w hw), by
+        intro hw
+        obtain ⟨b, hb, a, hab, hwa, hallow⟩ := kpair.mem_π₂_iff.mp hw
+        exact h₂ b hb a hab w hwa hallow⟩
+    · intro h
+      rw [h]
+      constructor
+      · intro w hw
+        exact kpair.mem_π₂_iff.mp hw
+      · intro b hb a hab w hwa hallow
+        exact kpair.mem_π₂_iff.mpr ⟨b, hb, a, hab, hwa, hallow⟩⟩
+
+instance kpair.π₂.definable₀ : 𝚺ᴸ₀.DefinableFunction₁ (kpair.π₂ : V → V) :=
+  kpair.π₂.defined₀.to_definable
 
 @[grind =, simp] lemma kpair.π₁_kpair (x y : V) :
     π₁ ⟨x, y⟩ₖ = x := by simp [π₁, kpair]
@@ -426,7 +646,45 @@ def prod.dfn : SetTheorySemisentence 3 := “p X Y. ∀ z, z ∈ p ↔ ∃ x ∈
 instance prod.defined : ℒₛₑₜ-function₂[V] prod via prod.dfn :=
   ⟨by intro v; simp [prod.dfn, mem_ext_iff, mem_prod_iff]⟩
 
-instance prod.definable : ℒₛₑₜ-function₂[V] prod := prod.defined.to_definable
+def prod.dfn₀ : 𝚺ᴸ₀.Semisentence 3 := .mkSigma
+  “p X Y. (∀ z ∈ p, ∃ x ∈ X, ∃ y ∈ Y, !kpair.dfn₀.val z x y) ∧
+    (∀ x ∈ X, ∀ y ∈ Y, ∃ z ∈ p, !kpair.dfn₀.val z x y)” (by
+    simp only [Bounding.Hierarchy.and_iff]
+    exact ⟨.ball (by rfl) (by simp) (.bexs (by rfl) (by simp)
+      (.bexs (by rfl) (by simp) (by
+        simpa only [Bounding.Hierarchy.rew_iff] using kpair.dfn₀.sigma_prop))),
+      .ball (by rfl) (by simp) (.ball (by rfl) (by simp)
+        (.bexs (by rfl) (by simp) (by
+          simpa only [Bounding.Hierarchy.rew_iff] using kpair.dfn₀.sigma_prop)))⟩)
+
+instance prod.defined₀ : 𝚺ᴸ₀-Function₂[V] prod via prod.dfn₀ :=
+  ⟨by
+    intro v
+    suffices h : ((∀ z ∈ v 0, ∃ x ∈ v 1, ∃ y ∈ v 2,
+        ∀ t : V, t ∈ z ↔ t ∈ kpair x y) ∧
+      (∀ x ∈ v 1, ∀ y ∈ v 2, ∃ z ∈ v 0,
+        ∀ t : V, t ∈ z ↔ t ∈ kpair x y)) ↔
+      ∀ z : V, z ∈ v 0 ↔ ∃ x ∈ v 1, ∃ y ∈ v 2,
+        ∀ t : V, t ∈ z ↔ t ∈ kpair x y by
+      simpa [prod.dfn₀, mem_ext_iff, mem_prod_iff] using h
+    constructor
+    · rintro ⟨h₁, h₂⟩ z
+      constructor
+      · exact h₁ z
+      · rintro ⟨x, hx, y, hy, hz⟩
+        obtain ⟨p, hp, hpe⟩ := h₂ x hx y hy
+        have hpz : p = z := mem_ext_iff.mpr (fun t ↦ (hpe t).trans (hz t).symm)
+        simpa [hpz] using hp
+    · intro h
+      constructor
+      · intro z hz
+        exact (h z).mp hz
+      · intro x hx y hy
+        use kpair x y
+        exact ⟨(h (kpair x y)).mpr ⟨x, hx, y, hy, by simp⟩, by simp⟩⟩
+
+instance prod.definable₀ : 𝚺ᴸ₀.DefinableFunction₂ (prod : V → V → V) :=
+  prod.defined₀.to_definable
 
 @[simp] lemma prod_empty (x : V) : x ×ˢ ∅ = ∅ := by ext; simp [mem_prod_iff]
 
@@ -467,7 +725,19 @@ abbrev succ.dfn := isSucc
 instance succ.defined : ℒₛₑₜ-function₁[V] succ via succ.dfn :=
   ⟨fun v ↦ by simp [mem_succ_iff, succ.dfn, isSucc, mem_ext_iff (x := v 0)]⟩
 
-instance succ.definable : ℒₛₑₜ-function₁[V] succ := succ.defined.to_definable
+def succ.dfn₀ : 𝚺ᴸ₀.Semisentence 2 := .mkSigma
+  “u x. x ∈ u ∧ (∀ z ∈ x, z ∈ u) ∧ (∀ z ∈ u, z = x ∨ z ∈ x)” (by
+    simp only [Bounding.Hierarchy.and_iff]
+    exact ⟨.rel _ _ _ _, .ball (by rfl) (by simp) (.rel _ _ _ _),
+      .ball (by rfl) (by simp) (.or (.rel _ _ _ _) (.rel _ _ _ _))⟩)
+
+instance succ.defined₀ : 𝚺ᴸ₀-Function₁[V] succ via succ.dfn₀ :=
+  ⟨by intro v; simpa [succ.dfn₀, succ, insert.dfn₀] using
+    (Bounding.HierarchySymbol.Defined.iff (φ := insert.dfn₀)
+      (v := ![v 0, v 1, v 1]))⟩
+
+instance succ.definable₀ : 𝚺ᴸ₀.DefinableFunction₁ (succ : V → V) :=
+  succ.defined₀.to_definable
 
 @[simp] lemma mem_succ_self (x : V) : x ∈ succ x := by simp [mem_succ_iff]
 
@@ -481,7 +751,20 @@ def IsInductive.dfn : SetTheorySemisentence 1 :=
 instance IsInductive.defined : ℒₛₑₜ-predicate[V] IsInductive via IsInductive.dfn :=
   ⟨fun v ↦ by simp [IsInductive, IsInductive.dfn]⟩
 
-instance IsInductive.definable : ℒₛₑₜ-predicate[V] IsInductive := IsInductive.defined.to_definable
+def IsInductive.dfn₀ : 𝚺ᴸ₀.Semisentence 1 := .mkSigma
+  “I. (∃ e ∈ I, !empty.dfn₀.val e) ∧
+    (∀ y ∈ I, ∃ s ∈ I, !succ.dfn₀.val s y)” (by
+    simp only [Bounding.Hierarchy.and_iff]
+    exact ⟨.bexs (by rfl) (by simp) (by
+      simpa only [Bounding.Hierarchy.rew_iff] using empty.dfn₀.sigma_prop),
+      .ball (by rfl) (by simp) (.bexs (by rfl) (by simp) (by
+        simpa only [Bounding.Hierarchy.rew_iff] using succ.dfn₀.sigma_prop))⟩)
+
+instance IsInductive.defined₀ : 𝚺ᴸ₀-Predicate[V] IsInductive via IsInductive.dfn₀ :=
+  ⟨by intro v; simp [IsInductive.dfn₀, IsInductive]⟩
+
+instance IsInductive.definable₀ : 𝚺ᴸ₀.DefinablePred (IsInductive : V → Prop) :=
+  IsInductive.defined₀.to_definable
 
 lemma IsInductive.zero {I : V} (hI : IsInductive I) : ∅ ∈ I := hI.1
 
@@ -528,6 +811,37 @@ instance ω.defined : ℒₛₑₜ-function₀[V] ω via isω := ⟨fun v ↦ by
 
 lemma IsInductive.ω_subset {I : V} (hI : IsInductive I) : (ω : V) ⊆ I :=
   fun _ hx ↦ mem_ω_iff_mem_all_inductive.mp hx I hI
+
+def ω.dfn₁ : 𝚷ᴸ₁.Semisentence 1 := .mkPi
+  “w. !IsInductive.dfn₀.val w ∧
+    ∀ I, !IsInductive.dfn₀.val I → ∀ z ∈ w, z ∈ I” (by
+    apply Bounding.Hierarchy.and
+    · exact Bounding.Hierarchy.of_zero (IsInductive.dfn₀.sigma_prop.rew _)
+    · apply Bounding.Hierarchy.all
+      apply Bounding.Hierarchy.imp_iff.mpr
+      constructor
+      · exact Bounding.Hierarchy.of_zero (IsInductive.dfn₀.sigma_prop.rew _)
+      · exact Bounding.Hierarchy.of_zero (Γ' := 𝚷)
+          (Bounding.Hierarchy.ball (Γ := 𝚺) (by rfl) (by simp) (.rel _ _ _ _)))
+
+instance ω.defined₁ : 𝚷ᴸ₁-Function₀[V] (ω : V) via ω.dfn₁ :=
+  ⟨by
+    intro v
+    simpa [ω.dfn₁, subset_def] using
+      (show (IsInductive (v 0) ∧
+        ∀ I : V, IsInductive I → v 0 ⊆ I) ↔ v 0 = ω from by
+        constructor
+        · rintro ⟨hw, hmin⟩
+          apply subset_antisymm
+          · exact hmin ω ω_isInductive
+          · exact hw.ω_subset
+        · intro h
+          rw [h]
+          exact ⟨ω_isInductive, fun I hI ↦ hI.ω_subset⟩)⟩
+
+instance ω.definable₁ : 𝚷ᴸ₁.DefinableFunction₀ (ω : V) :=
+  ω.defined₁.to_definable
+
 
 noncomputable def ofNat : ℕ → V
   |     0 => ∅

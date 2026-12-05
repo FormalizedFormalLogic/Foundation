@@ -155,7 +155,7 @@ lemma of_iff {P Q : (Fin k → V) → Prop} (h : ∀ x, P x ↔ Q x)
     {φ : ℌ.Semisentence k} (H : Defined Q φ) : Defined P φ := by
   rwa [show P = Q from by funext v; simp [h]]
 
-lemma to_definable (φ : ℌ.Semisentence k) (hP : Defined P φ) :
+lemma to_definable {φ : ℌ.Semisentence k} (hP : Defined P φ) :
     ℌ.Definable P := ⟨φ.rew Rew.emb, by
       match ℌ with
       | 𝚺-[ℬ, _] => intro; simp [hP.iff]
@@ -166,7 +166,7 @@ lemma to_definable (φ : ℌ.Semisentence k) (hP : Defined P φ) :
           by intro; simp⟩⟩
 
 lemma to_definable₀ {φ : 𝚺-[ℬ, 0].Semisentence k} (hP : Defined P φ) :
-    ℌ.Definable P := Defined.to_definable (φ.ofZero ℌ) hP.of_zero
+    ℌ.Definable P := Defined.to_definable hP.of_zero
 
 end Defined
 
