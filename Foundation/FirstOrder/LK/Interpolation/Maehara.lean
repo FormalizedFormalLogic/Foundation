@@ -57,6 +57,19 @@ lemma exists_abstract_const (h₁ : LK.Derivable (Γ₁ + ⦃C⦄)) (h₂ : LK.D
       C'.posRels = C.posRels ∧ C'.negRels = C.negRels := by
   sorry
 
+private lemma IsInterpolant.of_add_left {Θ : LK.Sequent L} (h : IsInterpolant (Γ₁ + Θ) Γ₂ C)
+    (hd : LK.Derivable (Γ₁ + ⦃C⦄)) (hfv : Θ.fv ⊆ Γ₁.fv) (hf : Θ.funcs ⊆ Γ₁.funcs)
+    (hp : Θ.posRels ⊆ Γ₁.posRels) (hn : Θ.negRels ⊆ Γ₁.negRels) : IsInterpolant Γ₁ Γ₂ C where
+  left := hd
+  right := h.right
+  fvar := h.fvar.trans <| Set.inter_subset_inter_left _ <| by simpa using hfv
+  const c hc := by
+    obtain ⟨h₁, h₂⟩ := h.const c hc;
+    rw [Sequent.funcs_add] at h₁;
+    exact ⟨h₁.elim id (hf ·), h₂⟩;
+  posRel := h.posRel.trans <| Set.inter_subset_inter_left _ <| by simpa using hn
+  negRel := h.negRel.trans <| Set.inter_subset_inter_left _ <| by simpa using hp
+
 private lemma exists_interpolant_identity {k} {r : L.Rel k} {v : Fin k → SyntacticTerm L}
     (h : ⦃.rel r v, .nrel r v⦄ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
   have hr : .rel r v ∈ Γ₁ + Γ₂ := h (by simp);
@@ -83,7 +96,17 @@ private lemma exists_interpolant_verum (h : ⦃⊤⦄ ⊆ Γ₁ + Γ₂) : ∃ C
 private lemma exists_interpolant_or {φ ψ : Proposition L}
     (ih : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃φ, ψ⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
     (h : Γ + ⦃φ ⋎ ψ⦄ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
-  sorry
+  wlog h₁ : φ ⋎ ψ ∈ Γ₁ generalizing Γ₁ Γ₂;
+  · exact exists_interpolant_of_swap <|
+      this (by rwa [add_comm Γ₂]) (by have := h (a := φ ⋎ ψ) (by simp); simp_all);
+  obtain ⟨C, hC⟩ := ih (Γ₁ + ⦃φ, ψ⦄) Γ₂ fun x hx ↦ by have := @h x; simp at hx this ⊢; grind;
+  refine ⟨C, hC.of_add_left ?_ ?_ ?_ ?_ ?_⟩;
+  · have : LK.Derivable (Γ₁ + ⦃C⦄ + ⦃φ ⋎ ψ⦄) := .or <| hC.left.of_subset fun _ ↦ by simp; tauto;
+    exact this.of_subset fun _ ↦ by simp; grind;
+  · simpa using Sequent.freeVariables_subset_fv h₁;
+  · simpa using Sequent.functionSymbols_subset_funcs h₁;
+  · simpa using Sequent.posRels_subset_posRels h₁;
+  · simpa using Sequent.negRels_subset_negRels h₁;
 
 private lemma exists_interpolant_and {φ ψ : Proposition L}
     (ih₁ : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃φ⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
