@@ -1,0 +1,90 @@
+module
+
+public import Foundation.FirstOrder.LK.CutFree
+public import Foundation.FirstOrder.LK.Interpolation.Vocabulary
+public import Foundation.FirstOrder.LK.Interpolation.Abstract
+public import Foundation.FirstOrder.LK.Interpolation.ConstReplace
+
+/-!
+# Maehara's method for `𝐋𝐊¹`
+
+Every split of the end sequent of a cut-free derivation of `𝐋𝐊¹` has a Craig–Lyndon interpolant.
+-/
+
+@[expose] public section
+
+namespace FFL.FirstOrder.LK
+
+variable {L : Language} [L.DecidableEq]
+
+/-- `C` is an interpolant of the sequent `Γ₁, Γ₂` along the split into `Γ₁` and `Γ₂`. -/
+structure IsInterpolant (Γ₁ Γ₂ : LK.Sequent L) (C : Proposition L) : Prop where
+  left : LK.Derivable (Γ₁ + ⦃C⦄)
+  right : LK.Derivable (Γ₂ + ⦃∼C⦄)
+  fvar : ↑C.freeVariables ⊆ Γ₁.fv ∩ Γ₂.fv
+  const : ∀ c : L.Func 0, ⟨0, c⟩ ∈ C.functionSymbols → ⟨0, c⟩ ∈ Γ₁.funcs ∩ Γ₂.funcs
+  posRel : C.posRels ⊆ Γ₁.negRels ∩ Γ₂.posRels
+  negRel : C.negRels ⊆ Γ₁.posRels ∩ Γ₂.negRels
+
+variable {Γ Γ₁ Γ₂ : LK.Sequent L} {C : Proposition L}
+
+lemma IsInterpolant.swap (h : IsInterpolant Γ₂ Γ₁ C) : IsInterpolant Γ₁ Γ₂ (∼C) := by
+  sorry
+
+lemma exists_interpolant_of_swap (h : ∃ C, IsInterpolant Γ₂ Γ₁ C) :
+    ∃ C, IsInterpolant Γ₁ Γ₂ C := by
+  obtain ⟨C, hC⟩ := h
+  exact ⟨∼C, hC.swap⟩
+
+lemma exists_abstract_fvar (h₁ : LK.Derivable (Γ₁ + ⦃C⦄)) (h₂ : LK.Derivable (Γ₂ + ⦃∼C⦄))
+    (s : Finset ℕ) :
+    ∃ C', LK.Derivable (Γ₁ + ⦃C'⦄) ∧ LK.Derivable (Γ₂ + ⦃∼C'⦄) ∧
+      C'.freeVariables ⊆ C.freeVariables ∧ (∀ x ∈ s, C'.FVar? x → x ∈ Γ₁.fv) ∧
+      C'.functionSymbols ⊆ C.functionSymbols ∧ C'.posRels = C.posRels ∧
+      C'.negRels = C.negRels := by
+  sorry
+
+lemma exists_abstract_const (h₁ : LK.Derivable (Γ₁ + ⦃C⦄)) (h₂ : LK.Derivable (Γ₂ + ⦃∼C⦄))
+    (s : Finset (Σ k, L.Func k)) :
+    ∃ C', LK.Derivable (Γ₁ + ⦃C'⦄) ∧ LK.Derivable (Γ₂ + ⦃∼C'⦄) ∧
+      C'.freeVariables ⊆ C.freeVariables ∧ C'.functionSymbols ⊆ C.functionSymbols ∧
+      (∀ c : L.Func 0, ⟨0, c⟩ ∈ s → ⟨0, c⟩ ∈ C'.functionSymbols → ⟨0, c⟩ ∈ Γ₁.funcs) ∧
+      C'.posRels = C.posRels ∧ C'.negRels = C.negRels := by
+  sorry
+
+private lemma exists_interpolant_identity {k} {r : L.Rel k} {v : Fin k → SyntacticTerm L}
+    (h : ⦃.rel r v, .nrel r v⦄ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
+  sorry
+
+private lemma exists_interpolant_verum (h : ⦃⊤⦄ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
+  sorry
+
+private lemma exists_interpolant_or {φ ψ : Proposition L}
+    (ih : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃φ, ψ⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
+    (h : Γ + ⦃φ ⋎ ψ⦄ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
+  sorry
+
+private lemma exists_interpolant_and {φ ψ : Proposition L}
+    (ih₁ : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃φ⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
+    (ih₂ : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃ψ⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
+    (h : Γ + ⦃φ ⋏ ψ⦄ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
+  sorry
+
+private lemma exists_interpolant_all {φ : Semiproposition L 1}
+    (ih : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ⁺ + ⦃φ.free⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
+    (h : Γ + ⦃∀¹ φ⦄ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
+  sorry
+
+private lemma exists_interpolant_exs {φ : Semiproposition L 1} {t : SyntacticTerm L}
+    (ih : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃φ/[t]⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
+    (h : Γ + ⦃∃¹ φ⦄ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
+  sorry
+
+/-- Maehara's lemma for cut-free derivations of `𝐋𝐊¹`. -/
+theorem exists_interpolant_of_isCutFree {Δ : LK.Sequent L} {d : ⊢ᴸᴷ¹ Δ} (hd : d.IsCutFree)
+    (h : Δ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
+  sorry
+
+end FFL.FirstOrder.LK
+
+end

@@ -1,0 +1,195 @@
+module
+
+public import Foundation.FirstOrder.LK.Interpolation.Vocabulary
+public import Foundation.FirstOrder.LK.Interpolation.Abstract
+
+/-!
+# Replacing a constant in terms, formulas, and derivations of `𝐋𝐊¹`
+-/
+
+@[expose] public section
+
+namespace FFL.FirstOrder
+
+variable {L : Language} [L.DecidableEq] {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ} {c : L.Func 0}
+
+namespace Semiterm
+
+/-- Replaces every occurrence of the constant `c` by `u`. -/
+def replaceConst (t : Semiterm L ξ n) (c : L.Func 0) (u : Semiterm L ξ n) : Semiterm L ξ n :=
+  match t with
+  |       #x => #x
+  |       &x => &x
+  | func f v =>
+    if (⟨_, f⟩ : Σ k, L.Func k) = ⟨0, c⟩ then u else func f fun i ↦ (v i).replaceConst c u
+
+variable {u : Semiterm L ξ n}
+
+@[simp] lemma replaceConst_bvar (x : Fin n) : (#x : Semiterm L ξ n).replaceConst c u = #x := rfl
+
+@[simp] lemma replaceConst_fvar (x : ξ) : (&x : Semiterm L ξ n).replaceConst c u = &x := rfl
+
+lemma replaceConst_func {k} (f : L.Func k) (v : Fin k → Semiterm L ξ n) :
+    (func f v).replaceConst c u =
+      if (⟨k, f⟩ : Σ k, L.Func k) = ⟨0, c⟩ then u else func f fun i ↦ (v i).replaceConst c u :=
+  rfl
+
+@[simp] lemma replaceConst_self (t : Semiterm L ξ n) : t.replaceConst c (func c ![]) = t := by
+  sorry
+
+lemma replaceConst_of_not_mem {t : Semiterm L ξ n} (h : ⟨0, c⟩ ∉ t.symbols) :
+    t.replaceConst c u = t := by
+  sorry
+
+lemma symbols_replaceConst_subset (t : Semiterm L ξ n) :
+    (t.replaceConst c u).symbols ⊆ (t.symbols \ {⟨0, c⟩}) ∪ u.symbols := by
+  sorry
+
+lemma fvar?_replaceConst [DecidableEq ξ] {t : Semiterm L ξ n} {x : ξ}
+    (h : (t.replaceConst c u).FVar? x) : t.FVar? x ∨ u.FVar? x := by
+  sorry
+
+lemma replaceConst_rew {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂} {u₁ : Semiterm L ξ₁ n₁} {u₂ : Semiterm L ξ₂ n₂}
+    (hb : ∀ i, (ω #i).replaceConst c u₂ = ω' #i) (hf : ∀ x, (ω &x).replaceConst c u₂ = ω' &x)
+    (hu : ω' u₁ = u₂) (t : Semiterm L ξ₁ n₁) :
+    (ω t).replaceConst c u₂ = ω' (t.replaceConst c u₁) := by
+  sorry
+
+end Semiterm
+
+namespace Semiformula
+
+/-- Replaces every occurrence of the constant `c` by `u`. -/
+def replaceConst : {n : ℕ} → Semiformula L ξ n → L.Func 0 → Semiterm L ξ n → Semiformula L ξ n
+  | _,  rel r v, c, u => rel r fun i ↦ (v i).replaceConst c u
+  | _, nrel r v, c, u => nrel r fun i ↦ (v i).replaceConst c u
+  | _,        ⊤, _, _ => ⊤
+  | _,        ⊥, _, _ => ⊥
+  | _,    φ ⋏ ψ, c, u => φ.replaceConst c u ⋏ ψ.replaceConst c u
+  | _,    φ ⋎ ψ, c, u => φ.replaceConst c u ⋎ ψ.replaceConst c u
+  | _,     ∀¹ φ, c, u => ∀¹ φ.replaceConst c (Rew.bShift u)
+  | _,     ∃¹ φ, c, u => ∃¹ φ.replaceConst c (Rew.bShift u)
+
+section
+
+variable {u : Semiterm L ξ n} (φ ψ : Semiformula L ξ n)
+
+@[simp] lemma replaceConst_rel {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) :
+    (rel r v).replaceConst c u = rel r fun i ↦ (v i).replaceConst c u := rfl
+
+@[simp] lemma replaceConst_nrel {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) :
+    (nrel r v).replaceConst c u = nrel r fun i ↦ (v i).replaceConst c u := rfl
+
+@[simp] lemma replaceConst_verum : (⊤ : Semiformula L ξ n).replaceConst c u = ⊤ := rfl
+
+@[simp] lemma replaceConst_falsum : (⊥ : Semiformula L ξ n).replaceConst c u = ⊥ := rfl
+
+@[simp] lemma replaceConst_and :
+    (φ ⋏ ψ).replaceConst c u = φ.replaceConst c u ⋏ ψ.replaceConst c u := rfl
+
+@[simp] lemma replaceConst_or :
+    (φ ⋎ ψ).replaceConst c u = φ.replaceConst c u ⋎ ψ.replaceConst c u := rfl
+
+@[simp] lemma replaceConst_all (φ : Semiformula L ξ (n + 1)) :
+    (∀¹ φ).replaceConst c u = ∀¹ φ.replaceConst c (Rew.bShift u) := rfl
+
+@[simp] lemma replaceConst_exs (φ : Semiformula L ξ (n + 1)) :
+    (∃¹ φ).replaceConst c u = ∃¹ φ.replaceConst c (Rew.bShift u) := rfl
+
+@[simp] lemma replaceConst_neg : (∼φ).replaceConst c u = ∼φ.replaceConst c u := by
+  sorry
+
+@[simp] lemma replaceConst_self : φ.replaceConst c (Semiterm.func c ![]) = φ := by
+  sorry
+
+lemma replaceConst_of_not_mem {φ : Semiformula L ξ n} (h : ⟨0, c⟩ ∉ φ.functionSymbols) :
+    φ.replaceConst c u = φ := by
+  sorry
+
+lemma functionSymbols_replaceConst_subset :
+    (φ.replaceConst c u).functionSymbols ⊆ (φ.functionSymbols \ {⟨0, c⟩}) ∪ u.symbols := by
+  sorry
+
+lemma fvar?_replaceConst [DecidableEq ξ] {φ : Semiformula L ξ n} {x : ξ}
+    (h : (φ.replaceConst c u).FVar? x) : φ.FVar? x ∨ u.FVar? x := by
+  sorry
+
+@[simp] lemma posRels_replaceConst : (φ.replaceConst c u).posRels = φ.posRels := by
+  sorry
+
+@[simp] lemma negRels_replaceConst : (φ.replaceConst c u).negRels = φ.negRels := by
+  sorry
+
+end
+
+lemma replaceConst_rew {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂} {u₁ : Semiterm L ξ₁ n₁} {u₂ : Semiterm L ξ₂ n₂}
+    (hb : ∀ i, (ω #i).replaceConst c u₂ = ω' #i) (hf : ∀ x, (ω &x).replaceConst c u₂ = ω' &x)
+    (hu : ω' u₁ = u₂) (φ : Semiformula L ξ₁ n₁) :
+    (ω ▹ φ).replaceConst c u₂ = ω' ▹ φ.replaceConst c u₁ := by
+  sorry
+
+lemma replaceConst_shift (u : SyntacticSemiterm L n) (φ : Semiproposition L n) :
+    (shift φ).replaceConst c (Rew.shift u) = shift (φ.replaceConst c u) := by
+  sorry
+
+lemma replaceConst_free (u : SyntacticTerm L) (φ : Semiproposition L 1) :
+    (free φ).replaceConst c (Rew.shift u) = free (φ.replaceConst c (Rew.bShift u)) := by
+  sorry
+
+lemma replaceConst_subst (u t : Semiterm L ξ 0) (φ : Semiformula L ξ 1) :
+    (φ/[t]).replaceConst c u = (φ.replaceConst c (Rew.bShift u))/[t.replaceConst c u] := by
+  sorry
+
+/-- Replaces the constant `c` by the bound variable `#0`. -/
+def abstractConst (c : L.Func 0) (C : Proposition L) : Semiproposition L 1 :=
+  (Rew.bShift ▹ C).replaceConst c #0
+
+variable {C : Proposition L}
+
+@[simp] lemma abstractConst_subst (s : SyntacticTerm L) :
+    (C.abstractConst c)/[s] = C.replaceConst c s := by
+  sorry
+
+@[simp] lemma abstractConst_subst_const :
+    (C.abstractConst c)/[Semiterm.func c ![]] = C := by
+  sorry
+
+@[simp] lemma abstractConst_neg : (∼C).abstractConst c = ∼C.abstractConst c := by
+  sorry
+
+lemma fvar?_of_fvar?_abstractConst {x : ℕ} (h : (C.abstractConst c).FVar? x) : C.FVar? x := by
+  sorry
+
+lemma functionSymbols_abstractConst_subset :
+    (C.abstractConst c).functionSymbols ⊆ C.functionSymbols \ {⟨0, c⟩} := by
+  sorry
+
+@[simp] lemma posRels_abstractConst : (C.abstractConst c).posRels = C.posRels := by
+  sorry
+
+@[simp] lemma negRels_abstractConst : (C.abstractConst c).negRels = C.negRels := by
+  sorry
+
+end Semiformula
+
+namespace LK.Derivable
+
+variable {Γ : LK.Sequent L} {C : Proposition L}
+
+lemma replaceConst (c : L.Func 0) (u : SyntacticTerm L) :
+    LK.Derivable Γ → LK.Derivable (Γ.map (·.replaceConst c u)) := by
+  sorry
+
+lemma all_abstractConst (hc : ⟨0, c⟩ ∉ Γ.funcs) :
+    LK.Derivable (Γ + ⦃C⦄) → LK.Derivable (Γ + ⦃∀¹ C.abstractConst c⦄) := by
+  sorry
+
+lemma exs_abstractConst (c : L.Func 0) :
+    LK.Derivable (Γ + ⦃∼C⦄) → LK.Derivable (Γ + ⦃∼(∀¹ C.abstractConst c)⦄) := by
+  sorry
+
+end LK.Derivable
+
+end FFL.FirstOrder
+
+end
