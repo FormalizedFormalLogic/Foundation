@@ -16,8 +16,6 @@ namespace FFL.FirstOrder
 
 variable {L : Language} {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ}
 
-/-! ### Function symbols of terms -/
-
 namespace Semiterm
 
 lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂] {ω : Rew L ξ₁ n₁ ξ₂ n₂}
@@ -78,7 +76,6 @@ namespace Semiformula
 
 /-! ### Positive and negative relation symbols -/
 
-/-- The relation symbols occurring positively in a formula. -/
 def posRels {n : ℕ} : Semiformula L ξ n → Set (Σ k, L.Rel k)
   |  rel r _ => {⟨_, r⟩}
   | nrel _ _ => ∅
@@ -89,7 +86,6 @@ def posRels {n : ℕ} : Semiformula L ξ n → Set (Σ k, L.Rel k)
   |     ∀¹ φ => φ.posRels
   |     ∃¹ φ => φ.posRels
 
-/-- The relation symbols occurring negatively in a formula. -/
 def negRels {n : ℕ} : Semiformula L ξ n → Set (Σ k, L.Rel k)
   |  rel _ _ => ∅
   | nrel r _ => {⟨_, r⟩}
@@ -151,8 +147,6 @@ variable {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) (φ ψ : Semifo
   induction φ using rec' generalizing n₂ <;> simp [*]
 
 end rels
-
-/-! ### Function symbols of formulas -/
 
 section functionSymbols
 
@@ -242,8 +236,6 @@ lemma functionSymbols_subst_subset (φ : Semiformula L ξ 1) (t : Semiterm L ξ 
 
 end functionSymbols
 
-/-! ### Free variables -/
-
 section fvar
 
 lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂] {ω : Rew L ξ₁ n₁ ξ₂ n₂}
@@ -312,17 +304,13 @@ namespace LK.Sequent
 
 variable {Γ Δ : LK.Sequent L} {φ : Proposition L}
 
-/-- The free variables of a sequent. -/
 def fv (Γ : LK.Sequent L) : Set ℕ := {x | ∃ φ ∈ Γ, φ.FVar? x}
 
-/-- The function symbols of a sequent. -/
 def funcs [L.DecidableEq] (Γ : LK.Sequent L) : Set (Σ k, L.Func k) :=
   {f | ∃ φ ∈ Γ, f ∈ φ.functionSymbols}
 
-/-- The relation symbols occurring positively in a sequent. -/
 def posRels (Γ : LK.Sequent L) : Set (Σ k, L.Rel k) := {r | ∃ φ ∈ Γ, r ∈ φ.posRels}
 
-/-- The relation symbols occurring negatively in a sequent. -/
 def negRels (Γ : LK.Sequent L) : Set (Σ k, L.Rel k) := {r | ∃ φ ∈ Γ, r ∈ φ.negRels}
 
 section fv
