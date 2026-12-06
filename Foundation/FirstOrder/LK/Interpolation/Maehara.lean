@@ -83,7 +83,15 @@ private lemma exists_interpolant_exs {φ : Semiproposition L 1} {t : SyntacticTe
 /-- Maehara's lemma for cut-free derivations of `𝐋𝐊¹`. -/
 theorem exists_interpolant_of_isCutFree {Δ : LK.Sequent L} {d : ⊢ᴸᴷ¹ Δ} (hd : d.IsCutFree)
     (h : Δ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
-  sorry
+  induction hd generalizing Γ₁ Γ₂ with
+  | identity => exact exists_interpolant_identity h;
+  | verum => exact exists_interpolant_verum h;
+  | or _ ih => exact exists_interpolant_or (fun _ _ ↦ ih) h;
+  | and _ _ ih₁ ih₂ => exact exists_interpolant_and (fun _ _ ↦ ih₁) (fun _ _ ↦ ih₂) h;
+  | all _ ih => exact exists_interpolant_all (fun _ _ ↦ ih) h;
+  | exs _ _ ih => exact exists_interpolant_exs (fun _ _ ↦ ih) h;
+  | contraction _ ih => exact ih (fun x hx ↦ h (by simp_all));
+  | weakening _ ih => exact ih (fun x hx ↦ h (by simp_all));
 
 end FFL.FirstOrder.LK
 
