@@ -12,7 +12,6 @@ namespace FFL.FirstOrder
 
 variable {L : Language} {n : ℕ}
 
-/-- A sequent is derivable in `𝐋𝐊¹`. -/
 abbrev LK.Derivable (Γ : LK.Sequent L) : Prop := Nonempty (⊢ᴸᴷ¹ Γ)
 
 namespace Semiformula
