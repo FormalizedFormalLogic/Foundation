@@ -28,8 +28,13 @@ structure IsInterpolant (Γ₁ Γ₂ : LK.Sequent L) (C : Proposition L) : Prop 
 
 variable {Γ Γ₁ Γ₂ : LK.Sequent L} {C : Proposition L}
 
-lemma IsInterpolant.swap (h : IsInterpolant Γ₂ Γ₁ C) : IsInterpolant Γ₁ Γ₂ (∼C) := by
-  sorry
+lemma IsInterpolant.swap (h : IsInterpolant Γ₂ Γ₁ C) : IsInterpolant Γ₁ Γ₂ (∼C) where
+  left := h.right
+  right := by simpa using h.left
+  fvar := by simpa [Set.inter_comm] using h.fvar
+  const c hc := by simpa [and_comm] using h.const c (by simpa using hc)
+  posRel := by simpa [Set.inter_comm] using h.negRel
+  negRel := by simpa [Set.inter_comm] using h.posRel
 
 lemma exists_interpolant_of_swap (h : ∃ C, IsInterpolant Γ₂ Γ₁ C) :
     ∃ C, IsInterpolant Γ₁ Γ₂ C := by
