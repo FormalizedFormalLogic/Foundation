@@ -126,18 +126,18 @@ variable {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) (φ ψ : Semifo
 @[simp] lemma negRels_exs (φ : Semiformula L ξ (n + 1)) : (∃¹ φ).negRels = φ.negRels := rfl
 
 @[simp] lemma posRels_neg : (∼φ).posRels = φ.negRels := by
-  sorry
+  induction φ using rec' <;> simp [*]
 
 @[simp] lemma negRels_neg : (∼φ).negRels = φ.posRels := by
-  sorry
+  induction φ using rec' <;> simp [*]
 
 @[simp] lemma posRels_rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L ξ₁ n₁) :
     (ω ▹ φ).posRels = φ.posRels := by
-  sorry
+  induction φ using rec' generalizing n₂ <;> simp [*]
 
 @[simp] lemma negRels_rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L ξ₁ n₁) :
     (ω ▹ φ).negRels = φ.negRels := by
-  sorry
+  induction φ using rec' generalizing n₂ <;> simp [*]
 
 end rels
 
