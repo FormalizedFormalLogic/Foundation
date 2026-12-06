@@ -112,7 +112,23 @@ private lemma exists_interpolant_and {φ ψ : Proposition L}
     (ih₁ : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃φ⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
     (ih₂ : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃ψ⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
     (h : Γ + ⦃φ ⋏ ψ⦄ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
-  sorry
+  wlog h₁ : φ ⋏ ψ ∈ Γ₁ generalizing Γ₁ Γ₂;
+  · exact exists_interpolant_of_swap <|
+      this (by rwa [add_comm Γ₂]) (by have := h (a := φ ⋏ ψ) (by simp); simp_all);
+  obtain ⟨C₁, hC₁⟩ := ih₁ (Γ₁ + ⦃φ⦄) Γ₂ fun x hx ↦ by have := @h x; simp at hx this ⊢; grind;
+  obtain ⟨C₂, hC₂⟩ := ih₂ (Γ₁ + ⦃ψ⦄) Γ₂ fun x hx ↦ by have := @h x; simp at hx this ⊢; grind;
+  have : LK.Derivable (Γ₁ + ⦃C₁, C₂⦄ + ⦃φ ⋏ ψ⦄) :=
+    .and (hC₁.left.of_subset fun _ ↦ by simp; tauto) (hC₂.left.of_subset fun _ ↦ by simp; tauto);
+  refine ⟨C₁ ⋎ C₂, .or (this.of_subset fun _ ↦ by simp; grind),
+    by simpa using hC₁.right.and hC₂.right, ?_, fun c ↦ ?_, ?_, ?_⟩;
+  · have := hC₁.fvar; have := hC₂.fvar; have := Sequent.freeVariables_subset_fv h₁;
+    simp [Set.subset_def, -Sequent.mem_fv] at *; grind;
+  · have := hC₁.const c; have := hC₂.const c; have := Sequent.functionSymbols_subset_funcs h₁;
+    simp [Set.subset_def, -Sequent.mem_funcs] at *; grind;
+  · have := hC₁.posRel; have := hC₂.posRel; have := Sequent.negRels_subset_negRels h₁;
+    simp [Set.subset_def, -Sequent.mem_negRels, -Sequent.mem_posRels] at *; grind;
+  · have := hC₁.negRel; have := hC₂.negRel; have := Sequent.posRels_subset_posRels h₁;
+    simp [Set.subset_def, -Sequent.mem_negRels, -Sequent.mem_posRels] at *; grind;
 
 private lemma exists_interpolant_all {φ : Semiproposition L 1}
     (ih : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ⁺ + ⦃φ.free⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
