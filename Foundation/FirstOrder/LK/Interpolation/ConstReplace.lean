@@ -35,7 +35,15 @@ lemma replaceConst_func {k} (f : L.Func k) (v : Fin k → Semiterm L ξ n) :
   rfl
 
 @[simp] lemma replaceConst_self (t : Semiterm L ξ n) : t.replaceConst c (func c ![]) = t := by
-  sorry
+  induction t with
+  | bvar | fvar => rfl
+  | func f v ih =>
+    rw [replaceConst_func];
+    split_ifs with h
+    · obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.mp h;
+      obtain rfl := eq_of_heq h;
+      exact congrArg (func _) (funext fun i ↦ i.elim0);
+    · exact congrArg (func f) (funext ih);
 
 lemma replaceConst_of_not_mem {t : Semiterm L ξ n} (h : ⟨0, c⟩ ∉ t.symbols) :
     t.replaceConst c u = t := by
