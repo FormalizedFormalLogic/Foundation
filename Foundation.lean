@@ -53,6 +53,7 @@ public import Foundation.FirstOrder.Arithmetic.HFS.Basic
 public import Foundation.FirstOrder.Arithmetic.HFS.Card
 public import Foundation.FirstOrder.Arithmetic.HFS.Coding
 public import Foundation.FirstOrder.Arithmetic.HFS.Fixpoint
+public import Foundation.FirstOrder.Arithmetic.HFS.Multiset
 public import Foundation.FirstOrder.Arithmetic.HFS.PRF
 public import Foundation.FirstOrder.Arithmetic.HFS.Seq
 public import Foundation.FirstOrder.Arithmetic.HFS.Superexp

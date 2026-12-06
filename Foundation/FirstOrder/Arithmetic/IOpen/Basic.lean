@@ -706,6 +706,47 @@ lemma pair_lt_pair {a₁ a₂ b₁ b₂ : V} (ha : a₁ < a₂) (hb : b₁ < b�
   · simp [←add_assoc, add_right_comm _ a]; simp [add_right_comm _ (b * b)]
   · simp [←add_assoc, add_right_comm _ b]; simp [add_right_comm _ a]; simp [add_assoc]
 
+private lemma add_sq_le_two_mul (a b : V) :
+    (a + b) * (a + b) ≤ 2 * (a * a + b * b) := by
+  rcases le_total a b with h | h <;>
+    obtain ⟨d, rfl⟩ := exists_add_of_le h <;>
+    simp [add_mul, mul_add, two_mul, add_assoc, add_left_comm]
+
+private lemma sq_add_le_pair (x a : V) : a * a + x ≤ ⟪x, a⟫ := by
+  by_cases h : x < a
+  · simp [pair, h]
+  · have hsq : a * a ≤ x * x := mul_self_le_mul_self (by simp) (by simpa using h)
+    calc
+      a * a + x ≤ x * x + x := by simpa [add_comm] using add_le_add_right hsq x
+      _ ≤ x * x + x + a := by simp
+      _ = ⟪x, a⟫ := by simp [pair, h]
+
+lemma pair_add_right_le (x a b : V) :
+    ⟪x, a + b⟫ ≤ 2 * (⟪x, a⟫ + ⟪x, b⟫) := by
+  by_cases h : x < a + b
+  · have ha := sq_add_le_pair x a
+    have hb := sq_add_le_pair x b
+    calc
+      ⟪x, a + b⟫ = (a + b) * (a + b) + x := by simp [pair, h]
+      _ ≤ 2 * (a * a + b * b) + x := by
+        simpa [add_comm] using add_le_add_right (add_sq_le_two_mul a b) x
+      _ ≤ 2 * ((a * a + x) + (b * b + x)) := by
+        have hx : x ≤ 2 * (2 * x) := le_two_mul_left.trans <| mul_le_mul_left le_two_mul_left
+        simpa only [two_mul, add_assoc, add_left_comm, add_comm] using
+          add_le_add_left hx (2 * (a * a + b * b))
+      _ ≤ 2 * (⟪x, a⟫ + ⟪x, b⟫) := mul_le_mul_left (add_le_add ha hb)
+  · have ha : ¬x < a := by
+      simpa using le_trans (le_self_add : a ≤ a + b) (by simpa using h)
+    have hb : ¬x < b := by
+      simpa using le_trans (le_add_self : b ≤ a + b) (by simpa using h)
+    calc
+      ⟪x, a + b⟫ = x * x + x + (a + b) := by simp [pair, h]
+      _ ≤ (x * x + x + a) + (x * x + x + b) := by
+        have hx : x * x + x ≤ (x * x + x) + (x * x + x) := by simp
+        simpa only [add_assoc, add_left_comm, add_comm] using add_le_add_left hx (a + b)
+      _ ≤ 2 * ((x * x + x + a) + (x * x + x + b)) := by simp
+      _ = 2 * (⟪x, a⟫ + ⟪x, b⟫) := by simp [pair, ha, hb]
+
 @[simp, grind =>] lemma pair_ext_iff {a₁ a₂ b₁ b₂ : V} : ⟪a₁, b₁⟫ = ⟪a₂, b₂⟫ ↔ a₁ = a₂ ∧ b₁ = b₂ :=
   ⟨fun e ↦ ⟨by simpa using congr_arg (π₁ ·) e, by simpa using congr_arg (π₂ ·) e⟩,
     by rintro ⟨rfl, rfl⟩; simp⟩
