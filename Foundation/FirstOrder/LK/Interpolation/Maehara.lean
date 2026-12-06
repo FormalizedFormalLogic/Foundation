@@ -160,7 +160,27 @@ private lemma exists_interpolant_all {φ : Semiproposition L 1}
 private lemma exists_interpolant_exs {φ : Semiproposition L 1} {t : SyntacticTerm L}
     (ih : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃φ/[t]⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
     (h : Γ + ⦃∃¹ φ⦄ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
-  sorry
+  wlog h₁ : ∃¹ φ ∈ Γ₁ generalizing Γ₁ Γ₂;
+  · exact exists_interpolant_of_swap <|
+      this (by rwa [add_comm Γ₂]) (by have := h (a := ∃¹ φ) (by simp); simp_all);
+  obtain ⟨C₀, hC₀⟩ := ih (Γ₁ + ⦃φ/[t]⦄) Γ₂ fun x hx ↦ by have := @h x; simp at hx this ⊢; grind;
+  have : LK.Derivable (Γ₁ + ⦃C₀⦄ + ⦃∃¹ φ⦄) := .exs t <| hC₀.left.of_subset fun _ ↦ by simp; tauto;
+  obtain ⟨C₁, hl₁, hr₁, hfv₁, hx₁, hf₁, hp₁, hn₁⟩ :=
+    exists_abstract_fvar (Γ₁ := Γ₁) (this.of_subset fun _ ↦ by simp; grind) hC₀.right
+      t.freeVariables;
+  obtain ⟨C, hl, hr, hfv, hf, hc, hp, hn⟩ := exists_abstract_const hl₁ hr₁ t.symbols;
+  refine ⟨C, hl, hr, fun x hx ↦ ?_, fun c hc' ↦ ?_, ?_, ?_⟩;
+  · have := hC₀.fvar (hfv₁ (hfv hx)); have := hx₁ x; have := Sequent.freeVariables_subset_fv h₁;
+    have := @Semiformula.fvar?_of_fvar?_subst _ _ _ _ φ t x;
+    simp [Set.subset_def, -Sequent.mem_fv] at *; grind;
+  · have := hC₀.const c (hf₁ (hf hc')); have := hc c;
+    have := Sequent.functionSymbols_subset_funcs h₁;
+    have := Semiformula.functionSymbols_subst_subset φ t;
+    simp [Set.subset_def, Finset.subset_iff, -Sequent.mem_funcs] at *; grind;
+  · rw [hp, hp₁]; have := hC₀.posRel; have := Sequent.negRels_subset_negRels h₁;
+    simp [Set.subset_def, -Sequent.mem_negRels, -Sequent.mem_posRels] at *; grind;
+  · rw [hn, hn₁]; have := hC₀.negRel; have := Sequent.posRels_subset_posRels h₁;
+    simp [Set.subset_def, -Sequent.mem_negRels, -Sequent.mem_posRels] at *; grind;
 
 /-- Maehara's lemma for cut-free derivations of `𝐋𝐊¹`. -/
 theorem exists_interpolant_of_isCutFree {Δ : LK.Sequent L} {d : ⊢ᴸᴷ¹ Δ} (hd : d.IsCutFree)
