@@ -259,7 +259,40 @@ variable {Γ : LK.Sequent L} {C : Proposition L}
 
 lemma replaceConst (c : L.Func 0) (u : SyntacticTerm L) :
     LK.Derivable Γ → LK.Derivable (Γ.map (·.replaceConst c u)) := by
-  sorry
+  have hc {Δ Δ' : LK.Sequent L} (e : Δ = Δ') (h : LK.Derivable Δ) : LK.Derivable Δ' := e ▸ h;
+  rintro ⟨d⟩;
+  induction d generalizing u with
+  | identity r v =>
+    exact ⟨(LK.Derivation.identity r fun i ↦ (v i).replaceConst c u).cast (by simp)⟩
+  | @cut Γ φ Δ _ _ ih₁ ih₂ =>
+    obtain ⟨d₁⟩ := ih₁ u;
+    obtain ⟨d₂⟩ := ih₂ u;
+    exact ⟨(LK.Derivation.cut (Γ := Γ.map (·.replaceConst c u)) (Δ := Δ.map (·.replaceConst c u))
+      (φ := φ.replaceConst c u) (d₁.cast (by simp)) (d₂.cast (by simp))).cast (by simp)⟩
+  | @contraction Γ φ _ ih =>
+    obtain ⟨d⟩ := ih u;
+    exact ⟨(LK.Derivation.contraction (Γ := Γ.map (·.replaceConst c u))
+      (φ := φ.replaceConst c u) (d.cast (by simp))).cast (by simp)⟩
+  | @weakening Γ φ _ ih =>
+    obtain ⟨d⟩ := ih u;
+    exact ⟨(d.weakening (φ := φ.replaceConst c u)).cast (by simp)⟩
+  | verum => exact ⟨LK.Derivation.verum.cast (by simp)⟩
+  | @or Γ φ ψ _ ih =>
+    exact hc (by simp) (LK.Derivable.or (Γ := Γ.map (·.replaceConst c u))
+      (φ := φ.replaceConst c u) (ψ := ψ.replaceConst c u) (hc (by simp) (ih u)))
+  | @and Γ φ ψ _ _ ih₁ ih₂ =>
+    exact hc (by simp) (LK.Derivable.and (Γ := Γ.map (·.replaceConst c u))
+      (φ := φ.replaceConst c u) (ψ := ψ.replaceConst c u)
+      (hc (by simp) (ih₁ u)) (hc (by simp) (ih₂ u)))
+  | @all Γ φ _ ih =>
+    exact hc (by simp) (LK.Derivable.all (Γ := Γ.map (·.replaceConst c u))
+      (φ := φ.replaceConst c (Rew.bShift u))
+      (hc (by simp [Rewriting.shifts, Multiset.map_map, Semiformula.replaceConst_shift,
+        Semiformula.replaceConst_free]) (ih (Rew.shift u))))
+  | @exs Γ φ t _ ih =>
+    exact hc (by simp) (LK.Derivable.exs (Γ := Γ.map (·.replaceConst c u))
+      (φ := φ.replaceConst c (Rew.bShift u)) (t.replaceConst c u)
+      (hc (by simp [Semiformula.replaceConst_subst]) (ih u)))
 
 lemma all_abstractConst (hc : ⟨0, c⟩ ∉ Γ.funcs) :
     LK.Derivable (Γ + ⦃C⦄) → LK.Derivable (Γ + ⦃∀¹ C.abstractConst c⦄) := by
