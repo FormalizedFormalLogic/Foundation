@@ -196,14 +196,12 @@ instance union_defined : 𝚺ᴬ₀-Function₂ (union : V → V → V) via mult
 instance union_definable : 𝚺ᴬ₀-Function₂ (union : V → V → V) :=
   union_defined.to_definable
 
-
 private lemma pair_count_le_log {s x : V} (hx : x ∈ domain s) :
     ⟪x, count s x⟫ ≤ log (s + 1) := by
-  rcases mem_domain_iff.mp hx with ⟨y, hp⟩
   by_cases hs : IsMapping s
   · exact le_trans (le_log_of_mem (hs.zget_mem hx)) (log_monotone (by simp))
-  · have hcount : count s x = 0 :=
-      IsMapping.zget_prop_not (Or.inl hs)
+  · obtain ⟨y, hp⟩ := mem_domain_iff.mp hx
+    have hcount : count s x = 0 := IsMapping.zget_prop_not (Or.inl hs)
     calc
       ⟪x, count s x⟫ = ⟪x, 0⟫ := by simp [hcount]
       _ ≤ ⟪x, y⟫ := pair_le_pair_right x (by simp)
@@ -216,27 +214,17 @@ private lemma union_bound_exp (s t : V) :
   obtain ⟨x, hx, rfl⟩ := mem_union_iff.mp hp
   have hmain : ⟪x, count s x + count t x⟫ ≤
       2 * (log (s + 1) + log (t + 1)) := by
-    rcases mem_cup_iff.mp hx with hs | ht
+    by_cases hs : x ∈ domain s
     · by_cases ht : x ∈ domain t
-      · calc
-          ⟪x, count s x + count t x⟫ ≤
-              2 * (⟪x, count s x⟫ + ⟪x, count t x⟫) :=
-            pair_add_right_le x _ _
-          _ ≤ 2 * (log (s + 1) + log (t + 1)) :=
-            mul_le_mul_left (add_le_add (pair_count_le_log hs) (pair_count_le_log ht))
+      · exact le_trans (pair_add_right_le x _ _)
+          (mul_le_mul_left (add_le_add (pair_count_le_log hs) (pair_count_le_log ht)))
       · have hcount : count t x = 0 := IsMapping.zget_prop_not (Or.inr ht)
         simpa [hcount] using le_trans (pair_count_le_log hs)
           (le_trans (le_self_add : log (s + 1) ≤ log (s + 1) + log (t + 1)) le_two_mul_left)
-    · by_cases hs : x ∈ domain s
-      · calc
-          ⟪x, count s x + count t x⟫ ≤
-              2 * (⟪x, count s x⟫ + ⟪x, count t x⟫) :=
-            pair_add_right_le x _ _
-          _ ≤ 2 * (log (s + 1) + log (t + 1)) :=
-            mul_le_mul_left (add_le_add (pair_count_le_log hs) (pair_count_le_log ht))
-      · have hcount : count s x = 0 := IsMapping.zget_prop_not (Or.inr hs)
-        simpa [hcount] using le_trans (pair_count_le_log ht)
-          (le_trans (le_add_self : log (t + 1) ≤ log (s + 1) + log (t + 1)) le_two_mul_left)
+    · have ht : x ∈ domain t := (mem_cup_iff.mp hx).resolve_left hs
+      have hcount : count s x = 0 := IsMapping.zget_prop_not (Or.inr hs)
+      simpa [hcount] using le_trans (pair_count_le_log ht)
+        (le_trans (le_add_self : log (t + 1) ≤ log (s + 1) + log (t + 1)) le_two_mul_left)
   exact lt_of_le_of_lt hmain (by simp)
 
 @[simp] lemma union_polybound (s t : V) :
@@ -249,7 +237,7 @@ private lemma union_bound_exp (s t : V) :
     _ = 2 * (Exp.exp (log (s + 1))) ^ 2 * (Exp.exp (log (t + 1))) ^ 2 := by
       simp [two_mul, exp_add, sq, add_mul, mul_assoc, mul_left_comm, mul_comm]
     _ ≤ 2 * (s + 1) ^ 2 * (t + 1) ^ 2 := by
-      exact mul_le_mul (mul_le_mul_left (sq_le_sq.mpr hs)) (sq_le_sq.mpr ht) (by simp) (by simp)
+      gcongr <;> simp
 
 instance : Bounded₂ (union : V → V → V) :=
   ⟨‘s t. 2 * (s + 1)² * (t + 1)²’, fun _ ↦ by simp⟩
