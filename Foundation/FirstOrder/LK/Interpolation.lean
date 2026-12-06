@@ -25,7 +25,18 @@ theorem craig_lyndon_interpolation {φ ψ : Proposition L} (h : 𝐋𝐊¹ ⊢ �
       (∀ c : L.Func 0, ⟨0, c⟩ ∈ C.functionSymbols →
         ⟨0, c⟩ ∈ φ.functionSymbols ∩ ψ.functionSymbols) ∧
       C.posRels ⊆ φ.posRels ∩ ψ.posRels ∧ C.negRels ⊆ φ.negRels ∩ ψ.negRels := by
-  sorry
+  have e {χ ξ : Proposition L} : 𝐋𝐊¹ ⊢ χ 🡒 ξ ↔ LK.Derivable (⦃∼χ⦄ + ⦃ξ⦄) :=
+    (OneSidedLK.PrincipalEntailment.derivable_iff_provable_disj (Γ := [∼χ, ξ])).symm;
+  obtain ⟨d⟩ := e.mp h;
+  obtain ⟨C, hC⟩ := exists_interpolant d;
+  use C;
+  and_intros
+  · exact e.mpr hC.left;
+  · exact e.mpr <| by simpa [add_comm] using hC.right;
+  · simpa using hC.fvar;
+  · simpa using hC.const;
+  · simpa using hC.posRel;
+  · simpa using hC.negRel;
 
 /-- Craig–Lyndon interpolation theorem for languages whose function symbols are constants. -/
 theorem craig_lyndon_interpolation_of_isEmpty_func (hL : ∀ k, IsEmpty (L.Func (k + 1)))
