@@ -708,10 +708,8 @@ lemma pair_lt_pair {a₁ a₂ b₁ b₂ : V} (ha : a₁ < a₂) (hb : b₁ < b�
 
 private lemma add_sq_le_two_mul (a b : V) :
     (a + b) * (a + b) ≤ 2 * (a * a + b * b) := by
-  rcases le_total a b with h | h
-  · obtain ⟨d, rfl⟩ := exists_add_of_le h
-    simp [add_mul, mul_add, two_mul, add_assoc, add_left_comm]
-  · obtain ⟨d, rfl⟩ := exists_add_of_le h
+  rcases le_total a b with h | h <;>
+    obtain ⟨d, rfl⟩ := exists_add_of_le h <;>
     simp [add_mul, mul_add, two_mul, add_assoc, add_left_comm]
 
 private lemma sq_add_le_pair (x a : V) : a * a + x ≤ ⟪x, a⟫ := by
@@ -733,9 +731,7 @@ lemma pair_add_right_le (x a b : V) :
       _ ≤ 2 * (a * a + b * b) + x := by
         simpa [add_comm] using add_le_add_right (add_sq_le_two_mul a b) x
       _ ≤ 2 * ((a * a + x) + (b * b + x)) := by
-        have hx : x ≤ 2 * (2 * x) :=
-          le_trans (show x ≤ 2 * x from le_two_mul_left)
-            (show 2 * x ≤ 2 * (2 * x) from le_two_mul_left)
+        have hx : x ≤ 2 * (2 * x) := le_two_mul_left.trans <| mul_le_mul_left le_two_mul_left
         simpa only [two_mul, add_assoc, add_left_comm, add_comm] using
           add_le_add_left hx (2 * (a * a + b * b))
       _ ≤ 2 * (⟪x, a⟫ + ⟪x, b⟫) := mul_le_mul_left (add_le_add ha hb)
