@@ -40,6 +40,12 @@ noncomputable abbrev count (s x : V) : V := IsMapping.zget s x
 @[simp] lemma count_emptyset (x : V) : count (∅ : V) x = 0 := by
   simp [count, IsMapping.zget]
 
+lemma count_le (s x : V) : count s x ≤ s := by
+  by_cases h : IsMapping s ∧ x ∈ domain s
+  · exact le_trans (le_pair_right x (count s x))
+      (le_of_lt (lt_of_mem (h.1.zget_mem h.2)))
+  · simp [count, IsMapping.zget_prop_not (not_and_or.mp h)]
+
 noncomputable def union (s t : V) : V :=
   let f := fun x ↦ ⟪x, count s x + count t x⟫
   have : 𝚺ᴬ₁-Function₁ f := by definability
@@ -146,39 +152,110 @@ lemma union_assoc {s t u : V} (hs : IsMultiset s) (ht : IsMultiset t)
   ext (union_isMultiset (union_isMultiset hs ht) hu)
     (union_isMultiset hs (union_isMultiset ht hu)) (fun x ↦ by simp [add_assoc])
 
-def _root_.FFL.FirstOrder.Arithmetic.multisetUnionDef : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
-  “u s t. ∃ ds, !domainDef ds s ∧ ∃ dt, !domainDef dt t ∧
-    ∃ d, !unionDef d ds dt ∧
-      (∀ p ∈' u, ∃ x ∈' d, ∃ a, !zgetDef a s x ∧ ∃ b,
+def _root_.FFL.FirstOrder.Arithmetic.multisetUnionDef : 𝚺ᴬ₀.Semisentence 3 := .mkSigma
+  “u s t. ∃ ds <⁺ 2 * s, !domainDef ds s ∧ ∃ dt <⁺ 2 * t, !domainDef dt t ∧
+    ∃ d <⁺ 2 * (ds + dt), !unionDef d ds dt ∧
+      (∀ p ∈' u, ∃ x ∈' d, ∃ a <⁺ s, !zgetDef a s x ∧ ∃ b <⁺ t,
         !zgetDef b t x ∧ !pairDef p x (a + b)) ∧
-      (∀ x ∈' d, ∃ a, !zgetDef a s x ∧ ∃ b,
-        !zgetDef b t x ∧ ∃ p, !pairDef p x (a + b) ∧ p ∈ u)”
+      (∀ x ∈' d, ∃ a <⁺ s, !zgetDef a s x ∧ ∃ b <⁺ t,
+        !zgetDef b t x ∧ ∃ p ∈' u, !pairDef p x (a + b))”
 
 private lemma union_graph {u s t : V} :
-    (∃ ds, ds = domain s ∧ ∃ dt, dt = domain t ∧ ∃ d, d = ds ∪ dt ∧
-      (∀ p ∈ u, ∃ x ∈ d, p = ⟪x, count s x + count t x⟫) ∧
-      (∀ x ∈ d, ⟪x, count s x + count t x⟫ ∈ u)) ↔ u = s +ₘ t := by
+    (∃ ds ≤ 2 * s, ds = domain s ∧ ∃ dt ≤ 2 * t, dt = domain t ∧
+      ∃ d ≤ 2 * (ds + dt), d = ds ∪ dt ∧
+        (∀ p ∈ u, ∃ x ∈ d, ∃ a ≤ s, a = count s x ∧ ∃ b ≤ t,
+          b = count t x ∧ p = ⟪x, a + b⟫) ∧
+        (∀ x ∈ d, ∃ a ≤ s, a = count s x ∧ ∃ b ≤ t,
+          b = count t x ∧ ∃ p ∈ u, p = ⟪x, a + b⟫)) ↔ u = s +ₘ t := by
   constructor
-  · rintro ⟨_, rfl, _, rfl, _, rfl, h₁, h₂⟩
+  · rintro ⟨_, _, rfl, _, _, rfl, _, _, rfl, h₁, h₂⟩
     apply mem_ext
     intro p
     constructor
     · intro hp
-      exact mem_union_iff.mpr (h₁ p hp)
+      obtain ⟨x, hx, a, _, rfl, b, _, rfl, rfl⟩ := h₁ p hp
+      exact mem_union_iff.mpr ⟨x, hx, rfl⟩
     · intro hp
       obtain ⟨x, hx, rfl⟩ := mem_union_iff.mp hp
-      exact h₂ x hx
+      obtain ⟨_, _, rfl, _, _, rfl, p, hp, rfl⟩ := h₂ x hx
+      exact hp
   · rintro rfl
-    exact ⟨domain s, rfl, domain t, rfl, domain s ∪ domain t, rfl,
-      fun p hp ↦ mem_union_iff.mp hp,
-      fun x hx ↦ mem_union_iff.mpr ⟨x, hx, rfl⟩⟩
+    exact ⟨domain s, by simp, rfl, domain t, by simp, rfl,
+      domain s ∪ domain t, by simp, rfl,
+      fun p hp ↦ by
+        obtain ⟨x, hx, rfl⟩ := mem_union_iff.mp hp
+        exact ⟨x, hx, count s x, count_le s x, rfl,
+          count t x, count_le t x, rfl, rfl⟩,
+      fun x hx ↦ ⟨count s x, count_le s x, rfl,
+        count t x, count_le t x, rfl, ⟪x, count s x + count t x⟫,
+        mem_union_iff.mpr ⟨x, hx, rfl⟩, rfl⟩⟩
 
-instance union_defined : 𝚺ᴬ₁-Function₂ (union : V → V → V) via multisetUnionDef :=
+instance union_defined : 𝚺ᴬ₀-Function₂ (union : V → V → V) via multisetUnionDef :=
   .mk fun v ↦ by simpa [multisetUnionDef] using union_graph (V := V) (u := v 0)
 
-instance union_definable : 𝚺ᴬ₁-Function₂ (union : V → V → V) :=
+instance union_definable : 𝚺ᴬ₀-Function₂ (union : V → V → V) :=
   union_defined.to_definable
 
+
+private lemma pair_count_le_log {s x : V} (hx : x ∈ domain s) :
+    ⟪x, count s x⟫ ≤ log (s + 1) := by
+  rcases mem_domain_iff.mp hx with ⟨y, hp⟩
+  by_cases hs : IsMapping s
+  · exact le_trans (le_log_of_mem (hs.zget_mem hx)) (log_monotone (by simp))
+  · have hcount : count s x = 0 :=
+      IsMapping.zget_prop_not (Or.inl hs)
+    calc
+      ⟪x, count s x⟫ = ⟪x, 0⟫ := by simp [hcount]
+      _ ≤ ⟪x, y⟫ := pair_le_pair_right x (by simp)
+      _ ≤ log (s + 1) := le_trans (le_log_of_mem hp) (log_monotone (by simp))
+
+private lemma union_bound_exp (s t : V) :
+    s +ₘ t < Exp.exp (2 * (log (s + 1) + log (t + 1)) + 1) := by
+  apply lt_exp_iff.mpr
+  intro p hp
+  obtain ⟨x, hx, rfl⟩ := mem_union_iff.mp hp
+  have hmain : ⟪x, count s x + count t x⟫ ≤
+      2 * (log (s + 1) + log (t + 1)) := by
+    rcases mem_cup_iff.mp hx with hs | ht
+    · by_cases ht : x ∈ domain t
+      · calc
+          ⟪x, count s x + count t x⟫ ≤
+              2 * (⟪x, count s x⟫ + ⟪x, count t x⟫) :=
+            pair_add_right_le x _ _
+          _ ≤ 2 * (log (s + 1) + log (t + 1)) :=
+            mul_le_mul_left (add_le_add (pair_count_le_log hs) (pair_count_le_log ht))
+      · have hcount : count t x = 0 := IsMapping.zget_prop_not (Or.inr ht)
+        simpa [hcount] using le_trans (pair_count_le_log hs)
+          (le_trans (le_self_add : log (s + 1) ≤ log (s + 1) + log (t + 1)) le_two_mul_left)
+    · by_cases hs : x ∈ domain s
+      · calc
+          ⟪x, count s x + count t x⟫ ≤
+              2 * (⟪x, count s x⟫ + ⟪x, count t x⟫) :=
+            pair_add_right_le x _ _
+          _ ≤ 2 * (log (s + 1) + log (t + 1)) :=
+            mul_le_mul_left (add_le_add (pair_count_le_log hs) (pair_count_le_log ht))
+      · have hcount : count s x = 0 := IsMapping.zget_prop_not (Or.inr hs)
+        simpa [hcount] using le_trans (pair_count_le_log ht)
+          (le_trans (le_add_self : log (t + 1) ≤ log (s + 1) + log (t + 1)) le_two_mul_left)
+  exact lt_of_le_of_lt hmain (by simp)
+
+@[simp] lemma union_polybound (s t : V) :
+    s +ₘ t ≤ 2 * (s + 1) ^ 2 * (t + 1) ^ 2 := by
+  have hs : Exp.exp (log (s + 1)) ≤ s + 1 := exp_log_le_self (by simp)
+  have ht : Exp.exp (log (t + 1)) ≤ t + 1 := exp_log_le_self (by simp)
+  calc
+    s +ₘ t ≤ Exp.exp (2 * (log (s + 1) + log (t + 1)) + 1) :=
+      le_of_lt (union_bound_exp s t)
+    _ = 2 * (Exp.exp (log (s + 1))) ^ 2 * (Exp.exp (log (t + 1))) ^ 2 := by
+      simp [two_mul, exp_add, sq, add_mul, mul_assoc, mul_left_comm, mul_comm]
+    _ ≤ 2 * (s + 1) ^ 2 * (t + 1) ^ 2 := by
+      exact mul_le_mul (mul_le_mul_left (sq_le_sq.mpr hs)) (sq_le_sq.mpr ht) (by simp) (by simp)
+
+instance : Bounded₂ (union : V → V → V) :=
+  ⟨‘s t. 2 * (s + 1)² * (t + 1)²’, fun _ ↦ by simp⟩
+
+instance union_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
+    ℌ-Function₂ (union : V → V → V) := union_definable.of_zero
 
 end IsMultiset
 
