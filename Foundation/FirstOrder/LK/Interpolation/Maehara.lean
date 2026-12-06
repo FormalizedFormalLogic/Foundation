@@ -66,7 +66,25 @@ lemma exists_abstract_const (h₁ : LK.Derivable (Γ₁ + ⦃C⦄)) (h₂ : LK.D
       C'.freeVariables ⊆ C.freeVariables ∧ C'.functionSymbols ⊆ C.functionSymbols ∧
       (∀ c : L.Func 0, ⟨0, c⟩ ∈ s → ⟨0, c⟩ ∈ C'.functionSymbols → ⟨0, c⟩ ∈ Γ₁.funcs) ∧
       C'.posRels = C.posRels ∧ C'.negRels = C.negRels := by
-  sorry
+  induction s using Finset.induction_on with
+  | empty => exact ⟨C, h₁, h₂, subset_rfl, subset_rfl, by simp, rfl, rfl⟩;
+  | insert a s _ ih =>
+    obtain ⟨C', hl, hr, hfv, hf, hs, hp, hn⟩ := ih;
+    by_cases ha : ∃ c : L.Func 0, a = ⟨0, c⟩ ∧ ⟨0, c⟩ ∉ Γ₁.funcs;
+    · obtain ⟨c, rfl, hc⟩ := ha;
+      refine ⟨∀¹ C'.abstractConst c, hl.all_abstractConst hc, hr.exs_abstractConst c,
+        fun y hy ↦ hfv (Semiformula.fvar?_of_fvar?_abstractConst hy),
+        (Semiformula.functionSymbols_abstractConst_subset.trans Finset.sdiff_subset).trans hf,
+        fun d hd hd' ↦ ?_, by simpa using hp, by simpa using hn⟩;
+      have := Semiformula.functionSymbols_abstractConst_subset hd';
+      rcases Finset.mem_insert.mp hd with hd | hd;
+      · simp [hd] at this;
+      · exact hs d hd (Finset.mem_sdiff.mp this).1;
+    · refine ⟨C', hl, hr, hfv, hf, fun d hd hd' ↦ ?_, hp, hn⟩;
+      rcases Finset.mem_insert.mp hd with hd | hd;
+      · by_contra h;
+        exact ha ⟨d, hd.symm, h⟩;
+      · exact hs d hd hd';
 
 private lemma IsInterpolant.of_add_left {Θ : LK.Sequent L} (h : IsInterpolant (Γ₁ + Θ) Γ₂ C)
     (hd : LK.Derivable (Γ₁ + ⦃C⦄)) (hfv : Θ.fv ⊆ Γ₁.fv) (hf : Θ.funcs ⊆ Γ₁.funcs)
