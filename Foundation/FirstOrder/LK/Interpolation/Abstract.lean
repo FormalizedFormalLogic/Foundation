@@ -19,7 +19,11 @@ namespace Semiformula
 
 lemma shift_rewriteMap_pred {φ : Semiproposition L n} (h : ¬φ.FVar? 0) :
     shift (Rew.rewriteMap Nat.pred ▹ φ) = φ := by
-  sorry
+  rw [shift, ← TransitiveRewriting.comp_app];
+  refine rew_eq_self_of (by simp [Rew.comp_app]) fun y hy ↦ ?_;
+  have : y ≠ 0 := fun e ↦ h (e ▸ hy);
+  simp [Rew.comp_app];
+  omega
 
 /-- Replaces the free variable `&x` by the bound variable `#0`. -/
 def abstract (x : ℕ) (φ : Proposition L) : Semiproposition L 1 :=
@@ -28,26 +32,31 @@ def abstract (x : ℕ) (φ : Proposition L) : Semiproposition L 1 :=
 variable {x y : ℕ} {φ : Proposition L}
 
 @[simp] lemma abstract_subst : (φ.abstract x)/[&x] = φ := by
-  sorry
+  simp only [abstract, ← TransitiveRewriting.comp_app];
+  refine rew_eq_self_of (fun i ↦ i.elim0) fun y _ ↦ ?_;
+  by_cases e : y = x <;> simp [Rew.comp_app, e]
 
 @[simp] lemma not_fvar?_abstract : ¬(φ.abstract x).FVar? x := by
-  sorry
+  intro h;
+  rcases fvar?_rew h with ⟨i, -⟩ | ⟨z, -, hz⟩
+  · exact i.elim0
+  · by_cases e : z = x <;> simp_all
 
 lemma fvar?_of_fvar?_abstract (h : (φ.abstract x).FVar? y) : φ.FVar? y := by
-  sorry
+  rcases fvar?_rew h with ⟨i, -⟩ | ⟨z, hφ, hz⟩
+  · exact i.elim0
+  · by_cases e : z = x <;> simp_all
 
 @[simp] lemma abstract_neg : (∼φ).abstract x = ∼φ.abstract x := by
-  sorry
+  simp [abstract]
 
 @[simp] lemma functionSymbols_abstract [L.DecidableEq] :
-    (φ.abstract x).functionSymbols = φ.functionSymbols := by
-  sorry
+    (φ.abstract x).functionSymbols = φ.functionSymbols :=
+  functionSymbols_rew_eq_of (fun i ↦ i.elim0) (fun y ↦ by by_cases e : y = x <;> simp [e]) φ
 
-@[simp] lemma posRels_abstract : (φ.abstract x).posRels = φ.posRels := by
-  sorry
+@[simp] lemma posRels_abstract : (φ.abstract x).posRels = φ.posRels := posRels_rew _ _
 
-@[simp] lemma negRels_abstract : (φ.abstract x).negRels = φ.negRels := by
-  sorry
+@[simp] lemma negRels_abstract : (φ.abstract x).negRels = φ.negRels := negRels_rew _ _
 
 end Semiformula
 
