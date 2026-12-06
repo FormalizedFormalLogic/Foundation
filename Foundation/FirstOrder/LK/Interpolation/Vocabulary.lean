@@ -330,19 +330,20 @@ section fv
 @[simp] lemma mem_fv {x : ℕ} : x ∈ Γ.fv ↔ ∃ φ ∈ Γ, φ.FVar? x := Iff.rfl
 
 @[simp] lemma fv_zero : (0 : LK.Sequent L).fv = ∅ := by
-  sorry
+  ext; simp
 
 @[simp] lemma fv_add : (Γ + Δ).fv = Γ.fv ∪ Δ.fv := by
-  sorry
+  ext; simp [or_and_right, exists_or]
 
 @[simp] lemma fv_singleton : fv (⦃φ⦄ : LK.Sequent L) = ↑φ.freeVariables := by
-  sorry
+  ext; simp
 
-lemma freeVariables_subset_fv (h : φ ∈ Γ) : ↑φ.freeVariables ⊆ Γ.fv := by
-  sorry
+lemma freeVariables_subset_fv (h : φ ∈ Γ) : ↑φ.freeVariables ⊆ Γ.fv :=
+  fun _ hx ↦ ⟨φ, h, hx⟩
 
 @[simp] lemma fv_shifts : fv Γ⁺ = (· + 1) '' Γ.fv := by
-  sorry
+  ext x;
+  cases x <;> simp [Rewriting.shifts]
 
 end fv
 
