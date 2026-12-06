@@ -296,11 +296,21 @@ lemma replaceConst (c : L.Func 0) (u : SyntacticTerm L) :
 
 lemma all_abstractConst (hc : ⟨0, c⟩ ∉ Γ.funcs) :
     LK.Derivable (Γ + ⦃C⦄) → LK.Derivable (Γ + ⦃∀¹ C.abstractConst c⦄) := by
-  sorry
+  intro h;
+  set m := (Γ + ⦃C⦄).newVar;
+  obtain ⟨d⟩ := h.replaceConst c &m;
+  have hΓ : Γ.map (·.replaceConst c &m) = Γ := by
+    conv_rhs => rw [← Multiset.map_id Γ];
+    exact Multiset.map_congr rfl fun ψ hψ ↦
+      Semiformula.replaceConst_of_not_mem fun h ↦ hc ⟨ψ, hψ, h⟩;
+  exact ⟨LK.Derivation.generalizeByNewVar (m := m)
+    (fun h ↦ LK.Sequent.not_fvar?_newVar (by simp) (Semiformula.fvar?_of_fvar?_abstractConst h))
+    (fun ψ hψ ↦ LK.Sequent.not_fvar?_newVar (by simp [hψ])) (d.cast (by simp [hΓ]))⟩
 
 lemma exs_abstractConst (c : L.Func 0) :
-    LK.Derivable (Γ + ⦃∼C⦄) → LK.Derivable (Γ + ⦃∼(∀¹ C.abstractConst c)⦄) := by
-  sorry
+    LK.Derivable (Γ + ⦃∼C⦄) → LK.Derivable (Γ + ⦃∼(∀¹ C.abstractConst c)⦄) := fun h ↦ by
+  simpa using LK.Derivable.exs (Γ := Γ) (φ := ∼C.abstractConst c) (Semiterm.func c ![])
+    (by simpa using h)
 
 end LK.Derivable
 
