@@ -15,7 +15,6 @@ variable {L : Language} [L.DecidableEq] {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : 
 
 namespace Semiterm
 
-/-- Replaces every occurrence of the constant `c` by `u`. -/
 def replaceConst (t : Semiterm L ξ n) (c : L.Func 0) (u : Semiterm L ξ n) : Semiterm L ξ n :=
   match t with
   |       #x => #x
@@ -75,7 +74,7 @@ lemma fvar?_replaceConst [DecidableEq ξ] {t : Semiterm L ξ n} {x : ξ}
   | func f v ih =>
     rw [replaceConst_func] at h;
     split_ifs at h
-    · right; exact h;
+    · simp_all;
     · simp only [fvar?_func] at h ⊢;
       grind;
 
@@ -100,7 +99,6 @@ end Semiterm
 
 namespace Semiformula
 
-/-- Replaces every occurrence of the constant `c` by `u`. -/
 def replaceConst : {n : ℕ} → Semiformula L ξ n → L.Func 0 → Semiterm L ξ n → Semiformula L ξ n
   | _,  rel r v, c, u => rel r fun i ↦ (v i).replaceConst c u
   | _, nrel r v, c, u => nrel r fun i ↦ (v i).replaceConst c u
@@ -173,9 +171,7 @@ lemma fvar?_replaceConst [DecidableEq ξ] {φ : Semiformula L ξ n} {x : ξ}
   | hrel r v | hnrel r v =>
     simp only [replaceConst_rel, replaceConst_nrel, fvar?_rel, fvar?_nrel] at h ⊢;
     obtain ⟨i, hi⟩ := h;
-    rcases Semiterm.fvar?_replaceConst hi with h | h
-    · left; exact ⟨i, h⟩;
-    · right; exact h;
+    grind [Semiterm.fvar?_replaceConst];
   | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
     simp only [replaceConst_and, replaceConst_or, fvar?_and, fvar?_or] at h ⊢;
     grind;
@@ -215,7 +211,6 @@ lemma replaceConst_subst (u t : Semiterm L ξ 0) (φ : Semiformula L ξ 1) :
     (φ/[t]).replaceConst c u = (φ.replaceConst c (Rew.bShift u))/[t.replaceConst c u] :=
   replaceConst_rew (by simp) (by simp) (by simp) φ
 
-/-- Replaces the constant `c` by the bound variable `#0`. -/
 def abstractConst (c : L.Func 0) (C : Proposition L) : Semiproposition L 1 :=
   (Rew.bShift ▹ C).replaceConst c #0
 
@@ -227,10 +222,6 @@ variable {C : Proposition L}
     (ω' := Rew.subst ![s]) (u₁ := #0) (u₂ := s) (by simp [Semiterm.replaceConst_func])
     (by simp) (by simp) (Rew.bShift ▹ C);
   simpa [abstractConst, ← TransitiveRewriting.comp_app] using this.symm
-
-@[simp] lemma abstractConst_subst_const :
-    (C.abstractConst c)/[Semiterm.func c ![]] = C := by
-  simp
 
 @[simp] lemma abstractConst_neg : (∼C).abstractConst c = ∼C.abstractConst c := by
   simp [abstractConst]
