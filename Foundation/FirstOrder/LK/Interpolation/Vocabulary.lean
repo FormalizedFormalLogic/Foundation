@@ -20,6 +20,17 @@ variable {L : Language} {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ}
 
 namespace Semiterm
 
+lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂] {ω : Rew L ξ₁ n₁ ξ₂ n₂}
+    {t : Semiterm L ξ₁ n₁} {z : ξ₁} {x : ξ₂} (hz : t.FVar? z) (hx : (ω &z).FVar? x) :
+    (ω t).FVar? x := by
+  induction t with
+  | bvar => simp at hz
+  | fvar => simp_all
+  | func f v ih =>
+    obtain ⟨i, hi⟩ := (fvar?_func _ _ _).mp hz;
+    rw [Rew.func'];
+    exact (fvar?_func _ _ _).mpr ⟨i, ih i hi⟩
+
 variable [L.DecidableEq]
 
 @[simp] lemma symbols_bvar (x : Fin n) : (#x : Semiterm L ξ n).symbols = ∅ := rfl
@@ -235,25 +246,61 @@ end functionSymbols
 
 section fvar
 
+lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂] {ω : Rew L ξ₁ n₁ ξ₂ n₂}
+    {φ : Semiformula L ξ₁ n₁} {z : ξ₁} {x : ξ₂} (hz : φ.FVar? z) (hx : (ω &z).FVar? x) :
+    (ω ▹ φ).FVar? x := by
+  induction φ using rec' generalizing n₂ with
+  | hverum | hfalsum => simp at hz
+  | hrel r v | hnrel r v =>
+    obtain ⟨i, hi⟩ := by simpa using hz
+    simpa using ⟨i, Semiterm.fvar?_rew_of_fvar? hi hx⟩
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
+    rcases (by simpa using hz : φ.FVar? z ∨ ψ.FVar? z) with h | h
+    · simp [ihφ h hx]
+    · simp [ihψ h hx]
+  | hall φ ih | hexs φ ih => simpa using ih (by simpa using hz) (by simpa using hx)
+
 @[simp] lemma not_fvar?_shift_zero (φ : Semiproposition L n) : ¬(shift φ).FVar? 0 := by
-  sorry
+  intro h;
+  rcases fvar?_rew h with ⟨i, hi⟩ | ⟨z, -, hz⟩ <;> simp_all
 
 @[simp] lemma fvar?_shift_succ (φ : Semiproposition L n) (x : ℕ) :
     (shift φ).FVar? (x + 1) ↔ φ.FVar? x := by
-  sorry
+  constructor
+  · intro h;
+    rcases fvar?_rew h with ⟨i, hi⟩ | ⟨z, hz, hzx⟩
+    · simp at hi
+    · obtain rfl : z = x := by simpa using hzx
+      exact hz
+  · intro h; exact fvar?_rew_of_fvar? h (by simp)
 
 @[simp] lemma fvar?_free_succ (φ : Semiproposition L (n + 1)) (x : ℕ) :
     (free φ).FVar? (x + 1) ↔ φ.FVar? x := by
-  sorry
+  constructor
+  · intro h;
+    rcases fvar?_rew h with ⟨i, hi⟩ | ⟨z, hz, hzx⟩
+    · cases i using Fin.lastCases <;> simp at hi
+    · obtain rfl : z = x := by simpa using hzx
+      exact hz
+  · intro h; exact fvar?_rew_of_fvar? h (by simp)
 
 lemma fvar?_of_fvar?_subst [DecidableEq ξ] {φ : Semiformula L ξ 1} {t : Semiterm L ξ n} {x : ξ}
     (h : (φ/[t]).FVar? x) : φ.FVar? x ∨ t.FVar? x := by
-  sorry
+  rcases fvar?_rew h with ⟨i, hi⟩ | ⟨z, hz, hzx⟩
+  · right; simpa [Fin.fin_one_eq_zero i] using hi
+  · left; obtain rfl : z = x := by simpa using hzx
+    exact hz
 
 @[simp] lemma fvar?_rewriteMap [DecidableEq ξ₁] [DecidableEq ξ₂] (f : ξ₁ → ξ₂)
     (φ : Semiformula L ξ₁ n) (x : ξ₂) :
     (Rew.rewriteMap f ▹ φ).FVar? x ↔ ∃ y, φ.FVar? y ∧ f y = x := by
-  sorry
+  constructor
+  · intro h;
+    rcases fvar?_rew h with ⟨i, hi⟩ | ⟨z, hz, hzx⟩
+    · simp at hi
+    · exact ⟨z, hz, by simpa using hzx⟩
+  · rintro ⟨y, hy, rfl⟩;
+    exact fvar?_rew_of_fvar? hy (by simp)
 
 end fvar
 
