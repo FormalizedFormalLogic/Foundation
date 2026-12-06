@@ -30,7 +30,7 @@ theorem craig_lyndon_interpolation {φ ψ : Proposition L} (h : 𝐋𝐊¹ ⊢ �
   obtain ⟨d⟩ := e.mp h;
   obtain ⟨C, hC⟩ := exists_interpolant d;
   use C;
-  and_intros
+  and_intros;
   · exact e.mpr hC.left;
   · exact e.mpr <| by simpa [add_comm] using hC.right;
   · simpa using hC.fvar;
@@ -45,7 +45,8 @@ theorem craig_lyndon_interpolation_of_isEmpty_func (hL : ∀ k, IsEmpty (L.Func 
       C.freeVariables ⊆ φ.freeVariables ∩ ψ.freeVariables ∧
       C.functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols ∧
       C.posRels ⊆ φ.posRels ∩ ψ.posRels ∧ C.negRels ⊆ φ.negRels ∩ ψ.negRels := by
-  sorry
+  obtain ⟨C, h₁, h₂, hv, hc, hp, hn⟩ := craig_lyndon_interpolation h;
+  exact ⟨C, h₁, h₂, hv, fun | ⟨0, f⟩, hf => hc f hf | ⟨k + 1, f⟩, _ => (hL k).elim f, hp, hn⟩;
 
 end FFL.FirstOrder.LK
 
