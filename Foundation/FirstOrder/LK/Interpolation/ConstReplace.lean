@@ -134,28 +134,54 @@ variable {u : Semiterm L ξ n} (φ ψ : Semiformula L ξ n)
     (∃¹ φ).replaceConst c u = ∃¹ φ.replaceConst c (Rew.bShift u) := rfl
 
 @[simp] lemma replaceConst_neg : (∼φ).replaceConst c u = ∼φ.replaceConst c u := by
-  sorry
+  induction φ using rec' <;> simp [*]
 
 @[simp] lemma replaceConst_self : φ.replaceConst c (Semiterm.func c ![]) = φ := by
-  sorry
+  induction φ using rec' <;> simp [*]
 
 lemma replaceConst_of_not_mem {φ : Semiformula L ξ n} (h : ⟨0, c⟩ ∉ φ.functionSymbols) :
     φ.replaceConst c u = φ := by
-  sorry
+  induction φ using rec' <;>
+    simp_all [functionSymbols_rel, functionSymbols_nrel, Semiterm.replaceConst_of_not_mem]
 
 lemma functionSymbols_replaceConst_subset :
     (φ.replaceConst c u).functionSymbols ⊆ (φ.functionSymbols \ {⟨0, c⟩}) ∪ u.symbols := by
-  sorry
+  induction φ using rec' with
+  | hverum | hfalsum => simp
+  | hrel r v | hnrel r v =>
+    intro s hs;
+    obtain ⟨i, -, hi⟩ := Finset.mem_biUnion.mp hs;
+    have := Finset.subset_iff.mp (Semiterm.symbols_replaceConst_subset (u := u) (c := c) (v i)) hi;
+    simp only [functionSymbols_rel, functionSymbols_nrel, Finset.mem_union, Finset.mem_sdiff,
+      Finset.mem_biUnion, Finset.mem_univ, true_and] at this ⊢;
+    grind;
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
+    simp only [functionSymbols_and, functionSymbols_or, Finset.union_sdiff_distrib];
+    exact Finset.union_subset
+      (ihφ.trans (Finset.union_subset_union Finset.subset_union_left le_rfl))
+      (ihψ.trans (Finset.union_subset_union Finset.subset_union_right le_rfl));
+  | hall φ ih | hexs φ ih => simpa using ih (u := Rew.bShift u)
 
 lemma fvar?_replaceConst [DecidableEq ξ] {φ : Semiformula L ξ n} {x : ξ}
     (h : (φ.replaceConst c u).FVar? x) : φ.FVar? x ∨ u.FVar? x := by
-  sorry
+  induction φ using rec' with
+  | hverum | hfalsum => simp at h
+  | hrel r v | hnrel r v =>
+    simp only [replaceConst_rel, replaceConst_nrel, fvar?_rel, fvar?_nrel] at h ⊢;
+    obtain ⟨i, hi⟩ := h;
+    rcases Semiterm.fvar?_replaceConst hi with h | h
+    · left; exact ⟨i, h⟩;
+    · right; exact h;
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
+    simp only [replaceConst_and, replaceConst_or, fvar?_and, fvar?_or] at h ⊢;
+    grind;
+  | hall φ ih | hexs φ ih => simpa using ih h
 
 @[simp] lemma posRels_replaceConst : (φ.replaceConst c u).posRels = φ.posRels := by
-  sorry
+  induction φ using rec' <;> simp [*]
 
 @[simp] lemma negRels_replaceConst : (φ.replaceConst c u).negRels = φ.negRels := by
-  sorry
+  induction φ using rec' <;> simp [*]
 
 end
 
