@@ -47,7 +47,18 @@ lemma exists_abstract_fvar (h₁ : LK.Derivable (Γ₁ + ⦃C⦄)) (h₂ : LK.De
       C'.freeVariables ⊆ C.freeVariables ∧ (∀ x ∈ s, C'.FVar? x → x ∈ Γ₁.fv) ∧
       C'.functionSymbols ⊆ C.functionSymbols ∧ C'.posRels = C.posRels ∧
       C'.negRels = C.negRels := by
-  sorry
+  induction s using Finset.induction_on with
+  | empty => exact ⟨C, h₁, h₂, subset_rfl, by simp, subset_rfl, rfl, rfl⟩;
+  | insert x s _ ih =>
+    obtain ⟨C', hl, hr, hfv, hs, hf, hp, hn⟩ := ih;
+    by_cases hx : x ∈ Γ₁.fv;
+    · exact ⟨C', hl, hr, hfv, by grind, hf, hp, hn⟩;
+    refine ⟨∀¹ C'.abstract x, hl.all_abstract hx, hr.exs_abstract x,
+      fun y hy ↦ hfv (Semiformula.fvar?_of_fvar?_abstract hy), fun y hy hy' ↦ ?_,
+      by simpa using hf, by simpa using hp, by simpa using hn⟩;
+    rcases Finset.mem_insert.mp hy with rfl | hy;
+    · exact absurd hy' Semiformula.not_fvar?_abstract;
+    · exact hs y hy (Semiformula.fvar?_of_fvar?_abstract hy');
 
 lemma exists_abstract_const (h₁ : LK.Derivable (Γ₁ + ⦃C⦄)) (h₂ : LK.Derivable (Γ₂ + ⦃∼C⦄))
     (s : Finset (Σ k, L.Func k)) :
