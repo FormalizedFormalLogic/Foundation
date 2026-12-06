@@ -209,24 +209,25 @@ lemma functionSymbols_rew_eq_of {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, 
   | _ => simp [*, functionSymbols_rel, functionSymbols_nrel, Semiterm.symbols_rew_eq_of hb hf]
 
 @[simp] lemma functionSymbols_shift (φ : Semiproposition L n) :
-    (shift φ).functionSymbols = φ.functionSymbols := by
-  sorry
+    (shift φ).functionSymbols = φ.functionSymbols :=
+  functionSymbols_rew_eq_of (by simp) (by simp) φ
 
 @[simp] lemma functionSymbols_free (φ : Semiproposition L (n + 1)) :
-    (free φ).functionSymbols = φ.functionSymbols := by
-  sorry
+    (free φ).functionSymbols = φ.functionSymbols :=
+  functionSymbols_rew_eq_of (fun i ↦ by cases i using Fin.lastCases <;> simp) (by simp) φ
 
 @[simp] lemma functionSymbols_bShift :
-    (Rew.bShift ▹ φ).functionSymbols = φ.functionSymbols := by
-  sorry
+    (Rew.bShift ▹ φ).functionSymbols = φ.functionSymbols :=
+  functionSymbols_rew_eq_of (by simp) (by simp) φ
 
 @[simp] lemma functionSymbols_rewriteMap (f : ξ₁ → ξ₂) (φ : Semiformula L ξ₁ n) :
-    (Rew.rewriteMap f ▹ φ).functionSymbols = φ.functionSymbols := by
-  sorry
+    (Rew.rewriteMap f ▹ φ).functionSymbols = φ.functionSymbols :=
+  functionSymbols_rew_eq_of (by simp) (by simp) φ
 
 lemma functionSymbols_subst_subset (φ : Semiformula L ξ 1) (t : Semiterm L ξ n) :
     (φ/[t]).functionSymbols ⊆ φ.functionSymbols ∪ t.symbols := by
-  sorry
+  intro s h;
+  rcases mem_functionSymbols_rew h with h | ⟨i, h⟩ | ⟨x, h⟩ <;> simp_all
 
 end functionSymbols
 
