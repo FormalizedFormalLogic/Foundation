@@ -355,19 +355,19 @@ variable [L.DecidableEq]
   Iff.rfl
 
 @[simp] lemma funcs_zero : (0 : LK.Sequent L).funcs = ∅ := by
-  sorry
+  ext; simp
 
 @[simp] lemma funcs_add : (Γ + Δ).funcs = Γ.funcs ∪ Δ.funcs := by
-  sorry
+  ext; simp [or_and_right, exists_or]
 
 @[simp] lemma funcs_singleton : funcs (⦃φ⦄ : LK.Sequent L) = ↑φ.functionSymbols := by
-  sorry
+  ext; simp
 
-lemma functionSymbols_subset_funcs (h : φ ∈ Γ) : ↑φ.functionSymbols ⊆ Γ.funcs := by
-  sorry
+lemma functionSymbols_subset_funcs (h : φ ∈ Γ) : ↑φ.functionSymbols ⊆ Γ.funcs :=
+  fun _ hf ↦ ⟨φ, h, hf⟩
 
 @[simp] lemma funcs_shifts : funcs Γ⁺ = Γ.funcs := by
-  sorry
+  ext; simp [Rewriting.shifts]
 
 end funcs
 
@@ -378,34 +378,34 @@ section rels
 @[simp] lemma mem_negRels {r : Σ k, L.Rel k} : r ∈ Γ.negRels ↔ ∃ φ ∈ Γ, r ∈ φ.negRels := Iff.rfl
 
 @[simp] lemma posRels_zero : (0 : LK.Sequent L).posRels = ∅ := by
-  sorry
+  ext; simp
 
 @[simp] lemma negRels_zero : (0 : LK.Sequent L).negRels = ∅ := by
-  sorry
+  ext; simp
 
 @[simp] lemma posRels_add : (Γ + Δ).posRels = Γ.posRels ∪ Δ.posRels := by
-  sorry
+  ext; simp [or_and_right, exists_or]
 
 @[simp] lemma negRels_add : (Γ + Δ).negRels = Γ.negRels ∪ Δ.negRels := by
-  sorry
+  ext; simp [or_and_right, exists_or]
 
 @[simp] lemma posRels_singleton : posRels (⦃φ⦄ : LK.Sequent L) = φ.posRels := by
-  sorry
+  ext; simp
 
 @[simp] lemma negRels_singleton : negRels (⦃φ⦄ : LK.Sequent L) = φ.negRels := by
-  sorry
+  ext; simp
 
-lemma posRels_subset_posRels (h : φ ∈ Γ) : φ.posRels ⊆ Γ.posRels := by
-  sorry
+lemma posRels_subset_posRels (h : φ ∈ Γ) : φ.posRels ⊆ Γ.posRels :=
+  fun _ hr ↦ ⟨φ, h, hr⟩
 
-lemma negRels_subset_negRels (h : φ ∈ Γ) : φ.negRels ⊆ Γ.negRels := by
-  sorry
+lemma negRels_subset_negRels (h : φ ∈ Γ) : φ.negRels ⊆ Γ.negRels :=
+  fun _ hr ↦ ⟨φ, h, hr⟩
 
 @[simp] lemma posRels_shifts : posRels Γ⁺ = Γ.posRels := by
-  sorry
+  ext; simp [Rewriting.shifts]
 
 @[simp] lemma negRels_shifts : negRels Γ⁺ = Γ.negRels := by
-  sorry
+  ext; simp [Rewriting.shifts]
 
 end rels
 
