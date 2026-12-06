@@ -59,10 +59,26 @@ lemma exists_abstract_const (h₁ : LK.Derivable (Γ₁ + ⦃C⦄)) (h₂ : LK.D
 
 private lemma exists_interpolant_identity {k} {r : L.Rel k} {v : Fin k → SyntacticTerm L}
     (h : ⦃.rel r v, .nrel r v⦄ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
-  sorry
+  have hr : .rel r v ∈ Γ₁ + Γ₂ := h (by simp);
+  have hn : .nrel r v ∈ Γ₁ + Γ₂ := h (by simp);
+  clear h;
+  wlog h₁ : .rel r v ∈ Γ₁ generalizing Γ₁ Γ₂;
+  · exact exists_interpolant_of_swap <| this (by rwa [add_comm]) (by rwa [add_comm]) (by simp_all);
+  by_cases h₂ : .nrel r v ∈ Γ₁;
+  · exact ⟨⊥, .identity r v (by simp [h₁]) (by simp [h₂]), .verum (by simp), by simp, by simp,
+      by simp, by simp⟩;
+  replace h₂ : .nrel r v ∈ Γ₂ := by simp_all;
+  refine ⟨.nrel r v, .identity r v (by simp [h₁]) (by simp), .identity r v (by simp) (by simp [h₂]),
+    Set.subset_inter ?_ (Sequent.freeVariables_subset_fv h₂), fun c hc ↦
+    ⟨?_, Sequent.functionSymbols_subset_funcs h₂ hc⟩, by simp, ?_⟩;
+  · exact Sequent.freeVariables_subset_fv (φ := .rel r v) h₁;
+  · exact Sequent.functionSymbols_subset_funcs (φ := .rel r v) h₁ hc;
+  · simpa using ⟨⟨_, h₁, by simp⟩, ⟨_, h₂, by simp⟩⟩;
 
 private lemma exists_interpolant_verum (h : ⦃⊤⦄ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
-  sorry
+  wlog h₁ : ⊤ ∈ Γ₁ generalizing Γ₁ Γ₂;
+  · exact exists_interpolant_of_swap <| this (by rwa [add_comm]) (by simp_all);
+  exact ⟨⊥, .verum (by simp [h₁]), .verum (by simp), by simp, by simp, by simp, by simp⟩;
 
 private lemma exists_interpolant_or {φ ψ : Proposition L}
     (ih : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃φ, ψ⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
