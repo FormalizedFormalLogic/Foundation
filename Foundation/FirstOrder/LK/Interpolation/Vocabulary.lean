@@ -32,21 +32,34 @@ lemma symbols_func {k} (f : L.Func k) (v : Fin k → Semiterm L ξ n) :
 lemma mem_symbols_rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} {t : Semiterm L ξ₁ n₁} {s : Σ k, L.Func k}
     (h : s ∈ (ω t).symbols) :
     s ∈ t.symbols ∨ (∃ i, s ∈ (ω #i).symbols) ∨ ∃ x, s ∈ (ω &x).symbols := by
-  sorry
+  induction t with
+  | bvar i => right; left; exact ⟨i, h⟩
+  | fvar x => right; right; exact ⟨x, h⟩
+  | func f v ih =>
+    rw [Rew.func'] at h;
+    rcases Finset.mem_insert.mp h with rfl | h
+    · simp
+    · obtain ⟨i, -, hi⟩ := Finset.mem_biUnion.mp h;
+      rcases ih i hi with h | h
+      · left; exact lang_func_ss f v i h
+      · right; exact h
 
 lemma symbols_rew_eq_of {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, (ω #i).symbols = ∅)
     (hf : ∀ x, (ω &x).symbols = ∅) (t : Semiterm L ξ₁ n₁) : (ω t).symbols = t.symbols := by
-  sorry
+  induction t with
+  | bvar i => simp [hb]
+  | fvar x => simp [hf]
+  | func f v ih => simp [symbols_func, ih]
 
-@[simp] lemma symbols_bShift (t : Semiterm L ξ n) : (Rew.bShift t).symbols = t.symbols := by
-  sorry
+@[simp] lemma symbols_bShift (t : Semiterm L ξ n) : (Rew.bShift t).symbols = t.symbols :=
+  symbols_rew_eq_of (by simp) (by simp) t
 
-@[simp] lemma symbols_shift (t : SyntacticSemiterm L n) : (Rew.shift t).symbols = t.symbols := by
-  sorry
+@[simp] lemma symbols_shift (t : SyntacticSemiterm L n) : (Rew.shift t).symbols = t.symbols :=
+  symbols_rew_eq_of (by simp) (by simp) t
 
 @[simp] lemma symbols_rewriteMap (f : ξ₁ → ξ₂) (t : Semiterm L ξ₁ n) :
-    (Rew.rewriteMap f t).symbols = t.symbols := by
-  sorry
+    (Rew.rewriteMap f t).symbols = t.symbols :=
+  symbols_rew_eq_of (by simp) (by simp) t
 
 end Semiterm
 
