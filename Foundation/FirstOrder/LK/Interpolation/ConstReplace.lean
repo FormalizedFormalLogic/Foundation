@@ -47,21 +47,50 @@ lemma replaceConst_func {k} (f : L.Func k) (v : Fin k → Semiterm L ξ n) :
 
 lemma replaceConst_of_not_mem {t : Semiterm L ξ n} (h : ⟨0, c⟩ ∉ t.symbols) :
     t.replaceConst c u = t := by
-  sorry
+  induction t with
+  | bvar | fvar => rfl
+  | func f v ih =>
+    simp only [symbols_func, Finset.mem_insert, Finset.mem_biUnion, Finset.mem_univ, true_and,
+      not_or, not_exists] at h;
+    simp [replaceConst_func, Ne.symm h.1, fun i ↦ ih i (h.2 i)];
 
 lemma symbols_replaceConst_subset (t : Semiterm L ξ n) :
     (t.replaceConst c u).symbols ⊆ (t.symbols \ {⟨0, c⟩}) ∪ u.symbols := by
-  sorry
+  induction t with
+  | bvar | fvar => simp
+  | func f v ih =>
+    rw [replaceConst_func];
+    split_ifs with h
+    · exact Finset.subset_union_right;
+    · intro s hs;
+      have := fun i ↦ Finset.subset_iff.mp (ih i) (x := s);
+      simp only [symbols_func, Finset.mem_insert, Finset.mem_biUnion, Finset.mem_univ,
+        true_and, Finset.mem_union, Finset.mem_sdiff, Finset.mem_singleton] at hs this ⊢;
+      grind;
 
 lemma fvar?_replaceConst [DecidableEq ξ] {t : Semiterm L ξ n} {x : ξ}
     (h : (t.replaceConst c u).FVar? x) : t.FVar? x ∨ u.FVar? x := by
-  sorry
+  induction t with
+  | bvar | fvar => simp_all
+  | func f v ih =>
+    rw [replaceConst_func] at h;
+    split_ifs at h
+    · right; exact h;
+    · simp only [fvar?_func] at h ⊢;
+      grind;
 
 lemma replaceConst_rew {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂} {u₁ : Semiterm L ξ₁ n₁} {u₂ : Semiterm L ξ₂ n₂}
     (hb : ∀ i, (ω #i).replaceConst c u₂ = ω' #i) (hf : ∀ x, (ω &x).replaceConst c u₂ = ω' &x)
     (hu : ω' u₁ = u₂) (t : Semiterm L ξ₁ n₁) :
     (ω t).replaceConst c u₂ = ω' (t.replaceConst c u₁) := by
-  sorry
+  induction t with
+  | bvar i => exact hb i
+  | fvar x => exact hf x
+  | func f v ih =>
+    rw [Rew.func, replaceConst_func, replaceConst_func];
+    split_ifs
+    · exact hu.symm;
+    · simp [ih, Function.comp_def];
 
 end Semiterm
 
