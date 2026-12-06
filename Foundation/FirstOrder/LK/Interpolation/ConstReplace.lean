@@ -223,27 +223,33 @@ variable {C : Proposition L}
 
 @[simp] lemma abstractConst_subst (s : SyntacticTerm L) :
     (C.abstractConst c)/[s] = C.replaceConst c s := by
-  sorry
+  have := replaceConst_rew (c := c) (ω := Rew.subst ![Semiterm.func c ![]])
+    (ω' := Rew.subst ![s]) (u₁ := #0) (u₂ := s) (by simp [Semiterm.replaceConst_func])
+    (by simp) (by simp) (Rew.bShift ▹ C);
+  simpa [abstractConst, ← TransitiveRewriting.comp_app] using this.symm
 
 @[simp] lemma abstractConst_subst_const :
     (C.abstractConst c)/[Semiterm.func c ![]] = C := by
-  sorry
+  simp
 
 @[simp] lemma abstractConst_neg : (∼C).abstractConst c = ∼C.abstractConst c := by
-  sorry
+  simp [abstractConst]
 
 lemma fvar?_of_fvar?_abstractConst {x : ℕ} (h : (C.abstractConst c).FVar? x) : C.FVar? x := by
-  sorry
+  rcases fvar?_replaceConst h with h | h
+  · rcases fvar?_rew h with ⟨i, hi⟩ | ⟨z, hz, hx⟩ <;> simp_all;
+  · simp at h;
 
 lemma functionSymbols_abstractConst_subset :
     (C.abstractConst c).functionSymbols ⊆ C.functionSymbols \ {⟨0, c⟩} := by
-  sorry
+  simpa [abstractConst] using
+    functionSymbols_replaceConst_subset (Rew.bShift ▹ C) (c := c) (u := #0)
 
 @[simp] lemma posRels_abstractConst : (C.abstractConst c).posRels = C.posRels := by
-  sorry
+  simp [abstractConst]
 
 @[simp] lemma negRels_abstractConst : (C.abstractConst c).negRels = C.negRels := by
-  sorry
+  simp [abstractConst]
 
 end Semiformula
 
