@@ -171,12 +171,34 @@ lemma functionSymbols_nrel :
     (∃¹ φ).functionSymbols = φ.functionSymbols := rfl
 
 @[simp] lemma functionSymbols_neg : (∼φ).functionSymbols = φ.functionSymbols := by
-  sorry
+  induction φ using rec' <;> simp [*, functionSymbols_rel, functionSymbols_nrel]
 
 lemma mem_functionSymbols_rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} {φ : Semiformula L ξ₁ n₁}
     {s : Σ k, L.Func k} (h : s ∈ (ω ▹ φ).functionSymbols) :
     s ∈ φ.functionSymbols ∨ (∃ i, s ∈ (ω #i).symbols) ∨ ∃ x, s ∈ (ω &x).symbols := by
-  sorry
+  induction φ using rec' generalizing n₂ with
+  | hverum | hfalsum => simp at h
+  | hrel r v | hnrel r v =>
+    obtain ⟨i, -, hi⟩ := Finset.mem_biUnion.mp h;
+    rcases Semiterm.mem_symbols_rew hi with h | h
+    · left; exact Finset.mem_biUnion.mpr ⟨i, by simp, h⟩
+    · right; exact h
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
+    rcases Finset.mem_union.mp (by simpa using h) with h | h
+    · rcases ihφ h with h | h
+      · left; simp [h]
+      · right; exact h
+    · rcases ihψ h with h | h
+      · left; simp [h]
+      · right; exact h
+  | hall φ ih | hexs φ ih =>
+    rcases ih (by simpa using h) with h | ⟨i, h⟩ | ⟨x, h⟩
+    · left; simpa using h
+    · right; left;
+      cases i using Fin.cases with
+      | zero => simp at h
+      | succ i => exact ⟨i, by simpa using h⟩
+    · right; right; exact ⟨x, by simpa using h⟩
 
 lemma functionSymbols_rew_eq_of {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, (ω #i).symbols = ∅)
     (hf : ∀ x, (ω &x).symbols = ∅) (φ : Semiformula L ξ₁ n₁) :
