@@ -92,6 +92,10 @@ lemma replaceConst_rew {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂} {u₁ : Semiterm L
     · exact hu.symm;
     · simp [ih, Function.comp_def];
 
+@[simp] lemma replaceConst_bShift (t : Semiterm L ξ n) :
+    (Rew.bShift t).replaceConst c (Rew.bShift u) = Rew.bShift (t.replaceConst c u) :=
+  replaceConst_rew (fun _ ↦ rfl) (fun _ ↦ rfl) rfl t
+
 end Semiterm
 
 namespace Semiformula
@@ -189,19 +193,27 @@ lemma replaceConst_rew {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂} {u₁ : Semiterm L
     (hb : ∀ i, (ω #i).replaceConst c u₂ = ω' #i) (hf : ∀ x, (ω &x).replaceConst c u₂ = ω' &x)
     (hu : ω' u₁ = u₂) (φ : Semiformula L ξ₁ n₁) :
     (ω ▹ φ).replaceConst c u₂ = ω' ▹ φ.replaceConst c u₁ := by
-  sorry
+  induction φ using rec' generalizing n₂ with
+  | hverum | hfalsum => simp
+  | hrel r v | hnrel r v => simp [Function.comp_def, Semiterm.replaceConst_rew hb hf hu]
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ => simp [ihφ hb hf hu, ihψ hb hf hu]
+  | hall φ ih | hexs φ ih =>
+    have hb' : ∀ i, (ω.q #i).replaceConst c (Rew.bShift u₂) = ω'.q #i := by
+      intro i;
+      cases i using Fin.cases <;> simp [hb];
+    simpa using ih (u₁ := Rew.bShift u₁) hb' (by simp [hf]) (by simp [hu]);
 
 lemma replaceConst_shift (u : SyntacticSemiterm L n) (φ : Semiproposition L n) :
-    (shift φ).replaceConst c (Rew.shift u) = shift (φ.replaceConst c u) := by
-  sorry
+    (shift φ).replaceConst c (Rew.shift u) = shift (φ.replaceConst c u) :=
+  replaceConst_rew (fun _ ↦ rfl) (fun _ ↦ rfl) rfl φ
 
 lemma replaceConst_free (u : SyntacticTerm L) (φ : Semiproposition L 1) :
-    (free φ).replaceConst c (Rew.shift u) = free (φ.replaceConst c (Rew.bShift u)) := by
-  sorry
+    (free φ).replaceConst c (Rew.shift u) = free (φ.replaceConst c (Rew.bShift u)) :=
+  replaceConst_rew (by simp) (by simp) (by simp) φ
 
 lemma replaceConst_subst (u t : Semiterm L ξ 0) (φ : Semiformula L ξ 1) :
-    (φ/[t]).replaceConst c u = (φ.replaceConst c (Rew.bShift u))/[t.replaceConst c u] := by
-  sorry
+    (φ/[t]).replaceConst c u = (φ.replaceConst c (Rew.bShift u))/[t.replaceConst c u] :=
+  replaceConst_rew (by simp) (by simp) (by simp) φ
 
 /-- Replaces the constant `c` by the bound variable `#0`. -/
 def abstractConst (c : L.Func 0) (C : Proposition L) : Semiproposition L 1 :=
