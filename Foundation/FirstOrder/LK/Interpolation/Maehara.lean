@@ -8,7 +8,7 @@ public import Foundation.FirstOrder.LK.Interpolation.ConstReplace
 /-!
 # Maehara's method for `𝐋𝐊¹`
 
-Every split of the end sequent of a cut-free derivation of `𝐋𝐊¹` has a Craig–Lyndon interpolant.
+Every split of the end sequent of a cut-free `𝐋𝐊¹` derivation has a Craig–Lyndon interpolant.
 -/
 
 @[expose] public section
@@ -36,12 +36,10 @@ lemma IsInterpolant.swap (h : IsInterpolant Γ₂ Γ₁ C) : IsInterpolant Γ₁
   posRel := by simpa [Set.inter_comm] using h.negRel
   negRel := by simpa [Set.inter_comm] using h.posRel
 
-lemma exists_interpolant_of_swap (h : ∃ C, IsInterpolant Γ₂ Γ₁ C) :
-    ∃ C, IsInterpolant Γ₁ Γ₂ C := by
-  obtain ⟨C, hC⟩ := h
-  exact ⟨∼C, hC.swap⟩
+lemma exists_interpolant_of_swap : (∃ C, IsInterpolant Γ₂ Γ₁ C) → ∃ C, IsInterpolant Γ₁ Γ₂ C :=
+  fun ⟨C, hC⟩ ↦ ⟨∼C, hC.swap⟩
 
-lemma exists_abstract_fvar (h₁ : LK.Derivable (Γ₁ + ⦃C⦄)) (h₂ : LK.Derivable (Γ₂ + ⦃∼C⦄))
+private lemma exists_abstract_fvar (h₁ : LK.Derivable (Γ₁ + ⦃C⦄)) (h₂ : LK.Derivable (Γ₂ + ⦃∼C⦄))
     (s : Finset ℕ) :
     ∃ C', LK.Derivable (Γ₁ + ⦃C'⦄) ∧ LK.Derivable (Γ₂ + ⦃∼C'⦄) ∧
       C'.freeVariables ⊆ C.freeVariables ∧ (∀ x ∈ s, C'.FVar? x → x ∈ Γ₁.fv) ∧
@@ -60,7 +58,7 @@ lemma exists_abstract_fvar (h₁ : LK.Derivable (Γ₁ + ⦃C⦄)) (h₂ : LK.De
     · exact absurd hy' Semiformula.not_fvar?_abstract;
     · exact hs y hy (Semiformula.fvar?_of_fvar?_abstract hy');
 
-lemma exists_abstract_const (h₁ : LK.Derivable (Γ₁ + ⦃C⦄)) (h₂ : LK.Derivable (Γ₂ + ⦃∼C⦄))
+private lemma exists_abstract_const (h₁ : LK.Derivable (Γ₁ + ⦃C⦄)) (h₂ : LK.Derivable (Γ₂ + ⦃∼C⦄))
     (s : Finset (Σ k, L.Func k)) :
     ∃ C', LK.Derivable (Γ₁ + ⦃C'⦄) ∧ LK.Derivable (Γ₂ + ⦃∼C'⦄) ∧
       C'.freeVariables ⊆ C.freeVariables ∧ C'.functionSymbols ⊆ C.functionSymbols ∧
@@ -85,19 +83,6 @@ lemma exists_abstract_const (h₁ : LK.Derivable (Γ₁ + ⦃C⦄)) (h₂ : LK.D
       · by_contra h;
         exact ha ⟨d, hd.symm, h⟩;
       · exact hs d hd hd';
-
-private lemma IsInterpolant.of_add_left {Θ : LK.Sequent L} (h : IsInterpolant (Γ₁ + Θ) Γ₂ C)
-    (hd : LK.Derivable (Γ₁ + ⦃C⦄)) (hfv : Θ.fv ⊆ Γ₁.fv) (hf : Θ.funcs ⊆ Γ₁.funcs)
-    (hp : Θ.posRels ⊆ Γ₁.posRels) (hn : Θ.negRels ⊆ Γ₁.negRels) : IsInterpolant Γ₁ Γ₂ C where
-  left := hd
-  right := h.right
-  fvar := h.fvar.trans <| Set.inter_subset_inter_left _ <| by simpa using hfv
-  const c hc := by
-    obtain ⟨h₁, h₂⟩ := h.const c hc;
-    rw [Sequent.funcs_add] at h₁;
-    exact ⟨h₁.elim id (hf ·), h₂⟩;
-  posRel := h.posRel.trans <| Set.inter_subset_inter_left _ <| by simpa using hn
-  negRel := h.negRel.trans <| Set.inter_subset_inter_left _ <| by simpa using hp
 
 private lemma exists_interpolant_identity {k} {r : L.Rel k} {v : Fin k → SyntacticTerm L}
     (h : ⦃.rel r v, .nrel r v⦄ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
@@ -129,13 +114,20 @@ private lemma exists_interpolant_or {φ ψ : Proposition L}
   · exact exists_interpolant_of_swap <|
       this (by rwa [add_comm Γ₂]) (by have := h (a := φ ⋎ ψ) (by simp); simp_all);
   obtain ⟨C, hC⟩ := ih (Γ₁ + ⦃φ, ψ⦄) Γ₂ fun x hx ↦ by have := @h x; simp at hx this ⊢; grind;
-  refine ⟨C, hC.of_add_left ?_ ?_ ?_ ?_ ?_⟩;
+  have hΘ : Sequent.fv ⦃φ, ψ⦄ ⊆ Γ₁.fv := by simpa using Sequent.freeVariables_subset_fv h₁;
+  refine ⟨C, ?_, hC.right, hC.fvar.trans <| Set.inter_subset_inter_left _ ?_, fun c hc ↦ ?_,
+    hC.posRel.trans <| Set.inter_subset_inter_left _ ?_,
+    hC.negRel.trans <| Set.inter_subset_inter_left _ ?_⟩;
   · have : LK.Derivable (Γ₁ + ⦃C⦄ + ⦃φ ⋎ ψ⦄) := .or <| hC.left.of_subset fun _ ↦ by simp; tauto;
     exact this.of_subset fun _ ↦ by simp; grind;
-  · simpa using Sequent.freeVariables_subset_fv h₁;
-  · simpa using Sequent.functionSymbols_subset_funcs h₁;
-  · simpa using Sequent.posRels_subset_posRels h₁;
+  · simpa using hΘ;
+  · have hf : Sequent.funcs ⦃φ, ψ⦄ ⊆ Γ₁.funcs := by
+      simpa using Sequent.functionSymbols_subset_funcs h₁;
+    obtain ⟨h₁', h₂'⟩ := hC.const c hc;
+    rw [Sequent.funcs_add] at h₁';
+    exact ⟨h₁'.elim id (hf ·), h₂'⟩;
   · simpa using Sequent.negRels_subset_negRels h₁;
+  · simpa using Sequent.posRels_subset_posRels h₁;
 
 private lemma exists_interpolant_and {φ ψ : Proposition L}
     (ih₁ : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃φ⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
@@ -211,7 +203,10 @@ private lemma exists_interpolant_exs {φ : Semiproposition L 1} {t : SyntacticTe
   · rw [hn, hn₁]; have := hC₀.negRel; have := Sequent.posRels_subset_posRels h₁;
     simp [Set.subset_def, -Sequent.mem_negRels, -Sequent.mem_posRels] at *; grind;
 
-/-- Maehara's lemma for cut-free derivations of `𝐋𝐊¹`. -/
+/--
+- [Mae60]
+- [Tak87]
+-/
 theorem exists_interpolant_of_isCutFree {Δ : LK.Sequent L} {d : ⊢ᴸᴷ¹ Δ} (hd : d.IsCutFree)
     (h : Δ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
   induction hd generalizing Γ₁ Γ₂ with
