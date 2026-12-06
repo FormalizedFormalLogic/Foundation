@@ -68,15 +68,16 @@ namespace LK.Derivable
 
 variable {Γ Δ : LK.Sequent L} {φ ψ C : Proposition L}
 
-lemma of_subset [L.DecidableEq] (d : LK.Derivable Δ) (h : Δ ⊆ Γ) : LK.Derivable Γ := by
-  sorry
+lemma of_subset [L.DecidableEq] (d : LK.Derivable Δ) (h : Δ ⊆ Γ) : LK.Derivable Γ :=
+  d.map (LK.Derivation.contra · default h)
 
-lemma verum [L.DecidableEq] (h : ⊤ ∈ Γ) : LK.Derivable Γ := by
-  sorry
+lemma verum [L.DecidableEq] (h : ⊤ ∈ Γ) : LK.Derivable Γ :=
+  of_subset ⟨.verum⟩ (by simpa using h)
 
 lemma identity [L.DecidableEq] {k} (r : L.Rel k) (v : Fin k → SyntacticTerm L)
-    (h₁ : .rel r v ∈ Γ) (h₂ : .nrel r v ∈ Γ) : LK.Derivable Γ := by
-  sorry
+    (h₁ : .rel r v ∈ Γ) (h₂ : .nrel r v ∈ Γ) : LK.Derivable Γ :=
+  of_subset ⟨.identity r v⟩ fun ψ hψ ↦ by
+    rcases Multiset.mem_add.mp hψ with h | h <;> simp_all
 
 lemma or : LK.Derivable (Γ + ⦃φ, ψ⦄) → LK.Derivable (Γ + ⦃φ ⋎ ψ⦄) := fun ⟨d⟩ ↦ ⟨d.or⟩
 
@@ -92,12 +93,14 @@ lemma exs {φ : Semiproposition L 1} (t : SyntacticTerm L) :
 lemma unshift : LK.Derivable Γ⁺ → LK.Derivable Γ := fun ⟨d⟩ ↦ ⟨d.unshift⟩
 
 lemma all_abstract {x : ℕ} (hx : x ∉ Γ.fv) :
-    LK.Derivable (Γ + ⦃C⦄) → LK.Derivable (Γ + ⦃∀¹ C.abstract x⦄) := by
-  sorry
+    LK.Derivable (Γ + ⦃C⦄) → LK.Derivable (Γ + ⦃∀¹ C.abstract x⦄) := fun ⟨d⟩ ↦
+  ⟨LK.Derivation.generalizeByNewVar (m := x) (by simp)
+    (fun ψ hψ h ↦ hx (LK.Sequent.mem_fv.mpr ⟨ψ, hψ, h⟩)) (d.cast (by simp))⟩
 
 lemma exs_abstract (x : ℕ) :
-    LK.Derivable (Γ + ⦃∼C⦄) → LK.Derivable (Γ + ⦃∼(∀¹ C.abstract x)⦄) := by
-  sorry
+    LK.Derivable (Γ + ⦃∼C⦄) → LK.Derivable (Γ + ⦃∼(∀¹ C.abstract x)⦄) := fun ⟨d⟩ ↦
+  ⟨(LK.Derivation.exs (Γ := Γ) (φ := ∼C.abstract x) (t := &x) (d.cast (by simp))).cast
+    (by simp)⟩
 
 end LK.Derivable
 
