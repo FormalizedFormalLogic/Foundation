@@ -133,7 +133,29 @@ private lemma exists_interpolant_and {φ ψ : Proposition L}
 private lemma exists_interpolant_all {φ : Semiproposition L 1}
     (ih : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ⁺ + ⦃φ.free⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
     (h : Γ + ⦃∀¹ φ⦄ ⊆ Γ₁ + Γ₂) : ∃ C, IsInterpolant Γ₁ Γ₂ C := by
-  sorry
+  wlog h₁ : ∀¹ φ ∈ Γ₁ generalizing Γ₁ Γ₂;
+  · exact exists_interpolant_of_swap <|
+      this (by rwa [add_comm Γ₂]) (by have := h (a := ∀¹ φ) (by simp); simp_all);
+  obtain ⟨C, hC⟩ := ih (Γ₁⁺ + ⦃φ.free⦄) Γ₂⁺ fun x hx ↦ by
+    have : ∀ y ∈ Γ, y ∈ Γ₁ + Γ₂ := fun y hy ↦ h (by simp [hy]);
+    simp [Rewriting.shifts] at hx this ⊢; grind;
+  have h₀ : ¬C.FVar? 0 := fun h₀ ↦ by simpa using (hC.fvar h₀).2;
+  have hC' := Semiformula.shift_rewriteMap_pred h₀;
+  refine ⟨Rew.rewriteMap Nat.pred ▹ C, ?_, .unshift (by simpa [hC'] using hC.right),
+    fun x hx ↦ ?_, fun c ↦ ?_, ?_, ?_⟩;
+  · have : LK.Derivable ((Γ₁ + ⦃Rew.rewriteMap Nat.pred ▹ C⦄)⁺ + ⦃φ.free⦄) := by
+      simpa [hC'] using hC.left.of_subset fun _ ↦ by simp; tauto;
+    exact this.all.of_subset fun _ ↦ by simp; grind;
+  · obtain ⟨y, hy, rfl⟩ := (Semiformula.fvar?_rewriteMap _ _ _).mp hx;
+    obtain ⟨x, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (n := y) (by rintro rfl; exact h₀ hy);
+    have := hC.fvar hy; have := Sequent.freeVariables_subset_fv h₁;
+    simp [Set.subset_def, -Sequent.mem_fv] at *; grind;
+  · have := hC.const c; have := Sequent.functionSymbols_subset_funcs h₁;
+    simp [Set.subset_def, -Sequent.mem_funcs] at *; grind;
+  · have := hC.posRel; have := Sequent.negRels_subset_negRels h₁;
+    simp [Set.subset_def, -Sequent.mem_negRels, -Sequent.mem_posRels] at *; grind;
+  · have := hC.negRel; have := Sequent.posRels_subset_posRels h₁;
+    simp [Set.subset_def, -Sequent.mem_negRels, -Sequent.mem_posRels] at *; grind;
 
 private lemma exists_interpolant_exs {φ : Semiproposition L 1} {t : SyntacticTerm L}
     (ih : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃φ/[t]⦄ ⊆ Θ₁ + Θ₂ → ∃ C, IsInterpolant Θ₁ Θ₂ C)
