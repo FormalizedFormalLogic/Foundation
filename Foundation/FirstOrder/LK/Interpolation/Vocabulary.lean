@@ -203,7 +203,10 @@ lemma mem_functionSymbols_rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} {φ : Semiformu
 lemma functionSymbols_rew_eq_of {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, (ω #i).symbols = ∅)
     (hf : ∀ x, (ω &x).symbols = ∅) (φ : Semiformula L ξ₁ n₁) :
     (ω ▹ φ).functionSymbols = φ.functionSymbols := by
-  sorry
+  induction φ using rec' generalizing n₂ with
+  | hall φ ih | hexs φ ih =>
+    simpa using ih (fun i ↦ by cases i using Fin.cases <;> simp [hb]) (fun x ↦ by simp [hf])
+  | _ => simp [*, functionSymbols_rel, functionSymbols_nrel, Semiterm.symbols_rew_eq_of hb hf]
 
 @[simp] lemma functionSymbols_shift (φ : Semiproposition L n) :
     (shift φ).functionSymbols = φ.functionSymbols := by
