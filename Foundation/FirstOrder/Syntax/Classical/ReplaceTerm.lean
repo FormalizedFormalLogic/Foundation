@@ -629,7 +629,8 @@ lemma Occurs.fvar? [DecidableEq ξ] {x : ξ} : φ.Occurs t → t.FVar? x → φ.
 
 lemma finite_occurs (φ : Semiformula L ξ n) : {t | φ.Occurs t}.Finite := by
   induction φ using rec' with
-  | hrel r v | hnrel r v => simpa [Set.ofPred_exists] using Set.finite_iUnion fun i ↦ (v i).finite_occurs
+  | hrel r v | hnrel r v =>
+    simpa [Set.ofPred_exists] using Set.finite_iUnion fun i ↦ (v i).finite_occurs
   | hverum | hfalsum => simp
   | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ => simpa [Set.ofPred_or] using ihφ.union ihψ
   | hall φ ih | hexs φ ih => simpa using ih.preimage Semiterm.bShift_injective.injOn
@@ -940,18 +941,23 @@ variable {χ : Proposition L} {s t : SyntacticTerm L}
 
 @[simp] lemma abstractTerm_subst (u : SyntacticTerm L) :
     (χ.abstractTerm t)/[u] = χ.replaceTerm t u := by
-  sorry
+  simpa [abstractTerm] using rew_replaceTerm_rew (ω := Rew.bShift) (ω' := Rew.subst ![u])
+    (σ := Rew.subst ![u]) (σ' := Rew.id) (t := t) (u := u) (x := #0) (by simp) (by simp)
+    (by simp) (by simp) (by simp) χ
 
 @[simp, grind =] lemma abstractTerm_neg : (∼χ).abstractTerm t = ∼χ.abstractTerm t := by
   simp [abstractTerm]
 
 @[grind →] lemma fvar?_of_fvar?_abstractTerm {x : ℕ} (h : (χ.abstractTerm t).FVar? x) :
     χ.FVar? x := by
-  sorry
+  rcases fvar?_replaceTerm h with h | h
+  · simpa using fvar?_rew h
+  · simp at h
 
 @[grind .] lemma functionSymbols_abstractTerm_subset :
     (χ.abstractTerm t).functionSymbols ⊆ χ.functionSymbols := by
-  sorry
+  simpa [abstractTerm] using
+    functionSymbols_replaceTerm_subset (Rew.bShift ▹ χ) (t := Rew.bShift t) (u := #0)
 
 @[simp, grind =] lemma posRels_abstractTerm : (χ.abstractTerm t).posRels = χ.posRels := by
   simp [abstractTerm]
@@ -961,20 +967,36 @@ variable {χ : Proposition L} {s t : SyntacticTerm L}
 
 lemma occurs_abstractTerm (h : (χ.abstractTerm t).Occurs (Rew.bShift s)) :
     χ.Occurs s ∧ ¬s.Occurs t := by
-  sorry
+  obtain ⟨h₁, h₂⟩ := Occurs.of_replaceTerm h
+    (fun h ↦ lt_irrefl _ (Rew.bShift_positive s 0 (Semiterm.occurs_bvar_iff_mem_bv.mp h)))
+    (by simp [(Rew.bShift_ne_zero s).symm])
+  exact ⟨(occurs_rew_iff (ω' := Rew.subst ![&0]) (by simp) (by simp) (by simp)).mp h₁,
+    by simpa using h₂⟩
 
 lemma termSize_abstractTerm_lt (ht : 0 < t.termSize) (h : χ.Occurs t) :
     (χ.abstractTerm t).termSize < χ.termSize := by
-  sorry
+  have h₁ : (Rew.bShift ▹ χ).Occurs (Rew.bShift t) :=
+    (occurs_rew_iff (ω' := Rew.subst ![&0]) (by simp) (by simp) (by simp)).mpr h
+  have h₂ := termSize_replaceTerm_lt (u := (#0 : SyntacticSemiterm L 1)) (by simpa using ht) h₁
+  rwa [termSize_rew (by simp) (by simp)] at h₂
 
 lemma Pure.abstractTerm (hχ : χ.Pure S)
     (h : ∀ s, χ.Occurs s → s.Foreign S → s ≠ t → ¬s.Occurs t) :
     (χ.abstractTerm t).Pure S := by
-  sorry
+  have hχ' : (Rew.bShift ▹ χ).Pure S := hχ.rew (by simp) (by simp)
+  apply hχ'.replaceTerm (by simp);
+  intro w hw hf hne;
+  obtain ⟨w, rfl⟩ := hχ'.exists_bShift_of_occurs hw hf;
+  have := (occurs_rew_iff (ω' := Rew.subst ![&0]) (by simp) (by simp) (by simp)).mp hw;
+  simpa using h w this (by simpa using hf) (by rintro rfl; exact hne rfl)
 
+omit [L.DecidableEq] in
 lemma Pure.abstract {x : ℕ} (hχ : χ.Pure S)
     (h : ∀ s, χ.Occurs s → s.Foreign S → ¬s.FVar? x) : (χ.abstract x).Pure S := by
-  sorry
+  apply hχ.rew_of (fun i ↦ i.elim0) (fun y ↦ by by_cases e : y = x <;> simp [e]);
+  intro s hs hf y hy;
+  have : y ≠ x := by rintro rfl; exact h s hs hf (Semiterm.occurs_fvar_iff_fvar?.mp hy)
+  simp [this]
 
 end abstractTerm
 
