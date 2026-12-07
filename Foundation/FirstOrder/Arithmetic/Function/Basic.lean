@@ -159,12 +159,8 @@ lemma definedFunction (h : T.IsProvablyTotalFunctionVia f φ) (V : Type*) [ORing
   intro v
   obtain ⟨y, x, rfl⟩ : ∃ y x, v = y :> x := ⟨v 0, _, (Fin.cons_self_tail v).symm⟩
   have := Classical.choose_spec (h.exists_unique V x)
-  constructor
-  · intro hv
-    exact this.2 _ hv
-  · intro e
-    obtain rfl : y = h.func V x := e
-    exact this.1
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_succ]
+  grind [func]
 
 lemma of_models [𝗘𝗤 ℒₒᵣ ⪯ T] (hf : HierarchySymbol.DefinedFunction (V := ℕ) f φ)
     (H : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* T],
@@ -211,11 +207,8 @@ lemma of_isProvablyTotal [𝗕𝚺₁ ⪯ T] (hf : HierarchySymbol.DefinedFuncti
     obtain ⟨y₀, x, rfl⟩ : ∃ y x, v = y :> x := ⟨v 0, _, (Fin.cons_self_tail v).symm⟩
     obtain ⟨y₁, hy₁⟩ := exists_minimalGraph (V := ℕ) (φ := φ) (v := x)
       ⟨f x, hf.iff.mpr (by simp)⟩
-    constructor
-    · exact fun hv ↦ hforce hv
-    · intro e
-      obtain rfl : y₀ = f x := e
-      rwa [hforce hy₁] at hy₁
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_succ]
+    grind
   apply of_models hdef
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ := ModelsTheory.of_provably_subtheory V 𝗕𝚺₁ T inferInstance
@@ -247,11 +240,9 @@ lemma of_isProvablyTotal [𝗕𝚺₁ ⪯ T] (hf : HierarchySymbol.DefinedFuncti
   use F
   constructor
   intro v
-  constructor
-  · intro hv
-    exact hu _ _ _ (by simpa using hv) (hF _)
-  · intro e
-    simpa [← e] using hF (v ·.succ)
+  obtain ⟨y, x, rfl⟩ : ∃ y x, v = y :> x := ⟨v 0, _, (Fin.cons_self_tail v).symm⟩
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_succ]
+  grind
 
 lemma provable_isProvablyTotal [𝗘𝗤 ℒₒᵣ ⪯ T] (h : T.IsProvablyTotalFunctionVia f φ) :
     T ⊢ isProvablyTotal φ :=
@@ -272,8 +263,8 @@ lemma of_Pi2_conservative [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗘𝗤 ℒₒᵣ ⪯ U] 
       simp [π, models_iff, Semiformula.eval_rew, Function.comp_def, Matrix.comp_vecCons',
         Empty.eq_elim]
     rw [this, models_isProvablyTotalFunction]
-    exact forall_congr' fun v ↦ ⟨fun ⟨⟨y, hy⟩, hu⟩ ↦ ⟨y, hy, fun z hz ↦ hu z y hz hy⟩,
-      fun ⟨y, hy, hu⟩ ↦ ⟨⟨y, hy⟩, fun a b ha hb ↦ (hu a ha).trans (hu b hb).symm⟩⟩
+    refine forall_congr' fun v ↦ ?_
+    grind
   have hP : ∀ {n : ℕ} (ψ : ArithmeticSemiformula Empty n),
       ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 ψ → ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 (∀¹* ψ) := by
     intro n
@@ -345,12 +336,7 @@ lemma Arithmetic.definedFunction_compGraph {ψ : 𝚺ᴬ₁.Semisentence (l + 1)
     𝚺ᴬ₁.DefinedFunction (fun v ↦ f fun i ↦ g i v) (compGraph ψ χ) := by
   constructor
   intro w
-  simp only [eval_compGraph, hf.iff, (hg _).iff, Matrix.cons_val_zero, Matrix.cons_val_succ]
-  constructor
-  · rintro ⟨z, hz, hχ⟩
-    simpa [funext hχ] using hz
-  · intro e
-    exact ⟨_, by simpa using e, fun _ ↦ rfl⟩
+  simp [hf.iff, (hg _).iff, ← funext_iff]
 
 lemma ArithmeticTheory.IsProvablyTotalFunctionVia.comp [𝗘𝗤 ℒₒᵣ ⪯ T] {g : (Fin l → ℕ) → ℕ}
     {h : Fin l → (Fin k → ℕ) → ℕ} {ψ : 𝚺ᴬ₁.Semisentence (l + 1)}
