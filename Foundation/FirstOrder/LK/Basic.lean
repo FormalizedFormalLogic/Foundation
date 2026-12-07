@@ -394,10 +394,10 @@ section rels
 @[simp, grind =] lemma negRels_singleton : negRels (⦃φ⦄ : LK.Sequent L) = φ.negRels := by
   ext; simp
 
-lemma posRels_subset_posRels (h : φ ∈ Γ) : φ.posRels ⊆ Γ.posRels :=
+@[grind →] lemma posRels_subset_posRels (h : φ ∈ Γ) : φ.posRels ⊆ Γ.posRels :=
   fun _ hr ↦ ⟨φ, h, hr⟩
 
-lemma negRels_subset_negRels (h : φ ∈ Γ) : φ.negRels ⊆ Γ.negRels :=
+@[grind →] lemma negRels_subset_negRels (h : φ ∈ Γ) : φ.negRels ⊆ Γ.negRels :=
   fun _ hr ↦ ⟨φ, h, hr⟩
 
 @[simp, grind =] lemma posRels_shifts : posRels Γ⁺ = Γ.posRels := by

@@ -54,10 +54,10 @@ variable {s t u w : Semiterm L ξ n} {k : ℕ} (f : L.Func k) (v : Fin k → Sem
 
 @[simp, grind =] lemma foreign_func : (func f v).Foreign S ↔ ⟨k, f⟩ ∉ S := Iff.rfl
 
-lemma foreign_inter : t.Foreign (S₁ ∩ S₂) ↔ t.Foreign S₁ ∨ t.Foreign S₂ := by
+@[grind =] lemma foreign_inter : t.Foreign (S₁ ∩ S₂) ↔ t.Foreign S₁ ∨ t.Foreign S₂ := by
   cases t <;> simp; tauto
 
-lemma Foreign.termSize_pos : t.Foreign S → 0 < t.termSize := by
+@[grind →] lemma Foreign.termSize_pos : t.Foreign S → 0 < t.termSize := by
   cases t <;> simp [termSize]
 
 @[simp, grind .] lemma pure_bvar (x : Fin n) : (#x : Semiterm L ξ n).Pure S := trivial
@@ -70,7 +70,7 @@ lemma Foreign.termSize_pos : t.Foreign S → 0 < t.termSize := by
 lemma pure_of_bv_eq_empty (h : t.bv = ∅) : t.Pure S := by
   induction t <;> simp_all [pure_func, bv_func, Finset.biUnion_eq_empty]
 
-@[simp] lemma pure_term (t : Semiterm L ξ 0) : t.Pure S :=
+@[simp, grind .] lemma pure_term (t : Semiterm L ξ 0) : t.Pure S :=
   pure_of_bv_eq_empty (Subsingleton.elim _ _)
 
 lemma Pure.mono (h : S ⊆ S') : t.Pure S → t.Pure S' := by
@@ -549,13 +549,13 @@ lemma Pure.rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, (ω #i).Pure S) (
     {φ : Semiformula L ξ₁ n₁} : φ.Pure S → (ω ▹ φ).Pure S := fun hφ ↦
   hφ.rew_of hb (fun x ↦ Semiterm.pure_of_bv_eq_empty (hf x)) fun _ _ _ x _ ↦ hf x
 
-lemma Pure.shift {φ : Semiproposition L n} : φ.Pure S → (shift φ).Pure S :=
+@[simp, grind ←] lemma Pure.shift {φ : Semiproposition L n} : φ.Pure S → (shift φ).Pure S :=
   Pure.rew (by simp) (by simp)
 
-lemma Pure.free {φ : Semiproposition L (n + 1)} : φ.Pure S → (free φ).Pure S :=
+@[simp, grind ←] lemma Pure.free {φ : Semiproposition L (n + 1)} : φ.Pure S → (free φ).Pure S :=
   Pure.rew (fun i ↦ by cases i using Fin.lastCases <;> simp) (by simp)
 
-lemma Pure.subst {φ : Semiformula L ξ 1} {t : Semiterm L ξ n} (ht : t.Pure S) :
+@[simp, grind ←] lemma Pure.subst {φ : Semiformula L ξ 1} {t : Semiterm L ξ n} (ht : t.Pure S) :
     φ.Pure S → (φ/[t]).Pure S :=
   Pure.rew (fun i ↦ by simpa [Fin.fin_one_eq_zero i] using ht) (by simp)
 
@@ -578,7 +578,7 @@ lemma Occurs.symbols_subset [L.DecidableEq] :
     · exact (ihψ h).trans Finset.subset_union_right
   | hall φ ih | hexs φ ih => exact fun h ↦ by simpa using ih (t := Rew.bShift t) h
 
-lemma Occurs.fvar? [DecidableEq ξ] {x : ξ} : φ.Occurs t → t.FVar? x → φ.FVar? x := by
+@[grind →] lemma Occurs.fvar? [DecidableEq ξ] {x : ξ} : φ.Occurs t → t.FVar? x → φ.FVar? x := by
   induction φ using rec' with
   | hrel r v | hnrel r v =>
     rintro ⟨i, hi⟩ hx;
@@ -834,12 +834,12 @@ lemma Pure.replaceTerm_rew {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂} {t₁ u₁ : S
 
 end rew
 
-lemma replaceTerm_shift (t u : SyntacticSemiterm L n) (φ : Semiproposition L n) :
+@[simp] lemma replaceTerm_shift (t u : SyntacticSemiterm L n) (φ : Semiproposition L n) :
     (shift φ).replaceTerm (Rew.shift t) (Rew.shift u) = shift (φ.replaceTerm t u) := by
   simpa using rew_replaceTerm_rew (ω' := Rew.map id Nat.pred) (σ := Rew.id) (σ' := Rew.shift)
     (by ext <;> simp [Rew.comp_app]) (by simp) (by simp) (by simp) (u := u) (by simp) φ
 
-lemma replaceTerm_free (t u : SyntacticTerm L) (φ : Semiproposition L 1) :
+@[simp] lemma replaceTerm_free (t u : SyntacticTerm L) (φ : Semiproposition L 1) :
     (free φ).replaceTerm (Rew.shift t) (Rew.shift u) =
       free (φ.replaceTerm (Rew.bShift t) (Rew.bShift u)) := by
   simpa using rew_replaceTerm_rew (ω := Rew.free) (ω' := Rew.fix) (σ := Rew.id)
@@ -898,7 +898,7 @@ variable {χ : Proposition L} {s t : SyntacticTerm L}
 @[simp, grind =] lemma negRels_abstractTerm : (χ.abstractTerm t).negRels = χ.negRels := by
   simp [abstractTerm]
 
-lemma occurs_abstractTerm (h : (χ.abstractTerm t).Occurs (Rew.bShift s)) :
+@[grind →] lemma occurs_abstractTerm (h : (χ.abstractTerm t).Occurs (Rew.bShift s)) :
     χ.Occurs s ∧ ¬s.Occurs t := by
   obtain ⟨h₁, h₂⟩ := Occurs.of_replaceTerm h
     (fun h ↦ lt_irrefl _ (Rew.bShift_positive s 0 (Semiterm.occurs_bvar_iff_mem_bv.mp h)))
