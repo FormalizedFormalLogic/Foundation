@@ -8,8 +8,6 @@ public import Foundation.FirstOrder.LK.Interpolation.ConstReplace
 
 /-!
 # Craig–Lyndon interpolation theorem for `𝐋𝐊¹`
-
-Proved by Maehara's method on cut-free `𝐋𝐊¹` derivations.
 -/
 
 @[expose] public section
