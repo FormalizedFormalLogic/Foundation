@@ -201,6 +201,10 @@ lemma occurs_rew_iff (hω : Function.Injective ω) (hb : ∀ i, (ω #i).termSize
 @[simp] lemma occurs_bShift_iff : (Rew.bShift s).Occurs (Rew.bShift t) ↔ s.Occurs t :=
   occurs_rew_iff bShift_injective (by simp) (by simp)
 
+@[simp, grind =] lemma termSize_bShift (t : Semiterm L ξ n) :
+    (Rew.bShift t).termSize = t.termSize :=
+  termSize_rew (by simp) (by simp) t
+
 lemma bv_rew_eq_empty {t : Semiterm L ξ₁ n₁} (h : t.bv = ∅)
     (hf : ∀ x, t.Occurs &x → (ω &x).bv = ∅) : (ω t).bv = ∅ := by
   induction t <;> simp_all [bv_func, occurs_func, Finset.biUnion_eq_empty]; grind
@@ -700,6 +704,32 @@ lemma not_occurs_free_of_pure {φ : Semiproposition L 1} {t : SyntacticTerm L} (
   · simp at hx;
     simp [← hx] at ht
 
+lemma termSize_rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, (ω #i).termSize = 0)
+    (hf : ∀ x, (ω &x).termSize = 0) (φ : Semiformula L ξ₁ n₁) :
+    (ω ▹ φ).termSize = φ.termSize := by
+  induction φ using rec' generalizing n₂ with
+  | hrel r v | hnrel r v => simp [Semiterm.termSize_rew hb hf]
+  | hall φ ih | hexs φ ih =>
+    simpa using ih (ω := ω.q) (fun i ↦ by cases i using Fin.cases <;> simp [hb])
+      (fun x ↦ by simp [hf])
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ => simp [ihφ hb hf, ihψ hb hf]
+  | hverum | hfalsum => simp
+
+lemma occurs_rew_iff {ω : Rew L ξ₁ n₁ ξ₂ n₂} {ω' : Rew L ξ₂ n₂ ξ₁ n₁}
+    (hω : ω'.comp ω = Rew.id) (hb : ∀ i, (ω #i).termSize = 0) (hf : ∀ x, (ω &x).termSize = 0)
+    {φ : Semiformula L ξ₁ n₁} {t : Semiterm L ξ₁ n₁} : (ω ▹ φ).Occurs (ω t) ↔ φ.Occurs t := by
+  induction φ using rec' generalizing n₂ with
+  | hrel r v | hnrel r v =>
+    have hinj : Function.Injective ω := fun a b e ↦ by
+      simpa [← Rew.comp_app, hω] using congrArg ω' e
+    simp [Semiterm.occurs_rew_iff hinj hb hf]
+  | hall φ ih | hexs φ ih =>
+    simpa using ih (ω := ω.q) (ω' := ω'.q) (t := Rew.bShift t)
+      (by rw [← Rew.q_comp, hω, Rew.q_id]) (fun i ↦ by cases i using Fin.cases <;> simp [hb])
+      (fun x ↦ by simp [hf])
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ => simp [ihφ hω hb hf, ihψ hω hb hf]
+  | hverum | hfalsum => simp
+
 end occurs
 
 section replaceTerm
@@ -737,7 +767,7 @@ variable [L.DecidableEq] [DecidableEq ξ] {t u : Semiterm L ξ n} (φ ψ : Semif
 
 lemma replaceTerm_of_not_occurs {φ : Semiformula L ξ n} (h : ¬φ.Occurs t) :
     φ.replaceTerm t u = φ := by
-  sorry
+  induction φ using rec' <;> simp_all [Semiterm.replaceTerm_of_not_occurs]
 
 @[simp, grind =] lemma posRels_replaceTerm : (φ.replaceTerm t u).posRels = φ.posRels := by
   induction φ using rec' <;> simp [*]
@@ -747,26 +777,155 @@ lemma replaceTerm_of_not_occurs {φ : Semiformula L ξ n} (h : ¬φ.Occurs t) :
 
 @[grind →] lemma fvar?_replaceTerm {φ : Semiformula L ξ n} {x : ξ}
     (h : (φ.replaceTerm t u).FVar? x) : φ.FVar? x ∨ u.FVar? x := by
-  sorry
+  induction φ using rec' with
+  | hall φ ih | hexs φ ih => simpa using ih h
+  | hverum | hfalsum => simp_all
+  | _ => simp_all [fvar?_rel, fvar?_nrel]; grind [Semiterm.fvar?_replaceTerm]
 
 @[grind .] lemma functionSymbols_replaceTerm_subset :
     (φ.replaceTerm t u).functionSymbols ⊆ φ.functionSymbols ∪ u.symbols := by
-  sorry
+  induction φ using rec' with
+  | hrel r v | hnrel r v =>
+    intro s hs;
+    obtain ⟨i, -, hi⟩ := Finset.mem_biUnion.mp hs;
+    grind [Semiterm.symbols_replaceTerm_subset (t := t) (u := u) (v i)]
+  | hall φ ih | hexs φ ih => simpa using ih (t := Rew.bShift t) (u := Rew.bShift u)
+  | _ => grind
+
+lemma termSize_replaceTerm_le (h : u.termSize ≤ t.termSize) (φ : Semiformula L ξ n) :
+    (φ.replaceTerm t u).termSize ≤ φ.termSize := by
+  induction φ using rec' with
+  | hrel r v | hnrel r v =>
+    simpa using Finset.sum_le_sum fun i _ ↦ Semiterm.termSize_replaceTerm_le h (v i)
+  | hall φ ih | hexs φ ih => simpa using ih (by simpa using h)
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ => simpa using add_le_add (ihφ h) (ihψ h)
+  | hverum | hfalsum => simp
+
+lemma termSize_replaceTerm_lt (h : u.termSize < t.termSize) {φ : Semiformula L ξ n}
+    (hφ : φ.Occurs t) : (φ.replaceTerm t u).termSize < φ.termSize := by
+  induction φ using rec' with
+  | hrel r v | hnrel r v =>
+    obtain ⟨i, hi⟩ := hφ;
+    simpa using Finset.sum_lt_sum (fun j _ ↦ Semiterm.termSize_replaceTerm_le h.le (v j))
+      ⟨i, by simp, Semiterm.termSize_replaceTerm_lt h hi⟩
+  | hall φ ih | hexs φ ih => simpa using ih (by simpa using h) hφ
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
+    rcases hφ with hφ | hψ
+    · simpa using add_lt_add_of_lt_of_le (ihφ h hφ) (termSize_replaceTerm_le h.le ψ)
+    · simpa using add_lt_add_of_le_of_lt (termSize_replaceTerm_le h.le φ) (ihψ h hψ)
+  | hverum | hfalsum => simp at hφ
+
+lemma Occurs.of_replaceTerm {φ : Semiformula L ξ n} {w : Semiterm L ξ n}
+    (h : (φ.replaceTerm t u).Occurs w) (hw : ¬w.Occurs u) (hu : ¬u.Occurs w) :
+    φ.Occurs w ∧ ¬w.Occurs t := by
+  induction φ using rec' with
+  | hrel r v | hnrel r v =>
+    obtain ⟨i, hi⟩ := h;
+    obtain ⟨h₁, h₂⟩ := hi.of_replaceTerm hw hu;
+    exact ⟨⟨i, h₁⟩, h₂⟩
+  | hverum | hfalsum => simp at h
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
+    rcases h with h | h
+    · obtain ⟨h₁, h₂⟩ := ihφ h hw hu;
+      exact ⟨by simp [h₁], h₂⟩
+    · obtain ⟨h₁, h₂⟩ := ihψ h hw hu;
+      exact ⟨by simp [h₁], h₂⟩
+  | hall φ ih | hexs φ ih =>
+    simpa using ih (t := Rew.bShift t) (u := Rew.bShift u) (w := Rew.bShift w) h
+      (by simpa using hw) (by simpa using hu)
+
+lemma Pure.replaceTerm {φ : Semiformula L ξ n} (hφ : φ.Pure S) (hu : u.Pure S)
+    (h : ∀ w, φ.Occurs w → w.Foreign S → w ≠ t → ¬w.Occurs t) : (φ.replaceTerm t u).Pure S := by
+  induction φ using rec' with
+  | hrel r v | hnrel r v => exact fun i ↦ (hφ i).replaceTerm hu fun w hw ↦ h w ⟨i, hw⟩
+  | hverum | hfalsum => simp
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
+    exact ⟨ihφ hφ.1 hu fun w hw ↦ h w (by simp [hw]), ihψ hφ.2 hu fun w hw ↦ h w (by simp [hw])⟩
+  | hall φ ih | hexs φ ih =>
+    have h' : ∀ w, φ.Occurs w → w.Foreign S → w ≠ Rew.bShift t → ¬w.Occurs (Rew.bShift t) := by
+      intro w hw hf hne;
+      obtain ⟨w, rfl⟩ := hφ.exists_bShift_of_occurs hw hf;
+      simpa using h w hw (by simpa using hf) (by rintro rfl; exact hne rfl)
+    exact ih hφ (hu.rew (ω := Rew.bShift) (by simp) (by simp)) h'
+
+section rew
+
+variable [DecidableEq ξ₁] [DecidableEq ξ₂]
+
+lemma rew_replaceTerm_rew {ξ₃ : Type*} {n₃ : ℕ} {ω : Rew L ξ₁ n₁ ξ₂ n₂}
+    {ω' : Rew L ξ₂ n₂ ξ₁ n₁} {σ : Rew L ξ₂ n₂ ξ₃ n₃} {σ' : Rew L ξ₁ n₁ ξ₃ n₃}
+    (hω : ω'.comp ω = Rew.id) (hb : ∀ i, (ω #i).termSize = 0) (hf : ∀ x, (ω &x).termSize = 0)
+    (hσ : σ.comp ω = σ') {t u : Semiterm L ξ₁ n₁} {x : Semiterm L ξ₂ n₂} (hx : σ x = σ' u)
+    (φ : Semiformula L ξ₁ n₁) :
+    σ ▹ (ω ▹ φ).replaceTerm (ω t) x = σ' ▹ φ.replaceTerm t u := by
+  induction φ using rec' generalizing n₂ n₃ with
+  | hrel r v | hnrel r v =>
+    have hinj : Function.Injective ω := fun a b e ↦ by
+      simpa [← Rew.comp_app, hω] using congrArg ω' e
+    simp [Function.comp_def, Semiterm.rew_replaceTerm_rew hinj hb hf
+      (fun r ↦ by rw [← Rew.comp_app, hσ]) hx]
+  | hall φ ih | hexs φ ih =>
+    simpa using ih (ω := ω.q) (ω' := ω'.q) (σ := σ.q) (σ' := σ'.q) (t := Rew.bShift t)
+      (u := Rew.bShift u) (x := Rew.bShift x) (by rw [← Rew.q_comp, hω, Rew.q_id])
+      (fun i ↦ by cases i using Fin.cases <;> simp [hb]) (fun x ↦ by simp [hf])
+      (by rw [← Rew.q_comp, hσ]) (by simp [hx])
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ => simp [ihφ hω hb hf hσ hx, ihψ hω hb hf hσ hx]
+  | hverum | hfalsum => simp
+
+lemma Pure.replaceTerm_rew {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂} {t₁ u₁ : Semiterm L ξ₁ n₁}
+    {t₂ u₂ : Semiterm L ξ₂ n₂}
+    (hb : ∀ i, (ω #i).replaceTerm t₂ u₂ = ω' #i) (hf : ∀ x, (ω &x).replaceTerm t₂ u₂ = ω' &x)
+    (hu : ω' u₁ = u₂) (ht : ω t₁ = t₂) (ht' : ∀ w, w.bv = ∅ → ω w = t₂ → w = t₁)
+    (ht₁ : t₁.Foreign S) (ht₂ : t₂.Foreign S) {φ : Semiformula L ξ₁ n₁} (hφ : φ.Pure S) :
+    (ω ▹ φ).replaceTerm t₂ u₂ = ω' ▹ φ.replaceTerm t₁ u₁ := by
+  induction φ using rec' generalizing n₂ with
+  | hrel r v | hnrel r v =>
+    simp [Function.comp_def, Semiterm.Pure.replaceTerm_rew hb hf hu ht ht' ht₁ ht₂ (hφ _)]
+  | hall φ ih | hexs φ ih =>
+    have hb' : ∀ i, (ω.q #i).replaceTerm (Rew.bShift t₂) (Rew.bShift u₂) = ω'.q #i := by
+      intro i;
+      cases i using Fin.cases with
+      | zero => simp [Semiterm.replaceTerm_bvar, (Rew.bShift_ne_zero t₂).symm]
+      | succ i => simp [hb]
+    have ht'' : ∀ w, w.bv = ∅ → ω.q w = Rew.bShift t₂ → w = Rew.bShift t₁ := by
+      intro w hw e;
+      obtain ⟨w, rfl, hw'⟩ := Semiterm.exists_bShift_of_bv_eq_empty hw;
+      rw [ht' w hw' (Semiterm.bShift_injective (by simpa using e))]
+    simpa using ih (ω := ω.q) (ω' := ω'.q) hb' (fun x ↦ by simp [hf]) (by simp [hu])
+      (by simp [ht]) ht''
+      (by simpa using ht₁) (by simpa using ht₂) hφ
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
+    simp [ihφ hb hf hu ht ht' ht₁ ht₂ hφ.1, ihψ hb hf hu ht ht' ht₁ ht₂ hφ.2]
+  | hverum | hfalsum => simp
+
+end rew
 
 lemma replaceTerm_shift (t u : SyntacticSemiterm L n) (φ : Semiproposition L n) :
     (shift φ).replaceTerm (Rew.shift t) (Rew.shift u) = shift (φ.replaceTerm t u) := by
-  sorry
+  simpa using rew_replaceTerm_rew (ω' := Rew.map id Nat.pred) (σ := Rew.id) (σ' := Rew.shift)
+    (by ext <;> simp [Rew.comp_app]) (by simp) (by simp) (by simp) (u := u) (by simp) φ
 
 lemma replaceTerm_free (t u : SyntacticTerm L) (φ : Semiproposition L 1) :
     (free φ).replaceTerm (Rew.shift t) (Rew.shift u) =
       free (φ.replaceTerm (Rew.bShift t) (Rew.bShift u)) := by
-  sorry
+  simpa using rew_replaceTerm_rew (ω := Rew.free) (ω' := Rew.fix) (σ := Rew.id)
+    (σ' := Rew.free) (t := Rew.bShift t) (u := Rew.bShift u) (x := Rew.shift u) (by simp)
+    (fun i ↦ by cases i using Fin.lastCases <;> simp) (by simp) (by simp) (by simp) φ
 
 lemma replaceTerm_subst {φ : Semiformula L ξ 1} {t : Semiterm L ξ 0} (hφ : φ.Pure S)
     (ht : t.Foreign S) (s u : Semiterm L ξ 0) :
     (φ/[s]).replaceTerm t u =
       (φ.replaceTerm (Rew.bShift t) (Rew.bShift u))/[s.replaceTerm t u] := by
-  sorry
+  have hf : ∀ x, (&x : Semiterm L ξ 0).replaceTerm t u = &x := fun x ↦ by
+    have : &x ≠ t := by rintro rfl; simp at ht
+    simp [Semiterm.replaceTerm_fvar, this]
+  have ht' : ∀ w, w.bv = ∅ → Rew.subst ![s] w = t → w = Rew.bShift t := by
+    intro w hw e;
+    obtain ⟨w, rfl, -⟩ := Semiterm.exists_bShift_of_bv_eq_empty hw;
+    simp_all
+  exact hφ.replaceTerm_rew (ω := Rew.subst ![s]) (ω' := Rew.subst ![s.replaceTerm t u])
+    (fun i ↦ by simp) (by simpa using hf) (by simp) (by simp) ht'
+    (by simpa using ht) ht
 
 end replaceTerm
 
