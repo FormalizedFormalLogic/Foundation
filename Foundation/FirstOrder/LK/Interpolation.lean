@@ -58,6 +58,16 @@ private lemma exists_abstract_fvar (h₁ : LK.Derivable (Γ₁ + ⦃χ⦄)) (h�
     refine ⟨∀¹ χ'.abstract x, hl.all_abstract hx, hr.exs_abstract x, ?_, ?_, ?_, ?_, ?_⟩ <;>
       grind;
 
+lemma IsInterpolant.all_abstractTerm {t : SyntacticTerm L} (h₁ : ∀ φ ∈ Γ₁, φ.Pure S₁)
+    (h : IsInterpolant S₁ S₂ Γ₁ Γ₂ χ) (ht : t.Foreign S₁) (hΓ : ∀ φ ∈ Γ₁, ¬φ.Occurs t)
+    (hmax : ∀ s, χ.Occurs s → s.Foreign (S₁ ∩ S₂) → s ≠ t → ¬s.Occurs t) :
+    IsInterpolant S₁ S₂ Γ₁ Γ₂ (∀¹ χ.abstractTerm t) where
+  left := h.left.all_abstractTerm h₁ (h.pure.mono Set.inter_subset_left) ht hΓ
+  right := h.right.exs_abstractTerm t
+  pure := h.pure.abstractTerm hmax
+  posRel := by simpa using h.posRel
+  negRel := by simpa using h.negRel
+
 lemma IsInterpolant.exists_abstract_foreign {P : SyntacticTerm L → Prop}
     (hP : ∀ s t : SyntacticTerm L, s.Occurs t → P t → P s)
     (h₁ : ∀ φ ∈ Γ₁, φ.Pure S₁) (h₂ : ∀ φ ∈ Γ₂, φ.Pure S₂) (h : IsInterpolant S₁ S₂ Γ₁ Γ₂ χ)
@@ -67,7 +77,34 @@ lemma IsInterpolant.exists_abstract_foreign {P : SyntacticTerm L → Prop}
       (∀ t, χ'.Occurs t → t.Foreign (S₁ ∩ S₂) → ¬P t ∧ χ.Occurs t) ∧
       χ'.freeVariables ⊆ χ.freeVariables ∧ χ'.posRels = χ.posRels ∧
       χ'.negRels = χ.negRels := by
-  sorry
+  induction hn : χ.termSize using Nat.strong_induction_on generalizing χ with
+  | _ n ih =>
+  by_cases hT : ∃ t, χ.Occurs t ∧ t.Foreign (S₁ ∩ S₂) ∧ P t;
+  swap;
+  · exact ⟨χ, h, fun t ht hf ↦ ⟨fun hp ↦ hT ⟨t, ht, hf, hp⟩, ht⟩, subset_rfl, rfl, rfl⟩;
+  obtain ⟨t, ⟨hto, htf, htp⟩, hmax⟩ := Set.Finite.exists_maximalFor Semiterm.complexity
+    {t | χ.Occurs t ∧ t.Foreign (S₁ ∩ S₂) ∧ P t}
+    ((Semiformula.finite_occurs χ).subset fun _ h ↦ h.1) hT;
+  have hmax' : ∀ s, χ.Occurs s → s.Foreign (S₁ ∩ S₂) → s ≠ t → ¬s.Occurs t := fun s hs hf hne hst ↦
+    have := hst.complexity_lt hne;
+    absurd (hmax ⟨hs, hf, hP s t hst htp⟩ this.le) (not_le.mpr this);
+  have hlt := Semiformula.termSize_abstractTerm_lt htf.termSize_pos hto;
+  obtain ⟨χ₁, h', hn', hocc, hfv, hp, hng⟩ : ∃ χ₁, IsInterpolant S₁ S₂ Γ₁ Γ₂ χ₁ ∧ χ₁.termSize < n ∧
+      (∀ s, χ₁.Occurs s → χ.Occurs s) ∧ χ₁.freeVariables ⊆ χ.freeVariables ∧
+      χ₁.posRels = χ.posRels ∧ χ₁.negRels = χ.negRels := by
+    rcases Semiterm.foreign_inter.mp htf with ht | ht;
+    · exact ⟨_, h.all_abstractTerm h₁ ht (hS₁ t hto htp ht) hmax', by simpa [← hn] using hlt,
+        fun s hs ↦ (Semiformula.occurs_abstractTerm (by simpa using hs)).1,
+        fun x hx ↦ Semiformula.fvar?_of_fvar?_abstractTerm (by simpa using hx), by simp, by simp⟩;
+    · exact ⟨_, (h.swap.all_abstractTerm h₂ ht (hS₂ t hto htp ht)
+        (by simpa [Set.inter_comm] using hmax')).swap, by simpa [← hn] using hlt,
+        fun s hs ↦ by simpa using (Semiformula.occurs_abstractTerm (by simpa using hs)).1,
+        fun x hx ↦ by simpa using Semiformula.fvar?_of_fvar?_abstractTerm (by simpa using hx),
+        by simp, by simp⟩;
+  obtain ⟨χ', h'', hocc', hfv', hp', hng'⟩ := ih _ hn' h'
+    (fun s hs ↦ hS₁ s (hocc s hs)) (fun s hs ↦ hS₂ s (hocc s hs)) rfl;
+  exact ⟨χ', h'', fun s hs hf ↦ ⟨(hocc' s hs hf).1, hocc s (hocc' s hs hf).2⟩,
+    hfv'.trans hfv, hp'.trans hp, hng'.trans hng⟩;
 
 lemma IsInterpolant.exists_functionSymbols_subset (hΓ₁ : Γ₁.funcs ⊆ S₁) (hΓ₂ : Γ₂.funcs ⊆ S₂)
     (h : IsInterpolant S₁ S₂ Γ₁ Γ₂ χ) :
