@@ -189,16 +189,16 @@ theorem exists_interpolant_of_isCutFree {d : ⊢ᴸᴷ¹ Δ} (hd : d.IsCutFree)
 
 theorem exists_interpolant (d : ⊢ᴸᴷ¹ Γ₁ + Γ₂) :
     ∃ χ, IsInterpolant Γ₁ Γ₂ χ :=
-  exists_interpolant_of_isCutFree (Derivation.Canonical.hauptsatz d).2 fun _ h ↦ h
+  exists_interpolant_of_isCutFree (Derivation.Canonical.hauptsatz d).2 (by simp)
 
 /--
 - [Lyn59]
 -/
-theorem craig_lyndon_interpolation (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
+theorem craig_lyndon_interpolation (hL : ∀ k, IsEmpty (L.Func (k + 1)))
+    (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
     ∃ χ, 𝐋𝐊¹ ⊢ φ 🡒 χ ∧ 𝐋𝐊¹ ⊢ χ 🡒 ψ ∧
       χ.freeVariables ⊆ φ.freeVariables ∩ ψ.freeVariables ∧
-      (∀ c : L.Func 0, ⟨0, c⟩ ∈ χ.functionSymbols →
-        ⟨0, c⟩ ∈ φ.functionSymbols ∩ ψ.functionSymbols) ∧
+      χ.functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols ∧
       χ.posRels ⊆ φ.posRels ∩ ψ.posRels ∧ χ.negRels ⊆ φ.negRels ∩ ψ.negRels := by
   have e {φ' ψ' : Proposition L} : 𝐋𝐊¹ ⊢ φ' 🡒 ψ' ↔ LK.Derivable (⦃∼φ'⦄ + ⦃ψ'⦄) :=
     (OneSidedLK.PrincipalEntailment.derivable_iff_provable_disj (Γ := [∼φ', ψ'])).symm;
@@ -209,18 +209,11 @@ theorem craig_lyndon_interpolation (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
   · exact e.mpr hχ.left;
   · exact e.mpr <| by simpa [add_comm] using hχ.right;
   · simpa using hχ.fvar;
-  · simpa using hχ.const;
+  · rintro ⟨_ | k, f⟩ hf;
+    · simpa using hχ.const f (by simpa using hf);
+    · exact (hL k).elim f;
   · simpa using hχ.posRel;
   · simpa using hχ.negRel;
-
-theorem craig_lyndon_interpolation_of_isEmpty_func (hL : ∀ k, IsEmpty (L.Func (k + 1)))
-    (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
-    ∃ χ, 𝐋𝐊¹ ⊢ φ 🡒 χ ∧ 𝐋𝐊¹ ⊢ χ 🡒 ψ ∧
-      χ.freeVariables ⊆ φ.freeVariables ∩ ψ.freeVariables ∧
-      χ.functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols ∧
-      χ.posRels ⊆ φ.posRels ∩ ψ.posRels ∧ χ.negRels ⊆ φ.negRels ∩ ψ.negRels := by
-  obtain ⟨χ, h₁, h₂, hv, hc, hp, hn⟩ := craig_lyndon_interpolation h;
-  exact ⟨χ, h₁, h₂, hv, fun | ⟨0, f⟩, hf => hc f hf | ⟨k + 1, f⟩, _ => (hL k).elim f, hp, hn⟩;
 
 end FFL.FirstOrder.LK
 
