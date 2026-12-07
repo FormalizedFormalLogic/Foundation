@@ -138,25 +138,6 @@ lemma IsInterpolant.exists_functionSymbols_subset (hΓ₁ : Γ₁.funcs ⊆ S₁
   · simpa [hn₃, hp₂] using h'.posRel;
   · simpa [hp₃, hn₂] using h'.negRel;
 
-lemma exists_interpolant_identity {k} {r : L.Rel k} {v : Fin k → SyntacticTerm L}
-    (h : ⦃.rel r v, .nrel r v⦄ ⊆ Γ₁ + Γ₂) : ∃ χ, IsInterpolant S₁ S₂ Γ₁ Γ₂ χ := by
-  have hr : .rel r v ∈ Γ₁ + Γ₂ := h (by simp);
-  have hn : .nrel r v ∈ Γ₁ + Γ₂ := h (by simp);
-  clear h;
-  wlog h₁ : .rel r v ∈ Γ₁ generalizing S₁ S₂ Γ₁ Γ₂;
-  · exact exists_interpolant_of_swap <| this (by rwa [add_comm]) (by rwa [add_comm]) (by simp_all);
-  by_cases h₂ : .nrel r v ∈ Γ₁;
-  · exact ⟨⊥, .identity r v (by simp [h₁]) (by simp [h₂]), .verum (by simp), by simp, by simp,
-      by simp⟩;
-  replace h₂ : .nrel r v ∈ Γ₂ := by simp_all;
-  exact ⟨.nrel r v, .identity r v (by simp [h₁]) (by simp), .identity r v (by simp) (by simp [h₂]),
-    by simp, by simp, by grind⟩;
-
-lemma exists_interpolant_verum (h : ⦃⊤⦄ ⊆ Γ₁ + Γ₂) : ∃ χ, IsInterpolant S₁ S₂ Γ₁ Γ₂ χ := by
-  wlog h₁ : ⊤ ∈ Γ₁ generalizing S₁ S₂ Γ₁ Γ₂;
-  · exact exists_interpolant_of_swap <| this (by rwa [add_comm]) (by simp_all);
-  exact ⟨⊥, .verum (by simp [h₁]), .verum (by simp), by simp, by simp, by simp⟩;
-
 lemma IsInterpolant.or_left (hφ : φ ⋎ ψ ∈ Γ₁) (h : IsInterpolant S₁ S₂ (Γ₁ + ⦃φ, ψ⦄) Γ₂ χ) :
     IsInterpolant S₁ S₂ Γ₁ Γ₂ χ where
   left := by
@@ -243,8 +224,23 @@ theorem exists_interpolant_of_isCutFree {d : ⊢ᴸᴷ¹ Δ} (hd : d.IsCutFree) 
     (h₁ : ∀ φ ∈ Γ₁, φ.Pure S₁) (h₂ : ∀ φ ∈ Γ₂, φ.Pure S₂) :
     ∃ χ, IsInterpolant S₁ S₂ Γ₁ Γ₂ χ := by
   induction hd generalizing S₁ S₂ Γ₁ Γ₂ with
-  | identity => exact exists_interpolant_identity h;
-  | verum => exact exists_interpolant_verum h;
+  | @identity _ r v =>
+    have hr : .rel r v ∈ Γ₁ + Γ₂ := h (by simp);
+    have hn : .nrel r v ∈ Γ₁ + Γ₂ := h (by simp);
+    clear h;
+    wlog hr₁ : .rel r v ∈ Γ₁ generalizing S₁ S₂ Γ₁ Γ₂;
+    · exact exists_interpolant_of_swap <| this h₂ h₁ (by rwa [add_comm]) (by rwa [add_comm])
+        (by simp_all);
+    by_cases hn₁ : .nrel r v ∈ Γ₁;
+    · exact ⟨⊥, .identity r v (by simp [hr₁]) (by simp [hn₁]), .verum (by simp), by simp, by simp,
+        by simp⟩;
+    replace hn₁ : .nrel r v ∈ Γ₂ := by simp_all;
+    exact ⟨.nrel r v, .identity r v (by simp [hr₁]) (by simp),
+      .identity r v (by simp) (by simp [hn₁]), by simp, by simp, by grind⟩;
+  | verum =>
+    wlog h₁' : ⊤ ∈ Γ₁ generalizing S₁ S₂ Γ₁ Γ₂;
+    · exact exists_interpolant_of_swap <| this (by rwa [add_comm]) h₂ h₁ (by simp_all);
+    exact ⟨⊥, .verum (by simp [h₁']), .verum (by simp), by simp, by simp, by simp⟩;
   | @or Γ φ ψ _ _ ih =>
     wlog hφ : φ ⋎ ψ ∈ Γ₁ generalizing S₁ S₂ Γ₁ Γ₂;
     · exact exists_interpolant_of_swap <|
