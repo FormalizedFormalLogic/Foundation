@@ -167,7 +167,6 @@ public import Foundation.FirstOrder.Syntax.Classical.Operator
 public import Foundation.FirstOrder.Syntax.Classical.Padding
 public import Foundation.FirstOrder.Syntax.Classical.Polarity
 public import Foundation.FirstOrder.Syntax.Classical.PrimrecCoding
-public import Foundation.FirstOrder.Syntax.Classical.ReplaceConst
 public import Foundation.FirstOrder.Syntax.Classical.ReplaceTerm
 public import Foundation.FirstOrder.Syntax.Classical.Rew
 public import Foundation.FirstOrder.Syntax.Classical.Symbols
