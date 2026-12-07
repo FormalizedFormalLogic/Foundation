@@ -1,6 +1,7 @@
 module
 
 public import Foundation.FirstOrder.Tarski.Basic
+public import Foundation.FirstOrder.Syntax.Classical.Symbols
 public import Mathlib.Logic.Equiv.List
 
 @[expose] public section
@@ -47,18 +48,6 @@ namespace Semiterm
 open Language
 variable [∀ k, DecidableEq (L.Func k)]
 
-def symbols : Semiterm L ξ n → Finset (Σ k, L.Func k)
-  |       #_ => ∅
-  |       &_ => ∅
-  | func f v => insert ⟨_, f⟩ (Finset.biUnion Finset.univ (fun i ↦ symbols (v i)))
-
-@[simp] lemma lang_func {k} (f : L.Func k) (v : Fin k → Semiterm L ξ n) :
-    ⟨k, f⟩ ∈ (func f v).symbols := by simp [symbols]
-
-lemma lang_func_ss {k} (f : L.Func k) (v : Fin k → Semiterm L ξ n) (i) :
-    (v i).symbols ⊆ (func f v).symbols := by
-  intros x; simp [symbols]; grind
-
 def toSublanguage (pf : ∀ k, L.Func k → Prop) (pr : ∀ k, L.Rel k → Prop) : ∀ t : Semiterm L ξ n,
     (∀ k f, ⟨k, f⟩ ∈ t.symbols → pf k f) → Semiterm (sublanguage L pf pr) ξ n
   |                    #x, _ => #x
@@ -79,32 +68,6 @@ end Semiterm
 namespace Semiformula
 
 variable [L.DecidableEq]
-
-noncomputable def functionSymbols {n} : Semiformula L ξ n → Finset (Σ k, L.Func k)
-  | rel  _ v => Finset.biUnion Finset.univ fun i ↦ (v i).symbols
-  | nrel _ v => Finset.biUnion Finset.univ fun i ↦ (v i).symbols
-  |        ⊤ => ∅
-  |        ⊥ => ∅
-  |    φ ⋏ ψ => functionSymbols φ ∪ functionSymbols ψ
-  |    φ ⋎ ψ => functionSymbols φ ∪ functionSymbols ψ
-  |     ∀¹ φ => functionSymbols φ
-  |     ∃¹ φ => functionSymbols φ
-
-noncomputable def relationSymbols {n} : Semiformula L ξ n → Finset (Σ k, L.Rel k)
-  | rel  r _ => {⟨_, r⟩}
-  | nrel r _ => {⟨_, r⟩}
-  |        ⊤ => ∅
-  |        ⊥ => ∅
-  |    φ ⋏ ψ => relationSymbols φ ∪ relationSymbols ψ
-  |    φ ⋎ ψ => relationSymbols φ ∪ relationSymbols ψ
-  |     ∀¹ φ => relationSymbols φ
-  |     ∃¹ φ => relationSymbols φ
-
-lemma functionSymbols_rel_ss {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) (i) :
-    (v i).symbols ⊆ (rel r v).functionSymbols := by
-  intros x
-  simp only [functionSymbols, Finset.mem_biUnion, Finset.mem_univ, true_and]
-  intros h; exact ⟨i, h⟩
 
 def toSublanguage (pf : ∀ k, L.Func k → Prop) (pr : ∀ k, L.Rel k → Prop) {n} :
     (φ : Semiformula L ξ n) →
