@@ -4,6 +4,8 @@ module
 public import Foundation.Logic.Calculus
 public import Foundation.Propositional.Entailment.Int
 public import Foundation.FirstOrder.Syntax.Classical.Rew
+public import Foundation.FirstOrder.Syntax.Classical.Symbols
+public import Foundation.FirstOrder.Syntax.Classical.ReplaceConst
 public import Mathlib.Data.List.MinMax
 
 /-! # One-sided sequent calculus for first-order classical logic -/
@@ -306,6 +308,224 @@ def generalizeByNewVar {φ : Semiproposition L 1} (hp : ¬φ.FVar? m)
   exact all this
 
 end LK.Derivation
+
+namespace LK.Sequent
+
+attribute [local grind =] Multiset.mem_atom_iff Multiset.subset_iff Multiset.mem_map
+
+variable {Γ Δ : LK.Sequent L} {φ : Proposition L} {x : ℕ} {f : Σ k, L.Func k}
+  {r : Σ k, L.Rel k}
+
+def fv (Γ : LK.Sequent L) : Set ℕ := {x | ∃ φ ∈ Γ, φ.FVar? x}
+
+def funcs [L.DecidableEq] (Γ : LK.Sequent L) : Set (Σ k, L.Func k) :=
+  {f | ∃ φ ∈ Γ, f ∈ φ.functionSymbols}
+
+def posRels (Γ : LK.Sequent L) : Set (Σ k, L.Rel k) := {r | ∃ φ ∈ Γ, r ∈ φ.posRels}
+
+def negRels (Γ : LK.Sequent L) : Set (Σ k, L.Rel k) := {r | ∃ φ ∈ Γ, r ∈ φ.negRels}
+
+section fv
+
+@[simp, grind =] lemma mem_fv : x ∈ Γ.fv ↔ ∃ φ ∈ Γ, φ.FVar? x := Iff.rfl
+
+@[simp, grind =] lemma fv_zero : (0 : LK.Sequent L).fv = ∅ := by
+  ext; simp
+
+@[simp, grind =] lemma fv_add : (Γ + Δ).fv = Γ.fv ∪ Δ.fv := by
+  ext; grind
+
+@[simp, grind =] lemma fv_singleton : fv (⦃φ⦄ : LK.Sequent L) = ↑φ.freeVariables := by
+  ext; simp
+
+lemma freeVariables_subset_fv (h : φ ∈ Γ) : ↑φ.freeVariables ⊆ Γ.fv :=
+  fun _ hx ↦ ⟨φ, h, hx⟩
+
+@[simp, grind =] lemma fv_shifts : fv Γ⁺ = (· + 1) '' Γ.fv := by
+  ext x;
+  cases x <;> simp [Rewriting.shifts]
+
+end fv
+
+section funcs
+
+variable [L.DecidableEq]
+
+@[simp, grind =] lemma mem_funcs : f ∈ Γ.funcs ↔ ∃ φ ∈ Γ, f ∈ φ.functionSymbols :=
+  Iff.rfl
+
+@[simp, grind =] lemma funcs_zero : (0 : LK.Sequent L).funcs = ∅ := by
+  ext; simp
+
+@[simp, grind =] lemma funcs_add : (Γ + Δ).funcs = Γ.funcs ∪ Δ.funcs := by
+  ext; grind
+
+@[simp, grind =] lemma funcs_singleton : funcs (⦃φ⦄ : LK.Sequent L) = ↑φ.functionSymbols := by
+  ext; simp
+
+lemma functionSymbols_subset_funcs (h : φ ∈ Γ) : ↑φ.functionSymbols ⊆ Γ.funcs :=
+  fun _ hf ↦ ⟨φ, h, hf⟩
+
+@[simp, grind =] lemma funcs_shifts : funcs Γ⁺ = Γ.funcs := by
+  ext; simp [Rewriting.shifts]
+
+end funcs
+
+section rels
+
+@[simp, grind =] lemma mem_posRels : r ∈ Γ.posRels ↔ ∃ φ ∈ Γ, r ∈ φ.posRels := Iff.rfl
+
+@[simp, grind =] lemma mem_negRels : r ∈ Γ.negRels ↔ ∃ φ ∈ Γ, r ∈ φ.negRels := Iff.rfl
+
+@[simp, grind =] lemma posRels_zero : (0 : LK.Sequent L).posRels = ∅ := by
+  ext; simp
+
+@[simp, grind =] lemma negRels_zero : (0 : LK.Sequent L).negRels = ∅ := by
+  ext; simp
+
+@[simp, grind =] lemma posRels_add : (Γ + Δ).posRels = Γ.posRels ∪ Δ.posRels := by
+  ext; grind
+
+@[simp, grind =] lemma negRels_add : (Γ + Δ).negRels = Γ.negRels ∪ Δ.negRels := by
+  ext; grind
+
+@[simp, grind =] lemma posRels_singleton : posRels (⦃φ⦄ : LK.Sequent L) = φ.posRels := by
+  ext; simp
+
+@[simp, grind =] lemma negRels_singleton : negRels (⦃φ⦄ : LK.Sequent L) = φ.negRels := by
+  ext; simp
+
+lemma posRels_subset_posRels (h : φ ∈ Γ) : φ.posRels ⊆ Γ.posRels :=
+  fun _ hr ↦ ⟨φ, h, hr⟩
+
+lemma negRels_subset_negRels (h : φ ∈ Γ) : φ.negRels ⊆ Γ.negRels :=
+  fun _ hr ↦ ⟨φ, h, hr⟩
+
+@[simp, grind =] lemma posRels_shifts : posRels Γ⁺ = Γ.posRels := by
+  ext; simp [Rewriting.shifts]
+
+@[simp, grind =] lemma negRels_shifts : negRels Γ⁺ = Γ.negRels := by
+  ext; simp [Rewriting.shifts]
+
+end rels
+
+end LK.Sequent
+
+variable {Γ Δ : LK.Sequent L}
+
+def LK.Derivation.unshift (d : ⊢ᴸᴷ¹ Γ⁺) : ⊢ᴸᴷ¹ Γ :=
+  LK.Derivation.cast (d.map Nat.pred)
+    (by simp [Rewriting.shifts, Multiset.map_map, Rewriting.rewriteMap_pred_shift])
+
+abbrev LK.Derivable (Γ : LK.Sequent L) : Prop := Nonempty (⊢ᴸᴷ¹ Γ)
+
+namespace LK.Derivable
+
+variable {φ ψ χ : Proposition L}
+
+lemma of_subset [L.DecidableEq] (d : LK.Derivable Δ) (h : Δ ⊆ Γ) : LK.Derivable Γ :=
+  d.map (LK.Derivation.contra · default h)
+
+lemma verum [L.DecidableEq] (h : ⊤ ∈ Γ) : LK.Derivable Γ :=
+  of_subset ⟨.verum⟩ (by simpa using h)
+
+lemma identity [L.DecidableEq] {k} (r : L.Rel k) (v : Fin k → SyntacticTerm L)
+    (h₁ : .rel r v ∈ Γ) (h₂ : .nrel r v ∈ Γ) : LK.Derivable Γ :=
+  of_subset ⟨.identity r v⟩ fun ψ hψ ↦ by
+    rcases Multiset.mem_add.mp hψ with h | h <;> simp_all
+
+lemma or : LK.Derivable (Γ + ⦃φ, ψ⦄) → LK.Derivable (Γ + ⦃φ ⋎ ψ⦄) := fun ⟨d⟩ ↦ ⟨d.or⟩
+
+lemma and : LK.Derivable (Γ + ⦃φ⦄) → LK.Derivable (Γ + ⦃ψ⦄) → LK.Derivable (Γ + ⦃φ ⋏ ψ⦄) :=
+  fun ⟨d₁⟩ ⟨d₂⟩ ↦ ⟨d₁.and d₂⟩
+
+section
+
+variable {φ : Semiproposition L 1}
+
+lemma all :
+    LK.Derivable (Γ⁺ + ⦃φ.free⦄) → LK.Derivable (Γ + ⦃∀¹ φ⦄) := fun ⟨d⟩ ↦ ⟨d.all⟩
+
+lemma exs (t : SyntacticTerm L) :
+    LK.Derivable (Γ + ⦃φ/[t]⦄) → LK.Derivable (Γ + ⦃∃¹ φ⦄) := fun ⟨d⟩ ↦ ⟨d.exs⟩
+
+end
+
+lemma unshift : LK.Derivable Γ⁺ → LK.Derivable Γ := fun ⟨d⟩ ↦ ⟨d.unshift⟩
+
+lemma all_abstract {x : ℕ} (hx : x ∉ Γ.fv) :
+    LK.Derivable (Γ + ⦃χ⦄) → LK.Derivable (Γ + ⦃∀¹ χ.abstract x⦄) := fun ⟨d⟩ ↦
+  ⟨LK.Derivation.generalizeByNewVar (m := x) (by simp)
+    (fun ψ hψ h ↦ hx (LK.Sequent.mem_fv.mpr ⟨ψ, hψ, h⟩)) (d.cast (by simp))⟩
+
+lemma exs_abstract (x : ℕ) :
+    LK.Derivable (Γ + ⦃∼χ⦄) → LK.Derivable (Γ + ⦃∼(∀¹ χ.abstract x)⦄) := fun ⟨d⟩ ↦
+  ⟨(LK.Derivation.exs (Γ := Γ) (φ := ∼χ.abstract x) (t := &x) (d.cast (by simp))).cast
+    (by simp)⟩
+
+section
+
+variable [L.DecidableEq] {χ : Proposition L}
+
+
+lemma replaceConst (c : L.Func 0) (u : SyntacticTerm L) :
+    LK.Derivable Γ → LK.Derivable (Γ.map (·.replaceConst c u)) := by
+  have hc {Δ Δ' : LK.Sequent L} (e : Δ = Δ') (h : LK.Derivable Δ) : LK.Derivable Δ' := e ▸ h;
+  rintro ⟨d⟩;
+  induction d generalizing u with
+  | identity r v =>
+    exact ⟨(LK.Derivation.identity r fun i ↦ (v i).replaceConst c u).cast (by simp)⟩
+  | @cut Γ φ Δ _ _ ih₁ ih₂ =>
+    obtain ⟨d₁⟩ := ih₁ u;
+    obtain ⟨d₂⟩ := ih₂ u;
+    exact ⟨(LK.Derivation.cut (Γ := Γ.map (·.replaceConst c u)) (Δ := Δ.map (·.replaceConst c u))
+      (φ := φ.replaceConst c u) (d₁.cast (by simp)) (d₂.cast (by simp))).cast (by simp)⟩
+  | @contraction Γ φ _ ih =>
+    obtain ⟨d⟩ := ih u;
+    exact ⟨(LK.Derivation.contraction (Γ := Γ.map (·.replaceConst c u))
+      (φ := φ.replaceConst c u) (d.cast (by simp))).cast (by simp)⟩
+  | @weakening Γ φ _ ih =>
+    obtain ⟨d⟩ := ih u;
+    exact ⟨(d.weakening (φ := φ.replaceConst c u)).cast (by simp)⟩
+  | verum => exact ⟨LK.Derivation.verum.cast (by simp)⟩
+  | @or Γ φ ψ _ ih =>
+    exact hc (by simp) (LK.Derivable.or (Γ := Γ.map (·.replaceConst c u))
+      (φ := φ.replaceConst c u) (ψ := ψ.replaceConst c u) (hc (by simp) (ih u)))
+  | @and Γ φ ψ _ _ ih₁ ih₂ =>
+    exact hc (by simp) (LK.Derivable.and (Γ := Γ.map (·.replaceConst c u))
+      (φ := φ.replaceConst c u) (ψ := ψ.replaceConst c u)
+      (hc (by simp) (ih₁ u)) (hc (by simp) (ih₂ u)))
+  | @all Γ φ _ ih =>
+    exact hc (by simp) (LK.Derivable.all (Γ := Γ.map (·.replaceConst c u))
+      (φ := φ.replaceConst c (Rew.bShift u))
+      (hc (by simp [Rewriting.shifts, Multiset.map_map, Semiformula.replaceConst_shift,
+        Semiformula.replaceConst_free]) (ih (Rew.shift u))))
+  | @exs Γ φ t _ ih =>
+    exact hc (by simp) (LK.Derivable.exs (Γ := Γ.map (·.replaceConst c u))
+      (φ := φ.replaceConst c (Rew.bShift u)) (t.replaceConst c u)
+      (hc (by simp [Semiformula.replaceConst_subst]) (ih u)))
+
+lemma all_abstractConst (hc : ⟨0, c⟩ ∉ Γ.funcs) :
+    LK.Derivable (Γ + ⦃χ⦄) → LK.Derivable (Γ + ⦃∀¹ χ.abstractConst c⦄) := by
+  intro h;
+  set m := (Γ + ⦃χ⦄).newVar;
+  obtain ⟨d⟩ := h.replaceConst c &m;
+  have hΓ : Γ.map (·.replaceConst c &m) = Γ := by
+    conv_rhs => rw [← Multiset.map_id Γ];
+    exact Multiset.map_congr rfl fun ψ hψ ↦
+      Semiformula.replaceConst_of_not_mem fun h ↦ hc ⟨ψ, hψ, h⟩;
+  exact ⟨LK.Derivation.generalizeByNewVar (m := m)
+    (fun h ↦ LK.Sequent.not_fvar?_newVar (by simp) (Semiformula.fvar?_of_fvar?_abstractConst h))
+    (fun ψ hψ ↦ LK.Sequent.not_fvar?_newVar (by simp [hψ])) (d.cast (by simp [hΓ]))⟩
+
+lemma exs_abstractConst (c : L.Func 0) :
+    LK.Derivable (Γ + ⦃∼χ⦄) → LK.Derivable (Γ + ⦃∼(∀¹ χ.abstractConst c)⦄) := fun h ↦ by
+  simpa using LK.Derivable.exs (Γ := Γ) (φ := ∼χ.abstractConst c) (Semiterm.func c ![])
+    (by simpa using h)
+
+end
+
+end LK.Derivable
 
 /-! ## Classical proof system -/
 
