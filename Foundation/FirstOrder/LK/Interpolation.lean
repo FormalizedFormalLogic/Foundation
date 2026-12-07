@@ -111,7 +111,32 @@ lemma IsInterpolant.exists_functionSymbols_subset (hΓ₁ : Γ₁.funcs ⊆ S₁
     ∃ χ', LK.Derivable (Γ₁ + ⦃χ'⦄) ∧ LK.Derivable (Γ₂ + ⦃∼χ'⦄) ∧
       ↑χ'.freeVariables ⊆ Γ₁.fv ∩ Γ₂.fv ∧ ↑χ'.functionSymbols ⊆ S₁ ∩ S₂ ∧
       χ'.posRels ⊆ Γ₁.negRels ∩ Γ₂.posRels ∧ χ'.negRels ⊆ Γ₁.posRels ∩ Γ₂.negRels := by
-  sorry
+  have hS {S : Set (Σ k, L.Func k)} {Γ : LK.Sequent L} (hΓ : Γ.funcs ⊆ S) :
+      ∀ t : SyntacticTerm L, t.Foreign S → ∀ φ ∈ Γ, ¬φ.Occurs t := by
+    rintro (_ | _ | ⟨f, v⟩) ht φ hφ hocc;
+    · simp at ht;
+    · simp at ht;
+    · exact ht <| hΓ ⟨φ, hφ, hocc.symbols_subset (Semiterm.lang_func f v)⟩;
+  obtain ⟨χ₁, h', hocc, -, -, -⟩ := h.exists_abstract_foreign (P := fun _ ↦ True) (by simp)
+    (fun φ hφ ↦ Semiformula.pure_of_functionSymbols_subset fun _ hf ↦ hΓ₁ ⟨φ, hφ, hf⟩)
+    (fun φ hφ ↦ Semiformula.pure_of_functionSymbols_subset fun _ hf ↦ hΓ₂ ⟨φ, hφ, hf⟩)
+    (fun t _ _ ↦ hS hΓ₁ t) (fun t _ _ ↦ hS hΓ₂ t);
+  have hf := Semiformula.functionSymbols_subset_of_pure h'.pure fun t ht hf ↦
+    (hocc t ht hf).1 trivial;
+  obtain ⟨χ₂, hl₂, hr₂, hfv₂, hs₂, hf₂, hp₂, hn₂⟩ :=
+    exists_abstract_fvar h'.left h'.right χ₁.freeVariables;
+  obtain ⟨χ₃, hl₃, hr₃, hfv₃, hs₃, hf₃, hp₃, hn₃⟩ :=
+    exists_abstract_fvar hr₂ (by simpa using hl₂) χ₁.freeVariables;
+  use ∼χ₃;
+  and_intros;
+  · exact hr₃;
+  · simpa using hl₃;
+  · intro x hx;
+    simp only [Semiformula.freeVariables_not, Finset.mem_coe] at hx;
+    grind;
+  · simpa using (Finset.coe_subset.mpr <| hf₃.trans <| by simpa using hf₂).trans hf;
+  · simpa [hn₃, hp₂] using h'.posRel;
+  · simpa [hp₃, hn₂] using h'.negRel;
 
 lemma exists_interpolant_identity {k} {r : L.Rel k} {v : Fin k → SyntacticTerm L}
     (h : ⦃.rel r v, .nrel r v⦄ ⊆ Γ₁ + Γ₂) : ∃ χ, IsInterpolant S₁ S₂ Γ₁ Γ₂ χ := by
