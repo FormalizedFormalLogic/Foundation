@@ -25,13 +25,19 @@ namespace Arithmetic
 
 variable {k : ℕ} {V : Type*} [ORingStructure V]
 
-def provablyTotality (φ : 𝚺ᴬ₁.Semisentence (k + 1)) : ArithmeticSentence := ∀¹* ∃¹! φ.val
+def isProvablyTotal (φ : 𝚺ᴬ₁.Semisentence (k + 1)) : ArithmeticSentence := ∀¹* ∃¹ φ.val
 
-lemma models_provablyTotality (φ : 𝚺ᴬ₁.Semisentence (k + 1)) :
-    V↓[ℒₒᵣ] ⊧ provablyTotality φ ↔
+def isProvablyTotalFunction (φ : 𝚺ᴬ₁.Semisentence (k + 1)) : ArithmeticSentence := ∀¹* ∃¹! φ.val
+
+lemma models_isProvablyTotalFunction (φ : 𝚺ᴬ₁.Semisentence (k + 1)) :
+    V↓[ℒₒᵣ] ⊧ isProvablyTotalFunction φ ↔
       ∀ v : Fin k → V, ∃ y, φ.val.Evalb (y :> v) ∧ ∀ z, φ.val.Evalb (z :> v) → z = y := by
-  simp [provablyTotality, Semiformula.existsUnique, models_iff, Semiformula.eval_rew,
+  simp [isProvablyTotalFunction, Semiformula.existsUnique, models_iff, Semiformula.eval_rew,
     Function.comp_def, Matrix.comp_vecCons', Empty.eq_elim]
+
+lemma models_isProvablyTotal (φ : 𝚺ᴬ₁.Semisentence (k + 1)) :
+    V↓[ℒₒᵣ] ⊧ isProvablyTotal φ ↔ ∀ v : Fin k → V, ∃ y, φ.val.Evalb (y :> v) := by
+  simp [isProvablyTotal, models_iff]
 
 noncomputable def minimalGraphMatrix (φ : 𝚺ᴬ₁.Semisentence (k + 1)) : 𝚺ᴬ₀.Semisentence (k + 2) :=
   .mkSigma φ.sigma_prop.prenex.matrix.val (by simp)
@@ -115,39 +121,39 @@ namespace ArithmeticTheory
 
 variable {T U : ArithmeticTheory} {k : ℕ} {f : (Fin k → ℕ) → ℕ} {φ : 𝚺ᴬ₁.Semisentence (k + 1)}
 
-structure ProvablyTotalVia (T : ArithmeticTheory) (f : (Fin k → ℕ) → ℕ)
+structure IsProvablyTotalFunctionVia (T : ArithmeticTheory) (f : (Fin k → ℕ) → ℕ)
     (φ : 𝚺ᴬ₁.Semisentence (k + 1)) : Prop where
   defined : HierarchySymbol.DefinedFunction (V := ℕ) f φ
-  total : T ⊢ provablyTotality φ
+  total : T ⊢ isProvablyTotalFunction φ
 
-def ProvablyTotal (T : ArithmeticTheory) (f : (Fin k → ℕ) → ℕ) : Prop :=
-  ∃ φ, T.ProvablyTotalVia f φ
+def IsProvablyTotalFunction (T : ArithmeticTheory) (f : (Fin k → ℕ) → ℕ) : Prop :=
+  ∃ φ, T.IsProvablyTotalFunctionVia f φ
 
 def provablyTotalFunctions (T : ArithmeticTheory) (k : ℕ) : Set ((Fin k → ℕ) → ℕ) :=
-  {f | T.ProvablyTotal f}
+  {f | T.IsProvablyTotalFunction f}
 
 @[simp] lemma mem_provablyTotalFunctions :
-    f ∈ T.provablyTotalFunctions k ↔ T.ProvablyTotal f := .rfl
+    f ∈ T.provablyTotalFunctions k ↔ T.IsProvablyTotalFunction f := .rfl
 
-namespace ProvablyTotalVia
+namespace IsProvablyTotalFunctionVia
 
-lemma graph_iff (h : T.ProvablyTotalVia f φ) {v : Fin (k + 1) → ℕ} :
+lemma graph_iff (h : T.IsProvablyTotalFunctionVia f φ) {v : Fin (k + 1) → ℕ} :
     φ.val.Evalb v ↔ v 0 = f (v ·.succ) := h.defined.iff
 
-lemma mono (h : T.ProvablyTotalVia f φ) (hT : T ⪯ U) : U.ProvablyTotalVia f φ :=
+lemma mono (h : T.IsProvablyTotalFunctionVia f φ) (hT : T ⪯ U) : U.IsProvablyTotalFunctionVia f φ :=
   ⟨h.defined, hT.pbl h.total⟩
 
-lemma exists_unique (h : T.ProvablyTotalVia f φ) (V : Type*) [ORingStructure V]
+lemma exists_unique (h : T.IsProvablyTotalFunctionVia f φ) (V : Type*) [ORingStructure V]
     [V↓[ℒₒᵣ] ⊧* T] (v : Fin k → V) :
     ∃ y, φ.val.Evalb (y :> v) ∧ ∀ z, φ.val.Evalb (z :> v) → z = y :=
-  (models_provablyTotality φ).mp (consequence_iff'.mp (Theory.Proof.sound h.total) V) v
+  (models_isProvablyTotalFunction φ).mp (consequence_iff'.mp (Theory.Proof.sound h.total) V) v
 
 /-- The function **on a model `V`** of `T` defined by `φ`. -/
-noncomputable def func (h : T.ProvablyTotalVia f φ) (V : Type*) [ORingStructure V]
+noncomputable def func (h : T.IsProvablyTotalFunctionVia f φ) (V : Type*) [ORingStructure V]
     [V↓[ℒₒᵣ] ⊧* T] (v : Fin k → V) : V :=
   Classical.choose (h.exists_unique V v)
 
-lemma definedFunction (h : T.ProvablyTotalVia f φ) (V : Type*) [ORingStructure V]
+lemma definedFunction (h : T.IsProvablyTotalFunctionVia f φ) (V : Type*) [ORingStructure V]
     [V↓[ℒₒᵣ] ⊧* T] : 𝚺ᴬ₁.DefinedFunction (h.func V) φ := by
   constructor
   intro v
@@ -162,12 +168,12 @@ lemma definedFunction (h : T.ProvablyTotalVia f φ) (V : Type*) [ORingStructure 
 
 lemma of_models [𝗘𝗤 ℒₒᵣ ⪯ T] (hf : HierarchySymbol.DefinedFunction (V := ℕ) f φ)
     (H : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* T],
-      ∃ F : (Fin k → V) → V, 𝚺ᴬ₁.DefinedFunction F φ) : T.ProvablyTotalVia f φ := by
+      ∃ F : (Fin k → V) → V, 𝚺ᴬ₁.DefinedFunction F φ) : T.IsProvablyTotalFunctionVia f φ := by
   constructor
   · exact hf
   · apply Arithmetic.complete
     intro V _ _
-    apply (models_provablyTotality φ).mpr
+    apply (models_isProvablyTotalFunction φ).mpr
     intro v
     obtain ⟨F, hF⟩ := H V
     exact ⟨F v, by simp [hF.iff], by simp_all [hF.iff]⟩
@@ -192,8 +198,8 @@ lemma exists_minimalGraph {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* �
   simp only [eval_minimalPairGraph]
   exact ⟨n₀, by simpa using hymin, by simpa using hnmin, by simpa using hyminmin⟩
 
-lemma of_exists [𝗕𝚺₁ ⪯ T] (hf : HierarchySymbol.DefinedFunction (V := ℕ) f φ)
-    (h : T ⊢ ∀¹* ∃¹ φ.val) : T.ProvablyTotalVia f (minimalGraph φ) := by
+lemma of_isProvablyTotal [𝗕𝚺₁ ⪯ T] (hf : HierarchySymbol.DefinedFunction (V := ℕ) f φ)
+    (h : T ⊢ isProvablyTotal φ) : T.IsProvablyTotalFunctionVia f (minimalGraph φ) := by
   have : 𝗘𝗤 ℒₒᵣ ⪯ T := eq_weakerThan_of_BSigma (s := 1)
   have hforce : ∀ {y} {x : Fin k → ℕ}, (minimalGraph φ).val.Evalb (y :> x) → y = f x := by
     intro y x hy
@@ -214,8 +220,8 @@ lemma of_exists [𝗕𝚺₁ ⪯ T] (hf : HierarchySymbol.DefinedFunction (V := 
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ := ModelsTheory.of_provably_subtheory V 𝗕𝚺₁ T inferInstance
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := ModelsTheory.of_provably_subtheory V 𝗣𝗔⁻ 𝗕𝚺₁ inferInstance
-  have hex : ∀ v : Fin k → V, ∃ y, φ.val.Evalb (y :> v) := by
-    simpa [models_iff] using consequence_iff'.mp (Theory.Proof.sound h) V
+  have hex : ∀ v : Fin k → V, ∃ y, φ.val.Evalb (y :> v) :=
+    (models_isProvablyTotal φ).mp (consequence_iff'.mp (Theory.Proof.sound h) V)
   have hu : ∀ (v : Fin k → V) (y y'), (minimalGraph φ).val.Evalb (y :> v) →
       (minimalGraph φ).val.Evalb (y' :> v) → y = y' := by
     intro v y y' hy hy'
@@ -247,23 +253,25 @@ lemma of_exists [𝗕𝚺₁ ⪯ T] (hf : HierarchySymbol.DefinedFunction (V := 
   · intro e
     simpa [← e] using hF (v ·.succ)
 
-lemma exists_sentence [𝗘𝗤 ℒₒᵣ ⪯ T] (h : T.ProvablyTotalVia f φ) : T ⊢ ∀¹* ∃¹ φ.val :=
-  Arithmetic.complete T _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff] using fun v ↦ (h.exists_unique V v).imp fun _ ↦ And.left
+lemma provable_isProvablyTotal [𝗘𝗤 ℒₒᵣ ⪯ T] (h : T.IsProvablyTotalFunctionVia f φ) :
+    T ⊢ isProvablyTotal φ :=
+  Arithmetic.complete T _ fun (V : Type) _ _ ↦
+    (models_isProvablyTotal φ).mpr fun v ↦ (h.exists_unique V v).imp fun _ ↦ And.left
 
-/-- NOTE: `provablyTotality` is not `Π₂`-sentence because of `∃!`-quantifier. -/
-lemma of_Pi2_conservative [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗘𝗤 ℒₒᵣ ⪯ U] (h : T.ProvablyTotalVia f φ)
-    (H : T ⪯[fun σ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ] U) : U.ProvablyTotalVia f φ := by
+/-- NOTE: `isProvablyTotalFunction` is not `Π₂`-sentence because of `∃!`-quantifier. -/
+lemma of_Pi2_conservative [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗘𝗤 ℒₒᵣ ⪯ U] (h : T.IsProvablyTotalFunctionVia f φ)
+    (H : T ⪯[fun σ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ] U) : U.IsProvablyTotalFunctionVia f φ := by
   let π : ArithmeticSentence :=
     ∀¹* ((∃¹ φ.val) ⋏ (∀¹ ∀¹ (((Rew.subst (#1 :> fun i : Fin k ↦ #i.succ.succ) ▹ φ.val) ⋏
       (Rew.subst (#0 :> fun i : Fin k ↦ #i.succ.succ) ▹ φ.val)) 🡒 “#1 = #0”)))
-  have hπ : ∀ V : Type, ∀ [ORingStructure V], V↓[ℒₒᵣ] ⊧ π ↔ V↓[ℒₒᵣ] ⊧ provablyTotality φ := by
+  have hπ : ∀ V : Type, ∀ [ORingStructure V],
+      V↓[ℒₒᵣ] ⊧ π ↔ V↓[ℒₒᵣ] ⊧ isProvablyTotalFunction φ := by
     intro V _
     have : V↓[ℒₒᵣ] ⊧ π ↔ ∀ v : Fin k → V, (∃ y, φ.val.Evalb (y :> v)) ∧
         ∀ y y', φ.val.Evalb (y :> v) → φ.val.Evalb (y' :> v) → y = y' := by
       simp [π, models_iff, Semiformula.eval_rew, Function.comp_def, Matrix.comp_vecCons',
         Empty.eq_elim]
-    rw [this, models_provablyTotality]
+    rw [this, models_isProvablyTotalFunction]
     exact forall_congr' fun v ↦ ⟨fun ⟨⟨y, hy⟩, hu⟩ ↦ ⟨y, hy, fun z hz ↦ hu z y hz hy⟩,
       fun ⟨y, hy, hu⟩ ↦ ⟨⟨y, hy⟩, fun a b ha hb ↦ (hu a ha).trans (hu b hb).symm⟩⟩
   have hP : ∀ {n : ℕ} (ψ : ArithmeticSemiformula Empty n),
@@ -282,19 +290,19 @@ lemma of_Pi2_conservative [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗘𝗤 ℒₒᵣ ⪯ U] 
   exact ⟨h.defined, Arithmetic.complete U _ fun (V : Type) _ _ ↦
     (hπ V).mp (consequence_iff'.mp (Theory.Proof.sound (H _ hπP hTπ)) V)⟩
 
-end ProvablyTotalVia
+end IsProvablyTotalFunctionVia
 
-namespace ProvablyTotal
+namespace IsProvablyTotalFunction
 
-lemma mono (hT : T ⪯ U) : T.ProvablyTotal f → U.ProvablyTotal f :=
+lemma mono (hT : T ⪯ U) : T.IsProvablyTotalFunction f → U.IsProvablyTotalFunction f :=
   fun ⟨_, h⟩ ↦ ⟨_, h.mono hT⟩
 
 lemma of_Pi2_conservative [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗘𝗤 ℒₒᵣ ⪯ U]
     (H : T ⪯[fun σ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ] U) :
-    T.ProvablyTotal f → U.ProvablyTotal f :=
+    T.IsProvablyTotalFunction f → U.IsProvablyTotalFunction f :=
   fun ⟨_, h⟩ ↦ ⟨_, h.of_Pi2_conservative H⟩
 
-end ProvablyTotal
+end IsProvablyTotalFunction
 
 lemma provablyTotalFunctions_subset (h : T ⪯ U) :
     T.provablyTotalFunctions k ⊆ U.provablyTotalFunctions k := fun _ hf ↦ hf.mono h
@@ -303,12 +311,12 @@ lemma provablyTotalFunctions_subset_of_Pi2_conservative [𝗘𝗤 ℒₒᵣ ⪯ 
     (H : T ⪯[fun σ ↦ ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2 σ] U) :
     T.provablyTotalFunctions k ⊆ U.provablyTotalFunctions k := fun _ hf ↦ hf.of_Pi2_conservative H
 
-theorem provablyTotal_iff [𝗕𝚺₁ ⪯ T] :
-    T.ProvablyTotal f ↔ ∃ φ : 𝚺ᴬ₁.Semisentence (k + 1),
-      HierarchySymbol.DefinedFunction (V := ℕ) f φ ∧ T ⊢ ∀¹* ∃¹ φ.val :=
+theorem isProvablyTotalFunction_iff [𝗕𝚺₁ ⪯ T] :
+    T.IsProvablyTotalFunction f ↔ ∃ φ : 𝚺ᴬ₁.Semisentence (k + 1),
+      HierarchySymbol.DefinedFunction (V := ℕ) f φ ∧ T ⊢ isProvablyTotal φ :=
   have : 𝗘𝗤 ℒₒᵣ ⪯ T := eq_weakerThan_of_BSigma (s := 1)
-  ⟨fun ⟨_, h⟩ ↦ ⟨_, h.defined, h.exists_sentence⟩,
-    fun ⟨_, hf, h⟩ ↦ ⟨_, .of_exists hf h⟩⟩
+  ⟨fun ⟨_, h⟩ ↦ ⟨_, h.defined, h.provable_isProvablyTotal⟩,
+    fun ⟨_, hf, h⟩ ↦ ⟨_, .of_isProvablyTotal hf h⟩⟩
 
 end ArithmeticTheory
 
@@ -344,18 +352,19 @@ lemma Arithmetic.definedFunction_compGraph {ψ : 𝚺ᴬ₁.Semisentence (l + 1)
   · intro e
     exact ⟨_, by simpa using e, fun _ ↦ rfl⟩
 
-lemma ArithmeticTheory.ProvablyTotalVia.comp [𝗘𝗤 ℒₒᵣ ⪯ T] {g : (Fin l → ℕ) → ℕ}
+lemma ArithmeticTheory.IsProvablyTotalFunctionVia.comp [𝗘𝗤 ℒₒᵣ ⪯ T] {g : (Fin l → ℕ) → ℕ}
     {h : Fin l → (Fin k → ℕ) → ℕ} {ψ : 𝚺ᴬ₁.Semisentence (l + 1)}
-    {χ : Fin l → 𝚺ᴬ₁.Semisentence (k + 1)} (hg : T.ProvablyTotalVia g ψ)
-    (hh : ∀ i, T.ProvablyTotalVia (h i) (χ i)) :
-    T.ProvablyTotalVia (fun v ↦ g fun i ↦ h i v) (compGraph ψ χ) := by
+    {χ : Fin l → 𝚺ᴬ₁.Semisentence (k + 1)} (hg : T.IsProvablyTotalFunctionVia g ψ)
+    (hh : ∀ i, T.IsProvablyTotalFunctionVia (h i) (χ i)) :
+    T.IsProvablyTotalFunctionVia (fun v ↦ g fun i ↦ h i v) (compGraph ψ χ) := by
   apply of_models (definedFunction_compGraph hg.defined fun i ↦ (hh i).defined)
   intro V _ _
   exact ⟨_, definedFunction_compGraph (hg.definedFunction V) fun i ↦ (hh i).definedFunction V⟩
 
-lemma ArithmeticTheory.ProvablyTotal.comp [𝗘𝗤 ℒₒᵣ ⪯ T] {g : (Fin l → ℕ) → ℕ}
-    {h : Fin l → (Fin k → ℕ) → ℕ} (hg : T.ProvablyTotal g) (hh : ∀ i, T.ProvablyTotal (h i)) :
-    T.ProvablyTotal fun v ↦ g fun i ↦ h i v :=
+lemma ArithmeticTheory.IsProvablyTotalFunction.comp [𝗘𝗤 ℒₒᵣ ⪯ T] {g : (Fin l → ℕ) → ℕ}
+    {h : Fin l → (Fin k → ℕ) → ℕ} (hg : T.IsProvablyTotalFunction g)
+    (hh : ∀ i, T.IsProvablyTotalFunction (h i)) :
+    T.IsProvablyTotalFunction fun v ↦ g fun i ↦ h i v :=
   have ⟨_, hg⟩ := hg
   have ⟨_, hh⟩ := Classical.skolem.mp hh
   ⟨_, hg.comp hh⟩

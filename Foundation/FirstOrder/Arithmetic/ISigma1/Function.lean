@@ -25,9 +25,10 @@ namespace Arithmetic
 
 open ArithmeticTheory Bounding.HierarchySymbol
 
-open ProvablyTotalVia in
-theorem provablyTotal_of_primrec' {k : ℕ} {f : List.Vector ℕ k → ℕ} (hf : Nat.Primrec' f) :
-    𝗜𝚺₁.ProvablyTotal (fun v ↦ f (.ofFn v)) := by
+open IsProvablyTotalFunctionVia in
+theorem isProvablyTotalFunction_of_primrec' {k : ℕ} {f : List.Vector ℕ k → ℕ}
+    (hf : Nat.Primrec' f) :
+    𝗜𝚺₁.IsProvablyTotalFunction (fun v ↦ f (.ofFn v)) := by
   induction hf with
   | zero =>
     have h (V : Type) [ORingStructure V] :
@@ -85,9 +86,9 @@ theorem provablyTotal_of_primrec' {k : ℕ} {f : List.Vector ℕ k → ℕ} (hf 
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory V 𝗜𝚺₁ 𝗜𝚺₁ inferInstance
     exact ⟨_, (con V (hψ.definedFunction V) (hχ.definedFunction V)).result_defined⟩
 
-theorem provablyTotal_of_primrec {k : ℕ} {f : List.Vector ℕ k → ℕ} (hf : Primrec f) :
-    𝗜𝚺₁.ProvablyTotal (fun v ↦ f (.ofFn v)) :=
-  provablyTotal_of_primrec' (Nat.Primrec'.prim_iff.mpr hf)
+theorem isProvablyTotalFunction_of_primrec {k : ℕ} {f : List.Vector ℕ k → ℕ} (hf : Primrec f) :
+    𝗜𝚺₁.IsProvablyTotalFunction (fun v ↦ f (.ofFn v)) :=
+  isProvablyTotalFunction_of_primrec' (Nat.Primrec'.prim_iff.mpr hf)
 
 end Arithmetic
 
