@@ -125,7 +125,6 @@ public import Foundation.FirstOrder.LK.CutFree
 public import Foundation.FirstOrder.LK.Eq
 public import Foundation.FirstOrder.LK.ForcingInterpretation
 public import Foundation.FirstOrder.LK.Hauptsatz
-public import Foundation.FirstOrder.LK.Interpolation
 public import Foundation.FirstOrder.LK.Interpolation.Abstract
 public import Foundation.FirstOrder.LK.Interpolation.ConstReplace
 public import Foundation.FirstOrder.LK.Interpolation.Maehara

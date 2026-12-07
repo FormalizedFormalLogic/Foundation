@@ -211,42 +211,42 @@ lemma replaceConst_subst (u t : Semiterm L ξ 0) (φ : Semiformula L ξ 1) :
     (φ/[t]).replaceConst c u = (φ.replaceConst c (Rew.bShift u))/[t.replaceConst c u] :=
   replaceConst_rew (by simp) (by simp) (by simp) φ
 
-def abstractConst (c : L.Func 0) (C : Proposition L) : Semiproposition L 1 :=
-  (Rew.bShift ▹ C).replaceConst c #0
+def abstractConst (c : L.Func 0) (χ : Proposition L) : Semiproposition L 1 :=
+  (Rew.bShift ▹ χ).replaceConst c #0
 
-variable {C : Proposition L}
+variable {χ : Proposition L}
 
 @[simp] lemma abstractConst_subst (s : SyntacticTerm L) :
-    (C.abstractConst c)/[s] = C.replaceConst c s := by
+    (χ.abstractConst c)/[s] = χ.replaceConst c s := by
   have := replaceConst_rew (c := c) (ω := Rew.subst ![Semiterm.func c ![]])
     (ω' := Rew.subst ![s]) (u₁ := #0) (u₂ := s) (by simp [Semiterm.replaceConst_func])
-    (by simp) (by simp) (Rew.bShift ▹ C);
+    (by simp) (by simp) (Rew.bShift ▹ χ);
   simpa [abstractConst, ← TransitiveRewriting.comp_app] using this.symm
 
-@[simp] lemma abstractConst_neg : (∼C).abstractConst c = ∼C.abstractConst c := by
+@[simp] lemma abstractConst_neg : (∼χ).abstractConst c = ∼χ.abstractConst c := by
   simp [abstractConst]
 
-lemma fvar?_of_fvar?_abstractConst {x : ℕ} (h : (C.abstractConst c).FVar? x) : C.FVar? x := by
+lemma fvar?_of_fvar?_abstractConst {x : ℕ} (h : (χ.abstractConst c).FVar? x) : χ.FVar? x := by
   rcases fvar?_replaceConst h with h | h
   · rcases fvar?_rew h with ⟨i, hi⟩ | ⟨z, hz, hx⟩ <;> simp_all;
   · simp at h;
 
 lemma functionSymbols_abstractConst_subset :
-    (C.abstractConst c).functionSymbols ⊆ C.functionSymbols \ {⟨0, c⟩} := by
+    (χ.abstractConst c).functionSymbols ⊆ χ.functionSymbols \ {⟨0, c⟩} := by
   simpa [abstractConst] using
-    functionSymbols_replaceConst_subset (Rew.bShift ▹ C) (c := c) (u := #0)
+    functionSymbols_replaceConst_subset (Rew.bShift ▹ χ) (c := c) (u := #0)
 
-@[simp] lemma posRels_abstractConst : (C.abstractConst c).posRels = C.posRels := by
+@[simp] lemma posRels_abstractConst : (χ.abstractConst c).posRels = χ.posRels := by
   simp [abstractConst]
 
-@[simp] lemma negRels_abstractConst : (C.abstractConst c).negRels = C.negRels := by
+@[simp] lemma negRels_abstractConst : (χ.abstractConst c).negRels = χ.negRels := by
   simp [abstractConst]
 
 end Semiformula
 
 namespace LK.Derivable
 
-variable {Γ : LK.Sequent L} {C : Proposition L}
+variable {Γ : LK.Sequent L} {χ : Proposition L}
 
 lemma replaceConst (c : L.Func 0) (u : SyntacticTerm L) :
     LK.Derivable Γ → LK.Derivable (Γ.map (·.replaceConst c u)) := by
@@ -286,9 +286,9 @@ lemma replaceConst (c : L.Func 0) (u : SyntacticTerm L) :
       (hc (by simp [Semiformula.replaceConst_subst]) (ih u)))
 
 lemma all_abstractConst (hc : ⟨0, c⟩ ∉ Γ.funcs) :
-    LK.Derivable (Γ + ⦃C⦄) → LK.Derivable (Γ + ⦃∀¹ C.abstractConst c⦄) := by
+    LK.Derivable (Γ + ⦃χ⦄) → LK.Derivable (Γ + ⦃∀¹ χ.abstractConst c⦄) := by
   intro h;
-  set m := (Γ + ⦃C⦄).newVar;
+  set m := (Γ + ⦃χ⦄).newVar;
   obtain ⟨d⟩ := h.replaceConst c &m;
   have hΓ : Γ.map (·.replaceConst c &m) = Γ := by
     conv_rhs => rw [← Multiset.map_id Γ];
@@ -299,8 +299,8 @@ lemma all_abstractConst (hc : ⟨0, c⟩ ∉ Γ.funcs) :
     (fun ψ hψ ↦ LK.Sequent.not_fvar?_newVar (by simp [hψ])) (d.cast (by simp [hΓ]))⟩
 
 lemma exs_abstractConst (c : L.Func 0) :
-    LK.Derivable (Γ + ⦃∼C⦄) → LK.Derivable (Γ + ⦃∼(∀¹ C.abstractConst c)⦄) := fun h ↦ by
-  simpa using LK.Derivable.exs (Γ := Γ) (φ := ∼C.abstractConst c) (Semiterm.func c ![])
+    LK.Derivable (Γ + ⦃∼χ⦄) → LK.Derivable (Γ + ⦃∼(∀¹ χ.abstractConst c)⦄) := fun h ↦ by
+  simpa using LK.Derivable.exs (Γ := Γ) (φ := ∼χ.abstractConst c) (Semiterm.func c ![])
     (by simpa using h)
 
 end LK.Derivable
