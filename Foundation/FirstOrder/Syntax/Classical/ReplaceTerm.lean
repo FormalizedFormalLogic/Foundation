@@ -712,12 +712,6 @@ lemma replaceTerm_of_not_occurs {φ : Semiformula L ξ n} (h : ¬φ.Occurs t) :
     φ.replaceTerm t u = φ := by
   induction φ using rec' <;> simp_all [Semiterm.replaceTerm_of_not_occurs]
 
-@[simp, grind =] lemma posRels_replaceTerm : (φ.replaceTerm t u).posRels = φ.posRels := by
-  induction φ using rec' <;> simp [*]
-
-@[simp, grind =] lemma negRels_replaceTerm : (φ.replaceTerm t u).negRels = φ.negRels := by
-  induction φ using rec' <;> simp [*]
-
 @[grind →] lemma fvar?_replaceTerm {φ : Semiformula L ξ n} {x : ξ}
     (h : (φ.replaceTerm t u).FVar? x) : φ.FVar? x ∨ u.FVar? x := by
   induction φ using rec' with
@@ -891,12 +885,6 @@ variable {χ : Proposition L} {s t : SyntacticTerm L}
     (χ.abstractTerm t).functionSymbols ⊆ χ.functionSymbols := by
   simpa [abstractTerm] using
     functionSymbols_replaceTerm_subset (Rew.bShift ▹ χ) (t := Rew.bShift t) (u := #0)
-
-@[simp, grind =] lemma posRels_abstractTerm : (χ.abstractTerm t).posRels = χ.posRels := by
-  simp [abstractTerm]
-
-@[simp, grind =] lemma negRels_abstractTerm : (χ.abstractTerm t).negRels = χ.negRels := by
-  simp [abstractTerm]
 
 @[grind →] lemma occurs_abstractTerm (h : (χ.abstractTerm t).Occurs (Rew.bShift s)) :
     χ.Occurs s ∧ ¬s.Occurs t := by

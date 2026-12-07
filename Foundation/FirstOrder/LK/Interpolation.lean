@@ -7,12 +7,176 @@ public import Foundation.FirstOrder.LK.Hauptsatz
 
 @[expose] public section
 
-namespace FFL.FirstOrder.LK
+namespace FFL.FirstOrder
 
 variable {L : Language}
 
+/-! ### Positive and negative relation symbols -/
+
+namespace Semiformula
+
+variable {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ}
+
+def posRels {n : ℕ} : Semiformula L ξ n → Set (Σ k, L.Rel k)
+  |  rel r _ => {⟨_, r⟩}
+  | nrel _ _ => ∅
+  |        ⊤ => ∅
+  |        ⊥ => ∅
+  |    φ ⋏ ψ => φ.posRels ∪ ψ.posRels
+  |    φ ⋎ ψ => φ.posRels ∪ ψ.posRels
+  |     ∀¹ φ => φ.posRels
+  |     ∃¹ φ => φ.posRels
+
+def negRels {n : ℕ} : Semiformula L ξ n → Set (Σ k, L.Rel k)
+  |  rel _ _ => ∅
+  | nrel r _ => {⟨_, r⟩}
+  |        ⊤ => ∅
+  |        ⊥ => ∅
+  |    φ ⋏ ψ => φ.negRels ∪ ψ.negRels
+  |    φ ⋎ ψ => φ.negRels ∪ ψ.negRels
+  |     ∀¹ φ => φ.negRels
+  |     ∃¹ φ => φ.negRels
+
+section rels
+
+variable {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) (φ ψ : Semiformula L ξ n)
+
+@[simp, grind =] lemma posRels_rel : (rel r v).posRels = {⟨k, r⟩} := rfl
+
+@[simp, grind =] lemma posRels_nrel : (nrel r v).posRels = ∅ := rfl
+
+@[simp, grind =] lemma posRels_verum : (⊤ : Semiformula L ξ n).posRels = ∅ := rfl
+
+@[simp, grind =] lemma posRels_falsum : (⊥ : Semiformula L ξ n).posRels = ∅ := rfl
+
+@[simp, grind =] lemma posRels_and : (φ ⋏ ψ).posRels = φ.posRels ∪ ψ.posRels := rfl
+
+@[simp, grind =] lemma posRels_or : (φ ⋎ ψ).posRels = φ.posRels ∪ ψ.posRels := rfl
+
+@[simp, grind =] lemma posRels_all (φ : Semiformula L ξ (n + 1)) : (∀¹ φ).posRels = φ.posRels := rfl
+
+@[simp, grind =] lemma posRels_exs (φ : Semiformula L ξ (n + 1)) : (∃¹ φ).posRels = φ.posRels := rfl
+
+@[simp, grind =] lemma negRels_rel : (rel r v).negRels = ∅ := rfl
+
+@[simp, grind =] lemma negRels_nrel : (nrel r v).negRels = {⟨k, r⟩} := rfl
+
+@[simp, grind =] lemma negRels_verum : (⊤ : Semiformula L ξ n).negRels = ∅ := rfl
+
+@[simp, grind =] lemma negRels_falsum : (⊥ : Semiformula L ξ n).negRels = ∅ := rfl
+
+@[simp, grind =] lemma negRels_and : (φ ⋏ ψ).negRels = φ.negRels ∪ ψ.negRels := rfl
+
+@[simp, grind =] lemma negRels_or : (φ ⋎ ψ).negRels = φ.negRels ∪ ψ.negRels := rfl
+
+@[simp, grind =] lemma negRels_all (φ : Semiformula L ξ (n + 1)) : (∀¹ φ).negRels = φ.negRels := rfl
+
+@[simp, grind =] lemma negRels_exs (φ : Semiformula L ξ (n + 1)) : (∃¹ φ).negRels = φ.negRels := rfl
+
+@[simp, grind =] lemma posRels_neg : (∼φ).posRels = φ.negRels := by
+  induction φ using rec' <;> simp [*]
+
+@[simp, grind =] lemma negRels_neg : (∼φ).negRels = φ.posRels := by
+  induction φ using rec' <;> simp [*]
+
+@[simp, grind =] lemma posRels_rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L ξ₁ n₁) :
+    (ω ▹ φ).posRels = φ.posRels := by
+  induction φ using rec' generalizing n₂ <;> simp [*]
+
+@[simp, grind =] lemma negRels_rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L ξ₁ n₁) :
+    (ω ▹ φ).negRels = φ.negRels := by
+  induction φ using rec' generalizing n₂ <;> simp [*]
+
+end rels
+
+section
+
+variable [L.DecidableEq] [DecidableEq ξ] {t u : Semiterm L ξ n} (φ : Semiformula L ξ n)
+
+@[simp, grind =] lemma posRels_replaceTerm : (φ.replaceTerm t u).posRels = φ.posRels := by
+  induction φ using rec' <;> simp [*]
+
+@[simp, grind =] lemma negRels_replaceTerm : (φ.replaceTerm t u).negRels = φ.negRels := by
+  induction φ using rec' <;> simp [*]
+
+end
+
+section
+
+variable {x : ℕ} {φ : Proposition L}
+
+@[simp, grind =] lemma posRels_abstract : (φ.abstract x).posRels = φ.posRels := posRels_rew _ _
+
+@[simp, grind =] lemma negRels_abstract : (φ.abstract x).negRels = φ.negRels := negRels_rew _ _
+
+end
+
+section
+
+variable [L.DecidableEq] {χ : Proposition L} {t : SyntacticTerm L}
+
+@[simp, grind =] lemma posRels_abstractTerm : (χ.abstractTerm t).posRels = χ.posRels := by
+  simp [abstractTerm]
+
+@[simp, grind =] lemma negRels_abstractTerm : (χ.abstractTerm t).negRels = χ.negRels := by
+  simp [abstractTerm]
+
+end
+
+end Semiformula
+
+namespace LK
+
 attribute [local grind =] Finset.coe_union Finset.mem_coe Finset.subset_iff
   Multiset.mem_atom_iff Multiset.subset_iff Multiset.mem_map
+
+namespace Sequent
+
+variable {Γ Δ : LK.Sequent L} {φ : Proposition L} {r : Σ k, L.Rel k}
+
+def posRels (Γ : LK.Sequent L) : Set (Σ k, L.Rel k) := {r | ∃ φ ∈ Γ, r ∈ φ.posRels}
+
+def negRels (Γ : LK.Sequent L) : Set (Σ k, L.Rel k) := {r | ∃ φ ∈ Γ, r ∈ φ.negRels}
+
+section rels
+
+@[simp, grind =] lemma mem_posRels : r ∈ Γ.posRels ↔ ∃ φ ∈ Γ, r ∈ φ.posRels := Iff.rfl
+
+@[simp, grind =] lemma mem_negRels : r ∈ Γ.negRels ↔ ∃ φ ∈ Γ, r ∈ φ.negRels := Iff.rfl
+
+@[simp, grind =] lemma posRels_zero : (0 : LK.Sequent L).posRels = ∅ := by
+  ext; simp
+
+@[simp, grind =] lemma negRels_zero : (0 : LK.Sequent L).negRels = ∅ := by
+  ext; simp
+
+@[simp, grind =] lemma posRels_add : (Γ + Δ).posRels = Γ.posRels ∪ Δ.posRels := by
+  ext; grind
+
+@[simp, grind =] lemma negRels_add : (Γ + Δ).negRels = Γ.negRels ∪ Δ.negRels := by
+  ext; grind
+
+@[simp, grind =] lemma posRels_singleton : posRels (⦃φ⦄ : LK.Sequent L) = φ.posRels := by
+  ext; simp
+
+@[simp, grind =] lemma negRels_singleton : negRels (⦃φ⦄ : LK.Sequent L) = φ.negRels := by
+  ext; simp
+
+@[grind →] lemma posRels_subset_posRels (h : φ ∈ Γ) : φ.posRels ⊆ Γ.posRels :=
+  fun _ hr ↦ ⟨φ, h, hr⟩
+
+@[grind →] lemma negRels_subset_negRels (h : φ ∈ Γ) : φ.negRels ⊆ Γ.negRels :=
+  fun _ hr ↦ ⟨φ, h, hr⟩
+
+@[simp, grind =] lemma posRels_shifts : posRels Γ⁺ = Γ.posRels := by
+  ext; simp [Rewriting.shifts]
+
+@[simp, grind =] lemma negRels_shifts : negRels Γ⁺ = Γ.negRels := by
+  ext; simp [Rewriting.shifts]
+
+end rels
+
+end Sequent
 
 structure IsInterpolant (S₁ S₂ : Set (Σ k, L.Func k)) (Γ₁ Γ₂ : LK.Sequent L)
     (χ : Proposition L) : Prop where
@@ -238,11 +402,14 @@ theorem exists_interpolant (d : ⊢ᴸᴷ¹ Γ₁ + Γ₂) (h₁ : ∀ φ ∈ Γ
 /--
 - [Lyn59]
 -/
-theorem craig_lyndon_interpolation (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
-    ∃ χ, 𝐋𝐊¹ ⊢ φ 🡒 χ ∧ 𝐋𝐊¹ ⊢ χ 🡒 ψ ∧
+theorem interpolant (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
+    ∃ χ,
+      𝐋𝐊¹ ⊢ φ 🡒 χ ∧
+      𝐋𝐊¹ ⊢ χ 🡒 ψ ∧
       χ.freeVariables ⊆ φ.freeVariables ∩ ψ.freeVariables ∧
       χ.functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols ∧
-      χ.posRels ⊆ φ.posRels ∩ ψ.posRels ∧ χ.negRels ⊆ φ.negRels ∩ ψ.negRels := by
+      χ.posRels ⊆ φ.posRels ∩ ψ.posRels ∧
+      χ.negRels ⊆ φ.negRels ∩ ψ.negRels := by
   have e {φ' ψ' : Proposition L} : 𝐋𝐊¹ ⊢ φ' 🡒 ψ' ↔ LK.Derivable (⦃∼φ'⦄ + ⦃ψ'⦄) :=
     (OneSidedLK.PrincipalEntailment.derivable_iff_provable_disj (Γ := [∼φ', ψ'])).symm;
   obtain ⟨d⟩ := e.mp h;
@@ -252,6 +419,8 @@ theorem craig_lyndon_interpolation (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
   obtain ⟨χ, hl, hr, hχ⟩ := hχ₀.exists_functionSymbols_subset (by simp) (by simp);
   exact ⟨χ, e.mpr hl, e.mpr <| by simpa [add_comm] using hr, by simpa using hχ⟩;
 
-end FFL.FirstOrder.LK
+end LK
+
+end FFL.FirstOrder
 
 end

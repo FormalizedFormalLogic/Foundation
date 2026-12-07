@@ -320,10 +320,6 @@ def fv (Γ : LK.Sequent L) : Set ℕ := {x | ∃ φ ∈ Γ, φ.FVar? x}
 def funcs [L.DecidableEq] (Γ : LK.Sequent L) : Set (Σ k, L.Func k) :=
   {f | ∃ φ ∈ Γ, f ∈ φ.functionSymbols}
 
-def posRels (Γ : LK.Sequent L) : Set (Σ k, L.Rel k) := {r | ∃ φ ∈ Γ, r ∈ φ.posRels}
-
-def negRels (Γ : LK.Sequent L) : Set (Σ k, L.Rel k) := {r | ∃ φ ∈ Γ, r ∈ φ.negRels}
-
 section fv
 
 @[simp, grind =] lemma mem_fv : x ∈ Γ.fv ↔ ∃ φ ∈ Γ, φ.FVar? x := Iff.rfl
@@ -369,44 +365,6 @@ lemma functionSymbols_subset_funcs (h : φ ∈ Γ) : ↑φ.functionSymbols ⊆ �
   ext; simp [Rewriting.shifts]
 
 end funcs
-
-section rels
-
-@[simp, grind =] lemma mem_posRels : r ∈ Γ.posRels ↔ ∃ φ ∈ Γ, r ∈ φ.posRels := Iff.rfl
-
-@[simp, grind =] lemma mem_negRels : r ∈ Γ.negRels ↔ ∃ φ ∈ Γ, r ∈ φ.negRels := Iff.rfl
-
-@[simp, grind =] lemma posRels_zero : (0 : LK.Sequent L).posRels = ∅ := by
-  ext; simp
-
-@[simp, grind =] lemma negRels_zero : (0 : LK.Sequent L).negRels = ∅ := by
-  ext; simp
-
-@[simp, grind =] lemma posRels_add : (Γ + Δ).posRels = Γ.posRels ∪ Δ.posRels := by
-  ext; grind
-
-@[simp, grind =] lemma negRels_add : (Γ + Δ).negRels = Γ.negRels ∪ Δ.negRels := by
-  ext; grind
-
-@[simp, grind =] lemma posRels_singleton : posRels (⦃φ⦄ : LK.Sequent L) = φ.posRels := by
-  ext; simp
-
-@[simp, grind =] lemma negRels_singleton : negRels (⦃φ⦄ : LK.Sequent L) = φ.negRels := by
-  ext; simp
-
-@[grind →] lemma posRels_subset_posRels (h : φ ∈ Γ) : φ.posRels ⊆ Γ.posRels :=
-  fun _ hr ↦ ⟨φ, h, hr⟩
-
-@[grind →] lemma negRels_subset_negRels (h : φ ∈ Γ) : φ.negRels ⊆ Γ.negRels :=
-  fun _ hr ↦ ⟨φ, h, hr⟩
-
-@[simp, grind =] lemma posRels_shifts : posRels Γ⁺ = Γ.posRels := by
-  ext; simp [Rewriting.shifts]
-
-@[simp, grind =] lemma negRels_shifts : negRels Γ⁺ = Γ.negRels := by
-  ext; simp [Rewriting.shifts]
-
-end rels
 
 end LK.Sequent
 

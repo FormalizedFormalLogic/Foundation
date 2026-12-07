@@ -101,78 +101,6 @@ end
 
 attribute [local grind =] Finset.coe_union Finset.mem_coe Finset.subset_iff
 
-def posRels {n : ℕ} : Semiformula L ξ n → Set (Σ k, L.Rel k)
-  |  rel r _ => {⟨_, r⟩}
-  | nrel _ _ => ∅
-  |        ⊤ => ∅
-  |        ⊥ => ∅
-  |    φ ⋏ ψ => φ.posRels ∪ ψ.posRels
-  |    φ ⋎ ψ => φ.posRels ∪ ψ.posRels
-  |     ∀¹ φ => φ.posRels
-  |     ∃¹ φ => φ.posRels
-
-def negRels {n : ℕ} : Semiformula L ξ n → Set (Σ k, L.Rel k)
-  |  rel _ _ => ∅
-  | nrel r _ => {⟨_, r⟩}
-  |        ⊤ => ∅
-  |        ⊥ => ∅
-  |    φ ⋏ ψ => φ.negRels ∪ ψ.negRels
-  |    φ ⋎ ψ => φ.negRels ∪ ψ.negRels
-  |     ∀¹ φ => φ.negRels
-  |     ∃¹ φ => φ.negRels
-
-section rels
-
-variable {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) (φ ψ : Semiformula L ξ n)
-
-@[simp, grind =] lemma posRels_rel : (rel r v).posRels = {⟨k, r⟩} := rfl
-
-@[simp, grind =] lemma posRels_nrel : (nrel r v).posRels = ∅ := rfl
-
-@[simp, grind =] lemma posRels_verum : (⊤ : Semiformula L ξ n).posRels = ∅ := rfl
-
-@[simp, grind =] lemma posRels_falsum : (⊥ : Semiformula L ξ n).posRels = ∅ := rfl
-
-@[simp, grind =] lemma posRels_and : (φ ⋏ ψ).posRels = φ.posRels ∪ ψ.posRels := rfl
-
-@[simp, grind =] lemma posRels_or : (φ ⋎ ψ).posRels = φ.posRels ∪ ψ.posRels := rfl
-
-@[simp, grind =] lemma posRels_all (φ : Semiformula L ξ (n + 1)) : (∀¹ φ).posRels = φ.posRels := rfl
-
-@[simp, grind =] lemma posRels_exs (φ : Semiformula L ξ (n + 1)) : (∃¹ φ).posRels = φ.posRels := rfl
-
-@[simp, grind =] lemma negRels_rel : (rel r v).negRels = ∅ := rfl
-
-@[simp, grind =] lemma negRels_nrel : (nrel r v).negRels = {⟨k, r⟩} := rfl
-
-@[simp, grind =] lemma negRels_verum : (⊤ : Semiformula L ξ n).negRels = ∅ := rfl
-
-@[simp, grind =] lemma negRels_falsum : (⊥ : Semiformula L ξ n).negRels = ∅ := rfl
-
-@[simp, grind =] lemma negRels_and : (φ ⋏ ψ).negRels = φ.negRels ∪ ψ.negRels := rfl
-
-@[simp, grind =] lemma negRels_or : (φ ⋎ ψ).negRels = φ.negRels ∪ ψ.negRels := rfl
-
-@[simp, grind =] lemma negRels_all (φ : Semiformula L ξ (n + 1)) : (∀¹ φ).negRels = φ.negRels := rfl
-
-@[simp, grind =] lemma negRels_exs (φ : Semiformula L ξ (n + 1)) : (∃¹ φ).negRels = φ.negRels := rfl
-
-@[simp, grind =] lemma posRels_neg : (∼φ).posRels = φ.negRels := by
-  induction φ using rec' <;> simp [*]
-
-@[simp, grind =] lemma negRels_neg : (∼φ).negRels = φ.posRels := by
-  induction φ using rec' <;> simp [*]
-
-@[simp, grind =] lemma posRels_rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L ξ₁ n₁) :
-    (ω ▹ φ).posRels = φ.posRels := by
-  induction φ using rec' generalizing n₂ <;> simp [*]
-
-@[simp, grind =] lemma negRels_rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L ξ₁ n₁) :
-    (ω ▹ φ).negRels = φ.negRels := by
-  induction φ using rec' generalizing n₂ <;> simp [*]
-
-end rels
-
 section functionSymbols
 
 variable [L.DecidableEq] {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n)
@@ -258,10 +186,6 @@ variable {x : ℕ} {φ : Proposition L}
 @[simp, grind =] lemma functionSymbols_abstract [L.DecidableEq] :
     (φ.abstract x).functionSymbols = φ.functionSymbols :=
   functionSymbols_rew_eq_of (fun i ↦ i.elim0) (fun y ↦ by by_cases e : y = x <;> simp [e]) φ
-
-@[simp, grind =] lemma posRels_abstract : (φ.abstract x).posRels = φ.posRels := posRels_rew _ _
-
-@[simp, grind =] lemma negRels_abstract : (φ.abstract x).negRels = φ.negRels := negRels_rew _ _
 
 end abstract
 
