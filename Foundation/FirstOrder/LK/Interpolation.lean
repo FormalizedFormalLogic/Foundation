@@ -195,7 +195,43 @@ lemma IsInterpolant.exs_left {t : SyntacticTerm L} (hφ : ∃¹ φ ∈ Γ₁)
 lemma exists_interpolant_all_left (hφ : ∀¹ φ ∈ Γ₁) (h₁ : ∀ ψ ∈ Γ₁, ψ.Pure S₁)
     (h₂ : ∀ ψ ∈ Γ₂, ψ.Pure S₂) (h : IsInterpolant S₁ S₂ (Γ₁⁺ + ⦃φ.free⦄) Γ₂⁺ χ) :
     ∃ χ', IsInterpolant S₁ S₂ Γ₁ Γ₂ χ' := by
-  sorry
+  have hshift {Γ : LK.Sequent L} {t : SyntacticTerm L} (ht : t.FVar? 0) :
+      ∀ ψ ∈ Γ⁺, ¬ψ.Occurs t := by
+    intro ψ hψ hocc;
+    obtain ⟨ψ, -, rfl⟩ := Multiset.mem_map.mp hψ;
+    exact Semiformula.not_fvar?_shift_zero ψ (hocc.fvar? ht);
+  obtain ⟨χ₁, h', hocc, -, hp, hn⟩ := h.exists_abstract_foreign (P := (·.FVar? 0))
+    (fun _ _ hst ht ↦ hst.fvar? ht)
+    (fun x hx ↦ by
+      have := (h₁ _ hφ).free;
+      grind [Rewriting.shifts, Semiformula.Pure.shift])
+    (fun x hx ↦ by grind [Rewriting.shifts, Semiformula.Pure.shift])
+    (fun t _ h0 hf ψ hψ ↦ by
+      rcases Multiset.mem_add.mp hψ with hψ | hψ;
+      · exact hshift h0 ψ hψ;
+      · rw [Multiset.mem_singleton.mp hψ];
+        exact Semiformula.not_occurs_free_of_pure (h₁ _ hφ) hf h0)
+    (fun t _ h0 _ ↦ hshift h0);
+  have hθ : Rewriting.shift (Rew.rewriteMap Nat.pred ▹ (∃¹ χ₁.abstract 0)) = ∃¹ χ₁.abstract 0 :=
+    Semiformula.shift_rewriteMap_pred (by simp);
+  use Rew.rewriteMap Nat.pred ▹ (∃¹ χ₁.abstract 0);
+  constructor;
+  · have := LK.Derivable.exs (φ := χ₁.abstract 0) &0 (by simpa using h'.left);
+    have : LK.Derivable ((Γ₁ + ⦃Rew.rewriteMap Nat.pred ▹ (∃¹ χ₁.abstract 0)⦄)⁺ + ⦃φ.free⦄) := by
+      rw [Rewriting.shifts_add, Rewriting.shifts_singleton, hθ];
+      exact this.of_subset fun _ ↦ by grind;
+    exact this.all.of_subset fun _ ↦ by grind;
+  · apply LK.Derivable.unshift;
+    rw [Rewriting.shifts_add, Rewriting.shifts_singleton, LogicalConnective.HomClass.map_neg, hθ];
+    simpa using h'.right.all_abstract (x := 0) (by simp);
+  · exact Semiformula.Pure.rew (by simp) (by simp) <|
+      h'.pure.abstract fun s hs hf ↦ (hocc s hs hf).1;
+  · have := Sequent.negRels_subset_negRels hφ;
+    simp only [Semiformula.posRels_rew, Semiformula.posRels_exs, Semiformula.posRels_abstract, hp];
+    grind;
+  · have := Sequent.posRels_subset_posRels hφ;
+    simp only [Semiformula.negRels_rew, Semiformula.negRels_exs, Semiformula.negRels_abstract, hn];
+    grind;
 
 end
 
