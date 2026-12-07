@@ -21,13 +21,8 @@ namespace Semiterm
 lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂]
     {t : Semiterm L ξ₁ n₁} {z : ξ₁} {x : ξ₂} (hz : t.FVar? z) (hx : (ω &z).FVar? x) :
     (ω t).FVar? x := by
-  induction t with
-  | bvar => simp at hz
-  | fvar => simp_all
-  | func f v ih =>
-    obtain ⟨i, hi⟩ := (fvar?_func _ _ _).mp hz;
-    rw [Rew.func'];
-    exact (fvar?_func _ _ _).mpr ⟨i, ih i hi⟩
+  induction t <;> simp_all;
+  grind
 
 variable [L.DecidableEq]
 
@@ -41,24 +36,11 @@ variable [L.DecidableEq]
 lemma mem_symbols_rew {t : Semiterm L ξ₁ n₁} {s : Σ k, L.Func k}
     (h : s ∈ (ω t).symbols) :
     s ∈ t.symbols ∨ (∃ i, s ∈ (ω #i).symbols) ∨ ∃ x, s ∈ (ω &x).symbols := by
-  induction t with
-  | bvar i => right; left; exact ⟨i, h⟩
-  | fvar x => right; right; exact ⟨x, h⟩
-  | func f v ih =>
-    rw [Rew.func'] at h;
-    rcases Finset.mem_insert.mp h with rfl | h
-    · simp
-    · obtain ⟨i, -, hi⟩ := Finset.mem_biUnion.mp h;
-      rcases ih i hi with h | h
-      · left; exact lang_func_ss f v i h
-      · right; exact h
+  induction t <;> simp_all [symbols_func] <;> grind
 
 lemma symbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = ∅)
     (hf : ∀ x, (ω &x).symbols = ∅) (t : Semiterm L ξ₁ n₁) : (ω t).symbols = t.symbols := by
-  induction t with
-  | bvar i => simp [hb]
-  | fvar x => simp [hf]
-  | func f v ih => simp [symbols_func, ih]
+  induction t <;> simp_all [symbols_func]
 
 @[simp, grind =] lemma symbols_bShift (t : Semiterm L ξ n) : (Rew.bShift t).symbols = t.symbols :=
   symbols_rew_eq_of (by simp) (by simp) t
@@ -188,20 +170,6 @@ lemma mem_functionSymbols_rew {φ : Semiformula L ξ₁ n₁}
     {s : Σ k, L.Func k} (h : s ∈ (ω ▹ φ).functionSymbols) :
     s ∈ φ.functionSymbols ∨ (∃ i, s ∈ (ω #i).symbols) ∨ ∃ x, s ∈ (ω &x).symbols := by
   induction φ using rec' generalizing n₂ with
-  | hverum | hfalsum => simp at h
-  | hrel r v | hnrel r v =>
-    obtain ⟨i, -, hi⟩ := Finset.mem_biUnion.mp h;
-    rcases Semiterm.mem_symbols_rew hi with h | h
-    · left; exact Finset.mem_biUnion.mpr ⟨i, by simp, h⟩
-    · right; exact h
-  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
-    rcases Finset.mem_union.mp (by simpa using h) with h | h
-    · rcases ihφ h with h | h
-      · left; simp [h]
-      · right; exact h
-    · rcases ihψ h with h | h
-      · left; simp [h]
-      · right; exact h
   | hall φ ih | hexs φ ih =>
     rcases ih (by simpa using h) with h | ⟨i, h⟩ | ⟨x, h⟩
     · left; simpa using h
@@ -210,6 +178,10 @@ lemma mem_functionSymbols_rew {φ : Semiformula L ξ₁ n₁}
       | zero => simp at h
       | succ i => exact ⟨i, by simpa using h⟩
     · right; right; exact ⟨x, by simpa using h⟩
+  | hrel r v | hnrel r v =>
+    simp at h;
+    grind [Semiterm.mem_symbols_rew]
+  | _ => grind
 
 lemma functionSymbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = ∅)
     (hf : ∀ x, (ω &x).symbols = ∅) (φ : Semiformula L ξ₁ n₁) :
@@ -248,57 +220,33 @@ lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂]
     {φ : Semiformula L ξ₁ n₁} {z : ξ₁} {x : ξ₂} (hz : φ.FVar? z) (hx : (ω &z).FVar? x) :
     (ω ▹ φ).FVar? x := by
   induction φ using rec' generalizing n₂ with
-  | hverum | hfalsum => simp at hz
   | hrel r v | hnrel r v =>
     obtain ⟨i, hi⟩ := by simpa using hz
     simpa using ⟨i, Semiterm.fvar?_rew_of_fvar? hi hx⟩
-  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
-    rcases (by simpa using hz : φ.FVar? z ∨ ψ.FVar? z) with h | h
-    · simp [ihφ h hx]
-    · simp [ihψ h hx]
   | hall φ ih | hexs φ ih => simpa using ih (by simpa using hz) (by simpa using hx)
+  | hand | hor | hverum | hfalsum => grind
 
-@[simp, grind .] lemma not_fvar?_shift_zero (φ : Semiproposition L n) : ¬(shift φ).FVar? 0 := by
-  intro h;
-  rcases fvar?_rew h with ⟨i, hi⟩ | ⟨z, -, hz⟩ <;> simp_all
+@[simp, grind .] lemma not_fvar?_shift_zero (φ : Semiproposition L n) :
+    ¬(shift φ).FVar? 0 := fun h ↦ by
+  simpa using fvar?_rew h
 
 @[simp, grind =] lemma fvar?_shift_succ (φ : Semiproposition L n) (x : ℕ) :
-    (shift φ).FVar? (x + 1) ↔ φ.FVar? x := by
-  constructor
-  · intro h;
-    rcases fvar?_rew h with ⟨i, hi⟩ | ⟨z, hz, hzx⟩
-    · simp at hi
-    · obtain rfl : z = x := by simpa using hzx
-      exact hz
-  · intro h; exact fvar?_rew_of_fvar? h (by simp)
+    (shift φ).FVar? (x + 1) ↔ φ.FVar? x :=
+  ⟨fun h ↦ by simpa using fvar?_rew h, fun h ↦ fvar?_rew_of_fvar? h (by simp)⟩
 
 @[simp, grind =] lemma fvar?_free_succ (φ : Semiproposition L (n + 1)) (x : ℕ) :
-    (free φ).FVar? (x + 1) ↔ φ.FVar? x := by
-  constructor
-  · intro h;
-    rcases fvar?_rew h with ⟨i, hi⟩ | ⟨z, hz, hzx⟩
-    · cases i using Fin.lastCases <;> simp at hi
-    · obtain rfl : z = x := by simpa using hzx
-      exact hz
-  · intro h; exact fvar?_rew_of_fvar? h (by simp)
+    (free φ).FVar? (x + 1) ↔ φ.FVar? x :=
+  ⟨fun h ↦ by simpa [Fin.exists_fin_succ'] using fvar?_rew h,
+    fun h ↦ fvar?_rew_of_fvar? h (by simp)⟩
 
 @[grind →] lemma fvar?_of_fvar?_subst [DecidableEq ξ] {φ : Semiformula L ξ 1}
     {t : Semiterm L ξ n} {x : ξ} (h : (φ/[t]).FVar? x) : φ.FVar? x ∨ t.FVar? x := by
-  rcases fvar?_rew h with ⟨i, hi⟩ | ⟨z, hz, hzx⟩
-  · right; simpa [Fin.fin_one_eq_zero i] using hi
-  · left; obtain rfl : z = x := by simpa using hzx
-    exact hz
+  simpa [Fin.exists_fin_succ', or_comm] using fvar?_rew h
 
 @[simp, grind =] lemma fvar?_rewriteMap [DecidableEq ξ₁] [DecidableEq ξ₂] (f : ξ₁ → ξ₂)
     (φ : Semiformula L ξ₁ n) (x : ξ₂) :
-    (Rew.rewriteMap f ▹ φ).FVar? x ↔ ∃ y, φ.FVar? y ∧ f y = x := by
-  constructor
-  · intro h;
-    rcases fvar?_rew h with ⟨i, hi⟩ | ⟨z, hz, hzx⟩
-    · simp at hi
-    · exact ⟨z, hz, by simpa using hzx⟩
-  · rintro ⟨y, hy, rfl⟩;
-    exact fvar?_rew_of_fvar? hy (by simp)
+    (Rew.rewriteMap f ▹ φ).FVar? x ↔ ∃ y, φ.FVar? y ∧ f y = x :=
+  ⟨fun h ↦ by simpa using fvar?_rew h, fun ⟨_, hy, e⟩ ↦ e ▸ fvar?_rew_of_fvar? hy (by simp)⟩
 
 end fvar
 
@@ -330,7 +278,7 @@ section fv
   ext; simp
 
 @[simp, grind =] lemma fv_add : (Γ + Δ).fv = Γ.fv ∪ Δ.fv := by
-  ext; simp [or_and_right, exists_or]
+  ext; grind
 
 @[simp, grind =] lemma fv_singleton : fv (⦃φ⦄ : LK.Sequent L) = ↑φ.freeVariables := by
   ext; simp
@@ -355,7 +303,7 @@ variable [L.DecidableEq]
   ext; simp
 
 @[simp, grind =] lemma funcs_add : (Γ + Δ).funcs = Γ.funcs ∪ Δ.funcs := by
-  ext; simp [or_and_right, exists_or]
+  ext; grind
 
 @[simp, grind =] lemma funcs_singleton : funcs (⦃φ⦄ : LK.Sequent L) = ↑φ.functionSymbols := by
   ext; simp
@@ -381,10 +329,10 @@ section rels
   ext; simp
 
 @[simp, grind =] lemma posRels_add : (Γ + Δ).posRels = Γ.posRels ∪ Δ.posRels := by
-  ext; simp [or_and_right, exists_or]
+  ext; grind
 
 @[simp, grind =] lemma negRels_add : (Γ + Δ).negRels = Γ.negRels ∪ Δ.negRels := by
-  ext; simp [or_and_right, exists_or]
+  ext; grind
 
 @[simp, grind =] lemma posRels_singleton : posRels (⦃φ⦄ : LK.Sequent L) = φ.posRels := by
   ext; simp
