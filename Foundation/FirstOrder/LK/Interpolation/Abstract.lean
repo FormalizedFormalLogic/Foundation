@@ -14,6 +14,8 @@ variable {L : Language} {n : ℕ}
 
 abbrev LK.Derivable (Γ : LK.Sequent L) : Prop := Nonempty (⊢ᴸᴷ¹ Γ)
 
+variable {Γ Δ : LK.Sequent L}
+
 namespace Semiformula
 
 lemma shift_rewriteMap_pred {φ : Semiproposition L n} (h : ¬φ.FVar? 0) :
@@ -59,13 +61,13 @@ lemma fvar?_of_fvar?_abstract (h : (φ.abstract x).FVar? y) : φ.FVar? y := by
 
 end Semiformula
 
-def LK.Derivation.unshift {Γ : LK.Sequent L} (d : ⊢ᴸᴷ¹ Γ⁺) : ⊢ᴸᴷ¹ Γ :=
+def LK.Derivation.unshift (d : ⊢ᴸᴷ¹ Γ⁺) : ⊢ᴸᴷ¹ Γ :=
   LK.Derivation.cast (d.map Nat.pred)
     (by simp [Rewriting.shifts, Multiset.map_map, Rewriting.rewriteMap_pred_shift])
 
 namespace LK.Derivable
 
-variable {Γ Δ : LK.Sequent L} {φ ψ χ : Proposition L}
+variable {φ ψ χ : Proposition L}
 
 lemma of_subset [L.DecidableEq] (d : LK.Derivable Δ) (h : Δ ⊆ Γ) : LK.Derivable Γ :=
   d.map (LK.Derivation.contra · default h)
@@ -83,11 +85,17 @@ lemma or : LK.Derivable (Γ + ⦃φ, ψ⦄) → LK.Derivable (Γ + ⦃φ ⋎ ψ�
 lemma and : LK.Derivable (Γ + ⦃φ⦄) → LK.Derivable (Γ + ⦃ψ⦄) → LK.Derivable (Γ + ⦃φ ⋏ ψ⦄) :=
   fun ⟨d₁⟩ ⟨d₂⟩ ↦ ⟨d₁.and d₂⟩
 
-lemma all {φ : Semiproposition L 1} :
+section
+
+variable {φ : Semiproposition L 1}
+
+lemma all :
     LK.Derivable (Γ⁺ + ⦃φ.free⦄) → LK.Derivable (Γ + ⦃∀¹ φ⦄) := fun ⟨d⟩ ↦ ⟨d.all⟩
 
-lemma exs {φ : Semiproposition L 1} (t : SyntacticTerm L) :
+lemma exs (t : SyntacticTerm L) :
     LK.Derivable (Γ + ⦃φ/[t]⦄) → LK.Derivable (Γ + ⦃∃¹ φ⦄) := fun ⟨d⟩ ↦ ⟨d.exs⟩
+
+end
 
 lemma unshift : LK.Derivable Γ⁺ → LK.Derivable Γ := fun ⟨d⟩ ↦ ⟨d.unshift⟩
 

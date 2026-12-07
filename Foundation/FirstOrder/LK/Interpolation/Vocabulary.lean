@@ -14,11 +14,11 @@ function symbols, and positive and negative relation symbols of a sequent of `�
 
 namespace FFL.FirstOrder
 
-variable {L : Language} {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ}
+variable {L : Language} {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ} {ω : Rew L ξ₁ n₁ ξ₂ n₂}
 
 namespace Semiterm
 
-lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂] {ω : Rew L ξ₁ n₁ ξ₂ n₂}
+lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂]
     {t : Semiterm L ξ₁ n₁} {z : ξ₁} {x : ξ₂} (hz : t.FVar? z) (hx : (ω &z).FVar? x) :
     (ω t).FVar? x := by
   induction t with
@@ -38,7 +38,7 @@ variable [L.DecidableEq]
 lemma symbols_func {k} (f : L.Func k) (v : Fin k → Semiterm L ξ n) :
     (func f v).symbols = insert ⟨k, f⟩ (Finset.univ.biUnion fun i ↦ (v i).symbols) := rfl
 
-lemma mem_symbols_rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} {t : Semiterm L ξ₁ n₁} {s : Σ k, L.Func k}
+lemma mem_symbols_rew {t : Semiterm L ξ₁ n₁} {s : Σ k, L.Func k}
     (h : s ∈ (ω t).symbols) :
     s ∈ t.symbols ∨ (∃ i, s ∈ (ω #i).symbols) ∨ ∃ x, s ∈ (ω &x).symbols := by
   induction t with
@@ -53,7 +53,7 @@ lemma mem_symbols_rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} {t : Semiterm L ξ₁ n
       · left; exact lang_func_ss f v i h
       · right; exact h
 
-lemma symbols_rew_eq_of {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, (ω #i).symbols = ∅)
+lemma symbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = ∅)
     (hf : ∀ x, (ω &x).symbols = ∅) (t : Semiterm L ξ₁ n₁) : (ω t).symbols = t.symbols := by
   induction t with
   | bvar i => simp [hb]
@@ -178,7 +178,7 @@ lemma functionSymbols_nrel :
 @[simp] lemma functionSymbols_neg : (∼φ).functionSymbols = φ.functionSymbols := by
   induction φ using rec' <;> simp [*, functionSymbols_rel, functionSymbols_nrel]
 
-lemma mem_functionSymbols_rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} {φ : Semiformula L ξ₁ n₁}
+lemma mem_functionSymbols_rew {φ : Semiformula L ξ₁ n₁}
     {s : Σ k, L.Func k} (h : s ∈ (ω ▹ φ).functionSymbols) :
     s ∈ φ.functionSymbols ∨ (∃ i, s ∈ (ω #i).symbols) ∨ ∃ x, s ∈ (ω &x).symbols := by
   induction φ using rec' generalizing n₂ with
@@ -205,7 +205,7 @@ lemma mem_functionSymbols_rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} {φ : Semiformu
       | succ i => exact ⟨i, by simpa using h⟩
     · right; right; exact ⟨x, by simpa using h⟩
 
-lemma functionSymbols_rew_eq_of {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, (ω #i).symbols = ∅)
+lemma functionSymbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = ∅)
     (hf : ∀ x, (ω &x).symbols = ∅) (φ : Semiformula L ξ₁ n₁) :
     (ω ▹ φ).functionSymbols = φ.functionSymbols := by
   induction φ using rec' generalizing n₂ with
@@ -238,7 +238,7 @@ end functionSymbols
 
 section fvar
 
-lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂] {ω : Rew L ξ₁ n₁ ξ₂ n₂}
+lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂]
     {φ : Semiformula L ξ₁ n₁} {z : ξ₁} {x : ξ₂} (hz : φ.FVar? z) (hx : (ω &z).FVar? x) :
     (ω ▹ φ).FVar? x := by
   induction φ using rec' generalizing n₂ with
@@ -302,7 +302,8 @@ end Semiformula
 
 namespace LK.Sequent
 
-variable {Γ Δ : LK.Sequent L} {φ : Proposition L}
+variable {Γ Δ : LK.Sequent L} {φ : Proposition L} {x : ℕ} {f : Σ k, L.Func k}
+  {r : Σ k, L.Rel k}
 
 def fv (Γ : LK.Sequent L) : Set ℕ := {x | ∃ φ ∈ Γ, φ.FVar? x}
 
@@ -315,7 +316,7 @@ def negRels (Γ : LK.Sequent L) : Set (Σ k, L.Rel k) := {r | ∃ φ ∈ Γ, r �
 
 section fv
 
-@[simp] lemma mem_fv {x : ℕ} : x ∈ Γ.fv ↔ ∃ φ ∈ Γ, φ.FVar? x := Iff.rfl
+@[simp] lemma mem_fv : x ∈ Γ.fv ↔ ∃ φ ∈ Γ, φ.FVar? x := Iff.rfl
 
 @[simp] lemma fv_zero : (0 : LK.Sequent L).fv = ∅ := by
   ext; simp
@@ -339,7 +340,7 @@ section funcs
 
 variable [L.DecidableEq]
 
-@[simp] lemma mem_funcs {f : Σ k, L.Func k} : f ∈ Γ.funcs ↔ ∃ φ ∈ Γ, f ∈ φ.functionSymbols :=
+@[simp] lemma mem_funcs : f ∈ Γ.funcs ↔ ∃ φ ∈ Γ, f ∈ φ.functionSymbols :=
   Iff.rfl
 
 @[simp] lemma funcs_zero : (0 : LK.Sequent L).funcs = ∅ := by
@@ -361,9 +362,9 @@ end funcs
 
 section rels
 
-@[simp] lemma mem_posRels {r : Σ k, L.Rel k} : r ∈ Γ.posRels ↔ ∃ φ ∈ Γ, r ∈ φ.posRels := Iff.rfl
+@[simp] lemma mem_posRels : r ∈ Γ.posRels ↔ ∃ φ ∈ Γ, r ∈ φ.posRels := Iff.rfl
 
-@[simp] lemma mem_negRels {r : Σ k, L.Rel k} : r ∈ Γ.negRels ↔ ∃ φ ∈ Γ, r ∈ φ.negRels := Iff.rfl
+@[simp] lemma mem_negRels : r ∈ Γ.negRels ↔ ∃ φ ∈ Γ, r ∈ φ.negRels := Iff.rfl
 
 @[simp] lemma posRels_zero : (0 : LK.Sequent L).posRels = ∅ := by
   ext; simp

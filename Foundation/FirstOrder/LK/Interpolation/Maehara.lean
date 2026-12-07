@@ -25,7 +25,7 @@ structure IsInterpolant (Γ₁ Γ₂ : LK.Sequent L) (χ : Proposition L) : Prop
   posRel : χ.posRels ⊆ Γ₁.negRels ∩ Γ₂.posRels
   negRel : χ.negRels ⊆ Γ₁.posRels ∩ Γ₂.negRels
 
-variable {Γ Γ₁ Γ₂ : LK.Sequent L} {χ : Proposition L}
+variable {Γ Γ₁ Γ₂ Δ : LK.Sequent L} {φ ψ χ : Proposition L}
 
 lemma IsInterpolant.swap (h : IsInterpolant Γ₂ Γ₁ χ) : IsInterpolant Γ₁ Γ₂ (∼χ) where
   left := h.right
@@ -106,7 +106,7 @@ private lemma exists_interpolant_verum (h : ⦃⊤⦄ ⊆ Γ₁ + Γ₂) : ∃ �
   · exact exists_interpolant_of_swap <| this (by rwa [add_comm]) (by simp_all);
   exact ⟨⊥, .verum (by simp [h₁]), .verum (by simp), by simp, by simp, by simp, by simp⟩;
 
-private lemma exists_interpolant_or {φ ψ : Proposition L}
+private lemma exists_interpolant_or
     (ih : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃φ, ψ⦄ ⊆ Θ₁ + Θ₂ → ∃ χ, IsInterpolant Θ₁ Θ₂ χ)
     (h : Γ + ⦃φ ⋎ ψ⦄ ⊆ Γ₁ + Γ₂) : ∃ χ, IsInterpolant Γ₁ Γ₂ χ := by
   wlog h₁ : φ ⋎ ψ ∈ Γ₁ generalizing Γ₁ Γ₂;
@@ -128,7 +128,7 @@ private lemma exists_interpolant_or {φ ψ : Proposition L}
   · simpa using Sequent.negRels_subset_negRels h₁;
   · simpa using Sequent.posRels_subset_posRels h₁;
 
-private lemma exists_interpolant_and {φ ψ : Proposition L}
+private lemma exists_interpolant_and
     (ih₁ : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃φ⦄ ⊆ Θ₁ + Θ₂ → ∃ χ, IsInterpolant Θ₁ Θ₂ χ)
     (ih₂ : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃ψ⦄ ⊆ Θ₁ + Θ₂ → ∃ χ, IsInterpolant Θ₁ Θ₂ χ)
     (h : Γ + ⦃φ ⋏ ψ⦄ ⊆ Γ₁ + Γ₂) : ∃ χ, IsInterpolant Γ₁ Γ₂ χ := by
@@ -150,7 +150,11 @@ private lemma exists_interpolant_and {φ ψ : Proposition L}
   · have := hχ₁.negRel; have := hχ₂.negRel; have := Sequent.posRels_subset_posRels h₁;
     simp [Set.subset_def, -Sequent.mem_negRels, -Sequent.mem_posRels] at *; grind;
 
-private lemma exists_interpolant_all {φ : Semiproposition L 1}
+section
+
+variable {φ : Semiproposition L 1}
+
+private lemma exists_interpolant_all
     (ih : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ⁺ + ⦃φ.free⦄ ⊆ Θ₁ + Θ₂ → ∃ χ, IsInterpolant Θ₁ Θ₂ χ)
     (h : Γ + ⦃∀¹ φ⦄ ⊆ Γ₁ + Γ₂) : ∃ χ, IsInterpolant Γ₁ Γ₂ χ := by
   wlog h₁ : ∀¹ φ ∈ Γ₁ generalizing Γ₁ Γ₂;
@@ -177,7 +181,7 @@ private lemma exists_interpolant_all {φ : Semiproposition L 1}
   · have := hχ.negRel; have := Sequent.posRels_subset_posRels h₁;
     simp [Set.subset_def, -Sequent.mem_negRels, -Sequent.mem_posRels] at *; grind;
 
-private lemma exists_interpolant_exs {φ : Semiproposition L 1} {t : SyntacticTerm L}
+private lemma exists_interpolant_exs {t : SyntacticTerm L}
     (ih : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃φ/[t]⦄ ⊆ Θ₁ + Θ₂ → ∃ χ, IsInterpolant Θ₁ Θ₂ χ)
     (h : Γ + ⦃∃¹ φ⦄ ⊆ Γ₁ + Γ₂) : ∃ χ, IsInterpolant Γ₁ Γ₂ χ := by
   wlog h₁ : ∃¹ φ ∈ Γ₁ generalizing Γ₁ Γ₂;
@@ -202,11 +206,13 @@ private lemma exists_interpolant_exs {φ : Semiproposition L 1} {t : SyntacticTe
   · rw [hn, hn₁]; have := hχ₀.negRel; have := Sequent.posRels_subset_posRels h₁;
     simp [Set.subset_def, -Sequent.mem_negRels, -Sequent.mem_posRels] at *; grind;
 
+end
+
 /--
 - [Mae60]
 - [Tak87]
 -/
-theorem exists_interpolant_of_isCutFree {Δ : LK.Sequent L} {d : ⊢ᴸᴷ¹ Δ} (hd : d.IsCutFree)
+theorem exists_interpolant_of_isCutFree {d : ⊢ᴸᴷ¹ Δ} (hd : d.IsCutFree)
     (h : Δ ⊆ Γ₁ + Γ₂) : ∃ χ, IsInterpolant Γ₁ Γ₂ χ := by
   induction hd generalizing Γ₁ Γ₂ with
   | identity => exact exists_interpolant_identity h;
@@ -225,7 +231,7 @@ theorem exists_interpolant (d : ⊢ᴸᴷ¹ Γ₁ + Γ₂) :
 /--
 - [Lyn59]
 -/
-theorem craig_lyndon_interpolation {φ ψ : Proposition L} (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
+theorem craig_lyndon_interpolation (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
     ∃ χ, 𝐋𝐊¹ ⊢ φ 🡒 χ ∧ 𝐋𝐊¹ ⊢ χ 🡒 ψ ∧
       χ.freeVariables ⊆ φ.freeVariables ∩ ψ.freeVariables ∧
       (∀ c : L.Func 0, ⟨0, c⟩ ∈ χ.functionSymbols →
@@ -245,7 +251,7 @@ theorem craig_lyndon_interpolation {φ ψ : Proposition L} (h : 𝐋𝐊¹ ⊢ �
   · simpa using hχ.negRel;
 
 theorem craig_lyndon_interpolation_of_isEmpty_func (hL : ∀ k, IsEmpty (L.Func (k + 1)))
-    {φ ψ : Proposition L} (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
+    (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
     ∃ χ, 𝐋𝐊¹ ⊢ φ 🡒 χ ∧ 𝐋𝐊¹ ⊢ χ 🡒 ψ ∧
       χ.freeVariables ⊆ φ.freeVariables ∩ ψ.freeVariables ∧
       χ.functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols ∧

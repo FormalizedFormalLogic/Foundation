@@ -12,6 +12,7 @@ public import Foundation.FirstOrder.LK.Interpolation.Abstract
 namespace FFL.FirstOrder
 
 variable {L : Language} [L.DecidableEq] {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ} {c : L.Func 0}
+  {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂} {u₁ : Semiterm L ξ₁ n₁} {u₂ : Semiterm L ξ₂ n₂}
 
 namespace Semiterm
 
@@ -78,7 +79,7 @@ lemma fvar?_replaceConst [DecidableEq ξ] {t : Semiterm L ξ n} {x : ξ}
     · simp only [fvar?_func] at h ⊢;
       grind;
 
-lemma replaceConst_rew {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂} {u₁ : Semiterm L ξ₁ n₁} {u₂ : Semiterm L ξ₂ n₂}
+lemma replaceConst_rew
     (hb : ∀ i, (ω #i).replaceConst c u₂ = ω' #i) (hf : ∀ x, (ω &x).replaceConst c u₂ = ω' &x)
     (hu : ω' u₁ = u₂) (t : Semiterm L ξ₁ n₁) :
     (ω t).replaceConst c u₂ = ω' (t.replaceConst c u₁) := by
@@ -111,12 +112,13 @@ def replaceConst : {n : ℕ} → Semiformula L ξ n → L.Func 0 → Semiterm L 
 
 section
 
-variable {u : Semiterm L ξ n} (φ ψ : Semiformula L ξ n)
+variable {u : Semiterm L ξ n} (φ ψ : Semiformula L ξ n) {k : ℕ} (r : L.Rel k)
+  (v : Fin k → Semiterm L ξ n)
 
-@[simp] lemma replaceConst_rel {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) :
+@[simp] lemma replaceConst_rel :
     (rel r v).replaceConst c u = rel r fun i ↦ (v i).replaceConst c u := rfl
 
-@[simp] lemma replaceConst_nrel {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) :
+@[simp] lemma replaceConst_nrel :
     (nrel r v).replaceConst c u = nrel r fun i ↦ (v i).replaceConst c u := rfl
 
 @[simp] lemma replaceConst_verum : (⊤ : Semiformula L ξ n).replaceConst c u = ⊤ := rfl
@@ -185,7 +187,7 @@ lemma fvar?_replaceConst [DecidableEq ξ] {φ : Semiformula L ξ n} {x : ξ}
 
 end
 
-lemma replaceConst_rew {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂} {u₁ : Semiterm L ξ₁ n₁} {u₂ : Semiterm L ξ₂ n₂}
+lemma replaceConst_rew
     (hb : ∀ i, (ω #i).replaceConst c u₂ = ω' #i) (hf : ∀ x, (ω &x).replaceConst c u₂ = ω' &x)
     (hu : ω' u₁ = u₂) (φ : Semiformula L ξ₁ n₁) :
     (ω ▹ φ).replaceConst c u₂ = ω' ▹ φ.replaceConst c u₁ := by
