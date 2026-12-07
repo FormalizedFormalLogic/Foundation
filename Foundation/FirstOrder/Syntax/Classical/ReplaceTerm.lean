@@ -512,25 +512,71 @@ section pure
 variable {φ : Semiformula L ξ n}
 
 lemma Pure.mono (h : S ⊆ S') : φ.Pure S → φ.Pure S' := by
-  sorry
+  induction φ using rec' <;> simp_all [Semiterm.Pure.mono h]
 
 lemma pure_of_functionSymbols_subset [L.DecidableEq] (h : ↑φ.functionSymbols ⊆ S) :
     φ.Pure S := by
-  sorry
+  induction φ using rec' with
+  | hrel r v | hnrel r v =>
+    exact fun i ↦ Semiterm.pure_of_symbols_subset <|
+      (Finset.coe_subset.mpr (functionSymbols_rel_ss r v i)).trans h
+  | _ => simp_all [Set.union_subset_iff]
+
+lemma Pure.bv_eq_empty_of_occurs {t : Semiterm L ξ n} (hφ : φ.Pure S) (h : φ.Occurs t)
+    (ht : t.Foreign S) : t.bv = ∅ := by
+  induction φ using rec' with
+  | hrel r v | hnrel r v =>
+    obtain ⟨i, hi⟩ := h;
+    exact (hφ i).bv_eq_empty_of_occurs hi ht
+  | hverum | hfalsum => simp_all
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
+    rcases h with h | h
+    · exact ihφ hφ.1 h ht
+    · exact ihψ hφ.2 h ht
+  | hall φ ih | hexs φ ih => simpa using ih hφ h (by simpa using ht)
+
+lemma Pure.exists_bShift_of_occurs {φ : Semiformula L ξ (n + 1)} {t : Semiterm L ξ (n + 1)}
+    (hφ : φ.Pure S) (h : φ.Occurs t) (ht : t.Foreign S) : ∃ t', t = Rew.bShift t' := by
+  obtain ⟨t', rfl, -⟩ := Semiterm.exists_bShift_of_bv_eq_empty (hφ.bv_eq_empty_of_occurs h ht)
+  exact ⟨t', rfl⟩
+
+lemma Pure.rew_of {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, (ω #i).Pure S) (hf : ∀ x, (ω &x).Pure S)
+    {φ : Semiformula L ξ₁ n₁} (hφ : φ.Pure S)
+    (h : ∀ s, φ.Occurs s → s.Foreign S → ∀ x, s.Occurs &x → (ω &x).bv = ∅) :
+    (ω ▹ φ).Pure S := by
+  induction φ using rec' generalizing n₂ with
+  | hrel r v | hnrel r v =>
+    simpa using fun i ↦ (hφ i).rew_of hb hf fun s hs ↦ h s ⟨i, hs⟩
+  | hverum | hfalsum => simp
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
+    simpa using ⟨ihφ hb hf hφ.1 fun s hs ↦ h s (by simp [hs]),
+      ihψ hb hf hφ.2 fun s hs ↦ h s (by simp [hs])⟩
+  | hall φ ih | hexs φ ih =>
+    have hb' : ∀ i, (ω.q #i).Pure S := fun i ↦ by
+      cases i using Fin.cases with
+      | zero => simp
+      | succ i => simpa using (hb i).rew (ω := Rew.bShift) (by simp) (by simp)
+    have hf' : ∀ x, (ω.q &x).Pure S := fun x ↦ by
+      simpa using (hf x).rew (ω := Rew.bShift) (by simp) (by simp)
+    have h' : ∀ s, φ.Occurs s → s.Foreign S → ∀ x, s.Occurs &x → (ω.q &x).bv = ∅ := by
+      intro s hs hsf x hx;
+      obtain ⟨s, rfl⟩ := hφ.exists_bShift_of_occurs hs hsf;
+      simpa using h s hs (by simpa using hsf) x ((Semiterm.occurs_bShift_iff (t := &x)).mp hx)
+    simpa using ih hb' hf' hφ h'
 
 lemma Pure.rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, (ω #i).Pure S) (hf : ∀ x, (ω &x).bv = ∅)
-    {φ : Semiformula L ξ₁ n₁} : φ.Pure S → (ω ▹ φ).Pure S := by
-  sorry
+    {φ : Semiformula L ξ₁ n₁} : φ.Pure S → (ω ▹ φ).Pure S := fun hφ ↦
+  hφ.rew_of hb (fun x ↦ Semiterm.pure_of_bv_eq_empty (hf x)) fun _ _ _ x _ ↦ hf x
 
-lemma Pure.shift {φ : Semiproposition L n} : φ.Pure S → (shift φ).Pure S := by
-  sorry
+lemma Pure.shift {φ : Semiproposition L n} : φ.Pure S → (shift φ).Pure S :=
+  Pure.rew (by simp) (by simp)
 
-lemma Pure.free {φ : Semiproposition L (n + 1)} : φ.Pure S → (free φ).Pure S := by
-  sorry
+lemma Pure.free {φ : Semiproposition L (n + 1)} : φ.Pure S → (free φ).Pure S :=
+  Pure.rew (fun i ↦ by cases i using Fin.lastCases <;> simp) (by simp)
 
 lemma Pure.subst {φ : Semiformula L ξ 1} {t : Semiterm L ξ n} (ht : t.Pure S) :
-    φ.Pure S → (φ/[t]).Pure S := by
-  sorry
+    φ.Pure S → (φ/[t]).Pure S :=
+  Pure.rew (fun i ↦ by simpa [Fin.fin_one_eq_zero i] using ht) (by simp)
 
 end pure
 
