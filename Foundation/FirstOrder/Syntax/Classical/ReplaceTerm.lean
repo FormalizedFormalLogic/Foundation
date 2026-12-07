@@ -58,10 +58,10 @@ lemma foreign_inter : t.Foreign (S₁ ∩ S₂) ↔ t.Foreign S₁ ∨ t.Foreign
   cases t <;> simp; tauto
 
 lemma Foreign.anti (h : S ⊆ S') : t.Foreign S' → t.Foreign S := by
-  sorry
+  cases t <;> simp_all [Foreign]; grind
 
 lemma Foreign.termSize_pos : t.Foreign S → 0 < t.termSize := by
-  sorry
+  cases t <;> simp [termSize]
 
 @[simp] lemma pure_bvar (x : Fin n) : (#x : Semiterm L ξ n).Pure S := trivial
 
@@ -71,16 +71,16 @@ lemma Foreign.termSize_pos : t.Foreign S → 0 < t.termSize := by
     (func f v).Pure S ↔ (⟨k, f⟩ ∈ S ∨ (func f v).bv = ∅) ∧ ∀ i, (v i).Pure S := Iff.rfl
 
 lemma pure_of_bv_eq_empty (h : t.bv = ∅) : t.Pure S := by
-  sorry
+  induction t <;> simp_all [pure_func, bv_func, Finset.biUnion_eq_empty]
 
 @[simp] lemma pure_term (t : Semiterm L ξ 0) : t.Pure S :=
   pure_of_bv_eq_empty (Subsingleton.elim _ _)
 
 lemma Pure.mono (h : S ⊆ S') : t.Pure S → t.Pure S' := by
-  sorry
+  induction t <;> simp_all [pure_func]; grind
 
 lemma pure_of_symbols_subset [L.DecidableEq] (h : ↑t.symbols ⊆ S) : t.Pure S := by
-  sorry
+  induction t <;> simp_all [pure_func, symbols_func, Set.insert_subset_iff]
 
 lemma Pure.rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, (ω #i).Pure S) (hf : ∀ x, (ω &x).bv = ∅)
     {t : Semiterm L ξ₁ n₁} : t.Pure S → (ω t).Pure S := by
@@ -98,19 +98,33 @@ lemma Pure.rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, (ω #i).Pure S) (
   cases t <;> simp [occurs_func]
 
 lemma Occurs.trans : s.Occurs t → t.Occurs w → s.Occurs w := by
-  sorry
+  induction s <;> grind
 
 lemma Occurs.complexity_le : s.Occurs t → t.complexity ≤ s.complexity := by
-  sorry
+  induction s with
+  | bvar | fvar => rintro rfl; rfl
+  | func f v ih =>
+    rintro (rfl | ⟨i, hi⟩)
+    · rfl
+    · exact (ih i hi).trans (complexity_func_lt f v i).le
 
 lemma Occurs.complexity_lt (h : s.Occurs t) (hne : s ≠ t) : t.complexity < s.complexity := by
-  sorry
+  cases s with
+  | bvar | fvar => exact absurd h hne
+  | func f v =>
+    obtain ⟨i, hi⟩ := h.resolve_left hne;
+    exact hi.complexity_le.trans_lt (complexity_func_lt f v i)
 
 lemma Occurs.symbols_subset [L.DecidableEq] : s.Occurs t → t.symbols ⊆ s.symbols := by
-  sorry
+  induction s with
+  | bvar | fvar => rintro rfl; rfl
+  | func f v ih =>
+    rintro (rfl | ⟨i, hi⟩)
+    · rfl
+    · exact (ih i hi).trans (lang_func_ss f v i)
 
 lemma Occurs.fvar? [DecidableEq ξ] {x : ξ} : s.Occurs t → t.FVar? x → s.FVar? x := by
-  sorry
+  induction s <;> grind [fvar?_func]
 
 @[simp] lemma occurs_bShift_iff : (Rew.bShift s).Occurs (Rew.bShift t) ↔ s.Occurs t := by
   sorry
