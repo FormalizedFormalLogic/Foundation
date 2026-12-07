@@ -99,15 +99,12 @@ private lemma exists_interpolant_or
     (h : Γ + ⦃φ ⋎ ψ⦄ ⊆ Γ₁ + Γ₂) : ∃ χ, IsInterpolant Γ₁ Γ₂ χ := by
   wlog h₁ : φ ⋎ ψ ∈ Γ₁ generalizing Γ₁ Γ₂;
   · exact exists_interpolant_of_swap <|
-      this (by rwa [add_comm Γ₂]) (by have := h (a := φ ⋎ ψ) (by simp); simp_all);
+      this (by rwa [add_comm Γ₂]) (by have := @h (φ ⋎ ψ); grind);
   obtain ⟨χ, hχ⟩ := ih (Γ₁ + ⦃φ, ψ⦄) Γ₂ fun x ↦ by have := @h x; grind;
   refine ⟨χ, ?_, hχ.right, ?_, fun c hc ↦ ?_, ?_, ?_⟩;
   · have : LK.Derivable (Γ₁ + ⦃χ⦄ + ⦃φ ⋎ ψ⦄) := .or <| hχ.left.of_subset fun _ ↦ by grind;
     exact this.of_subset fun _ ↦ by grind;
-  · grind;
-  · grind;
-  · grind;
-  · grind;
+  all_goals grind;
 
 private lemma exists_interpolant_and
     (ih₁ : ∀ Θ₁ Θ₂ : LK.Sequent L, Γ + ⦃φ⦄ ⊆ Θ₁ + Θ₂ → ∃ χ, IsInterpolant Θ₁ Θ₂ χ)
@@ -115,7 +112,7 @@ private lemma exists_interpolant_and
     (h : Γ + ⦃φ ⋏ ψ⦄ ⊆ Γ₁ + Γ₂) : ∃ χ, IsInterpolant Γ₁ Γ₂ χ := by
   wlog h₁ : φ ⋏ ψ ∈ Γ₁ generalizing Γ₁ Γ₂;
   · exact exists_interpolant_of_swap <|
-      this (by rwa [add_comm Γ₂]) (by have := h (a := φ ⋏ ψ) (by simp); simp_all);
+      this (by rwa [add_comm Γ₂]) (by have := @h (φ ⋏ ψ); grind);
   obtain ⟨χ₁, hχ₁⟩ := ih₁ (Γ₁ + ⦃φ⦄) Γ₂ fun x ↦ by have := @h x; grind;
   obtain ⟨χ₂, hχ₂⟩ := ih₂ (Γ₁ + ⦃ψ⦄) Γ₂ fun x ↦ by have := @h x; grind;
   have : LK.Derivable (Γ₁ + ⦃χ₁, χ₂⦄ + ⦃φ ⋏ ψ⦄) :=
@@ -136,7 +133,7 @@ private lemma exists_interpolant_all
     (h : Γ + ⦃∀¹ φ⦄ ⊆ Γ₁ + Γ₂) : ∃ χ, IsInterpolant Γ₁ Γ₂ χ := by
   wlog h₁ : ∀¹ φ ∈ Γ₁ generalizing Γ₁ Γ₂;
   · exact exists_interpolant_of_swap <|
-      this (by rwa [add_comm Γ₂]) (by have := h (a := ∀¹ φ) (by simp); simp_all);
+      this (by rwa [add_comm Γ₂]) (by have := @h (∀¹ φ); grind);
   obtain ⟨χ, hχ⟩ := ih (Γ₁⁺ + ⦃φ.free⦄) Γ₂⁺ fun x ↦ by
     have : ∀ y ∈ Γ, y ∈ Γ₁ + Γ₂ := fun y hy ↦ h (by simp [hy]);
     grind [Rewriting.shifts];
@@ -160,7 +157,7 @@ private lemma exists_interpolant_exs {t : SyntacticTerm L}
     (h : Γ + ⦃∃¹ φ⦄ ⊆ Γ₁ + Γ₂) : ∃ χ, IsInterpolant Γ₁ Γ₂ χ := by
   wlog h₁ : ∃¹ φ ∈ Γ₁ generalizing Γ₁ Γ₂;
   · exact exists_interpolant_of_swap <|
-      this (by rwa [add_comm Γ₂]) (by have := h (a := ∃¹ φ) (by simp); simp_all);
+      this (by rwa [add_comm Γ₂]) (by have := @h (∃¹ φ); grind);
   obtain ⟨χ₀, hχ₀⟩ := ih (Γ₁ + ⦃φ/[t]⦄) Γ₂ fun x ↦ by have := @h x; grind;
   have : LK.Derivable (Γ₁ + ⦃χ₀⦄ + ⦃∃¹ φ⦄) := .exs t <| hχ₀.left.of_subset fun _ ↦ by grind;
   obtain ⟨χ₁, hl₁, hr₁, hfv₁, hx₁, hf₁, hp₁, hn₁⟩ :=
