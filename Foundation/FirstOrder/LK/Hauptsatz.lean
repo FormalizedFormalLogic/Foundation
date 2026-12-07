@@ -470,7 +470,15 @@ lemma replaceTerm (hΓ : ∀ φ ∈ Γ, φ.Pure S) (ht : t.Foreign S) (u : Synta
 lemma all_abstractTerm (hΓ : ∀ φ ∈ Γ, φ.Pure S) (hχ : χ.Pure S) (ht : t.Foreign S)
     (hΓt : ∀ φ ∈ Γ, ¬φ.Occurs t) :
     LK.Derivable (Γ + ⦃χ⦄) → LK.Derivable (Γ + ⦃∀¹ χ.abstractTerm t⦄) := by
-  sorry
+  intro h;
+  set m := (Γ + ⦃χ⦄).newVar;
+  obtain ⟨d⟩ := h.replaceTerm (by simpa [or_imp, forall_and] using ⟨hΓ, hχ⟩) ht &m;
+  have hΓ' : Γ.map (·.replaceTerm t &m) = Γ := by
+    conv_rhs => rw [← Multiset.map_id Γ];
+    exact Multiset.map_congr rfl fun ψ hψ ↦ Semiformula.replaceTerm_of_not_occurs (hΓt ψ hψ);
+  exact ⟨LK.Derivation.generalizeByNewVar (m := m)
+    (fun h ↦ LK.Sequent.not_fvar?_newVar (by simp) (Semiformula.fvar?_of_fvar?_abstractTerm h))
+    (fun ψ hψ ↦ LK.Sequent.not_fvar?_newVar (by simp [hψ])) (d.cast (by simp [hΓ']))⟩
 
 lemma exs_abstractTerm (t : SyntacticTerm L) :
     LK.Derivable (Γ + ⦃∼χ⦄) → LK.Derivable (Γ + ⦃∼(∀¹ χ.abstractTerm t)⦄) := fun h ↦ by
