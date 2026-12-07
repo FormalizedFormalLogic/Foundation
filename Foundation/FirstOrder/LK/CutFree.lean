@@ -1,6 +1,7 @@
 module
 
 public import Foundation.FirstOrder.LK.Basic
+public import Foundation.FirstOrder.Syntax.Classical.ReplaceTerm
 
 @[expose] public section
 set_option autoImplicit true
@@ -116,6 +117,11 @@ set_option backward.isDefEq.respectTransparency false in
 @[simp] lemma IsCutFree.generalizeByNewVar_isCutFree {φ : Semiproposition L 1} (hp : ¬φ.FVar? m)
     (hΔ : ∀ ψ ∈ Δ, ¬ψ.FVar? m) (d : ⊢ᴸᴷ¹ Δ + ⦃φ/[&m]⦄) :
     IsCutFree (generalizeByNewVar hp hΔ d) ↔ IsCutFree d := by simp [generalizeByNewVar]
+
+lemma IsCutFree.derivable_replaceTerm [L.DecidableEq] {S : Set (Σ k, L.Func k)} {d : ⊢ᴸᴷ¹ Δ}
+    (hd : IsCutFree d) (hΔ : ∀ φ ∈ Δ, φ.Pure S) {t : SyntacticTerm L} (ht : t.Foreign S)
+    (u : SyntacticTerm L) : LK.Derivable (Δ.map (·.replaceTerm t u)) := by
+  sorry
 
 end LK.Derivation
 

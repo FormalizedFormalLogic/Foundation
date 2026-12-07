@@ -457,3 +457,23 @@ def hauptsatz {Γ : LK.Sequent L} :
 end Canonical
 
 end FFL.FirstOrder.LK.Derivation
+
+namespace FFL.FirstOrder.LK.Derivable
+
+variable {L : Language} [L.DecidableEq] {S : Set (Σ k, L.Func k)} {Γ : LK.Sequent L}
+  {χ : Proposition L} {t : SyntacticTerm L}
+
+lemma replaceTerm (hΓ : ∀ φ ∈ Γ, φ.Pure S) (ht : t.Foreign S) (u : SyntacticTerm L) :
+    LK.Derivable Γ → LK.Derivable (Γ.map (·.replaceTerm t u)) := fun ⟨d⟩ ↦
+  (LK.Derivation.Canonical.hauptsatz d).2.derivable_replaceTerm hΓ ht u
+
+lemma all_abstractTerm (hΓ : ∀ φ ∈ Γ, φ.Pure S) (hχ : χ.Pure S) (ht : t.Foreign S)
+    (hΓt : ∀ φ ∈ Γ, ¬φ.Occurs t) :
+    LK.Derivable (Γ + ⦃χ⦄) → LK.Derivable (Γ + ⦃∀¹ χ.abstractTerm t⦄) := by
+  sorry
+
+lemma exs_abstractTerm (t : SyntacticTerm L) :
+    LK.Derivable (Γ + ⦃∼χ⦄) → LK.Derivable (Γ + ⦃∼(∀¹ χ.abstractTerm t)⦄) := fun h ↦ by
+  simpa using LK.Derivable.exs (Γ := Γ) (φ := ∼χ.abstractTerm t) t (by simpa using h)
+
+end FFL.FirstOrder.LK.Derivable
