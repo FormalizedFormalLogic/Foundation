@@ -31,11 +31,11 @@ lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂]
 
 variable [L.DecidableEq]
 
-@[simp] lemma symbols_bvar (x : Fin n) : (#x : Semiterm L ξ n).symbols = ∅ := rfl
+@[simp, grind =] lemma symbols_bvar (x : Fin n) : (#x : Semiterm L ξ n).symbols = ∅ := rfl
 
-@[simp] lemma symbols_fvar (x : ξ) : (&x : Semiterm L ξ n).symbols = ∅ := rfl
+@[simp, grind =] lemma symbols_fvar (x : ξ) : (&x : Semiterm L ξ n).symbols = ∅ := rfl
 
-lemma symbols_func {k} (f : L.Func k) (v : Fin k → Semiterm L ξ n) :
+@[grind =] lemma symbols_func {k} (f : L.Func k) (v : Fin k → Semiterm L ξ n) :
     (func f v).symbols = insert ⟨k, f⟩ (Finset.univ.biUnion fun i ↦ (v i).symbols) := rfl
 
 lemma mem_symbols_rew {t : Semiterm L ξ₁ n₁} {s : Σ k, L.Func k}
@@ -60,13 +60,14 @@ lemma symbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = ∅)
   | fvar x => simp [hf]
   | func f v ih => simp [symbols_func, ih]
 
-@[simp] lemma symbols_bShift (t : Semiterm L ξ n) : (Rew.bShift t).symbols = t.symbols :=
+@[simp, grind =] lemma symbols_bShift (t : Semiterm L ξ n) : (Rew.bShift t).symbols = t.symbols :=
   symbols_rew_eq_of (by simp) (by simp) t
 
-@[simp] lemma symbols_shift (t : SyntacticSemiterm L n) : (Rew.shift t).symbols = t.symbols :=
+@[simp, grind =] lemma symbols_shift (t : SyntacticSemiterm L n) :
+    (Rew.shift t).symbols = t.symbols :=
   symbols_rew_eq_of (by simp) (by simp) t
 
-@[simp] lemma symbols_rewriteMap (f : ξ₁ → ξ₂) (t : Semiterm L ξ₁ n) :
+@[simp, grind =] lemma symbols_rewriteMap (f : ξ₁ → ξ₂) (t : Semiterm L ξ₁ n) :
     (Rew.rewriteMap f t).symbols = t.symbols :=
   symbols_rew_eq_of (by simp) (by simp) t
 
@@ -96,53 +97,58 @@ def negRels {n : ℕ} : Semiformula L ξ n → Set (Σ k, L.Rel k)
   |     ∀¹ φ => φ.negRels
   |     ∃¹ φ => φ.negRels
 
+attribute [grind =] freeVariables_rel freeVariables_nrel freeVariables_verum freeVariables_falsum
+  freeVariables_and freeVariables_or freeVariables_all freeVariables_exs freeVariables_not
+
+attribute [grind =] Finset.coe_union Finset.mem_coe Finset.subset_iff
+
 section rels
 
 variable {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) (φ ψ : Semiformula L ξ n)
 
-@[simp] lemma posRels_rel : (rel r v).posRels = {⟨k, r⟩} := rfl
+@[simp, grind =] lemma posRels_rel : (rel r v).posRels = {⟨k, r⟩} := rfl
 
-@[simp] lemma posRels_nrel : (nrel r v).posRels = ∅ := rfl
+@[simp, grind =] lemma posRels_nrel : (nrel r v).posRels = ∅ := rfl
 
-@[simp] lemma posRels_verum : (⊤ : Semiformula L ξ n).posRels = ∅ := rfl
+@[simp, grind =] lemma posRels_verum : (⊤ : Semiformula L ξ n).posRels = ∅ := rfl
 
-@[simp] lemma posRels_falsum : (⊥ : Semiformula L ξ n).posRels = ∅ := rfl
+@[simp, grind =] lemma posRels_falsum : (⊥ : Semiformula L ξ n).posRels = ∅ := rfl
 
-@[simp] lemma posRels_and : (φ ⋏ ψ).posRels = φ.posRels ∪ ψ.posRels := rfl
+@[simp, grind =] lemma posRels_and : (φ ⋏ ψ).posRels = φ.posRels ∪ ψ.posRels := rfl
 
-@[simp] lemma posRels_or : (φ ⋎ ψ).posRels = φ.posRels ∪ ψ.posRels := rfl
+@[simp, grind =] lemma posRels_or : (φ ⋎ ψ).posRels = φ.posRels ∪ ψ.posRels := rfl
 
-@[simp] lemma posRels_all (φ : Semiformula L ξ (n + 1)) : (∀¹ φ).posRels = φ.posRels := rfl
+@[simp, grind =] lemma posRels_all (φ : Semiformula L ξ (n + 1)) : (∀¹ φ).posRels = φ.posRels := rfl
 
-@[simp] lemma posRels_exs (φ : Semiformula L ξ (n + 1)) : (∃¹ φ).posRels = φ.posRels := rfl
+@[simp, grind =] lemma posRels_exs (φ : Semiformula L ξ (n + 1)) : (∃¹ φ).posRels = φ.posRels := rfl
 
-@[simp] lemma negRels_rel : (rel r v).negRels = ∅ := rfl
+@[simp, grind =] lemma negRels_rel : (rel r v).negRels = ∅ := rfl
 
-@[simp] lemma negRels_nrel : (nrel r v).negRels = {⟨k, r⟩} := rfl
+@[simp, grind =] lemma negRels_nrel : (nrel r v).negRels = {⟨k, r⟩} := rfl
 
-@[simp] lemma negRels_verum : (⊤ : Semiformula L ξ n).negRels = ∅ := rfl
+@[simp, grind =] lemma negRels_verum : (⊤ : Semiformula L ξ n).negRels = ∅ := rfl
 
-@[simp] lemma negRels_falsum : (⊥ : Semiformula L ξ n).negRels = ∅ := rfl
+@[simp, grind =] lemma negRels_falsum : (⊥ : Semiformula L ξ n).negRels = ∅ := rfl
 
-@[simp] lemma negRels_and : (φ ⋏ ψ).negRels = φ.negRels ∪ ψ.negRels := rfl
+@[simp, grind =] lemma negRels_and : (φ ⋏ ψ).negRels = φ.negRels ∪ ψ.negRels := rfl
 
-@[simp] lemma negRels_or : (φ ⋎ ψ).negRels = φ.negRels ∪ ψ.negRels := rfl
+@[simp, grind =] lemma negRels_or : (φ ⋎ ψ).negRels = φ.negRels ∪ ψ.negRels := rfl
 
-@[simp] lemma negRels_all (φ : Semiformula L ξ (n + 1)) : (∀¹ φ).negRels = φ.negRels := rfl
+@[simp, grind =] lemma negRels_all (φ : Semiformula L ξ (n + 1)) : (∀¹ φ).negRels = φ.negRels := rfl
 
-@[simp] lemma negRels_exs (φ : Semiformula L ξ (n + 1)) : (∃¹ φ).negRels = φ.negRels := rfl
+@[simp, grind =] lemma negRels_exs (φ : Semiformula L ξ (n + 1)) : (∃¹ φ).negRels = φ.negRels := rfl
 
-@[simp] lemma posRels_neg : (∼φ).posRels = φ.negRels := by
+@[simp, grind =] lemma posRels_neg : (∼φ).posRels = φ.negRels := by
   induction φ using rec' <;> simp [*]
 
-@[simp] lemma negRels_neg : (∼φ).negRels = φ.posRels := by
+@[simp, grind =] lemma negRels_neg : (∼φ).negRels = φ.posRels := by
   induction φ using rec' <;> simp [*]
 
-@[simp] lemma posRels_rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L ξ₁ n₁) :
+@[simp, grind =] lemma posRels_rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L ξ₁ n₁) :
     (ω ▹ φ).posRels = φ.posRels := by
   induction φ using rec' generalizing n₂ <;> simp [*]
 
-@[simp] lemma negRels_rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L ξ₁ n₁) :
+@[simp, grind =] lemma negRels_rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L ξ₁ n₁) :
     (ω ▹ φ).negRels = φ.negRels := by
   induction φ using rec' generalizing n₂ <;> simp [*]
 
@@ -153,29 +159,29 @@ section functionSymbols
 variable [L.DecidableEq] {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n)
   (φ ψ : Semiformula L ξ n)
 
-lemma functionSymbols_rel :
+@[grind =] lemma functionSymbols_rel :
     (rel r v).functionSymbols = Finset.univ.biUnion fun i ↦ (v i).symbols := rfl
 
-lemma functionSymbols_nrel :
+@[grind =] lemma functionSymbols_nrel :
     (nrel r v).functionSymbols = Finset.univ.biUnion fun i ↦ (v i).symbols := rfl
 
-@[simp] lemma functionSymbols_verum : (⊤ : Semiformula L ξ n).functionSymbols = ∅ := rfl
+@[simp, grind =] lemma functionSymbols_verum : (⊤ : Semiformula L ξ n).functionSymbols = ∅ := rfl
 
-@[simp] lemma functionSymbols_falsum : (⊥ : Semiformula L ξ n).functionSymbols = ∅ := rfl
+@[simp, grind =] lemma functionSymbols_falsum : (⊥ : Semiformula L ξ n).functionSymbols = ∅ := rfl
 
-@[simp] lemma functionSymbols_and :
+@[simp, grind =] lemma functionSymbols_and :
     (φ ⋏ ψ).functionSymbols = φ.functionSymbols ∪ ψ.functionSymbols := rfl
 
-@[simp] lemma functionSymbols_or :
+@[simp, grind =] lemma functionSymbols_or :
     (φ ⋎ ψ).functionSymbols = φ.functionSymbols ∪ ψ.functionSymbols := rfl
 
-@[simp] lemma functionSymbols_all (φ : Semiformula L ξ (n + 1)) :
+@[simp, grind =] lemma functionSymbols_all (φ : Semiformula L ξ (n + 1)) :
     (∀¹ φ).functionSymbols = φ.functionSymbols := rfl
 
-@[simp] lemma functionSymbols_exs (φ : Semiformula L ξ (n + 1)) :
+@[simp, grind =] lemma functionSymbols_exs (φ : Semiformula L ξ (n + 1)) :
     (∃¹ φ).functionSymbols = φ.functionSymbols := rfl
 
-@[simp] lemma functionSymbols_neg : (∼φ).functionSymbols = φ.functionSymbols := by
+@[simp, grind =] lemma functionSymbols_neg : (∼φ).functionSymbols = φ.functionSymbols := by
   induction φ using rec' <;> simp [*, functionSymbols_rel, functionSymbols_nrel]
 
 lemma mem_functionSymbols_rew {φ : Semiformula L ξ₁ n₁}
@@ -213,23 +219,23 @@ lemma functionSymbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = ∅)
     simpa using ih (fun i ↦ by cases i using Fin.cases <;> simp [hb]) (fun x ↦ by simp [hf])
   | _ => simp [*, functionSymbols_rel, functionSymbols_nrel, Semiterm.symbols_rew_eq_of hb hf]
 
-@[simp] lemma functionSymbols_shift (φ : Semiproposition L n) :
+@[simp, grind =] lemma functionSymbols_shift (φ : Semiproposition L n) :
     (shift φ).functionSymbols = φ.functionSymbols :=
   functionSymbols_rew_eq_of (by simp) (by simp) φ
 
-@[simp] lemma functionSymbols_free (φ : Semiproposition L (n + 1)) :
+@[simp, grind =] lemma functionSymbols_free (φ : Semiproposition L (n + 1)) :
     (free φ).functionSymbols = φ.functionSymbols :=
   functionSymbols_rew_eq_of (fun i ↦ by cases i using Fin.lastCases <;> simp) (by simp) φ
 
-@[simp] lemma functionSymbols_bShift :
+@[simp, grind =] lemma functionSymbols_bShift :
     (Rew.bShift ▹ φ).functionSymbols = φ.functionSymbols :=
   functionSymbols_rew_eq_of (by simp) (by simp) φ
 
-@[simp] lemma functionSymbols_rewriteMap (f : ξ₁ → ξ₂) (φ : Semiformula L ξ₁ n) :
+@[simp, grind =] lemma functionSymbols_rewriteMap (f : ξ₁ → ξ₂) (φ : Semiformula L ξ₁ n) :
     (Rew.rewriteMap f ▹ φ).functionSymbols = φ.functionSymbols :=
   functionSymbols_rew_eq_of (by simp) (by simp) φ
 
-lemma functionSymbols_subst_subset (φ : Semiformula L ξ 1) (t : Semiterm L ξ n) :
+@[grind .] lemma functionSymbols_subst_subset (φ : Semiformula L ξ 1) (t : Semiterm L ξ n) :
     (φ/[t]).functionSymbols ⊆ φ.functionSymbols ∪ t.symbols := by
   intro s h;
   rcases mem_functionSymbols_rew h with h | ⟨i, h⟩ | ⟨x, h⟩ <;> simp_all
@@ -252,11 +258,11 @@ lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂]
     · simp [ihψ h hx]
   | hall φ ih | hexs φ ih => simpa using ih (by simpa using hz) (by simpa using hx)
 
-@[simp] lemma not_fvar?_shift_zero (φ : Semiproposition L n) : ¬(shift φ).FVar? 0 := by
+@[simp, grind .] lemma not_fvar?_shift_zero (φ : Semiproposition L n) : ¬(shift φ).FVar? 0 := by
   intro h;
   rcases fvar?_rew h with ⟨i, hi⟩ | ⟨z, -, hz⟩ <;> simp_all
 
-@[simp] lemma fvar?_shift_succ (φ : Semiproposition L n) (x : ℕ) :
+@[simp, grind =] lemma fvar?_shift_succ (φ : Semiproposition L n) (x : ℕ) :
     (shift φ).FVar? (x + 1) ↔ φ.FVar? x := by
   constructor
   · intro h;
@@ -266,7 +272,7 @@ lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂]
       exact hz
   · intro h; exact fvar?_rew_of_fvar? h (by simp)
 
-@[simp] lemma fvar?_free_succ (φ : Semiproposition L (n + 1)) (x : ℕ) :
+@[simp, grind =] lemma fvar?_free_succ (φ : Semiproposition L (n + 1)) (x : ℕ) :
     (free φ).FVar? (x + 1) ↔ φ.FVar? x := by
   constructor
   · intro h;
@@ -276,14 +282,14 @@ lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂]
       exact hz
   · intro h; exact fvar?_rew_of_fvar? h (by simp)
 
-lemma fvar?_of_fvar?_subst [DecidableEq ξ] {φ : Semiformula L ξ 1} {t : Semiterm L ξ n} {x : ξ}
-    (h : (φ/[t]).FVar? x) : φ.FVar? x ∨ t.FVar? x := by
+@[grind →] lemma fvar?_of_fvar?_subst [DecidableEq ξ] {φ : Semiformula L ξ 1}
+    {t : Semiterm L ξ n} {x : ξ} (h : (φ/[t]).FVar? x) : φ.FVar? x ∨ t.FVar? x := by
   rcases fvar?_rew h with ⟨i, hi⟩ | ⟨z, hz, hzx⟩
   · right; simpa [Fin.fin_one_eq_zero i] using hi
   · left; obtain rfl : z = x := by simpa using hzx
     exact hz
 
-@[simp] lemma fvar?_rewriteMap [DecidableEq ξ₁] [DecidableEq ξ₂] (f : ξ₁ → ξ₂)
+@[simp, grind =] lemma fvar?_rewriteMap [DecidableEq ξ₁] [DecidableEq ξ₂] (f : ξ₁ → ξ₂)
     (φ : Semiformula L ξ₁ n) (x : ξ₂) :
     (Rew.rewriteMap f ▹ φ).FVar? x ↔ ∃ y, φ.FVar? y ∧ f y = x := by
   constructor
@@ -302,6 +308,8 @@ end Semiformula
 
 namespace LK.Sequent
 
+attribute [grind =] Multiset.mem_atom_iff Multiset.subset_iff Multiset.mem_map
+
 variable {Γ Δ : LK.Sequent L} {φ : Proposition L} {x : ℕ} {f : Σ k, L.Func k}
   {r : Σ k, L.Rel k}
 
@@ -316,21 +324,21 @@ def negRels (Γ : LK.Sequent L) : Set (Σ k, L.Rel k) := {r | ∃ φ ∈ Γ, r �
 
 section fv
 
-@[simp] lemma mem_fv : x ∈ Γ.fv ↔ ∃ φ ∈ Γ, φ.FVar? x := Iff.rfl
+@[simp, grind =] lemma mem_fv : x ∈ Γ.fv ↔ ∃ φ ∈ Γ, φ.FVar? x := Iff.rfl
 
-@[simp] lemma fv_zero : (0 : LK.Sequent L).fv = ∅ := by
+@[simp, grind =] lemma fv_zero : (0 : LK.Sequent L).fv = ∅ := by
   ext; simp
 
-@[simp] lemma fv_add : (Γ + Δ).fv = Γ.fv ∪ Δ.fv := by
+@[simp, grind =] lemma fv_add : (Γ + Δ).fv = Γ.fv ∪ Δ.fv := by
   ext; simp [or_and_right, exists_or]
 
-@[simp] lemma fv_singleton : fv (⦃φ⦄ : LK.Sequent L) = ↑φ.freeVariables := by
+@[simp, grind =] lemma fv_singleton : fv (⦃φ⦄ : LK.Sequent L) = ↑φ.freeVariables := by
   ext; simp
 
 lemma freeVariables_subset_fv (h : φ ∈ Γ) : ↑φ.freeVariables ⊆ Γ.fv :=
   fun _ hx ↦ ⟨φ, h, hx⟩
 
-@[simp] lemma fv_shifts : fv Γ⁺ = (· + 1) '' Γ.fv := by
+@[simp, grind =] lemma fv_shifts : fv Γ⁺ = (· + 1) '' Γ.fv := by
   ext x;
   cases x <;> simp [Rewriting.shifts]
 
@@ -340,48 +348,48 @@ section funcs
 
 variable [L.DecidableEq]
 
-@[simp] lemma mem_funcs : f ∈ Γ.funcs ↔ ∃ φ ∈ Γ, f ∈ φ.functionSymbols :=
+@[simp, grind =] lemma mem_funcs : f ∈ Γ.funcs ↔ ∃ φ ∈ Γ, f ∈ φ.functionSymbols :=
   Iff.rfl
 
-@[simp] lemma funcs_zero : (0 : LK.Sequent L).funcs = ∅ := by
+@[simp, grind =] lemma funcs_zero : (0 : LK.Sequent L).funcs = ∅ := by
   ext; simp
 
-@[simp] lemma funcs_add : (Γ + Δ).funcs = Γ.funcs ∪ Δ.funcs := by
+@[simp, grind =] lemma funcs_add : (Γ + Δ).funcs = Γ.funcs ∪ Δ.funcs := by
   ext; simp [or_and_right, exists_or]
 
-@[simp] lemma funcs_singleton : funcs (⦃φ⦄ : LK.Sequent L) = ↑φ.functionSymbols := by
+@[simp, grind =] lemma funcs_singleton : funcs (⦃φ⦄ : LK.Sequent L) = ↑φ.functionSymbols := by
   ext; simp
 
 lemma functionSymbols_subset_funcs (h : φ ∈ Γ) : ↑φ.functionSymbols ⊆ Γ.funcs :=
   fun _ hf ↦ ⟨φ, h, hf⟩
 
-@[simp] lemma funcs_shifts : funcs Γ⁺ = Γ.funcs := by
+@[simp, grind =] lemma funcs_shifts : funcs Γ⁺ = Γ.funcs := by
   ext; simp [Rewriting.shifts]
 
 end funcs
 
 section rels
 
-@[simp] lemma mem_posRels : r ∈ Γ.posRels ↔ ∃ φ ∈ Γ, r ∈ φ.posRels := Iff.rfl
+@[simp, grind =] lemma mem_posRels : r ∈ Γ.posRels ↔ ∃ φ ∈ Γ, r ∈ φ.posRels := Iff.rfl
 
-@[simp] lemma mem_negRels : r ∈ Γ.negRels ↔ ∃ φ ∈ Γ, r ∈ φ.negRels := Iff.rfl
+@[simp, grind =] lemma mem_negRels : r ∈ Γ.negRels ↔ ∃ φ ∈ Γ, r ∈ φ.negRels := Iff.rfl
 
-@[simp] lemma posRels_zero : (0 : LK.Sequent L).posRels = ∅ := by
+@[simp, grind =] lemma posRels_zero : (0 : LK.Sequent L).posRels = ∅ := by
   ext; simp
 
-@[simp] lemma negRels_zero : (0 : LK.Sequent L).negRels = ∅ := by
+@[simp, grind =] lemma negRels_zero : (0 : LK.Sequent L).negRels = ∅ := by
   ext; simp
 
-@[simp] lemma posRels_add : (Γ + Δ).posRels = Γ.posRels ∪ Δ.posRels := by
+@[simp, grind =] lemma posRels_add : (Γ + Δ).posRels = Γ.posRels ∪ Δ.posRels := by
   ext; simp [or_and_right, exists_or]
 
-@[simp] lemma negRels_add : (Γ + Δ).negRels = Γ.negRels ∪ Δ.negRels := by
+@[simp, grind =] lemma negRels_add : (Γ + Δ).negRels = Γ.negRels ∪ Δ.negRels := by
   ext; simp [or_and_right, exists_or]
 
-@[simp] lemma posRels_singleton : posRels (⦃φ⦄ : LK.Sequent L) = φ.posRels := by
+@[simp, grind =] lemma posRels_singleton : posRels (⦃φ⦄ : LK.Sequent L) = φ.posRels := by
   ext; simp
 
-@[simp] lemma negRels_singleton : negRels (⦃φ⦄ : LK.Sequent L) = φ.negRels := by
+@[simp, grind =] lemma negRels_singleton : negRels (⦃φ⦄ : LK.Sequent L) = φ.negRels := by
   ext; simp
 
 lemma posRels_subset_posRels (h : φ ∈ Γ) : φ.posRels ⊆ Γ.posRels :=
@@ -390,10 +398,10 @@ lemma posRels_subset_posRels (h : φ ∈ Γ) : φ.posRels ⊆ Γ.posRels :=
 lemma negRels_subset_negRels (h : φ ∈ Γ) : φ.negRels ⊆ Γ.negRels :=
   fun _ hr ↦ ⟨φ, h, hr⟩
 
-@[simp] lemma posRels_shifts : posRels Γ⁺ = Γ.posRels := by
+@[simp, grind =] lemma posRels_shifts : posRels Γ⁺ = Γ.posRels := by
   ext; simp [Rewriting.shifts]
 
-@[simp] lemma negRels_shifts : negRels Γ⁺ = Γ.negRels := by
+@[simp, grind =] lemma negRels_shifts : negRels Γ⁺ = Γ.negRels := by
   ext; simp [Rewriting.shifts]
 
 end rels

@@ -37,27 +37,27 @@ variable {x y : ℕ} {φ : Proposition L}
   refine rew_eq_self_of (fun i ↦ i.elim0) fun y _ ↦ ?_;
   by_cases e : y = x <;> simp [Rew.comp_app, e]
 
-@[simp] lemma not_fvar?_abstract : ¬(φ.abstract x).FVar? x := by
+@[simp, grind .] lemma not_fvar?_abstract : ¬(φ.abstract x).FVar? x := by
   intro h;
   rcases fvar?_rew h with ⟨i, -⟩ | ⟨z, -, hz⟩
   · exact i.elim0
   · by_cases e : z = x <;> simp_all
 
-lemma fvar?_of_fvar?_abstract (h : (φ.abstract x).FVar? y) : φ.FVar? y := by
+@[grind →] lemma fvar?_of_fvar?_abstract (h : (φ.abstract x).FVar? y) : φ.FVar? y := by
   rcases fvar?_rew h with ⟨i, -⟩ | ⟨z, hφ, hz⟩
   · exact i.elim0
   · by_cases e : z = x <;> simp_all
 
-@[simp] lemma abstract_neg : (∼φ).abstract x = ∼φ.abstract x := by
+@[simp, grind =] lemma abstract_neg : (∼φ).abstract x = ∼φ.abstract x := by
   simp [abstract]
 
-@[simp] lemma functionSymbols_abstract [L.DecidableEq] :
+@[simp, grind =] lemma functionSymbols_abstract [L.DecidableEq] :
     (φ.abstract x).functionSymbols = φ.functionSymbols :=
   functionSymbols_rew_eq_of (fun i ↦ i.elim0) (fun y ↦ by by_cases e : y = x <;> simp [e]) φ
 
-@[simp] lemma posRels_abstract : (φ.abstract x).posRels = φ.posRels := posRels_rew _ _
+@[simp, grind =] lemma posRels_abstract : (φ.abstract x).posRels = φ.posRels := posRels_rew _ _
 
-@[simp] lemma negRels_abstract : (φ.abstract x).negRels = φ.negRels := negRels_rew _ _
+@[simp, grind =] lemma negRels_abstract : (φ.abstract x).negRels = φ.negRels := negRels_rew _ _
 
 end Semiformula
 
