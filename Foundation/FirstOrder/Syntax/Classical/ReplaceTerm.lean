@@ -82,10 +82,6 @@ lemma Pure.mono (h : S ⊆ S') : t.Pure S → t.Pure S' := by
 lemma pure_of_symbols_subset [L.DecidableEq] (h : ↑t.symbols ⊆ S) : t.Pure S := by
   induction t <;> simp_all [pure_func, symbols_func, Set.insert_subset_iff]
 
-lemma Pure.rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, (ω #i).Pure S) (hf : ∀ x, (ω &x).bv = ∅)
-    {t : Semiterm L ξ₁ n₁} : t.Pure S → (ω t).Pure S := by
-  sorry
-
 @[simp, grind =] lemma occurs_bvar (x : Fin n) :
     (#x : Semiterm L ξ n).Occurs t ↔ #x = t := Iff.rfl
 
@@ -126,15 +122,109 @@ lemma Occurs.symbols_subset [L.DecidableEq] : s.Occurs t → t.symbols ⊆ s.sym
 lemma Occurs.fvar? [DecidableEq ξ] {x : ξ} : s.Occurs t → t.FVar? x → s.FVar? x := by
   induction s <;> grind [fvar?_func]
 
-@[simp] lemma occurs_bShift_iff : (Rew.bShift s).Occurs (Rew.bShift t) ↔ s.Occurs t := by
-  sorry
-
 @[simp, grind =] lemma termSize_bvar (x : Fin n) : (#x : Semiterm L ξ n).termSize = 0 := rfl
 
 @[simp, grind =] lemma termSize_fvar (x : ξ) : (&x : Semiterm L ξ n).termSize = 0 := rfl
 
 @[grind =] lemma termSize_func :
     (func f v).termSize = ∑ i, (v i).termSize + 1 := rfl
+
+lemma termSize_eq_zero_iff : t.termSize = 0 ↔ (∃ x, t = #x) ∨ ∃ x, t = &x := by
+  cases t <;> simp [termSize_func]
+
+lemma occurs_of_termSize_eq_zero (h : s.termSize = 0) : s.Occurs t ↔ s = t := by
+  cases s <;> simp_all [termSize_func]
+
+lemma occurs_bvar_iff_mem_bv {x : Fin n} : s.Occurs #x ↔ x ∈ s.bv := by
+  induction s <;> simp_all [occurs_func, bv_func, eq_comm]
+
+lemma occurs_fvar_iff_fvar? [DecidableEq ξ] {x : ξ} : s.Occurs &x ↔ s.FVar? x := by
+  induction s <;> simp_all [occurs_func, eq_comm]
+
+lemma Pure.bv_eq_empty_of_occurs (hs : s.Pure S) (h : s.Occurs t) (ht : t.Foreign S) :
+    t.bv = ∅ := by
+  induction s with
+  | bvar | fvar => subst h; simp_all
+  | func f v ih =>
+    rcases h with rfl | ⟨i, hi⟩
+    · exact hs.1.resolve_left ht
+    · exact ih i (hs.2 i) hi
+
+lemma bShift_injective :
+    Function.Injective (Rew.bShift : Semiterm L ξ n → Semiterm L ξ (n + 1)) :=
+  Rew.map_inj (Fin.succ_injective _) Function.injective_id
+
+@[simp] lemma bv_bShift_eq_empty : (Rew.bShift t).bv = ∅ ↔ t.bv = ∅ := by
+  induction t <;> simp_all [bv_func, Finset.biUnion_eq_empty]
+
+@[simp, grind =] lemma foreign_bShift : (Rew.bShift t).Foreign S ↔ t.Foreign S := by
+  cases t <;> simp
+
+lemma exists_bShift_of_bv_eq_empty {t : Semiterm L ξ (n + 1)} (h : t.bv = ∅) :
+    ∃ t', t = Rew.bShift t' ∧ t'.bv = ∅ := by
+  obtain ⟨t', rfl⟩ := (Rew.positive_iff (t := t)).mp fun x hx ↦ by simp_all
+  exact ⟨t', rfl, by simpa using h⟩
+
+section rew
+
+variable {ω : Rew L ξ₁ n₁ ξ₂ n₂}
+
+lemma termSize_rew (hb : ∀ i, (ω #i).termSize = 0) (hf : ∀ x, (ω &x).termSize = 0)
+    (t : Semiterm L ξ₁ n₁) : (ω t).termSize = t.termSize := by
+  induction t <;> simp_all [termSize_func]
+
+lemma occurs_rew_iff (hω : Function.Injective ω) (hb : ∀ i, (ω #i).termSize = 0)
+    (hf : ∀ x, (ω &x).termSize = 0) {s t : Semiterm L ξ₁ n₁} :
+    (ω s).Occurs (ω t) ↔ s.Occurs t := by
+  induction s with
+  | bvar x => simp [occurs_of_termSize_eq_zero (hb x), hω.eq_iff]
+  | fvar x => simp [occurs_of_termSize_eq_zero (hf x), hω.eq_iff]
+  | func f v ih => rw [Rew.func', occurs_func, ← Rew.func', hω.eq_iff]; simp [occurs_func, ih]
+
+@[simp] lemma occurs_bShift_iff : (Rew.bShift s).Occurs (Rew.bShift t) ↔ s.Occurs t :=
+  occurs_rew_iff bShift_injective (by simp) (by simp)
+
+lemma bv_rew_eq_empty {t : Semiterm L ξ₁ n₁} (h : t.bv = ∅)
+    (hf : ∀ x, t.Occurs &x → (ω &x).bv = ∅) : (ω t).bv = ∅ := by
+  induction t <;> simp_all [bv_func, occurs_func, Finset.biUnion_eq_empty]; grind
+
+lemma Pure.rew_of (hb : ∀ i, (ω #i).Pure S) (hf : ∀ x, (ω &x).Pure S) {t : Semiterm L ξ₁ n₁}
+    (ht : t.Pure S) (h : ∀ s, t.Occurs s → s.Foreign S → ∀ x, s.Occurs &x → (ω &x).bv = ∅) :
+    (ω t).Pure S := by
+  induction t with
+  | bvar i => exact hb i
+  | fvar x => exact hf x
+  | func f v ih =>
+    rw [Rew.func', pure_func, ← Rew.func'];
+    and_intros
+    · by_cases hS : ⟨_, f⟩ ∈ S
+      · left; exact hS
+      · right; exact bv_rew_eq_empty (ht.1.resolve_left hS) (h _ (occurs_self _) hS)
+    · intro i;
+      exact ih i (ht.2 i) fun s hs ↦ h s (by grind)
+
+lemma Pure.rew (hb : ∀ i, (ω #i).Pure S) (hf : ∀ x, (ω &x).bv = ∅)
+    {t : Semiterm L ξ₁ n₁} : t.Pure S → (ω t).Pure S := fun ht ↦
+  ht.rew_of hb (fun x ↦ pure_of_bv_eq_empty (hf x)) fun _ _ _ x _ ↦ hf x
+
+lemma Pure.occurs_rew {r : Semiterm L ξ₁ n₁} {t : Semiterm L ξ₂ n₂} (hr : r.Pure S)
+    (ht : t.Foreign S) (h : (ω r).Occurs t) :
+    (∃ w, r.Occurs w ∧ w.bv = ∅ ∧ ω w = t) ∨ (∃ i, (ω #i).Occurs t) ∨ ∃ x, (ω &x).Occurs t := by
+  induction r with
+  | bvar i => right; left; exact ⟨i, h⟩
+  | fvar x => right; right; exact ⟨x, h⟩
+  | func f v ih =>
+    rw [Rew.func', occurs_func] at h;
+    rcases h with h | ⟨i, hi⟩
+    · left;
+      subst h;
+      exact ⟨func f v, occurs_self _, hr.1.resolve_left ht, Rew.func' _ _ _⟩
+    · rcases ih i (hr.2 i) hi with ⟨w, hw, hb, he⟩ | h | h
+      · left; exact ⟨w, by grind, hb, he⟩
+      · right; left; exact h
+      · right; right; exact h
+
+end rew
 
 section replaceTerm
 
