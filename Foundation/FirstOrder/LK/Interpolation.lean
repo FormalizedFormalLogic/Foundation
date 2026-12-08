@@ -199,25 +199,26 @@ lemma IsInterpolant.swap (h : IsInterpolant S₂ S₁ Γ₂ Γ₁ χ) :
   posRel := by simpa [Set.inter_comm] using h.negRel
   negRel := by simpa [Set.inter_comm] using h.posRel
 
-lemma exists_interpolant_of_swap :
-    (∃ χ, IsInterpolant S₂ S₁ Γ₂ Γ₁ χ) → ∃ χ, IsInterpolant S₁ S₂ Γ₁ Γ₂ χ :=
-  fun ⟨χ, hχ⟩ ↦ ⟨∼χ, hχ.swap⟩
-
 variable [L.DecidableEq]
 
-private lemma exists_abstract_fvar (h₁ : LK.Derivable (Γ₁ + ⦃χ⦄)) (h₂ : LK.Derivable (Γ₂ + ⦃∼χ⦄))
-    (s : Finset ℕ) :
-    ∃ χ', LK.Derivable (Γ₁ + ⦃χ'⦄) ∧ LK.Derivable (Γ₂ + ⦃∼χ'⦄) ∧
-      χ'.freeVariables ⊆ χ.freeVariables ∧ (∀ x ∈ s, χ'.FVar? x → x ∈ Γ₁.fv) ∧
+def abstractFVars (Γ : LK.Sequent L) (χ : Proposition L) : List ℕ → Proposition L
+  |      [] => χ
+  | x :: xs => if x ∈ Γ.fv then abstractFVars Γ χ xs else ∀¹ (abstractFVars Γ χ xs).abstract x
+
+private lemma derivable_abstractFVars (h₁ : LK.Derivable (Γ₁ + ⦃χ⦄))
+    (h₂ : LK.Derivable (Γ₂ + ⦃∼χ⦄)) (xs : List ℕ) :
+    letI χ' := abstractFVars Γ₁ χ xs
+    LK.Derivable (Γ₁ + ⦃χ'⦄) ∧ LK.Derivable (Γ₂ + ⦃∼χ'⦄) ∧
+      χ'.freeVariables ⊆ χ.freeVariables ∧ (∀ x ∈ xs, χ'.FVar? x → x ∈ Γ₁.fv) ∧
       χ'.functionSymbols ⊆ χ.functionSymbols ∧ χ'.posRels = χ.posRels ∧
       χ'.negRels = χ.negRels := by
-  induction s using Finset.induction_on with
-  | empty => exact ⟨χ, h₁, h₂, by simp⟩;
-  | insert x s _ ih =>
-    obtain ⟨χ', hl, hr, h⟩ := ih;
+  induction xs with
+  | nil => exact ⟨h₁, h₂, by simp [abstractFVars]⟩;
+  | cons x xs ih =>
+    obtain ⟨hl, hr, h⟩ := ih;
     by_cases hx : x ∈ Γ₁.fv;
-    · exact ⟨χ', hl, hr, by grind⟩;
-    · exact ⟨∀¹ χ'.abstract x, hl.all_abstract hx, hr.exs_abstract x, by grind⟩;
+    · simpa [abstractFVars, hx] using ⟨hl, hr, by grind⟩;
+    · simpa [abstractFVars, hx] using ⟨hl.all_abstract hx, hr.exs_abstract x, by grind⟩;
 
 lemma IsInterpolant.all_abstractTerm (h₁ : ∀ φ ∈ Γ₁, φ.Pure S₁) (h : IsInterpolant S₁ S₂ Γ₁ Γ₂ χ)
     (ht : t.Foreign S₁) (hΓ : ∀ φ ∈ Γ₁, ¬φ.Occurs t)
@@ -228,57 +229,6 @@ lemma IsInterpolant.all_abstractTerm (h₁ : ∀ φ ∈ Γ₁, φ.Pure S₁) (h 
   pure := h.pure.abstractTerm hmax
   posRel := by grind
   negRel := by grind
-
-lemma IsInterpolant.exists_abstract_foreign {P : SyntacticTerm L → Prop}
-    (hP : ∀ s t : SyntacticTerm L, s.Occurs t → P t → P s)
-    (h₁ : ∀ φ ∈ Γ₁, φ.Pure S₁) (h₂ : ∀ φ ∈ Γ₂, φ.Pure S₂) (h : IsInterpolant S₁ S₂ Γ₁ Γ₂ χ)
-    (hS₁ : ∀ t, χ.Occurs t → P t → t.Foreign S₁ → ∀ φ ∈ Γ₁, ¬φ.Occurs t)
-    (hS₂ : ∀ t, χ.Occurs t → P t → t.Foreign S₂ → ∀ φ ∈ Γ₂, ¬φ.Occurs t) :
-    ∃ χ', IsInterpolant S₁ S₂ Γ₁ Γ₂ χ' ∧
-      (∀ t, χ'.Occurs t → t.Foreign (S₁ ∩ S₂) → ¬P t ∧ χ.Occurs t) ∧
-      χ'.freeVariables ⊆ χ.freeVariables ∧ χ'.posRels = χ.posRels ∧
-      χ'.negRels = χ.negRels := by
-  induction hn : χ.termSize using Nat.strong_induction_on generalizing χ with
-  | _ n ih =>
-  by_cases hT : ∃ t, χ.Occurs t ∧ t.Foreign (S₁ ∩ S₂) ∧ P t;
-  swap;
-  · exact ⟨χ, h, by grind⟩;
-  obtain ⟨t, ⟨hto, htf, htp⟩, hmax⟩ := Set.Finite.exists_maximalFor Semiterm.complexity
-    {t | χ.Occurs t ∧ t.Foreign (S₁ ∩ S₂) ∧ P t}
-    ((Semiformula.finite_occurs χ).subset fun _ h ↦ h.1) hT;
-  have hmax' : ∀ s, χ.Occurs s → s.Foreign (S₁ ∩ S₂) → s ≠ t → ¬s.Occurs t := by
-    intro s hs hf hne hst;
-    have := hst.complexity_lt hne;
-    exact this.not_ge <| hmax ⟨hs, hf, hP s t hst htp⟩ this.le;
-  have hlt := Semiformula.termSize_abstractTerm_lt htf.termSize_pos hto;
-  obtain ⟨χ₁, h', hn', hχ₁⟩ : ∃ χ₁, IsInterpolant S₁ S₂ Γ₁ Γ₂ χ₁ ∧ χ₁.termSize < n ∧
-      (∀ s, χ₁.Occurs s → χ.Occurs s) ∧ χ₁.freeVariables ⊆ χ.freeVariables ∧
-      χ₁.posRels = χ.posRels ∧ χ₁.negRels = χ.negRels := by
-    rcases Semiterm.foreign_inter.mp htf with ht | ht;
-    · exact ⟨_, h.all_abstractTerm h₁ ht (hS₁ t hto htp ht) hmax', by grind⟩;
-    · exact ⟨_, (h.swap.all_abstractTerm h₂ ht (hS₂ t hto htp ht) (by grind)).swap, by grind⟩;
-  obtain ⟨χ', h'', hχ'⟩ := ih _ hn' h' (by grind) (by grind) rfl;
-  exact ⟨χ', h'', by grind⟩;
-
-private lemma IsInterpolant.exists_functionSymbols_subset (hΓ₁ : Γ₁.funcs ⊆ S₁)
-    (hΓ₂ : Γ₂.funcs ⊆ S₂) (h : IsInterpolant S₁ S₂ Γ₁ Γ₂ χ) :
-    ∃ χ', LK.Derivable (Γ₁ + ⦃χ'⦄) ∧ LK.Derivable (Γ₂ + ⦃∼χ'⦄) ∧
-      ↑χ'.freeVariables ⊆ Γ₁.fv ∩ Γ₂.fv ∧ ↑χ'.functionSymbols ⊆ S₁ ∩ S₂ ∧
-      χ'.posRels ⊆ Γ₁.negRels ∩ Γ₂.posRels ∧ χ'.negRels ⊆ Γ₁.posRels ∩ Γ₂.negRels := by
-  have hS {S : Set (Σ k, L.Func k)} {Γ : LK.Sequent L} (hΓ : Γ.funcs ⊆ S) :
-      ∀ t : SyntacticTerm L, t.Foreign S → ∀ φ ∈ Γ, ¬φ.Occurs t := by
-    rintro (_ | _ | ⟨f, v⟩) ht φ hφ hocc;
-    · exact ht;
-    · exact ht;
-    · exact ht <| hΓ ⟨φ, hφ, hocc.symbols_subset (by simp)⟩;
-  obtain ⟨χ₁, h', hocc, -⟩ := h.exists_abstract_foreign (P := fun _ ↦ True) (by simp)
-    (fun φ hφ ↦ Semiformula.pure_of_functionSymbols_subset fun _ hf ↦ hΓ₁ ⟨φ, hφ, hf⟩)
-    (fun φ hφ ↦ Semiformula.pure_of_functionSymbols_subset fun _ hf ↦ hΓ₂ ⟨φ, hφ, hf⟩)
-    (fun t _ _ ↦ hS hΓ₁ t) (fun t _ _ ↦ hS hΓ₂ t);
-  have := Semiformula.functionSymbols_subset_of_pure h'.pure fun t ht hf ↦ (hocc t ht hf).1 trivial;
-  obtain ⟨χ₂, hl₂, hr₂, h₂⟩ := exists_abstract_fvar h'.left h'.right χ₁.freeVariables;
-  obtain ⟨χ₃, hl₃, hr₃, h₃⟩ := exists_abstract_fvar hr₂ (by simpa using hl₂) χ₁.freeVariables;
-  exact ⟨∼χ₃, hr₃, by simpa using hl₃, by grind⟩;
 
 private lemma IsInterpolant.or_left (hφ : φ ⋎ ψ ∈ Γ₁) (h : IsInterpolant S₁ S₂ (Γ₁ + ⦃φ, ψ⦄) Γ₂ χ) :
     IsInterpolant S₁ S₂ Γ₁ Γ₂ χ where
@@ -301,11 +251,7 @@ private lemma IsInterpolant.and_left (hφ : φ ⋏ ψ ∈ Γ₁) (h₁ : IsInter
   posRel := by grind
   negRel := by grind
 
-section
-
-variable {φ : Semiproposition L 1}
-
-private lemma IsInterpolant.exs_left (hφ : ∃¹ φ ∈ Γ₁)
+private lemma IsInterpolant.exs_left {φ : Semiproposition L 1} (hφ : ∃¹ φ ∈ Γ₁)
     (h : IsInterpolant S₁ S₂ (Γ₁ + ⦃φ/[t]⦄) Γ₂ χ) : IsInterpolant S₁ S₂ Γ₁ Γ₂ χ where
   left := by
     have : LK.Derivable (Γ₁ + ⦃χ⦄ + ⦃∃¹ φ⦄) := .exs t <| h.left.of_subset (by grind);
@@ -315,16 +261,94 @@ private lemma IsInterpolant.exs_left (hφ : ∃¹ φ ∈ Γ₁)
   posRel := by grind
   negRel := by grind
 
-private lemma exists_interpolant_all_left (hφ : ∀¹ φ ∈ Γ₁) (h₁ : ∀ ψ ∈ Γ₁, ψ.Pure S₁)
-    (h₂ : ∀ ψ ∈ Γ₂, ψ.Pure S₂) (h : IsInterpolant S₁ S₂ (Γ₁⁺ + ⦃φ.free⦄) Γ₂⁺ χ) :
-    ∃ χ', IsInterpolant S₁ S₂ Γ₁ Γ₂ χ' := by
-  obtain ⟨χ₁, h', hocc, -, hp, hn⟩ := h.exists_abstract_foreign (P := (·.FVar? 0))
+section
+
+variable (S₁ S₂) [DecidablePred (· ∈ S₁)] [DecidablePred (· ∈ S₂)]
+
+def abstractForeign (P : SyntacticTerm L → Prop) [DecidablePred P] (χ : Proposition L) :
+    Proposition L :=
+  match _h : (χ.subterms.filter fun t ↦ t.Foreign (S₁ ∩ S₂) ∧ P t).argmax (·.complexity) with
+  | none => χ
+  | some t =>
+    abstractForeign P (if t.Foreign S₁ then ∀¹ χ.abstractTerm t else ∃¹ χ.abstractTerm t)
+termination_by χ.termSize
+decreasing_by
+  have : χ.Occurs t ∧ t.Foreign (S₁ ∩ S₂) ∧ P t := by simpa using List.argmax_mem _h;
+  split <;> simpa using Semiformula.termSize_abstractTerm_lt this.2.1.termSize_pos this.1
+
+def abstractEigen (χ : Proposition L) : Proposition L :=
+  ∃¹ Rew.rewriteMap Nat.pred ▹ (abstractForeign S₁ S₂ (·.FVar? 0) χ).abstract 0
+
+end
+
+def interpolantOf (S₁ S₂ : Set (Σ k, L.Func k)) [DecidablePred (· ∈ S₁)] [DecidablePred (· ∈ S₂)]
+    (Γ₁ Γ₂ : LK.Sequent L) : {Δ : LK.Sequent L} → ⊢ᴸᴷ¹ Δ → Proposition L
+  | _, .identity r v =>
+    if .rel r v ∈ Γ₁ then if .nrel r v ∈ Γ₁ then ⊥ else .nrel r v
+    else if .nrel r v ∈ Γ₂ then ⊤ else .rel r v
+  | _, .verum => if ⊤ ∈ Γ₁ then ⊥ else ⊤
+  | _, .or (φ := φ) (ψ := ψ) d =>
+    if φ ⋎ ψ ∈ Γ₁ then interpolantOf S₁ S₂ (Γ₁ + ⦃φ, ψ⦄) Γ₂ d
+    else ∼interpolantOf S₂ S₁ (Γ₂ + ⦃φ, ψ⦄) Γ₁ d
+  | _, .and (φ := φ) (ψ := ψ) d₁ d₂ =>
+    if φ ⋏ ψ ∈ Γ₁ then interpolantOf S₁ S₂ (Γ₁ + ⦃φ⦄) Γ₂ d₁ ⋎ interpolantOf S₁ S₂ (Γ₁ + ⦃ψ⦄) Γ₂ d₂
+    else ∼(interpolantOf S₂ S₁ (Γ₂ + ⦃φ⦄) Γ₁ d₁ ⋎ interpolantOf S₂ S₁ (Γ₂ + ⦃ψ⦄) Γ₁ d₂)
+  | _, .all (φ := φ) d =>
+    if ∀¹ φ ∈ Γ₁ then abstractEigen S₁ S₂ (interpolantOf S₁ S₂ (Γ₁⁺ + ⦃φ.free⦄) Γ₂⁺ d)
+    else ∼abstractEigen S₂ S₁ (interpolantOf S₂ S₁ (Γ₂⁺ + ⦃φ.free⦄) Γ₁⁺ d)
+  | _, .exs (φ := φ) (t := t) d =>
+    if ∃¹ φ ∈ Γ₁ then interpolantOf S₁ S₂ (Γ₁ + ⦃φ/[t]⦄) Γ₂ d
+    else ∼interpolantOf S₂ S₁ (Γ₂ + ⦃φ/[t]⦄) Γ₁ d
+  | _, .contraction d | _, .weakening d => interpolantOf S₁ S₂ Γ₁ Γ₂ d
+  | _, .cut _ _ => ⊥
+
+section
+
+variable [DecidablePred (· ∈ S₁)] [DecidablePred (· ∈ S₂)]
+
+lemma IsInterpolant.abstractForeign {P : SyntacticTerm L → Prop} [DecidablePred P]
+    (hP : ∀ s t : SyntacticTerm L, s.Occurs t → P t → P s)
+    (h₁ : ∀ φ ∈ Γ₁, φ.Pure S₁) (h₂ : ∀ φ ∈ Γ₂, φ.Pure S₂) (h : IsInterpolant S₁ S₂ Γ₁ Γ₂ χ)
+    (hS₁ : ∀ t, χ.Occurs t → P t → t.Foreign S₁ → ∀ φ ∈ Γ₁, ¬φ.Occurs t)
+    (hS₂ : ∀ t, χ.Occurs t → P t → t.Foreign S₂ → ∀ φ ∈ Γ₂, ¬φ.Occurs t) :
+    letI χ' := abstractForeign S₁ S₂ P χ
+    IsInterpolant S₁ S₂ Γ₁ Γ₂ χ' ∧
+      (∀ t, χ'.Occurs t → t.Foreign (S₁ ∩ S₂) → ¬P t ∧ χ.Occurs t) ∧
+      χ'.freeVariables ⊆ χ.freeVariables ∧ χ'.posRels = χ.posRels ∧
+      χ'.negRels = χ.negRels := by
+  fun_induction LK.abstractForeign S₁ S₂ P χ with
+  | case1 χ hn =>
+    have : ∀ t, χ.Occurs t → t.Foreign (S₁ ∩ S₂) → ¬P t := by
+      simpa [List.argmax_eq_none, List.filter_eq_nil_iff] using hn;
+    exact ⟨h, by grind⟩;
+  | case2 χ t ht ih =>
+    obtain ⟨hto, htf, htp⟩ : χ.Occurs t ∧ t.Foreign (S₁ ∩ S₂) ∧ P t := by
+      simpa using List.argmax_mem ht;
+    have hmax : ∀ s, χ.Occurs s → s.Foreign (S₁ ∩ S₂) → s ≠ t → ¬s.Occurs t := by
+      intro s hs hf hne hst;
+      exact (hst.complexity_lt hne).not_ge <|
+        List.le_of_mem_argmax (by simpa using ⟨hs, hf, hP s t hst htp⟩) ht;
+    have h' : IsInterpolant S₁ S₂ Γ₁ Γ₂
+        (if t.Foreign S₁ then ∀¹ χ.abstractTerm t else ∃¹ χ.abstractTerm t) := by
+      split;
+      · exact h.all_abstractTerm h₁ ‹_› (hS₁ t hto htp ‹_›) hmax;
+      · simpa using (h.swap.all_abstractTerm h₂ (by grind) (hS₂ t hto htp (by grind))
+          (by grind)).swap;
+    obtain ⟨h'', hχ'⟩ := ih h' (by split <;> grind) (by split <;> grind);
+    exact ⟨h'', by split at hχ' <;> grind⟩;
+
+private lemma IsInterpolant.abstractEigen {φ : Semiproposition L 1} (hφ : ∀¹ φ ∈ Γ₁)
+    (h₁ : ∀ ψ ∈ Γ₁, ψ.Pure S₁) (h₂ : ∀ ψ ∈ Γ₂, ψ.Pure S₂)
+    (h : IsInterpolant S₁ S₂ (Γ₁⁺ + ⦃φ.free⦄) Γ₂⁺ χ) :
+    IsInterpolant S₁ S₂ Γ₁ Γ₂ (abstractEigen S₁ S₂ χ) := by
+  unfold LK.abstractEigen;
+  obtain ⟨h', hocc, -, hp, hn⟩ := h.abstractForeign (P := (·.FVar? 0))
     (fun _ _ hst ht ↦ hst.fvar? ht) (by grind [Rewriting.shifts]) (by grind [Rewriting.shifts])
     (by grind [Rewriting.shifts, Semiformula.not_occurs_free_of_pure])
     (by grind [Rewriting.shifts]);
+  set χ₁ := LK.abstractForeign S₁ S₂ (·.FVar? 0) χ;
   have hθ : Rewriting.shift (Rew.rewriteMap Nat.pred ▹ χ₁.abstract 0) = χ₁.abstract 0 :=
     Semiformula.shift_rewriteMap_pred (by simp);
-  use ∃¹ Rew.rewriteMap Nat.pred ▹ χ₁.abstract 0;
   constructor;
   · have : LK.Derivable (Γ₁⁺ + ⦃φ.free⦄ + ⦃∃¹ χ₁.abstract 0⦄) := .exs &0 (by simpa using h'.left);
     have : LK.Derivable ((Γ₁ + ⦃∃¹ Rew.rewriteMap Nat.pred ▹ χ₁.abstract 0⦄)⁺ + ⦃φ.free⦄) := by
@@ -335,74 +359,120 @@ private lemma exists_interpolant_all_left (hφ : ∀¹ φ ∈ Γ₁) (h₁ : ∀
   · grind;
   · grind;
 
-end
-
 /--
 - [Mae60]
 - [Tak87]
 -/
-theorem exists_interpolant_of_isCutFree {d : ⊢ᴸᴷ¹ Δ} (hd : d.IsCutFree) (h : Δ ⊆ Γ₁ + Γ₂)
+theorem isInterpolant_interpolantOf {d : ⊢ᴸᴷ¹ Δ} (hd : d.IsCutFree) (h : Δ ⊆ Γ₁ + Γ₂)
     (h₁ : ∀ φ ∈ Γ₁, φ.Pure S₁) (h₂ : ∀ φ ∈ Γ₂, φ.Pure S₂) :
-    ∃ χ, IsInterpolant S₁ S₂ Γ₁ Γ₂ χ := by
+    IsInterpolant S₁ S₂ Γ₁ Γ₂ (interpolantOf S₁ S₂ Γ₁ Γ₂ d) := by
   induction hd generalizing S₁ S₂ Γ₁ Γ₂ with
   | @identity _ r v =>
     have hr : .rel r v ∈ Γ₁ + Γ₂ := h (by simp);
     have hn : .nrel r v ∈ Γ₁ + Γ₂ := h (by simp);
-    clear h;
-    wlog hr₁ : .rel r v ∈ Γ₁ generalizing S₁ S₂ Γ₁ Γ₂;
-    · exact exists_interpolant_of_swap <| this h₂ h₁ (by rwa [add_comm]) (by rwa [add_comm])
-        (by simp_all);
-    by_cases hn₁ : .nrel r v ∈ Γ₁;
-    · exact ⟨⊥, .identity r v (by simp [hr₁]) (by simp [hn₁]), .verum (by simp), by simp, by simp,
+    unfold interpolantOf;
+    split_ifs with hr₁ hn₁ hn₂;
+    · exact ⟨.identity r v (by simp [hr₁]) (by simp [hn₁]), .verum (by simp), by simp, by simp,
         by simp⟩;
-    · exact ⟨.nrel r v, .identity r v (by simp [hr₁]) (by simp),
-        .identity r v (by simp) (by simp_all), by simp, by simp, by grind⟩;
+    · exact ⟨.identity r v (by simp [hr₁]) (by simp), .identity r v (by simp) (by simp_all),
+        by simp, by simp, by grind⟩;
+    · exact ⟨.verum (by simp), .identity r v (by simp_all) (by simp [hn₂]), by simp, by simp,
+        by simp⟩;
+    · exact ⟨.identity r v (by simp) (by simp_all), .identity r v (by simp_all) (by simp),
+        by simp, by grind, by simp⟩;
   | verum =>
-    wlog h₁' : ⊤ ∈ Γ₁ generalizing S₁ S₂ Γ₁ Γ₂;
-    · exact exists_interpolant_of_swap <| this (by rwa [add_comm]) h₂ h₁ (by simp_all);
-    exact ⟨⊥, .verum (by simp [h₁']), .verum (by simp), by simp, by simp, by simp⟩;
+    unfold interpolantOf;
+    split_ifs with h₁';
+    · exact ⟨.verum (by simp [h₁']), .verum (by simp), by simp, by simp, by simp⟩;
+    · exact ⟨.verum (by simp), .verum (by simp_all), by simp, by simp, by simp⟩;
   | @or Γ φ ψ _ _ ih =>
-    wlog hφ : φ ⋎ ψ ∈ Γ₁ generalizing S₁ S₂ Γ₁ Γ₂;
-    · exact exists_interpolant_of_swap <|
-        this (by rwa [add_comm Γ₂]) h₂ h₁ (by have := @h (φ ⋎ ψ); grind);
-    obtain ⟨χ, hχ⟩ : ∃ χ, IsInterpolant S₁ S₂ (Γ₁ + ⦃φ, ψ⦄) Γ₂ χ :=
-      ih (fun x ↦ by have := @h x; grind) (by grind) h₂;
-    exact ⟨χ, hχ.or_left hφ⟩;
+    unfold interpolantOf;
+    split_ifs with hφ;
+    · exact (ih (fun x ↦ by have := @h x; grind) (by grind) h₂).or_left hφ;
+    · have hφ₂ : φ ⋎ ψ ∈ Γ₂ := by have := @h (φ ⋎ ψ); grind;
+      exact (ih (S₁ := S₂) (S₂ := S₁) (Γ₁ := Γ₂ + ⦃φ, ψ⦄) (Γ₂ := Γ₁)
+        (fun x ↦ by have := @h x; grind) (by grind) h₁).or_left hφ₂ |>.swap;
   | @and Γ φ ψ _ _ _ _ ih₁ ih₂ =>
-    wlog hφ : φ ⋏ ψ ∈ Γ₁ generalizing S₁ S₂ Γ₁ Γ₂;
-    · exact exists_interpolant_of_swap <|
-        this (by rwa [add_comm Γ₂]) h₂ h₁ (by have := @h (φ ⋏ ψ); grind);
-    obtain ⟨χ₁, hχ₁⟩ : ∃ χ, IsInterpolant S₁ S₂ (Γ₁ + ⦃φ⦄) Γ₂ χ :=
-      ih₁ (fun x ↦ by have := @h x; grind) (by grind) h₂;
-    obtain ⟨χ₂, hχ₂⟩ : ∃ χ, IsInterpolant S₁ S₂ (Γ₁ + ⦃ψ⦄) Γ₂ χ :=
-      ih₂ (fun x ↦ by have := @h x; grind) (by grind) h₂;
-    exact ⟨χ₁ ⋎ χ₂, hχ₁.and_left hφ hχ₂⟩;
+    unfold interpolantOf;
+    split_ifs with hφ;
+    · exact (ih₁ (fun x ↦ by have := @h x; grind) (by grind) h₂).and_left hφ
+        (ih₂ (fun x ↦ by have := @h x; grind) (by grind) h₂);
+    · have hφ₂ : φ ⋏ ψ ∈ Γ₂ := by have := @h (φ ⋏ ψ); grind;
+      exact (ih₁ (S₁ := S₂) (S₂ := S₁) (Γ₁ := Γ₂ + ⦃φ⦄) (Γ₂ := Γ₁)
+        (fun x ↦ by have := @h x; grind) (by grind) h₁).and_left hφ₂
+        (ih₂ (S₁ := S₂) (S₂ := S₁) (Γ₁ := Γ₂ + ⦃ψ⦄) (Γ₂ := Γ₁)
+          (fun x ↦ by have := @h x; grind) (by grind) h₁) |>.swap;
   | @all Γ φ _ _ ih =>
-    wlog hφ : ∀¹ φ ∈ Γ₁ generalizing S₁ S₂ Γ₁ Γ₂;
-    · exact exists_interpolant_of_swap <|
-        this (by rwa [add_comm Γ₂]) h₂ h₁ (by have := @h (∀¹ φ); grind);
-    obtain ⟨χ, hχ⟩ : ∃ χ, IsInterpolant S₁ S₂ (Γ₁⁺ + ⦃φ.free⦄) Γ₂⁺ χ := by
-      have : ∀ y ∈ Γ, y ∈ Γ₁ + Γ₂ := fun y hy ↦ h (by simp [hy]);
-      apply ih <;> grind [Rewriting.shifts];
-    exact exists_interpolant_all_left hφ h₁ h₂ hχ;
+    have : ∀ y ∈ Γ, y ∈ Γ₁ + Γ₂ := fun y hy ↦ h (by simp [hy]);
+    unfold interpolantOf;
+    split_ifs with hφ;
+    · exact (ih (by grind [Rewriting.shifts]) (by grind [Rewriting.shifts])
+        (by grind [Rewriting.shifts])).abstractEigen hφ h₁ h₂;
+    · have hφ₂ : ∀¹ φ ∈ Γ₂ := by have := @h (∀¹ φ); grind;
+      exact (ih (S₁ := S₂) (S₂ := S₁) (Γ₁ := Γ₂⁺ + ⦃φ.free⦄) (Γ₂ := Γ₁⁺)
+        (by grind [Rewriting.shifts]) (by grind [Rewriting.shifts])
+        (by grind [Rewriting.shifts])).abstractEigen hφ₂ h₂ h₁ |>.swap;
   | @exs Γ φ t _ _ ih =>
-    wlog hφ : ∃¹ φ ∈ Γ₁ generalizing S₁ S₂ Γ₁ Γ₂;
-    · exact exists_interpolant_of_swap <|
-        this (by rwa [add_comm Γ₂]) h₂ h₁ (by have := @h (∃¹ φ); grind);
-    obtain ⟨χ, hχ⟩ : ∃ χ, IsInterpolant S₁ S₂ (Γ₁ + ⦃φ/[t]⦄) Γ₂ χ :=
-      ih (fun x ↦ by have := @h x; grind) (by grind) h₂;
-    exact ⟨χ, hχ.exs_left hφ⟩;
-  | contraction _ ih => exact ih (fun x hx ↦ h (by simp_all)) h₁ h₂;
-  | weakening _ ih => exact ih (fun x hx ↦ h (by simp_all)) h₁ h₂;
+    unfold interpolantOf;
+    split_ifs with hφ;
+    · exact (ih (fun x ↦ by have := @h x; grind) (by grind) h₂).exs_left hφ;
+    · have hφ₂ : ∃¹ φ ∈ Γ₂ := by have := @h (∃¹ φ); grind;
+      exact (ih (S₁ := S₂) (S₂ := S₁) (Γ₁ := Γ₂ + ⦃φ/[t]⦄) (Γ₂ := Γ₁)
+        (fun x ↦ by have := @h x; grind) (by grind) h₁).exs_left hφ₂ |>.swap;
+  | contraction _ ih | weakening _ ih => exact ih (fun x hx ↦ h (by simp_all)) h₁ h₂;
 
-theorem exists_interpolant (d : ⊢ᴸᴷ¹ Γ₁ + Γ₂) (h₁ : ∀ φ ∈ Γ₁, φ.Pure S₁)
-    (h₂ : ∀ φ ∈ Γ₂, φ.Pure S₂) : ∃ χ, IsInterpolant S₁ S₂ Γ₁ Γ₂ χ :=
-  exists_interpolant_of_isCutFree (Derivation.Canonical.hauptsatz d).2 (by simp) h₁ h₂
+lemma isInterpolant_interpolantOf_hauptsatz (d : ⊢ᴸᴷ¹ Γ₁ + Γ₂) (h₁ : ∀ φ ∈ Γ₁, φ.Pure S₁)
+    (h₂ : ∀ φ ∈ Γ₂, φ.Pure S₂) :
+    IsInterpolant S₁ S₂ Γ₁ Γ₂ (interpolantOf S₁ S₂ Γ₁ Γ₂ (Derivation.Canonical.hauptsatz d).1) :=
+  isInterpolant_interpolantOf (Derivation.Canonical.hauptsatz d).2 (by simp) h₁ h₂
+
+end
+
+def interpolant (d : ⊢ᴸᴷ¹ ⦃∼φ⦄ + ⦃ψ⦄) : Proposition L :=
+  letI χ := abstractForeign φ.functionSymbols ψ.functionSymbols (fun _ ↦ True) <|
+    interpolantOf φ.functionSymbols ψ.functionSymbols ⦃∼φ⦄ ⦃ψ⦄
+      (Derivation.Canonical.hauptsatz d).1
+  ∼abstractFVars ⦃ψ⦄ (∼abstractFVars ⦃∼φ⦄ χ χ.fvarList) χ.fvarList
 
 /--
 - [Lyn59]
 -/
-theorem interpolant (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
+theorem interpolant_spec (d : ⊢ᴸᴷ¹ ⦃∼φ⦄ + ⦃ψ⦄) :
+    𝐋𝐊¹ ⊢ φ 🡒 interpolant d ∧
+      𝐋𝐊¹ ⊢ interpolant d 🡒 ψ ∧
+      (interpolant d).freeVariables ⊆ φ.freeVariables ∩ ψ.freeVariables ∧
+      (interpolant d).functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols ∧
+      (interpolant d).posRels ⊆ φ.posRels ∩ ψ.posRels ∧
+      (interpolant d).negRels ⊆ φ.negRels ∩ ψ.negRels := by
+  have e {φ' ψ' : Proposition L} : 𝐋𝐊¹ ⊢ φ' 🡒 ψ' ↔ LK.Derivable (⦃∼φ'⦄ + ⦃ψ'⦄) :=
+    (OneSidedLK.PrincipalEntailment.derivable_iff_provable_disj (Γ := [∼φ', ψ'])).symm;
+  have hS {θ : Proposition L} (t : SyntacticTerm L) (ht : t.Foreign θ.functionSymbols) :
+      ¬θ.Occurs t := by
+    cases t with
+    | bvar | fvar => exact ht.elim;
+    | func f v => exact fun hocc ↦ ht <| hocc.symbols_subset (by simp);
+  have h₁ : ∀ θ ∈ ⦃∼φ⦄, θ.Pure φ.functionSymbols := by
+    simpa using Semiformula.pure_of_functionSymbols_subset (φ := φ) subset_rfl;
+  have h₂ : ∀ θ ∈ ⦃ψ⦄, θ.Pure ψ.functionSymbols := by
+    simpa using Semiformula.pure_of_functionSymbols_subset (φ := ψ) subset_rfl;
+  obtain ⟨h', hocc, -⟩ := (isInterpolant_interpolantOf_hauptsatz d h₁ h₂).abstractForeign
+    (P := fun _ ↦ True) (by simp) h₁ h₂ (by simpa using fun t _ ht ↦ hS t (by simpa using ht))
+    (by simpa using fun t _ ↦ hS t);
+  unfold interpolant;
+  set χ₁ := abstractForeign (φ.functionSymbols : Set (Σ k, L.Func k)) ψ.functionSymbols
+    (fun _ ↦ True) _;
+  have : χ₁.functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols := by
+    exact_mod_cast Semiformula.functionSymbols_subset_of_pure h'.pure fun t ht hf ↦
+      (hocc t ht hf).1 trivial;
+  obtain ⟨hl₂, hr₂, hc₂⟩ := derivable_abstractFVars h'.left h'.right χ₁.fvarList;
+  obtain ⟨hl₃, hr₃, hc₃⟩ := derivable_abstractFVars hr₂ (by simpa using hl₂) χ₁.fvarList;
+  exact ⟨e.mpr hr₃, e.mpr <| by simpa [add_comm] using hl₃, by
+    grind [Semiformula.mem_fvarList_iff_fvar?]⟩;
+
+/--
+- [Lyn59]
+-/
+theorem exists_interpolant (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
     ∃ χ,
       𝐋𝐊¹ ⊢ φ 🡒 χ ∧
       𝐋𝐊¹ ⊢ χ 🡒 ψ ∧
@@ -410,14 +480,9 @@ theorem interpolant (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
       χ.functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols ∧
       χ.posRels ⊆ φ.posRels ∩ ψ.posRels ∧
       χ.negRels ⊆ φ.negRels ∩ ψ.negRels := by
-  have e {φ' ψ' : Proposition L} : 𝐋𝐊¹ ⊢ φ' 🡒 ψ' ↔ LK.Derivable (⦃∼φ'⦄ + ⦃ψ'⦄) :=
-    (OneSidedLK.PrincipalEntailment.derivable_iff_provable_disj (Γ := [∼φ', ψ'])).symm;
-  obtain ⟨d⟩ := e.mp h;
-  obtain ⟨χ₀, hχ₀⟩ := exists_interpolant (S₁ := ↑φ.functionSymbols) (S₂ := ↑ψ.functionSymbols) d
-    (by simpa using Semiformula.pure_of_functionSymbols_subset (φ := φ) subset_rfl)
-    (by simpa using Semiformula.pure_of_functionSymbols_subset (φ := ψ) subset_rfl);
-  obtain ⟨χ, hl, hr, hχ⟩ := hχ₀.exists_functionSymbols_subset (by simp) (by simp);
-  exact ⟨χ, e.mpr hl, e.mpr <| by simpa [add_comm] using hr, by simpa using hχ⟩;
+  obtain ⟨d⟩ := (OneSidedLK.PrincipalEntailment.derivable_iff_provable_disj
+    (Γ := [∼φ, ψ])).mpr h;
+  exact ⟨_, interpolant_spec d⟩
 
 end LK
 

@@ -154,14 +154,43 @@ lemma exists_bShift_of_bv_eq_empty {t : Semiterm L ξ (n + 1)} (h : t.bv = ∅) 
   obtain ⟨t', rfl⟩ := (Rew.positive_iff (t := t)).mp fun x hx ↦ by simp_all;
   exact ⟨t', rfl, by simpa using h⟩
 
-lemma finite_occurs (s : Semiterm L ξ n) : {t | s.Occurs t}.Finite := by
-  induction s with
-  | bvar x => simp
-  | fvar x => simp
-  | func f v ih =>
-    apply ((Set.finite_singleton (func f v)).union (Set.finite_iUnion ih)).subset;
-    intro t h;
-    simpa [occurs_func, eq_comm] using h
+def unbShift? : Semiterm L ξ (n + 1) → Option (Semiterm L ξ n)
+  |       #x => Fin.cases none (fun i ↦ some #i) x
+  |       &x => some &x
+  | func f v =>
+    if h : ∀ i, (v i).unbShift?.isSome then some (func f fun i ↦ (v i).unbShift?.get (h i))
+    else none
+
+@[simp] lemma unbShift?_bShift (t : Semiterm L ξ n) : (Rew.bShift t).unbShift? = some t := by
+  induction t <;> simp_all [unbShift?, Rew.func]
+
+@[simp] lemma unbShift?_eq_some {s : Semiterm L ξ (n + 1)} :
+    s.unbShift? = some t ↔ s = Rew.bShift t := by
+  constructor;
+  · intro h;
+    induction s generalizing t with
+    | bvar x => cases x using Fin.cases <;> simp [unbShift?] at h; simp [← h];
+    | fvar x => simp [← Option.some_inj.mp h];
+    | func f v ih =>
+      simp only [unbShift?] at h;
+      split_ifs at h with hs;
+      cases h;
+      simpa [Rew.func, funext_iff] using fun i ↦ ih i (by simp);
+  · rintro rfl;
+    simp
+
+def subterms : Semiterm L ξ n → List (Semiterm L ξ n)
+  |       #x => [#x]
+  |       &x => [&x]
+  | func f v => func f v :: (List.ofFn fun i ↦ (v i).subterms).flatten
+
+@[simp, grind =] lemma mem_subterms : t ∈ s.subterms ↔ s.Occurs t := by
+  induction s <;> simp_all [subterms, occurs_func, eq_comm]
+
+instance [DecidablePred (· ∈ S)] : DecidablePred (Foreign (ξ := ξ) (n := n) S)
+  |       #_ => isFalse id
+  |       &_ => isFalse id
+  | func f _ => inferInstanceAs (Decidable (⟨_, f⟩ ∉ S))
 
 lemma symbols_subset_of_not_foreign [L.DecidableEq] (h : ∀ t, s.Occurs t → ¬t.Foreign S) :
     ↑s.symbols ⊆ S := by
@@ -412,6 +441,16 @@ def termSize : {n : ℕ} → Semiformula L ξ n → ℕ
   | _,     ∀¹ φ => φ.termSize
   | _,     ∃¹ φ => φ.termSize
 
+def subterms : {n : ℕ} → Semiformula L ξ n → List (Semiterm L ξ n)
+  | _,  rel _ v => (List.ofFn fun i ↦ (v i).subterms).flatten
+  | _, nrel _ v => (List.ofFn fun i ↦ (v i).subterms).flatten
+  | _,        ⊤ => []
+  | _,        ⊥ => []
+  | _,    φ ⋏ ψ => φ.subterms ++ ψ.subterms
+  | _,    φ ⋎ ψ => φ.subterms ++ ψ.subterms
+  | _,     ∀¹ φ => φ.subterms.filterMap Semiterm.unbShift?
+  | _,     ∃¹ φ => φ.subterms.filterMap Semiterm.unbShift?
+
 def replaceTerm [L.DecidableEq] [DecidableEq ξ] :
     {n : ℕ} → Semiformula L ξ n → Semiterm L ξ n → Semiterm L ξ n → Semiformula L ξ n
   | _,  rel r v, t, u => rel r fun i ↦ (v i).replaceTerm t u
@@ -587,13 +626,8 @@ lemma Occurs.symbols_subset [L.DecidableEq] :
   | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ => grind [fvar?_and, fvar?_or]
   | hall φ ih | hexs φ ih => simpa using fun h hx ↦ ih h (by simpa using hx)
 
-lemma finite_occurs (φ : Semiformula L ξ n) : {t | φ.Occurs t}.Finite := by
-  induction φ using rec' with
-  | hrel r v | hnrel r v =>
-    simpa [Set.ofPred_exists] using Set.finite_iUnion fun i ↦ (v i).finite_occurs
-  | hverum | hfalsum => simp
-  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ => simpa [Set.ofPred_or] using ihφ.union ihψ
-  | hall φ ih | hexs φ ih => simpa using ih.preimage Semiterm.bShift_injective.injOn
+@[simp, grind =] lemma mem_subterms : t ∈ φ.subterms ↔ φ.Occurs t := by
+  induction φ using rec' <;> simp_all [subterms]
 
 lemma functionSymbols_subset_of_pure [L.DecidableEq] (hφ : φ.Pure S)
     (h : ∀ t, φ.Occurs t → ¬t.Foreign S) : ↑φ.functionSymbols ⊆ S := by

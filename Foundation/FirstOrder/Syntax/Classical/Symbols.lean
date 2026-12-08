@@ -71,7 +71,7 @@ section
 
 variable [L.DecidableEq]
 
-noncomputable def functionSymbols {n} : Semiformula L ξ n → Finset (Σ k, L.Func k)
+def functionSymbols {n} : Semiformula L ξ n → Finset (Σ k, L.Func k)
   | rel  _ v => Finset.biUnion Finset.univ fun i ↦ (v i).symbols
   | nrel _ v => Finset.biUnion Finset.univ fun i ↦ (v i).symbols
   |        ⊤ => ∅

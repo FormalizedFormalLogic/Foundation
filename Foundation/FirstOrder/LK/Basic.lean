@@ -324,6 +324,8 @@ section fv
 
 @[simp, grind =] lemma mem_fv : x ∈ Γ.fv ↔ ∃ φ ∈ Γ, φ.FVar? x := Iff.rfl
 
+instance : DecidablePred (· ∈ Γ.fv) := fun _ ↦ Multiset.decidableExistsMultiset
+
 @[simp, grind =] lemma fv_zero : (0 : LK.Sequent L).fv = ∅ := by
   ext; simp
 
