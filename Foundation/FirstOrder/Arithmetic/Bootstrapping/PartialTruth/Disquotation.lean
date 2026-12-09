@@ -332,6 +332,22 @@ private lemma uTerm_quote_cast {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) :
     UTerm ((⌜t⌝ : ℕ) : V) :=
   by simpa [UTerm] using deltaOne_upward_absolute V (isUTerm ℒₒᵣ) ![⌜t⌝] (by simp)
 
+include hV in
+private lemma forall_adjoin_iff {m : ℕ} {v : Fin m → V} {ev x : V} {P : V → Prop} {R : Prop}
+    (hev : Codes v ev) (h : ∀ e', Codes (x :> v) e' → (P e' ↔ R)) :
+    (∀ e', Adjoin e' x ev → P e') ↔ R := by
+  obtain ⟨e', hadj⟩ := read_adjoinTotal hV x ev;
+  exact ⟨fun H ↦ (h e' (codes_cons hV hev hadj)).mp (H e' hadj),
+    fun hR e'' hadj' ↦ (h e'' (codes_cons hV hev hadj')).mpr hR⟩
+
+include hV in
+private lemma exists_adjoin_iff {m : ℕ} {v : Fin m → V} {ev x : V} {P : V → Prop} {R : Prop}
+    (hev : Codes v ev) (h : ∀ e', Codes (x :> v) e' → (P e' ↔ R)) :
+    (∃ e', Adjoin e' x ev ∧ P e') ↔ R := by
+  obtain ⟨e', hadj⟩ := read_adjoinTotal hV x ev;
+  exact ⟨fun ⟨e'', hadj', hP⟩ ↦ (h e'' (codes_cons hV hev hadj')).mp hP,
+    fun hR ↦ ⟨e', hadj, (h e' (codes_cons hV hev hadj)).mpr hR⟩⟩
+
 private lemma termBShift_quote_cast {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) :
     V ⊧/![((termBShift ℒₒᵣ (⌜t⌝ : ℕ) : ℕ) : V), ((⌜t⌝ : ℕ) : V)] (termBShiftGraph ℒₒᵣ).val :=
   by simpa using sigmaOne_upward_absolute V (termBShiftGraph ℒₒᵣ) ![_, ⌜t⌝] (by simp)
@@ -433,14 +449,8 @@ private lemma boundedSatisfied_quote_reading {k : ℕ} {φ : ArithmeticSemisente
     rw [read_boundedSatisfiedBall hV _ _ _ _ ev _ (uTerm_quote_cast t) (bounded_quote_cast hφ)
       (uFormula_quote_cast φ) (termBShift_quote_cast t) hq (termVal_quote_cast hV hev t)];
     simp only [Semiformula.eval_ball, Semiformula.Operator.lt_def, Semiformula.eval_rel];
-    constructor;
-    · intro h x hx;
-      obtain ⟨e', hadj⟩ := read_adjoinTotal hV x ev;
-      exact (ihφ (x :> v) e' (codes_cons hV hev hadj)).mp
-        (h x (by simpa [Function.comp_def] using hx) e' hadj);
-    · intro h x hx e' hadj;
-      exact (ihφ (x :> v) e' (codes_cons hV hev hadj)).mpr
-        (by simpa [Function.comp_def] using h x (by simpa [Function.comp_def] using hx));
+    exact forall_congr' fun x ↦ imp_congr (by simp [Function.comp_def])
+      (forall_adjoin_iff hV hev fun e' he' ↦ ihφ (x :> v) e' he');
   · intro m t φ hφ ihφ v ev hev;
     have hq : V ⊧/![((⌜(∃¹[“#0 < !!(Rew.bShift t)”] φ : ArithmeticSemisentence m)⌝ : ℕ) : V),
         ((termBShift ℒₒᵣ (⌜t⌝ : ℕ) : ℕ) : V), ((⌜φ⌝ : ℕ) : V)] qqBexDef.val := by
@@ -449,14 +459,8 @@ private lemma boundedSatisfied_quote_reading {k : ℕ} {φ : ArithmeticSemisente
     rw [read_boundedSatisfiedBex hV _ _ _ _ ev _ (uTerm_quote_cast t) (termBShift_quote_cast t) hq
       (termVal_quote_cast hV hev t)];
     simp only [Semiformula.eval_bexs, Semiformula.Operator.lt_def, Semiformula.eval_rel];
-    constructor;
-    · rintro ⟨x, hx, e', hadj, hsat⟩;
-      exact ⟨x, by simpa [Function.comp_def] using hx,
-        (ihφ (x :> v) e' (codes_cons hV hev hadj)).mp hsat⟩;
-    · rintro ⟨x, hx, hsat⟩;
-      obtain ⟨e', hadj⟩ := read_adjoinTotal hV x ev;
-      exact ⟨x, by simpa [Function.comp_def] using hx, e', hadj,
-        (ihφ (x :> v) e' (codes_cons hV hev hadj)).mpr (by simpa [Function.comp_def] using hsat)⟩;
+    exact exists_congr fun x ↦ and_congr (by simp [Function.comp_def])
+      (exists_adjoin_iff hV hev fun e' he' ↦ ihφ (x :> v) e' he');
 
 include hV in
 lemma prenexSatisfied_quote_reading : ∀ {Γ : Polarity} {s k : ℕ}
