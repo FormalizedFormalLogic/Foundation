@@ -61,7 +61,8 @@ include e in
 theorem models_ISigma0 [N↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
   have := e.models_peanoMinus
   models_ISigmaZero_of_succ_induction fun φ hφ v h0 hs a ↦ by
-    have h₁ : ∀ x : M, φ.Eval ![x] v ↔ φ.Eval ![e x] (e.emb ∘ v) := fun x ↦ by
+    have h₁ : ∀ x : M, φ.Eval ![x] v ↔ φ.Eval ![e x] (e.emb ∘ v) := by
+      intro x
       simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using
         Bounding.bounded_absolute e.emb hφ ![x] v
     have h₂ : ∀ y : N, y < e a + 1 → φ.Eval ![y] (e.emb ∘ v) :=
