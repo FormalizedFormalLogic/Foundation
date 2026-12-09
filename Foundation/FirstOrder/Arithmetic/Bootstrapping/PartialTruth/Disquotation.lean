@@ -450,7 +450,7 @@ private lemma boundedSatisfied_quote_reading {k : ℕ} {φ : ArithmeticSemisente
       (uFormula_quote_cast φ) (termBShift_quote_cast t) hq (termVal_quote_cast hV hev t)];
     simp only [Semiformula.eval_ball, Semiformula.Operator.lt_def, Semiformula.eval_rel];
     exact forall_congr' fun x ↦ imp_congr (by simp [Function.comp_def])
-      (forall_adjoin_iff hV hev fun e' he' ↦ ihφ (x :> v) e' he');
+      (forall_adjoin_iff hV hev (ihφ (x :> v)));
   · intro m t φ hφ ihφ v ev hev;
     have hq : V ⊧/![((⌜(∃¹[“#0 < !!(Rew.bShift t)”] φ : ArithmeticSemisentence m)⌝ : ℕ) : V),
         ((termBShift ℒₒᵣ (⌜t⌝ : ℕ) : ℕ) : V), ((⌜φ⌝ : ℕ) : V)] qqBexDef.val := by
@@ -460,7 +460,7 @@ private lemma boundedSatisfied_quote_reading {k : ℕ} {φ : ArithmeticSemisente
       (termVal_quote_cast hV hev t)];
     simp only [Semiformula.eval_bexs, Semiformula.Operator.lt_def, Semiformula.eval_rel];
     exact exists_congr fun x ↦ and_congr (by simp [Function.comp_def])
-      (exists_adjoin_iff hV hev fun e' he' ↦ ihφ (x :> v) e' he');
+      (exists_adjoin_iff hV hev (ihφ (x :> v)));
 
 include hV in
 lemma prenexSatisfied_quote_reading : ∀ {Γ : Polarity} {s k : ℕ}
@@ -473,23 +473,13 @@ lemma prenexSatisfied_quote_reading : ∀ {Γ : Polarity} {s k : ℕ}
       (closure_cast (Nat.succ_add k s).symm hθ);
     rw [read_prenexSatisfied_sigma_succ, quote_cast (Nat.succ_add k s).symm] at *;
     simp only [Polarity.quantItr_succ, Polarity.quant_sigma, Semiformula.eval_ex];
-    constructor;
-    · rintro ⟨x, e', hadj, hsat⟩;
-      exact ⟨x, (ih (x :> v) e' (codes_cons hV hev hadj)).mp hsat⟩;
-    · rintro ⟨x, hsat⟩;
-      obtain ⟨e', hadj⟩ := read_adjoinTotal hV x ev;
-      exact ⟨x, e', hadj, (ih (x :> v) e' (codes_cons hV hev hadj)).mpr hsat⟩;
+    exact exists_congr fun x ↦ exists_adjoin_iff hV hev (ih (x :> v));
   | 𝚷, s + 1, k, θ, hθ, v, ev, hev => by
     have ih := prenexSatisfied_quote_reading (Γ := 𝚺)
       (closure_cast (Nat.succ_add k s).symm hθ);
     rw [read_prenexSatisfied_pi_succ hV, quote_cast (Nat.succ_add k s).symm] at *;
     simp only [Polarity.quantItr_succ, Polarity.quant_pi, Semiformula.eval_all];
-    constructor;
-    · intro hsat x;
-      obtain ⟨e', hadj⟩ := read_adjoinTotal hV x ev;
-      exact (ih (x :> v) e' (codes_cons hV hev hadj)).mp (hsat x e' hadj);
-    · intro hsat x e' hadj;
-      exact (ih (x :> v) e' (codes_cons hV hev hadj)).mpr (hsat x);
+    exact forall_congr' fun x ↦ forall_adjoin_iff hV hev (ih (x :> v));
 
 end disquotation
 
