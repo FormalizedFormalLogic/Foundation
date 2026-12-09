@@ -119,22 +119,9 @@ theorem overspill (Γ : Polarity) (m : ℕ) [N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗�
 /-- Overspill in a model of `𝗣𝗔`, for every formula. -/
 theorem overspill_of_peano [N↓[ℒₒᵣ] ⊧* 𝗣𝗔] (φ : ArithmeticSemiformula ℕ 1) (f : ℕ → N)
     (h : ∀ a : M, φ.Eval ![e a] f) :
-    ∃ c : N, c ∉ Set.range e.emb ∧ ∀ x < c, φ.Eval ![x] f := by
-  have : N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : N↓[ℒₒᵣ] ⊧* 𝗣𝗔)
-  have : N↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ fun _ ↦ True :=
-    models_of_subtheory (inferInstance : N↓[ℒₒᵣ] ⊧* 𝗣𝗔)
-  by_contra! hc
-  have h₁ : ∀ x : N, (∀ y < x, φ.Eval ![y] f) → x ∈ Set.range e.emb := by grind
-  have h₂ : ∀ x : N, ∀ y < x, φ.Eval ![y] f :=
-    InductionScheme.succ_induction (C := fun _ ↦ True)
-      ⟨f, (φ/[#0]).ballLT #0, trivial, fun x ↦ by simp [eval_ballLT]⟩
-      (by simp)
-      fun x ih y hy ↦ by
-        obtain ⟨a, rfl⟩ := h₁ x ih
-        rcases le_iff_lt_or_eq.mp (lt_succ_iff_le.mp hy) with hy' | rfl
-        · exact ih y hy'
-        · exact h a
-  exact e.not_surjective fun x ↦ h₁ x (h₂ x)
+    ∃ c : N, c ∉ Set.range e.emb ∧ ∀ x < c, φ.Eval ![x] f :=
+  have ⟨m, hm⟩ := Bounding.Hierarchy.exists_hierarchy (ℬ := ℬ[<, ℒₒᵣ]) 𝚺 φ
+  overspill e 𝚺 m (.mkSigma φ hm) f h
 
 end Overspill
 
