@@ -139,17 +139,17 @@ lemma exists_model_without_term_bounded_witness
     <| Set.mem_union_right _ ⟨t, Nat.lt_succ_self _, rfl⟩
 
 lemma exists_term_bounded_witness_of_models {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-    (φ : ArithmeticSemisentence (k + 1)) (hφ : ℬ[<, ℒₒᵣ].Closure φ)
-    (h : 𝗜𝚺₀ ⊢ ∀¹* ∃¹ φ) (c : Fin k → M) :
-    ∃ (t : ClosedSemiterm ℒₒᵣ k), ∃ y < t.valb c, φ.Evalb (y :> c) := by
+    (φ : 𝚺ᴬ₀.Semisentence (k + 1)) (h : 𝗜𝚺₀ ⊢ ∀¹* ∃¹ φ.val) (c : Fin k → M) :
+    ∃ (t : ClosedSemiterm ℒₒᵣ k), ∃ y < t.valb c, φ.val.Evalb (y :> c) := by
   set K : ClosedCut M := termCut c;
   have hK : (↥K.carrier)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := K.endExtension.models_ISigma0
-  have hwit : ∀ w : Fin k → ↥K.carrier, ∃ b, φ.Evalb (b :> w) := by
+  have hwit : ∀ w : Fin k → ↥K.carrier, ∃ b, φ.val.Evalb (b :> w) := by
     simpa [models_iff, eval_allClosure] using models_of_provable hK h
   obtain ⟨b, hb⟩ := hwit fun i ↦ ⟨c i, Semiterm.bvar i, by simp⟩
   obtain ⟨t, ht⟩ : ∃ t : ClosedSemiterm ℒₒᵣ k, (b : M) ≤ t.valb c := b.2
-  have hbM : φ.Evalb ((b : M) :> c) := by
-    have h₂ := (Bounding.bounded_absolute (ι := K.endExtension.emb) hφ _ Empty.elim).mp hb
+  have hbM : φ.val.Evalb ((b : M) :> c) := by
+    have h₂ := (Bounding.bounded_absolute (ι := K.endExtension.emb)
+      (Bounding.Hierarchy.zero_iff_bounded.mp φ.sigma_prop) _ Empty.elim).mp hb
     simp only [Matrix.comp_vecCons'', Empty.eq_elim] at h₂
     exact h₂
   exact ⟨‘!!t + 1’, b, by simpa using lt_succ_iff_le.mpr ht, hbM⟩
@@ -157,12 +157,11 @@ lemma exists_term_bounded_witness_of_models {M : Type*} [ORingStructure M] [M↓
 namespace ISigma0
 
 theorem exists_term_bounded_witness_of_provable
-    (φ : ArithmeticSemisentence (k + 1)) (hφ : ℬ[<, ℒₒᵣ].Closure φ)
-    (h : 𝗜𝚺₀ ⊢ ∀¹* ∃¹ φ) :
-  ∃ t : ClosedSemiterm ℒₒᵣ k, 𝗜𝚺₀ ⊢ ∀¹* ∃¹[“#0 < !!(Rew.bShift t)”] φ := by
+    (φ : 𝚺ᴬ₀.Semisentence (k + 1)) (h : 𝗜𝚺₀ ⊢ ∀¹* ∃¹ φ.val) :
+  ∃ t : ClosedSemiterm ℒₒᵣ k, 𝗜𝚺₀ ⊢ ∀¹* ∃¹[“#0 < !!(Rew.bShift t)”] φ.val := by
   by_contra! hcon
-  obtain ⟨M, _, _, c, hc⟩ := exists_model_without_term_bounded_witness φ hcon
-  obtain ⟨t, y, hy, hφy⟩ := exists_term_bounded_witness_of_models φ hφ h c
+  obtain ⟨M, _, _, c, hc⟩ := exists_model_without_term_bounded_witness φ.val hcon
+  obtain ⟨t, y, hy, hφy⟩ := exists_term_bounded_witness_of_models φ h c
   exact hc t y hy hφy
 
 alias parikh := exists_term_bounded_witness_of_provable
