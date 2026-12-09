@@ -144,11 +144,7 @@ lemma models_tarski {σ : ArithmeticSentence} (h : σ ∈ tarski) : V↓[ℒₒ�
     boundedSatisfiedEq, boundedSatisfiedNeq, boundedSatisfiedLt, boundedSatisfiedNlt,
     boundedSatisfiedAnd, boundedSatisfiedOr, boundedSatisfiedBall, boundedSatisfiedBex,
     boundedSatisfiedProper, termValBvar, termValZero, termValOne, termValAdd, termValMul,
-    adjoinTotal, nthAdjoinZero, nthAdjoinSucc, numeral_eq_natCast,
-    BoundedSatisfied.defined.proper.iff, BoundedSatisfied.verum, BoundedSatisfied.falsum,
-    BoundedSatisfied.eq_iff, BoundedSatisfied.neq_iff, BoundedSatisfied.lt_iff,
-    BoundedSatisfied.nlt_iff, BoundedSatisfied.and_iff, BoundedSatisfied.or_iff,
-    BoundedSatisfied.ball_iff, BoundedSatisfied.bex_iff, termVal_add, termVal_mul];
+    adjoinTotal, nthAdjoinZero, nthAdjoinSucc, numeral_eq_natCast];
 
 end models
 
