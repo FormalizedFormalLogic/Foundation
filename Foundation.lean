@@ -61,6 +61,7 @@ public import Foundation.FirstOrder.Arithmetic.HFS.Superexp
 public import Foundation.FirstOrder.Arithmetic.HFS.Vec
 public import Foundation.FirstOrder.Arithmetic.IDelta.Basic
 public import Foundation.FirstOrder.Arithmetic.IOpen.Basic
+public import Foundation.FirstOrder.Arithmetic.ISigma0.Parikh
 public import Foundation.FirstOrder.Arithmetic.ISigma1.Function
 public import Foundation.FirstOrder.Arithmetic.ISigma1.Prenex
 public import Foundation.FirstOrder.Arithmetic.Induction.Basic
@@ -175,8 +176,10 @@ public import Foundation.FirstOrder.Syntax.Intuitionistic.Rew
 public import Foundation.FirstOrder.Tarski
 public import Foundation.FirstOrder.Tarski.AesopInit
 public import Foundation.FirstOrder.Tarski.Basic
+public import Foundation.FirstOrder.Tarski.ConstantExtension
 public import Foundation.FirstOrder.Tarski.Definability
 public import Foundation.FirstOrder.Tarski.Elementary
+public import Foundation.FirstOrder.Tarski.EndExtension
 public import Foundation.FirstOrder.Tarski.Eq
 public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Absoluteness
 public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Basic

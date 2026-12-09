@@ -615,7 +615,7 @@ lemma toPrenex {j : ℕ} {φ : Semiformula L ξ (n + s)}
       rw [hΓ] at h ⊢
       exact h.pi
 
-lemma of_eqAxiom [L.Eq] [Small ℬ Empty] {σ : Sentence L} (hσ : 𝗘𝗤 L σ) :
+lemma of_eqAxiom [L.Eq] [Small ℬ Empty] {σ : Sentence L} (hσ : σ ∈ 𝗘𝗤 L) :
     ℬ.Hierarchy 𝚷 (s + 1) σ := by
   rcases hσ with _ | _ | _ | ⟨f⟩ | ⟨r⟩
   · simp
