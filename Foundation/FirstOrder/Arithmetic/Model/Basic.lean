@@ -58,7 +58,7 @@ theorem models_peanoMinus [N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : M↓[ℒₒᵣ] �
 
 include e in
 /-- `𝗜𝚺₀` is preserved downward along end extensions. -/
-lemma models_ISigma0 [N↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
+theorem models_ISigma0 [N↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
   have := e.models_peanoMinus
   models_ISigmaZero_of_succ_induction fun φ hφ v h0 hs a ↦ by
     have h₁ : ∀ x : M, φ.Eval ![x] v ↔ φ.Eval ![e x] (e.emb ∘ v) := by
@@ -86,24 +86,35 @@ section Overspill
 
 variable (e : M ⊂ₑ N)
 
-/-- Overspill: a formula true on all of `M` is true below some `c ∈ N` outside `M`. -/
-theorem overspill (Γ : Polarity) (m : ℕ) [N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ m]
-    {φ : ArithmeticSemiformula ℕ 1} (hφ : ℬ[<, ℒₒᵣ].Hierarchy Γ m φ) (f : ℕ → N)
-    (h : ∀ a : M, φ.Eval ![e a] f) :
-    ∃ c : N, c ∉ Set.range e.emb ∧ ∀ x < c, φ.Eval ![x] f := by
-  have : N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ m)
+/-- Overspill: a definable predicate of the induction class holding at every element of the base
+model holds at some element outside it. -/
+lemma overspill_definablePred (Γ : Polarity) (m : ℕ) [N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ m] {P : N → Prop}
+    (hP : Γᴬ_[m].DefinablePred P) (h : ∀ a : M, P (e a)) : ∃ c : N, c ∉ Set.range e.emb ∧ P c := by
+  have : N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ m)
   by_contra! hc
-  have h₁ : ∀ x : N, (∀ y < x, φ.Eval ![y] f) → x ∈ Set.range e.emb := by grind
-  have h₂ : ∀ x : N, ∀ y < x, φ.Eval ![y] f :=
-    InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].Hierarchy Γ m)
-      ⟨f, (φ/[#0]).ballLT #0, by simp [hφ], fun x ↦ by simp [eval_ballLT]⟩
-      (by simp)
-      fun x ih y hy ↦ by
-        obtain ⟨a, rfl⟩ := h₁ x ih
-        rcases le_iff_lt_or_eq.mp (lt_succ_iff_le.mp hy) with hy' | rfl
-        · exact ih y hy'
-        · exact h a
-  exact e.not_surjective fun x ↦ h₁ x (h₂ x)
+  apply e.not_surjective
+  intro x
+  by_contra hx
+  apply hc x hx
+  apply InductionOnHierarchy.succ_induction Γ m hP
+  · simpa using h 0
+  · intro y hy
+    obtain ⟨a, rfl⟩ : y ∈ Set.range e.emb := by grind
+    simpa using h (a + 1)
+
+/-- Overspill: a formula of the induction class holding at every element of the base model holds
+below some element outside it. -/
+theorem overspill (Γ : Polarity) (m : ℕ) [N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ m] (φ : Γᴬ_[m].Semiformula ℕ 1)
+    (f : ℕ → N) (h : ∀ a : M, φ.val.Eval ![e a] f) :
+    ∃ c : N, c ∉ Set.range e.emb ∧ ∀ x < c, φ.val.Eval ![x] f := by
+  obtain ⟨c, hc, h⟩ := overspill_definablePred e Γ m (P := fun c ↦ ∀ x < c, φ.val.Eval ![x] f)
+    ((Bounding.definablePred_of_hierarchy (φ := (φ.val/[#0]).ballLT #0) (by simp) f).of_iff <| by
+      intro x
+      simp [eval_ballLT]) <| by
+      intro a x hx
+      obtain ⟨y, rfl⟩ := e.mem_range_of_lt hx
+      exact h y
+  use c
 
 end Overspill
 
