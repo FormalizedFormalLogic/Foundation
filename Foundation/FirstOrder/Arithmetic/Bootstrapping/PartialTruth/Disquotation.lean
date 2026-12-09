@@ -332,6 +332,10 @@ private lemma uTerm_quote_cast {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) :
     UTerm ((⌜t⌝ : ℕ) : V) :=
   by simpa [UTerm] using deltaOne_upward_absolute V (isUTerm ℒₒᵣ) ![⌜t⌝] (by simp)
 
+private lemma termBShift_quote_cast {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) :
+    V ⊧/![((termBShift ℒₒᵣ (⌜t⌝ : ℕ) : ℕ) : V), ((⌜t⌝ : ℕ) : V)] (termBShiftGraph ℒₒᵣ).val :=
+  by simpa using sigmaOne_upward_absolute V (termBShiftGraph ℒₒᵣ) ![_, ⌜t⌝] (by simp)
+
 private lemma uFormula_quote_cast {k : ℕ} (φ : ArithmeticSemisentence k) :
     UFormula ((⌜φ⌝ : ℕ) : V) :=
   by simpa [UFormula] using deltaOne_upward_absolute V (isUFormula ℒₒᵣ) ![⌜φ⌝] (by simp)
@@ -396,22 +400,22 @@ private lemma boundedSatisfied_quote_reading {k : ℕ} {φ : ArithmeticSemisente
     exact (read_boundedSatisfiedEq hV _ _ _ ev _ _ (uTerm_quote_cast t) (uTerm_quote_cast u)
       (by simpa using sigmaOne_upward_absolute V qqEQDef ![_, ⌜t⌝, ⌜u⌝] (by simp))
       (termVal_quote_cast hV hev t) (termVal_quote_cast hV hev u)).trans
-      (by simp [Semiformula.eval_rel]);
+      (by simp);
   · intro m t u v ev hev;
     exact (read_boundedSatisfiedNeq hV _ _ _ ev _ _ (uTerm_quote_cast t) (uTerm_quote_cast u)
       (by simpa using sigmaOne_upward_absolute V qqNEQDef ![_, ⌜t⌝, ⌜u⌝] (by simp))
       (termVal_quote_cast hV hev t) (termVal_quote_cast hV hev u)).trans
-      (by simp [Semiformula.eval_nrel]);
+      (by simp);
   · intro m t u v ev hev;
     exact (read_boundedSatisfiedLt hV _ _ _ ev _ _ (uTerm_quote_cast t) (uTerm_quote_cast u)
       (by simpa using sigmaOne_upward_absolute V qqLTDef ![_, ⌜t⌝, ⌜u⌝] (by simp))
       (termVal_quote_cast hV hev t) (termVal_quote_cast hV hev u)).trans
-      (by simp [Semiformula.eval_rel]);
+      (by simp);
   · intro m t u v ev hev;
     exact (read_boundedSatisfiedNlt hV _ _ _ ev _ _ (uTerm_quote_cast t) (uTerm_quote_cast u)
       (by simpa using sigmaOne_upward_absolute V qqNLTDef ![_, ⌜t⌝, ⌜u⌝] (by simp))
       (termVal_quote_cast hV hev t) (termVal_quote_cast hV hev u)).trans
-      (by simp [Semiformula.eval_nrel]);
+      (by simp);
   · intro m φ ψ _ _ ihφ ihψ v ev hev;
     exact (read_boundedSatisfiedAnd hV ((⌜φ⌝ : ℕ) : V) ((⌜ψ⌝ : ℕ) : V) _ ev
       (by simpa using sigmaZero_upward_absolute V qqAndDef ![_, ⌜φ⌝, ⌜ψ⌝] (by simp))).trans
@@ -422,15 +426,12 @@ private lemma boundedSatisfied_quote_reading {k : ℕ} {φ : ArithmeticSemisente
       (by simpa using sigmaZero_upward_absolute V qqOrDef ![_, ⌜φ⌝, ⌜ψ⌝] (by simp))).trans
       (by simp [ihφ v ev hev, ihψ v ev hev]);
   · intro m t φ hφ ihφ v ev hev;
-    have hu : V ⊧/![((termBShift ℒₒᵣ (⌜t⌝ : ℕ) : ℕ) : V), ((⌜t⌝ : ℕ) : V)]
-        (termBShiftGraph ℒₒᵣ).val := by
-      simpa using sigmaOne_upward_absolute V (termBShiftGraph ℒₒᵣ) ![_, ⌜t⌝] (by simp);
     have hq : V ⊧/![((⌜(∀¹[“#0 < !!(Rew.bShift t)”] φ : ArithmeticSemisentence m)⌝ : ℕ) : V),
         ((termBShift ℒₒᵣ (⌜t⌝ : ℕ) : ℕ) : V), ((⌜φ⌝ : ℕ) : V)] qqBallDef.val := by
       simpa using sigmaOne_upward_absolute V qqBallDef ![_, _, ⌜φ⌝]
         (by simpa using quote_ball_sentence (V := ℕ) t φ);
     rw [read_boundedSatisfiedBall hV _ _ _ _ ev _ (uTerm_quote_cast t) (bounded_quote_cast hφ)
-      (uFormula_quote_cast φ) hu hq (termVal_quote_cast hV hev t)];
+      (uFormula_quote_cast φ) (termBShift_quote_cast t) hq (termVal_quote_cast hV hev t)];
     simp only [Semiformula.eval_ball, Semiformula.Operator.lt_def, Semiformula.eval_rel];
     constructor;
     · intro h x hx;
@@ -441,14 +442,11 @@ private lemma boundedSatisfied_quote_reading {k : ℕ} {φ : ArithmeticSemisente
       exact (ihφ (x :> v) e' (codes_cons hV hev hadj)).mpr
         (by simpa [Function.comp_def] using h x (by simpa [Function.comp_def] using hx));
   · intro m t φ hφ ihφ v ev hev;
-    have hu : V ⊧/![((termBShift ℒₒᵣ (⌜t⌝ : ℕ) : ℕ) : V), ((⌜t⌝ : ℕ) : V)]
-        (termBShiftGraph ℒₒᵣ).val := by
-      simpa using sigmaOne_upward_absolute V (termBShiftGraph ℒₒᵣ) ![_, ⌜t⌝] (by simp);
     have hq : V ⊧/![((⌜(∃¹[“#0 < !!(Rew.bShift t)”] φ : ArithmeticSemisentence m)⌝ : ℕ) : V),
         ((termBShift ℒₒᵣ (⌜t⌝ : ℕ) : ℕ) : V), ((⌜φ⌝ : ℕ) : V)] qqBexDef.val := by
       simpa using sigmaOne_upward_absolute V qqBexDef ![_, _, ⌜φ⌝]
         (by simpa using quote_bex_sentence (V := ℕ) t φ);
-    rw [read_boundedSatisfiedBex hV _ _ _ _ ev _ (uTerm_quote_cast t) hu hq
+    rw [read_boundedSatisfiedBex hV _ _ _ _ ev _ (uTerm_quote_cast t) (termBShift_quote_cast t) hq
       (termVal_quote_cast hV hev t)];
     simp only [Semiformula.eval_bexs, Semiformula.Operator.lt_def, Semiformula.eval_rel];
     constructor;
