@@ -116,18 +116,25 @@ theorem overspill (Γ : Polarity) (m : ℕ) [N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗�
       exact h y
   use c
 
-/-- Overspill in a model of `𝗣𝗔`, for every class of definable predicates. -/
-lemma overspill_definablePred_of_peano [N↓[ℒₒᵣ] ⊧* 𝗣𝗔] {P : N → Prop}
-    (hP : ∃ (Γ : Polarity) (m : ℕ), Γᴬ_[m].DefinablePred P) (h : ∀ a : M, P (e a)) :
-    ∃ c : N, c ∉ Set.range e.emb ∧ P c :=
-  have ⟨Γ, m, hP⟩ := hP
-  overspill_definablePred e Γ m hP h
-
-/-- Overspill in a model of `𝗣𝗔`, for every class of formulas. -/
-theorem overspill_of_peano [N↓[ℒₒᵣ] ⊧* 𝗣𝗔] {Γ : Polarity} {m : ℕ} (φ : Γᴬ_[m].Semiformula ℕ 1)
-    (f : ℕ → N) (h : ∀ a : M, φ.val.Eval ![e a] f) :
-    ∃ c : N, c ∉ Set.range e.emb ∧ ∀ x < c, φ.val.Eval ![x] f :=
-  overspill e Γ m φ f h
+/-- Overspill in a model of `𝗣𝗔`, for every formula. -/
+theorem overspill_of_peano [N↓[ℒₒᵣ] ⊧* 𝗣𝗔] (φ : ArithmeticSemiformula ℕ 1) (f : ℕ → N)
+    (h : ∀ a : M, φ.Eval ![e a] f) :
+    ∃ c : N, c ∉ Set.range e.emb ∧ ∀ x < c, φ.Eval ![x] f := by
+  have : N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : N↓[ℒₒᵣ] ⊧* 𝗣𝗔)
+  have : N↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ fun _ ↦ True :=
+    models_of_subtheory (inferInstance : N↓[ℒₒᵣ] ⊧* 𝗣𝗔)
+  by_contra! hc
+  have h₁ : ∀ x : N, (∀ y < x, φ.Eval ![y] f) → x ∈ Set.range e.emb := by grind
+  have h₂ : ∀ x : N, ∀ y < x, φ.Eval ![y] f :=
+    InductionScheme.succ_induction (C := fun _ ↦ True)
+      ⟨f, (φ/[#0]).ballLT #0, trivial, fun x ↦ by simp [eval_ballLT]⟩
+      (by simp)
+      fun x ih y hy ↦ by
+        obtain ⟨a, rfl⟩ := h₁ x ih
+        rcases le_iff_lt_or_eq.mp (lt_succ_iff_le.mp hy) with hy' | rfl
+        · exact ih y hy'
+        · exact h a
+  exact e.not_surjective fun x ↦ h₁ x (h₂ x)
 
 end Overspill
 
