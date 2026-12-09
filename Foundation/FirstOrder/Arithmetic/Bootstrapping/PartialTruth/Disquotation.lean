@@ -140,40 +140,15 @@ open Bootstrapping.Tarski in
 lemma models_tarski {σ : ArithmeticSentence} (h : σ ∈ tarski) : V↓[ℒₒᵣ] ⊧ σ := by
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl;
-  · simp [models_iff, boundedSatisfiedVerum];
-    grind [BoundedSatisfied.verum];
-  · simp [models_iff, boundedSatisfiedFalsum];
-    grind [BoundedSatisfied.falsum];
-  · simp [models_iff, boundedSatisfiedEq];
-    grind [BoundedSatisfied.eq_iff];
-  · simp [models_iff, boundedSatisfiedNeq];
-    grind [BoundedSatisfied.neq_iff];
-  · simp [models_iff, boundedSatisfiedLt];
-    grind [BoundedSatisfied.lt_iff];
-  · simp [models_iff, boundedSatisfiedNlt];
-    grind [BoundedSatisfied.nlt_iff];
-  · simp [models_iff, boundedSatisfiedAnd];
-    grind [BoundedSatisfied.and_iff];
-  · simp [models_iff, boundedSatisfiedOr];
-    grind [BoundedSatisfied.or_iff];
-  · simp [models_iff, boundedSatisfiedBall];
-    simp_all [BoundedSatisfied.ball_iff];
-  · simp [models_iff, boundedSatisfiedBex];
-    grind [BoundedSatisfied.bex_iff];
-  · simp [models_iff, boundedSatisfiedProper, BoundedSatisfied.defined.proper.iff];
-  · simp [models_iff, termValBvar];
-    simp_all;
-  · simp [models_iff, termValZero, numeral_eq_natCast];
-  · simp [models_iff, termValOne, numeral_eq_natCast];
-  · simp [models_iff, termValAdd];
-    grind [termVal_add];
-  · simp [models_iff, termValMul];
-    grind [termVal_mul];
-  · simp [models_iff, adjoinTotal];
-  · simp [models_iff, nthAdjoinZero];
-    simp_all;
-  · simp [models_iff, nthAdjoinSucc];
-    simp_all;
+  all_goals simp_all [models_iff, boundedSatisfiedVerum, boundedSatisfiedFalsum,
+    boundedSatisfiedEq, boundedSatisfiedNeq, boundedSatisfiedLt, boundedSatisfiedNlt,
+    boundedSatisfiedAnd, boundedSatisfiedOr, boundedSatisfiedBall, boundedSatisfiedBex,
+    boundedSatisfiedProper, termValBvar, termValZero, termValOne, termValAdd, termValMul,
+    adjoinTotal, nthAdjoinZero, nthAdjoinSucc, numeral_eq_natCast,
+    BoundedSatisfied.defined.proper.iff, BoundedSatisfied.verum, BoundedSatisfied.falsum,
+    BoundedSatisfied.eq_iff, BoundedSatisfied.neq_iff, BoundedSatisfied.lt_iff,
+    BoundedSatisfied.nlt_iff, BoundedSatisfied.and_iff, BoundedSatisfied.or_iff,
+    BoundedSatisfied.ball_iff, BoundedSatisfied.bex_iff, termVal_add, termVal_mul];
 
 end models
 
