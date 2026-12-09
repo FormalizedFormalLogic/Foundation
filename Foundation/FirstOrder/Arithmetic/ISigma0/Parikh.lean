@@ -106,53 +106,46 @@ namespace ISigma0
 
 theorem exists_term_bounded_witness_of_provable
     (φ : 𝚺ᴬ₀.Semisentence (k + 1)) (h : 𝗜𝚺₀ ⊢ ∀¹* ∃¹ φ.val) :
-  ∃ t : ClosedSemiterm ℒₒᵣ k, 𝗜𝚺₀ ⊢ ∀¹* ∃¹[“#0 < !!(Rew.bShift t)”] φ.val := by
+    ∃ t : ClosedSemiterm ℒₒᵣ k, 𝗜𝚺₀ ⊢ ∀¹* ∃¹[“#0 < !!(Rew.bShift t)”] φ.val := by
   by_contra! hcon
+  have hφ : ℬ[<, ℒₒᵣ].Closure φ.val := Bounding.Hierarchy.zero_iff_bounded.mp φ.sigma_prop
   obtain ⟨M, _, _, c, hc⟩ : ∃ (M : Type) (_ : ORingStructure M) (_ : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀)
-      (c : Fin k → M), ∀ (t : ClosedSemiterm ℒₒᵣ k), ∀ y < t.valb c, ¬φ.val.Evalb (y :> c) := by
-    set Tn : ℕ → Theory (Language.addConst ℒₒᵣ (Fin k)) := fun n ↦ 𝗘𝗤 _
-      ∪ Semiformula.lMap (Language.Hom.addConst ℒₒᵣ (Fin k)) '' 𝗜𝚺₀
-      ∪ (fun t : ClosedSemiterm ℒₒᵣ k ↦ lift ((∼φ.val).ballLT t)) '' {t | Encodable.encode t < n}
-    set T := ⋃ n, Tn n;
-    have : Cumulative Tn := fun _ =>
-      Set.union_subset_union_right _ (Set.image_mono fun _ ht ↦ Nat.lt_succ_of_lt ht);
-    have sat : Satisfiable T := Compact.satisfiable_iUnion ‹_› <| by
-      intro n;
-      obtain ⟨M, _, _, hM⟩ := exists_countermodel_of_unprovable <| hcon <| dominatingTerm k n;
-      obtain ⟨a, ha⟩ : ∃ a : Fin k → M,
+      (c : Fin k → M), ∀ t : ClosedSemiterm ℒₒᵣ k, ∀ y < t.valb c, ¬φ.val.Evalb (y :> c) := by
+    let Tn : ℕ → Theory (Language.addConst ℒₒᵣ (Fin k)) := fun n ↦
+      𝗘𝗤 _ ∪ Semiformula.lMap (Language.Hom.addConst ℒₒᵣ (Fin k)) '' 𝗜𝚺₀ ∪
+        (fun t ↦ lift ((∼φ.val).ballLT t)) '' {t | Encodable.encode t < n}
+    have hTn : ∀ n, Satisfiable (Tn n) := fun n ↦ by
+      obtain ⟨N, _, _, hN⟩ := exists_countermodel_of_unprovable <| hcon <| dominatingTerm k n
+      obtain ⟨a, ha⟩ : ∃ a : Fin k → N,
           ∀ y < (dominatingTerm k n).valb a, ¬φ.val.Evalb (y :> a) := by
-        simpa [models_iff, eval_allClosure, eval_bexsLT] using hM
-      use strucOfTuple M a;
-      apply modelsSet_iff.mpr;
+        simpa [models_iff, eval_allClosure, eval_bexsLT] using hN
+      refine ⟨strucOfTuple N a, modelsSet_iff.mpr ?_⟩
       rintro σ ((hσ | hσ) | ⟨t, ht, rfl⟩)
-      · exact modelsSet_iff.mp (strucOfTuple_models_eq M a) hσ
-      · exact modelsSet_iff.mp (strucOfTuple_models_lMap_image M a inferInstance) hσ
-      · rw [strucOfTuple_models_lift_iff]
-        simp only [eval_ballLT, LogicalConnective.HomClass.map_neg, LogicalConnective.Prop.neg_eq]
-        intro y hy;
-        exact ha y (lt_of_lt_of_le hy (valb_le_valb_dominatingTerm ht a))
-    have : 𝗘𝗤 (Language.addConst ℒₒᵣ (Fin k)) ⪯ T := WeakerThan.ofSubset
-      <| Set.subset_iUnion_of_subset 0
-      <| Set.subset_union_of_subset_left Set.subset_union_left _
-    refine ⟨ModelOfSatEq sat, inferInstance, models_of_lMap_image_subset sat
-      <| Set.subset_iUnion_of_subset 0
-      <| Set.subset_union_of_subset_left Set.subset_union_right _, cstVal sat, ?_⟩
-    intro t
-    simpa [models_lift_iff, eval_ballLT] using modelsSet_iff.mp (ModelOfSatEq.models sat)
-      <| Set.mem_iUnion_of_mem (Encodable.encode t + 1)
-      <| Set.mem_union_right _ ⟨t, Nat.lt_succ_self _, rfl⟩
-  set K : ClosedCut M := termCut c;
+      · exact modelsSet_iff.mp (strucOfTuple_models_eq N a) hσ
+      · exact modelsSet_iff.mp (strucOfTuple_models_lMap_image N a inferInstance) hσ
+      · simpa [eval_ballLT] using fun y hy ↦
+          ha y (lt_of_lt_of_le hy (valb_le_valb_dominatingTerm ht a))
+    have hcum : Cumulative Tn := fun _ ↦
+      Set.union_subset_union_right _ (Set.image_mono fun _ ht ↦ Nat.lt_succ_of_lt ht)
+    have sat : Satisfiable (⋃ n, Tn n) := Compact.satisfiable_iUnion hcum hTn
+    have hEQ : 𝗘𝗤 _ ⊆ ⋃ n, Tn n := fun _ hσ ↦ Set.mem_iUnion_of_mem 0 (.inl (.inl hσ))
+    have : 𝗘𝗤 (Language.addConst ℒₒᵣ (Fin k)) ⪯ ⋃ n, Tn n := .ofSubset hEQ
+    exact ⟨ModelOfSatEq sat, inferInstance,
+      models_of_lMap_image_subset sat fun _ hσ ↦ Set.mem_iUnion_of_mem 0 (.inl (.inr hσ)),
+      cstVal sat, fun t ↦ by
+        simpa [models_lift_iff, eval_ballLT] using modelsSet_iff.mp (ModelOfSatEq.models sat)
+          (Set.mem_iUnion_of_mem (Encodable.encode t + 1) (.inr ⟨t, Nat.lt_succ_self _, rfl⟩))⟩
+  let K : ClosedCut M := termCut c
   have hK : (↥K.carrier)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := K.endExtension.models_ISigma0
   have hwit : ∀ w : Fin k → ↥K.carrier, ∃ b, φ.val.Evalb (b :> w) := by
     simpa [models_iff, eval_allClosure] using models_of_provable hK h
   obtain ⟨b, hb⟩ := hwit fun i ↦ ⟨c i, Semiterm.bvar i, by simp⟩
   obtain ⟨t, ht⟩ : ∃ t : ClosedSemiterm ℒₒᵣ k, (b : M) ≤ t.valb c := b.2
-  have hbM : φ.val.Evalb ((b : M) :> c) := by
-    have h₂ := (Bounding.bounded_absolute (ι := K.endExtension.emb)
-      (Bounding.Hierarchy.zero_iff_bounded.mp φ.sigma_prop) _ Empty.elim).mp hb
-    simp only [Matrix.comp_vecCons'', Empty.eq_elim] at h₂
-    exact h₂
-  exact hc ‘!!t + 1’ b (by simpa using lt_succ_iff_le.mpr ht) hbM
+  refine hc ‘!!t + 1’ b (by simpa using lt_succ_iff_le.mpr ht) <|
+    Eval.of_eq ((Bounding.bounded_absolute K.endExtension.emb hφ _ Empty.elim).mp hb) ?_
+      (funext (·.elim))
+  funext i
+  cases i using Fin.cases <;> rfl
 
 alias parikh := exists_term_bounded_witness_of_provable
 
