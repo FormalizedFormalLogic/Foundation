@@ -102,45 +102,45 @@ private def termCut (c : Fin k → M) : ClosedCut M where
 
 end termCut
 
-lemma exists_model_without_term_bounded_witness
-    (φ : ArithmeticSemisentence (k + 1))
-    (hcon : ∀ t : ClosedSemiterm ℒₒᵣ k, 𝗜𝚺₀ ⊬ ∀¹* ∃¹[“#0 < !!(Rew.bShift t)”] φ) :
-    ∃ (M : Type) (_ : ORingStructure M) (_ : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀) (c : Fin k → M),
-      ∀ (t : ClosedSemiterm ℒₒᵣ k), ∀ y < t.valb c, ¬φ.Evalb (y :> c) := by
-  set Tn : ℕ → Theory (Language.addConst ℒₒᵣ (Fin k)) := fun n ↦ 𝗘𝗤 _
-    ∪ Semiformula.lMap (Language.Hom.addConst ℒₒᵣ (Fin k)) '' 𝗜𝚺₀
-    ∪ (fun t : ClosedSemiterm ℒₒᵣ k ↦ lift ((∼φ).ballLT t)) '' {t | Encodable.encode t < n}
-  set T := ⋃ n, Tn n;
-  have : Cumulative Tn := fun _ =>
-    Set.union_subset_union_right _ (Set.image_mono fun _ ht ↦ Nat.lt_succ_of_lt ht);
-  have sat : Satisfiable T := Compact.satisfiable_iUnion ‹_› <| by
-    intro n;
-    obtain ⟨M, _, _, hM⟩ := exists_countermodel_of_unprovable <| hcon <| dominatingTerm k n;
-    obtain ⟨a, ha⟩ : ∃ a : Fin k → M, ∀ y < (dominatingTerm k n).valb a, ¬φ.Evalb (y :> a) := by
-      simpa [models_iff, eval_allClosure, eval_bexsLT] using hM
-    use strucOfTuple M a;
-    apply modelsSet_iff.mpr;
-    rintro σ ((hσ | hσ) | ⟨t, ht, rfl⟩)
-    · exact modelsSet_iff.mp (strucOfTuple_models_eq M a) hσ
-    · exact modelsSet_iff.mp (strucOfTuple_models_lMap_image M a inferInstance) hσ
-    · rw [strucOfTuple_models_lift_iff]
-      simp only [eval_ballLT, LogicalConnective.HomClass.map_neg, LogicalConnective.Prop.neg_eq]
-      intro y hy;
-      exact ha y (lt_of_lt_of_le hy (valb_le_valb_dominatingTerm ht a))
-  have : 𝗘𝗤 (Language.addConst ℒₒᵣ (Fin k)) ⪯ T := WeakerThan.ofSubset
-    <| Set.subset_iUnion_of_subset 0
-    <| Set.subset_union_of_subset_left Set.subset_union_left _
-  refine ⟨ModelOfSatEq sat, inferInstance, models_of_lMap_image_subset sat
-    <| Set.subset_iUnion_of_subset 0
-    <| Set.subset_union_of_subset_left Set.subset_union_right _, cstVal sat, ?_⟩
-  intro t
-  simpa [models_lift_iff, eval_ballLT] using modelsSet_iff.mp (ModelOfSatEq.models sat)
-    <| Set.mem_iUnion_of_mem (Encodable.encode t + 1)
-    <| Set.mem_union_right _ ⟨t, Nat.lt_succ_self _, rfl⟩
+namespace ISigma0
 
-lemma exists_term_bounded_witness_of_models {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀]
-    (φ : 𝚺ᴬ₀.Semisentence (k + 1)) (h : 𝗜𝚺₀ ⊢ ∀¹* ∃¹ φ.val) (c : Fin k → M) :
-    ∃ (t : ClosedSemiterm ℒₒᵣ k), ∃ y < t.valb c, φ.val.Evalb (y :> c) := by
+theorem exists_term_bounded_witness_of_provable
+    (φ : 𝚺ᴬ₀.Semisentence (k + 1)) (h : 𝗜𝚺₀ ⊢ ∀¹* ∃¹ φ.val) :
+  ∃ t : ClosedSemiterm ℒₒᵣ k, 𝗜𝚺₀ ⊢ ∀¹* ∃¹[“#0 < !!(Rew.bShift t)”] φ.val := by
+  by_contra! hcon
+  obtain ⟨M, _, _, c, hc⟩ : ∃ (M : Type) (_ : ORingStructure M) (_ : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀)
+      (c : Fin k → M), ∀ (t : ClosedSemiterm ℒₒᵣ k), ∀ y < t.valb c, ¬φ.val.Evalb (y :> c) := by
+    set Tn : ℕ → Theory (Language.addConst ℒₒᵣ (Fin k)) := fun n ↦ 𝗘𝗤 _
+      ∪ Semiformula.lMap (Language.Hom.addConst ℒₒᵣ (Fin k)) '' 𝗜𝚺₀
+      ∪ (fun t : ClosedSemiterm ℒₒᵣ k ↦ lift ((∼φ.val).ballLT t)) '' {t | Encodable.encode t < n}
+    set T := ⋃ n, Tn n;
+    have : Cumulative Tn := fun _ =>
+      Set.union_subset_union_right _ (Set.image_mono fun _ ht ↦ Nat.lt_succ_of_lt ht);
+    have sat : Satisfiable T := Compact.satisfiable_iUnion ‹_› <| by
+      intro n;
+      obtain ⟨M, _, _, hM⟩ := exists_countermodel_of_unprovable <| hcon <| dominatingTerm k n;
+      obtain ⟨a, ha⟩ : ∃ a : Fin k → M,
+          ∀ y < (dominatingTerm k n).valb a, ¬φ.val.Evalb (y :> a) := by
+        simpa [models_iff, eval_allClosure, eval_bexsLT] using hM
+      use strucOfTuple M a;
+      apply modelsSet_iff.mpr;
+      rintro σ ((hσ | hσ) | ⟨t, ht, rfl⟩)
+      · exact modelsSet_iff.mp (strucOfTuple_models_eq M a) hσ
+      · exact modelsSet_iff.mp (strucOfTuple_models_lMap_image M a inferInstance) hσ
+      · rw [strucOfTuple_models_lift_iff]
+        simp only [eval_ballLT, LogicalConnective.HomClass.map_neg, LogicalConnective.Prop.neg_eq]
+        intro y hy;
+        exact ha y (lt_of_lt_of_le hy (valb_le_valb_dominatingTerm ht a))
+    have : 𝗘𝗤 (Language.addConst ℒₒᵣ (Fin k)) ⪯ T := WeakerThan.ofSubset
+      <| Set.subset_iUnion_of_subset 0
+      <| Set.subset_union_of_subset_left Set.subset_union_left _
+    refine ⟨ModelOfSatEq sat, inferInstance, models_of_lMap_image_subset sat
+      <| Set.subset_iUnion_of_subset 0
+      <| Set.subset_union_of_subset_left Set.subset_union_right _, cstVal sat, ?_⟩
+    intro t
+    simpa [models_lift_iff, eval_ballLT] using modelsSet_iff.mp (ModelOfSatEq.models sat)
+      <| Set.mem_iUnion_of_mem (Encodable.encode t + 1)
+      <| Set.mem_union_right _ ⟨t, Nat.lt_succ_self _, rfl⟩
   set K : ClosedCut M := termCut c;
   have hK : (↥K.carrier)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := K.endExtension.models_ISigma0
   have hwit : ∀ w : Fin k → ↥K.carrier, ∃ b, φ.val.Evalb (b :> w) := by
@@ -152,17 +152,7 @@ lemma exists_term_bounded_witness_of_models {M : Type*} [ORingStructure M] [M↓
       (Bounding.Hierarchy.zero_iff_bounded.mp φ.sigma_prop) _ Empty.elim).mp hb
     simp only [Matrix.comp_vecCons'', Empty.eq_elim] at h₂
     exact h₂
-  exact ⟨‘!!t + 1’, b, by simpa using lt_succ_iff_le.mpr ht, hbM⟩
-
-namespace ISigma0
-
-theorem exists_term_bounded_witness_of_provable
-    (φ : 𝚺ᴬ₀.Semisentence (k + 1)) (h : 𝗜𝚺₀ ⊢ ∀¹* ∃¹ φ.val) :
-  ∃ t : ClosedSemiterm ℒₒᵣ k, 𝗜𝚺₀ ⊢ ∀¹* ∃¹[“#0 < !!(Rew.bShift t)”] φ.val := by
-  by_contra! hcon
-  obtain ⟨M, _, _, c, hc⟩ := exists_model_without_term_bounded_witness φ.val hcon
-  obtain ⟨t, y, hy, hφy⟩ := exists_term_bounded_witness_of_models φ h c
-  exact hc t y hy hφy
+  exact hc ‘!!t + 1’ b (by simpa using lt_succ_iff_le.mpr ht) hbM
 
 alias parikh := exists_term_bounded_witness_of_provable
 
