@@ -57,17 +57,14 @@ lemma height_lt_pos_of_boxBot (hSound : ∀ {σ}, T₀ ⊢ 𝔅 σ → T ⊢ σ)
   have e : n.pred.succ = n := Eq.symm <| (Nat.sub_eq_iff_eq_add pos).mp rfl
   have : T₀ ⊢ 𝔅 (𝔅^[n.pred] ⊥) := by rwa [←Function.iterate_succ_apply' (f := 𝔅), e];
   have : 𝔅.height ≤ n.pred := height_le_of_boxBot <| hSound this
-  have : 𝔅.height < n := by
-    rw [←e]
-    exact lt_of_le_of_lt this <| ENat.natCast_lt_natCast.mpr <| by simp
-  exact this
+  rw [←e]
+  exact lt_of_le_of_lt this <| ENat.natCast_lt_natCast.mpr <| by simp
 
 lemma height_le_iff_boxBot [T₀ ⪯ T] [𝔅.HBL] {n : ℕ} :
     𝔅.height ≤ n ↔ T ⊢ 𝔅^[n] ⊥ := by
   constructor
   · intro h
-    have : ∃ m ≤ n, T ⊢ (↑𝔅)^[m] ⊥ := ENat.exists_of_find_le _ n h
-    rcases this with ⟨m, hmn, hm⟩
+    obtain ⟨m, hmn, hm⟩ := ENat.exists_of_find_le _ n h
     exact boxBot_monotone hmn ⨀ hm
   · exact height_le_of_boxBot
 
@@ -75,9 +72,8 @@ lemma height_eq_top_of_sound_and_consistent [𝔅.Kreisel] [Entailment.Consisten
   height_eq_top_iff.mpr iIncon_unprovable_of_sigma1_sound
 
 @[grind =>]
-lemma height_eq_zero_of_inconsistent (h : Entailment.Inconsistent T) : 𝔅.height = 0 := by
-  suffices 𝔅.height ≤ 0 from le_bot_iff.mp this
-  exact height_le_of_boxBot (n := 0) (h ⊥)
+lemma height_eq_zero_of_inconsistent (h : Entailment.Inconsistent T) : 𝔅.height = 0 :=
+  le_bot_iff.mp <| height_le_of_boxBot (n := 0) (h ⊥)
 
 end Provability
 
@@ -103,6 +99,29 @@ variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {n : ℕ}
 lemma models_boxBot_iff : ℕ↓[ℒₒᵣ] ⊧ T.standardProvability^[n + 1] ⊥ ↔ T.height ≤ n := by
   simpa [Function.iterate_succ_apply', models_standardProvability_iff] using
     Provability.height_le_iff_boxBot.symm;
+
+open _root_.FFL.Entailment in
+/-- `T + ¬Con(T)` proves its own inconsistency, so its height is `1`. -/
+lemma height_union_incon_eq_one [Consistent T] : (T ∪ T.Incon).height = 1 := by
+  have hle : (T ∪ T.Incon).height ≤ 1 := by
+    apply Provability.height_le_of_boxBot (n := 1)
+    have h₁ : T ∪ T.Incon ⊢ T.standardProvability ⊥ :=
+      of_NN (by_axm (by simp) : T ∪ T.Incon ⊢ ∼T.consistent.val)
+    have h₂ : T ∪ T.Incon ⊢ T.standardProvability ⊥ 🡒 (T ∪ T.Incon).standardProvability ⊥ :=
+      WeakerThan.pbl <| provable_standardProvability_imp_of_Δ₁Class_subset
+        (fun _ _ _ _ hp ↦ Theory.Δ₁Class.mem_union.mpr (.inl hp)) ⊥
+    exact h₂ ⨀ h₁
+  have hne : (T ∪ T.Incon).height ≠ 0 := fun h ↦ consistent_unprovable T <| by
+    have : T ∪ T.Incon ⊢ ⊥ := Provability.height_le_iff_boxBot (n := 0) |>.mp h.le
+    refine provable_iff_inconsistent_adjoin.mpr <| inconsistent_iff_provable_bot.mpr ?_
+    simp only [Set.union_singleton] at this
+    exact this
+  cases hn : (T ∪ T.Incon).height using ENat.recTopCoe with
+  | top => simp [hn] at hle
+  | coe m =>
+    have : m ≤ 1 := ENat.natCast_le_natCast.mp (hn ▸ hle)
+    have : m ≠ 0 := fun h ↦ hne (by rw [hn, h, ENat.natCast_zero])
+    rw [show m = 1 by omega, ENat.natCast_one]
 
 end
 

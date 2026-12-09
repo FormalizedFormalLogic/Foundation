@@ -1,6 +1,13 @@
 module
 public import Foundation.FirstOrder.Tarski.Basic
 public import Foundation.FirstOrder.LK.Basic
+
+/-!
+# Padding
+
+Padding, as in Craig's interpolation theorem.
+-/
+
 @[expose] public section
 
 namespace FFL.FirstOrder
@@ -55,7 +62,7 @@ open Entailment
   classical
   apply E_intro
   · apply and₁
-  · apply right_K_intro
+  · apply CK_of_C_of_C
     · apply C_id
     · apply dhyp
       apply Conj_intro

@@ -78,15 +78,16 @@ lemma GL_imp_of_height_not_mem_trace
   ext n;
   grind [trace];
 
-@[simp] lemma trace_conj [DecidableEq α] {Γ : FormulaFinset α} :
+@[simp] lemma trace_conj {Γ : FormulaFinset α} :
     Γ.conj.trace = ⋃ B ∈ Γ, B.trace := by
   ext n;
   grind [trace, forces_conj, Set.mem_iUnion];
 
 lemma trace_subst_subset {s : Substitution α α} : (A⟦s⟧).trace ⊆ A.trace := by
   rintro n ⟨κ, _, M, _, _, rfl, h⟩;
-  exact ⟨κ, _, { M.toModel.subst s with root := M.root, root_rel := M.root_rel }, _,
-    inferInstance, rfl, fun h' ↦ h (forces_subst.mp h')⟩;
+  use κ, inferInstance, { M.toModel.subst s with root := M.root, root_rel := M.root_rel },
+    inferInstance, inferInstance, rfl;
+  exact fun h' ↦ h (forces_subst.mp h');
 
 /-- - [AB05, Lemma 12] -/
 theorem trace_finite_or_compl_finite (A : Formula α) : A.trace.Finite ∨ A.traceᶜ.Finite := by
@@ -99,7 +100,7 @@ theorem trace_finite_or_compl_finite (A : Formula α) : A.trace.Finite ∨ A.tra
   have := RootedModel.rank_lt_height Rru;
   apply (Set.finite_Iio M.height).subset;
   intro n hn;
-  by_contra! hle;
+  by_contra hle;
   exact hn ⟨_, _, M.graft ⟨u, hne⟩ (Fin (n - u.rank - 1)), inferInstance, inferInstance,
     by grind [RootedModel.graft.height_eq],
     fun h ↦ hA <| ((RootedModel.graft.forces_iff (fun _ ↦ subfmls_trans)
@@ -258,9 +259,11 @@ lemma sumQuasiNormal_weakerThan_provabilityLogic (h : X ⊆ T.provabilityLogicRe
   | mdp _ _ ih₁ ih₂ => exact provabilityLogic_mdp ih₁ ih₂;
   | subst _ ih => exact provabilityLogic_subst ih;
 
-lemma provabilityLogic_conj [DecidableEq α] {Γ : FormulaFinset α}
-    (h : ∀ B ∈ Γ, B ∈ T.provabilityLogicRelativeTo U) : Γ.conj ∈ T.provabilityLogicRelativeTo U :=
-  (sumQuasiNormal_weakerThan_provabilityLogic h).wk <|
+lemma provabilityLogic_conj {Γ : FormulaFinset α}
+    (h : ∀ B ∈ Γ, B ∈ T.provabilityLogicRelativeTo U) :
+    Γ.conj ∈ T.provabilityLogicRelativeTo U := by
+  classical
+  exact (sumQuasiNormal_weakerThan_provabilityLogic h).wk <|
     (FConj_iff_forall_provable (𝓢 := 𝐆𝐋 +ᴸ (Γ : Logic α))).mpr fun _ ↦ .mem₂
 
 end
@@ -283,8 +286,7 @@ lemma exists_realization_provable_imp_alpha {κ : Type*} [Nonempty κ] (M : Root
   have h : ∀ i, 𝗜𝚺₁ ⊢ S.σ i 🡒 S.realization T (A 🡒 alpha M.height) := by
     rintro (_ | x);
     · have h₁ : 𝗜𝚺₁ ⊢ S.σ (some M.root) 🡒 ∼S.realization T (□^[M.height]⊥) :=
-        S.mainlemma_neg (Option.some_ne_none _).symm <|
-          extendRoot.forces_some.not.mpr <| by simp [root_forces_boxItr_bot_iff];
+        S.mainlemma_neg (Option.some_ne_none _).symm <| by simp [root_forces_boxItr_bot_iff];
       have h₂ := contra <| T.standardProvability.mono' <| CN_of_CN_right h₁;
       simp only [standardInterpret, interpret, alpha, interpret_boxItr,
         Function.iterate_succ_apply'] at h₂ ⊢;
@@ -353,7 +355,7 @@ theorem provabilityLogic_eq_GLAlpha
     rintro _ ⟨n, hn, rfl⟩;
     exact alpha_mem_provabilityLogic_of_mem_trace hn
 
-lemma provabilityLogic_equiv_GLAlpha
+theorem provabilityLogic_equiv_GLAlpha
     (h : (T.provabilityLogicRelativeTo U (α := α)).traceᶜ.Infinite) :
     T.provabilityLogicRelativeTo U (α := α) ≊
       𝐆𝐋α (T.provabilityLogicRelativeTo U (α := α)).trace :=
@@ -404,7 +406,7 @@ theorem provabilityLogic_eq_GLBeta (h : ¬T.provabilityLogicRelativeTo U (α := 
       Finset.forall_mem_image.mpr fun _ hi ↦
         alpha_mem_provabilityLogic_of_mem_trace (Finset.mem_filter.mp hi).2⟩;
 
-lemma provabilityLogic_equiv_GLBeta (h : ¬T.provabilityLogicRelativeTo U (α := α) ⪯ 𝐒) :
+theorem provabilityLogic_equiv_GLBeta (h : ¬T.provabilityLogicRelativeTo U (α := α) ⪯ 𝐒) :
     T.provabilityLogicRelativeTo U (α := α) ≊
       𝐆𝐋β (T.provabilityLogicRelativeTo U).trace (provabilityLogic_trace_compl_finite h) :=
   Logic.equiv_iff.mpr <| provabilityLogic_eq_GLBeta h

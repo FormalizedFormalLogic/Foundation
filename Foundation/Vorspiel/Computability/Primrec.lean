@@ -188,12 +188,12 @@ variable {n : α → ℕ} {R : α → ℕ → Prop}
 
 lemma PrimrecPred.exists_lt' (hn : Primrec n) (hR : PrimrecRel R) :
     PrimrecPred fun a ↦ ∃ x < n a, R a x := by
-  have h : PrimrecRel fun (m : ℕ) (a : α) ↦ ∃ x < m, R a x := PrimrecRel.exists_lt' hR.swap;
+  have h : PrimrecRel fun (m : ℕ) (a : α) ↦ ∃ x < m, R a x := PrimrecRel.exists_lt' hR.swap
   exact PrimrecRel.comp h hn Primrec.id
 
 lemma PrimrecPred.forall_lt' (hn : Primrec n) (hR : PrimrecRel R) :
     PrimrecPred fun a ↦ ∀ x < n a, R a x := by
-  have h : PrimrecRel fun (m : ℕ) (a : α) ↦ ∀ x < m, R a x := PrimrecRel.forall_lt' hR.swap;
+  have h : PrimrecRel fun (m : ℕ) (a : α) ↦ ∀ x < m, R a x := PrimrecRel.forall_lt' hR.swap
   exact PrimrecRel.comp h hn Primrec.id
 
 end pointwiseQuantifier

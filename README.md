@@ -3,10 +3,15 @@
 
 # Foundation
 
-[![CI](https://github.com/FormalizedFormalLogic/Foundation/actions/workflows/ci.yml/badge.svg)](https://github.com/FormalizedFormalLogic/Foundation/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/github/license/FormalizedFormalLogic/Foundation)](./LICENSE)
 
 Formalizing mathematical logic in Lean 4.
+
+## Status
+
+| Check | Status |
+| --- | --- |
+| Build and `lake check` | [![CI](https://github.com/FormalizedFormalLogic/Foundation/actions/workflows/ci.yml/badge.svg)](https://github.com/FormalizedFormalLogic/Foundation/actions/workflows/ci.yml) |
 
 ## Structure & Summary
 
@@ -132,6 +137,10 @@ This project is licensed under the [Apache License 2.0](./LICENSE).
 ## Citation
 
 If you wish to cite this repository in academic papers, refer to [`CITATION.cff`](./CITATION.cff).
+
+Our official publications/preprints can be found below. See also [website](https://formalizedformallogic.org/#publications).
+
+1. Shogo Saitou, Mashū Noguchi, _"Mechanizing Gödel's Incompleteness Theorems and Provability Logic"_, 2026, [arXiv/2609.13780](https://arxiv.org/abs/2609.13780).
 
 ## Financial Supports
 

@@ -1,6 +1,6 @@
 module
 
-public import Foundation.FirstOrder.SetTheory.Z
+public import Foundation.FirstOrder.SetTheory.Z.Z
 
 @[expose] public section
 /-!
@@ -170,7 +170,7 @@ lemma mem_of_ssubset [hα : IsOrdinal α] [hβ : IsOrdinal β] : α ⊊ β → �
   have Hγα : γ ⊆ α := by
     intro ξ hξγ
     have hξβ : ξ ∈ β := hβ.transitive γ hγβ _ hξγ
-    by_contra! hξα
+    by_contra hξα
     have : ξ ∉ γ := Hγ ξ hξβ hξα
     contradiction
   have Hαγ : α ⊆ γ := by
@@ -297,7 +297,7 @@ protected lemma sInter {X : V} (h : ∀ α ∈ X, IsOrdinal α) : IsOrdinal (⋂
     exact of_mem this
 
 lemma sInter_mem {X : V} [IsNonempty X] (h : ∀ α ∈ X, IsOrdinal α) : ⋂ˢ X ∈ X := by
-  by_contra! hXX
+  by_contra hXX
   have : IsOrdinal (⋂ˢ X) := IsOrdinal.sInter h
   have : ⋂ˢ X ∈ ⋂ˢ X := mem_sInter_iff_of_nonempty.mpr fun α hαX ↦ by
     have : IsOrdinal α := h α hαX
@@ -382,6 +382,12 @@ protected noncomputable def succ (α : Ordinal V) : Ordinal V where
 
 @[simp] lemma lt_succ (α : Ordinal V) : α < α.succ := lt_def.mpr <| by simp
 
+@[simp] lemma subset_succ_iff {α β : V} [IsOrdinal α] [IsOrdinal β] :
+    SetTheory.succ α ⊆ β ↔ α ∈ β := by
+  refine Iff.intro (fun h ↦ h α (mem_succ_self α)) fun h ↦ ?_
+  have hnmem : β ∉ succ α := fun h₂ ↦ (by simp_all [mem_succ_iff, mem_asymm])
+  simpa [IsOrdinal.subset_iff, hnmem] using Or.symm (IsOrdinal.mem_trichotomy (succ α) β)
+
 protected noncomputable def ω : Ordinal V := IsOrdinal.toOrdinal ω
 
 noncomputable def minimal (α : Ordinal V) (P : V → Prop)
@@ -451,7 +457,7 @@ lemma transfinite_induction (P : V → Prop) (hP : ℒₛₑₜ-predicate P)
     exists_minimal (fun x ↦ ¬P x) (by definability) exs
   rcases this with ⟨β, Pβ, H⟩
   have : P β := ih β fun ξ hξβ ↦ by
-    by_contra! Pξ
+    by_contra Pξ
     have : β ≤ ξ := H ξ Pξ
     exact not_lt_of_ge this hξβ
   contradiction

@@ -201,6 +201,11 @@ lemma Incomparable.of_unprovable
   · apply Entailment.not_weakerThan_iff.mpr;
     assumption;
 
+/-- Every formula satisfying `Γ` provable in `𝓢` is provable in `𝓣`. -/
+def Conservative (𝓢 : S) (𝓣 : T) (Γ : F → Prop) : Prop := ∀ φ, Γ φ → 𝓢 ⊢ φ → 𝓣 ⊢ φ
+
+@[inherit_doc] notation:40 𝓢:41 " ⪯[" Γ "] " 𝓣:41 => Entailment.Conservative 𝓢 𝓣 Γ
+
 end WeakerThan
 
 /-! ### Consistency and inconsistency -/
@@ -494,7 +499,7 @@ section
 variable {𝓢 : S} {𝓜 : M} [Complete 𝓢 𝓜]
 
 lemma exists_countermodel_of_not_provable {φ : F} (h : 𝓢 ⊬ φ) : 𝓜 ⊭ φ := by
-  contrapose! h;
+  contrapose h;
   simpa using Complete.complete (𝓢 := 𝓢) h;
 
 lemma meaningful_of_consistent : Entailment.Consistent 𝓢 → Semantics.Meaningful 𝓜 := by

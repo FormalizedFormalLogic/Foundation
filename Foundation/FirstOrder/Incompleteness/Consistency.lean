@@ -57,21 +57,13 @@ noncomputable abbrev _root_.FFL.FirstOrder.Theory.consistentWithPred (σ : Sente
     ArithmeticSentence :=
   T.consistentWith.val/[⌜σ⌝]
 
-noncomputable def _root_.FFL.FirstOrder.Theory.consistentWithPred' (σ : Sentence L) :
-    𝚷ᴬ₁.Sentence :=
-  .mkPi
-  “!T.consistentWith !!(⌜σ⌝)”
-
-@[simp] lemma consistentWithPred'_val (σ : Sentence L) :
-    (T.consistentWithPred' σ).val = T.consistentWithPred' σ := by rfl
-
 variable {T}
 
 end
 
-abbrev _root_.FFL.FirstOrder.Theory.Con : ArithmeticTheory := {T.consistent.val}
+noncomputable abbrev _root_.FFL.FirstOrder.Theory.Con : ArithmeticTheory := {T.consistent.val}
 
-abbrev _root_.FFL.FirstOrder.Theory.Incon : ArithmeticTheory := {∼T.consistent.val}
+noncomputable abbrev _root_.FFL.FirstOrder.Theory.Incon : ArithmeticTheory := {∼T.consistent.val}
 
 noncomputable instance : T.Con.Δ₁ := Theory.Δ₁.singleton _
 

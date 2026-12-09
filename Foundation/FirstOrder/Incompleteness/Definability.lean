@@ -109,32 +109,16 @@ noncomputable def chInd (cond : 𝚫ᴬ₁.Semisentence 1) : 𝚫ᴬ₁.Semisent
 
 instance InductionR.defined {S : V → Prop} {cond : 𝚫ᴬ₁.Semisentence 1}
     [hcond : 𝚫ᴬ₁-Predicate[V] S via cond] :
-    𝚫ᴬ₁-Predicate[V] (InductionR S : V → Prop) via chInd cond := .mk <| by
-  constructor;
-  · intro v; simp [chInd, Bounding.HierarchySymbol.Semiformula.val_sigma, eq_comm];
-  · intro v;
-    simp [chInd, Bounding.HierarchySymbol.Semiformula.val_sigma, InductionR, lt_succ_iff_le,
-      eq_comm];
+    𝚫ᴬ₁-Predicate[V] (InductionR S : V → Prop) via chInd cond := .mk
+  ⟨fun v ↦ by simp [chInd, Bounding.HierarchySymbol.Semiformula.val_sigma, eq_comm],
+    fun v ↦ by
+      simp [chInd, Bounding.HierarchySymbol.Semiformula.val_sigma, InductionR, lt_succ_iff_le,
+        eq_comm]⟩
 
 lemma InductionR.mono {S S' : V → Prop} (hS : ∀ K, S K → S' K) {p : V} (h : InductionR S p) :
     InductionR S' p := by
   obtain ⟨m, hm, b, hb, hp, hU, hsh, hbv, K, hK, hKs, hKS, hsub⟩ := h;
   exact ⟨m, hm, b, hb, hp, hU, hsh, hbv, K, hK, hKs, hS K hKS, hsub⟩;
-
-private lemma freeVariables_eq_empty_of_shift {m : ℕ} (β : ArithmeticSemiproposition m)
-    (hsh : shift ℒₒᵣ (⌜β⌝ : ℕ) = ⌜β⌝) : β.freeVariables = ∅ := by
-  have hsβ : Rewriting.shift β = β :=
-    (Semiformula.quote_inj_iff (V := ℕ)).mp <| by rw [Semiformula.quote_shift]; exact hsh;
-  by_contra! hne;
-  obtain ⟨x, hx, hmin⟩ : ∃ x ∈ β.freeVariables, ∀ y ∈ β.freeVariables, x ≤ y :=
-    ⟨_, β.freeVariables.min'_mem hne, fun y hy ↦ β.freeVariables.min'_le y hy⟩;
-  rw [← hsβ] at hx;
-  rcases Semiformula.fvar?_rew hx with (⟨i, hi⟩ | ⟨z, hz, hi⟩);
-  · simp [Rew.shift_bvar, Semiterm.FVar?] at hi;
-  · have : x = z + 1 := by
-      simpa [Rew.shift_fvar, Semiterm.FVar?, Semiterm.freeVariables_fvar] using hi;
-    have := hmin z hz;
-    omega;
 
 private lemma allClosure_eq_univCl' {m : ℕ} (β : ArithmeticSemiproposition m)
     (hfree : β.freeVariables = ∅) (hbv : bv ℒₒᵣ (⌜β⌝ : ℕ) = m) :
@@ -186,10 +170,12 @@ lemma inductionR_quote_iff {S : ℕ → Prop} {C : ArithmeticSemiproposition 1 �
         simpa [hsubst, indBodyVal_quote] using (subst_fvarVec_quote' (V := ℕ) β).symm;
     have hφ : φ = ∀¹* β := (Semiformula.quote_inj_iff (V := ℕ)).mp <| by
       simp [hp, quote_allClosure];
+    have hfree : β.freeVariables = ∅ := Semiformula.freeVariables_eq_empty_of_shift_eq <|
+      (Semiformula.quote_inj_iff (V := ℕ)).mp <| by rw [Semiformula.quote_shift]; exact hsh;
     use (succInd γ).univCl;
     and_intros;
     · exact ⟨γ, (hS γ).mp hKS, rfl⟩;
-    · simp [hφ, allClosure_eq_univCl' β (freeVariables_eq_empty_of_shift β hsh) hbv, hβγ];
+    · simp [hφ, allClosure_eq_univCl' β hfree hbv, hβγ];
   · rintro ⟨_, ⟨ψ, hψ, rfl⟩, rfl⟩;
     set χ := succInd ψ;
     have hs : subst ℒₒᵣ (fvarVec (0 + χ.fvSup : ℕ))
@@ -222,7 +208,7 @@ noncomputable abbrev InductionScheme.delta1_of {C : ArithmeticSemiproposition 1 
     Bounding.HierarchySymbol.Semiformula.ProvablyProperOn.arithmetic_ofProperOn.{0} _
       fun V _ _ ↦ (InductionR.defined (hcond := hS V)).proper
 
-noncomputable instance InductionScheme.delta1_univ : (InductionScheme ℒₒᵣ Set.univ).Δ₁ :=
+noncomputable instance InductionScheme.delta1_univ : (InductionScheme ℒₒᵣ fun _ ↦ True).Δ₁ :=
   InductionScheme.delta1_of (cond := ⊤) (S := fun _ _ _ _ ↦ True)
     (fun _ _ _ ↦ ⟨by simp, by intro v; simp⟩) fun _ ↦ Iff.rfl
 
@@ -255,7 +241,7 @@ lemma _root_.FFL.FirstOrder.Theory.RE.of_delta1 (T : ArithmeticTheory) [T.Δ₁]
     rePred_iff_sigma1.mpr <| Bounding.HierarchySymbol.Definable.of_deltaOne Δ₁Class.definable
   exact (h.comp Computable.encode).of_eq fun σ ↦ by simp [← Sentence.quote_eq_encode_nat]⟩
 
-instance : (InductionScheme ℒₒᵣ Set.univ).RE := .of_delta1 _
+instance : (InductionScheme ℒₒᵣ fun _ ↦ True).RE := .of_delta1 _
 
 instance (Γ : Polarity) (s : ℕ) : (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).RE :=
   .of_delta1 _

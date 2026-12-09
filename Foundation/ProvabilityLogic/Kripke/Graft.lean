@@ -73,8 +73,7 @@ instance [IsTrans _ M.Rel] [Std.Irrefl M.Rel] : IsTrans _ (M.graft a ι).Rel whe
 instance [Std.Irrefl M.Rel] : Std.Irrefl (M.graft a ι).Rel where
   irrefl x := by
     rcases x with x | i;
-    · exact Std.Irrefl.irrefl (r := M.Rel) x;
-    · exact lt_irrefl i;
+    exacts [Std.Irrefl.irrefl (r := M.Rel) x, lt_irrefl i]
 
 instance [M.IsGL] [WellFoundedLT ι] : IsConverseWellFounded _ (M.graft a ι).Rel where
   cwf := by
@@ -197,22 +196,18 @@ lemma rank_inr (i : Fin k) :
         have : World.rank (M := M.toModel) y ≤ a.1.rank := by
           rcases R with rfl | R;
           exacts [le_rfl, (rank_lt_of_rel R).le];
-        simp only [World.rank] at *;
-        omega;
+        grind [World.rank];
       · have := ih j R;
         have : j.1 < i.1 := R;
-        simp only [World.rank] at *;
-        omega;
+        grind [World.rank];
     · obtain ⟨_ | m, hm⟩ := i;
       · have := rank_lt_of_rel (M := (M.graft a (Fin k)).toModel)
           (x := .inr ⟨0, hm⟩) (y := .inl a.1) (.inl rfl);
-        simp only [World.rank] at *;
-        omega;
+        grind [World.rank];
       · have := ih ⟨m, by omega⟩ (show m < m + 1 by omega);
         have := rank_lt_of_rel (M := (M.graft a (Fin k)).toModel)
           (x := .inr ⟨m + 1, hm⟩) (y := .inr ⟨m, by omega⟩) (show m < m + 1 by omega);
-        simp only [World.rank] at *;
-        omega;
+        grind [World.rank];
 
 lemma height_eq : (M.graft a (Fin k)).height = max M.height (a.1.rank + k + 1) := by
   have hne : ∀ {y}, M.root ≺ y → y ≠ M.root := fun R h ↦ Std.Irrefl.irrefl (r := M.Rel) _ (h ▸ R);
@@ -222,31 +217,26 @@ lemma height_eq : (M.graft a (Fin k)).height = max M.height (a.1.rank + k + 1) :
     · replace R : M.root ≺ y := R;
       have := rank_inl (a := a) (k := k) (hne R);
       have := rank_lt_height R;
-      simp only [World.rank, height] at *;
-      omega;
+      grind [World.rank, height];
     · have := rank_inr (a := a) i;
       have := i.2;
-      simp only [World.rank, height, root_eq] at *;
-      omega;
+      grind [World.rank, height, root_eq];
   · apply max_le;
     · apply cwfHeight_le;
       intro y R;
       have := rank_inl (a := a) (k := k) (hne R);
       have := rank_lt_of_rel (M := (M.graft a (Fin k)).toModel)
         (x := .inl M.root) (y := .inl y) R;
-      simp only [World.rank, height, root_eq] at *;
-      omega;
+      grind [World.rank, height, root_eq];
     · rcases k with _ | k;
       · have := rank_inl (a := a) (k := 0) a.2;
         have := rank_lt_of_rel (M := (M.graft a (Fin 0)).toModel)
           (x := .inl M.root) (y := .inl a.1) (M.root_rel a.1 a.2);
-        simp only [World.rank, height, root_eq] at *;
-        omega;
+        grind [World.rank, height, root_eq];
       · have := rank_inr (a := a) (⟨k, by omega⟩ : Fin (k + 1));
         have := rank_lt_of_rel (M := (M.graft a (Fin (k + 1))).toModel)
           (x := .inl M.root) (y := .inr ⟨k, by omega⟩) rfl;
-        simp only [World.rank, height, root_eq] at *;
-        omega;
+        grind [World.rank, height, root_eq];
 
 end Rank
 

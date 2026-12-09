@@ -5,7 +5,6 @@ public import Foundation.Logic.LindenbaumAlgebra
 public import Foundation.Vorspiel.Order.BooleanAlgebra.Iso
 
 @[expose] public section
-set_option autoImplicit true
 namespace FFL
 
 namespace Entailment.LindenbaumAlgebra
@@ -18,7 +17,7 @@ variable {F S : Type*} [DecidableEq F] [LogicalConnective F] [LogicalNeutral F] 
 
 lemma dense_of_finite_extend_incomplete
     (hE : ∀ φ : F, Consistent (adjoin φ 𝓢) → Incomplete (adjoin φ 𝓢))
-    (h : φ < ψ) : ∃ ξ : LindenbaumAlgebra 𝓢, φ < ξ ∧ ξ < ψ := by
+    {φ ψ : LindenbaumAlgebra 𝓢} (h : φ < ψ) : ∃ ξ : LindenbaumAlgebra 𝓢, φ < ξ ∧ ξ < ψ := by
   obtain ⟨φ, rfl⟩ := Quotient.exists_rep φ;
   obtain ⟨ψ, rfl⟩ := Quotient.exists_rep ψ;
   have h₁ : 𝓢 ⊢ φ 🡒 ψ := le_def _ |>.mp <| le_of_lt h;
@@ -27,24 +26,14 @@ lemma dense_of_finite_extend_incomplete
     apply consistent_iff_exists_unprovable.mpr;
     use ⊥;
     apply deduction_iff.not.mpr;
-    contrapose! h₂;
+    contrapose h₂;
     cl_prover [h₂];
-  use ⟦φ ⋎ (ψ ⋏ ∼ρ)⟧;
-  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩;
-  · apply le_def _ |>.mpr;
-    cl_prover;
-  · apply le_def _ |>.not.mpr;
-    by_contra! hC;
-    apply hρ.1;
-    apply deduction_iff.mpr;
-    cl_prover [h₁, hC];
-  · apply le_def _ |>.mpr;
-    cl_prover [h₁];
-  · apply le_def _ |>.not.mpr;
-    by_contra hC;
-    apply hρ.2;
-    apply deduction_iff.mpr;
-    cl_prover [h₁, hC];
+  use ⟦φ ⋎ (ψ ⋏ ∼ρ)⟧
+  and_intros
+  · exact le_def _ |>.mpr (by cl_prover)
+  · exact le_def _ |>.not.mpr fun hC ↦ hρ.1 <| deduction_iff.mpr (by cl_prover [h₁, hC])
+  · exact le_def _ |>.mpr (by cl_prover [h₁])
+  · exact le_def _ |>.not.mpr fun hC ↦ hρ.2 <| deduction_iff.mpr (by cl_prover [h₁, hC])
 
 end Entailment.LindenbaumAlgebra
 

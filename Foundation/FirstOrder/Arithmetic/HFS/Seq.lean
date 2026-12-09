@@ -128,33 +128,41 @@ noncomputable def seqCons (s x : V) : V := insert ⟪lh s, x⟫ s
 
 section znth
 
+open Classical in
+noncomputable def znth (s i : V) : V := if Seq s then IsMapping.zget s i else 0
+
+protected lemma Seq.znth {s i : V} (h : Seq s) (hi : i < lh s) : ⟪i, znth s i⟫ ∈ s :=
+  by simpa [znth, h] using h.isMapping.zget_mem (h.lt_lh_iff.mp hi)
+
+lemma Seq.znth_eq_of_mem {s i x : V} (h : Seq s) (hi : ⟪i, x⟫ ∈ s) : znth s i = x :=
+  by simpa [znth, h] using h.isMapping.zget_eq_of_mem hi
+
+lemma znth_prop_not {s i : V} (h : ¬Seq s ∨ lh s ≤ i) : znth s i = 0 := by
+  rcases h with hs | hi
+  · simp [znth, hs]
+  · by_cases hs : Seq s
+    · have hx : i ∉ domain s := by simpa [hs.domain_eq] using not_lt_of_ge hi
+      simpa [znth, hs] using IsMapping.zget_prop_not (m := s) (x := i) (Or.inr hx)
+    · simp [znth, hs]
+
 theorem znth_existsUnique (s i : V) :
     ∃! x, (Seq s ∧ i < lh s → ⟪i, x⟫ ∈ s) ∧ (¬(Seq s ∧ i < lh s) → x = 0) := by
   by_cases h : Seq s ∧ i < lh s
-  · simpa [h] using h.1.nth_exists_uniq h.2
+  · apply ExistsUnique.intro (znth s i)
+    · exact ⟨fun _ ↦ h.1.znth h.2, fun hn ↦ False.elim (hn h)⟩
+    · intro x hx
+      exact h.1.isMapping.uniq (hx.1 h) (h.1.znth h.2)
   · simp [h]
 
-noncomputable def znth (s i : V) : V := Classical.choose! (znth_existsUnique s i)
-
-protected lemma Seq.znth {s i : V} (h : Seq s) (hi : i < lh s) : ⟪i, znth s i⟫ ∈ s :=
-    Classical.choose!_spec (znth_existsUnique s i) |>.1 ⟨h, hi⟩
-
-lemma Seq.znth_eq_of_mem {s i x : V} (h : Seq s) (hi : ⟪i, x⟫ ∈ s) : znth s i = x :=
-  h.isMapping.uniq (h.znth (h.lt_lh_of_mem hi)) hi
-
-lemma znth_prop_not {s i : V} (h : ¬Seq s ∨ lh s ≤ i) : znth s i = 0 :=
-  Classical.choose!_spec (znth_existsUnique s i) |>.2 (by simpa [-not_and, not_and_or] using h)
-
 def _root_.FFL.FirstOrder.Arithmetic.znthDef : 𝚺ᴬ₀.Semisentence 3 := .mkSigma
-  “x s i. ∃ l <⁺ 2 * s, !lhDef l s ∧ (:Seq s ∧ i < l → i ∼[s] x) ∧ (¬(:Seq s ∧ i < l) → x = 0)”
+  “x s i. (:Seq s → !zgetDef x s i) ∧ (¬:Seq s → x = 0)”
 
 private lemma znth_graph {x s i : V} :
-    (∃ l ≤ 2 * s, l = lh s ∧ (Seq s ∧ i < l → ⟪i, x⟫ ∈ s) ∧ (¬(Seq s ∧ i < l) → x = 0)) ↔
-      x = znth s i := by
-  simp [znth, Classical.choose!_eq_iff_right]
+    (Seq s → x = IsMapping.zget s i) ∧ (¬Seq s → x = 0) ↔ x = znth s i := by
+  by_cases hs : Seq s <;> simp [znth, hs]
 
 instance znth_defined : 𝚺ᴬ₀-Function₂ (znth : V → V → V) via znthDef := .mk fun v ↦ by
-  simpa [znthDef, -not_and, not_and_or] using znth_graph (V := V)
+  simpa [znthDef] using znth_graph (V := V)
 
 instance znth_definable : 𝚺ᴬ₀-Function₂ (znth : V → V → V) := znth_defined.to_definable
 
@@ -241,10 +249,11 @@ end
 lemma Seq.restr {s : V} (H : Seq s) {i : V} (hi : i ≤ lh s) : Seq (s ↾ under i) :=
   ⟨H.isMapping.restr (under i), i, domain_restr_of_subset_domain (by simp [H.domain_eq, hi])⟩
 
-lemma Seq.restr_lh {s : V} (H : Seq s) {i : V} (hi : i ≤ lh s) : lh (s ↾ under i) = i :=
+@[simp] lemma Seq.restr_lh {s : V} (H : Seq s) {i : V} (hi : i ≤ lh s) : lh (s ↾ under i) = i :=
   (H.restr hi).lh_eq_of (domain_restr_of_subset_domain <| by simp [H.domain_eq, hi])
 
-lemma domain_bitRemove_of_isMapping_of_mem {x y s : V} (hs : IsMapping s) (hxy : ⟪x, y⟫ ∈ s) :
+@[simp] lemma domain_bitRemove_of_isMapping_of_mem {x y s : V}
+    (hs : IsMapping s) (hxy : ⟪x, y⟫ ∈ s) :
     domain (bitRemove ⟪x, y⟫ s) = bitRemove x (domain s) := by
   suffices ∀ x₁, (∃ y₁, (x₁ = x → y₁ ≠ y) ∧ ⟪x₁, y₁⟫ ∈ s) ↔ x₁ ≠ x ∧ ∃ y, ⟪x₁, y⟫ ∈ s by
     apply mem_ext; simpa [mem_domain_iff]
