@@ -136,134 +136,85 @@ section models
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-namespace Tarski
-
-lemma models_boundedSatisfiedVerum : V↓[ℒₒᵣ] ⊧ boundedSatisfiedVerum := by
-  suffices ∀ z e : V, z = ^⊤ → BoundedSatisfied e z by
-    simpa [models_iff, boundedSatisfiedVerum] using this;
-  rintro _ e rfl;
-  exact BoundedSatisfied.verum e;
-
-lemma models_boundedSatisfiedFalsum : V↓[ℒₒᵣ] ⊧ boundedSatisfiedFalsum := by
-  suffices ∀ z e : V, z = ^⊥ → ¬BoundedSatisfied e z by
-    simpa [models_iff, boundedSatisfiedFalsum] using this;
-  rintro _ e rfl;
-  exact BoundedSatisfied.falsum e;
-
-lemma models_boundedSatisfiedEq : V↓[ℒₒᵣ] ⊧ boundedSatisfiedEq := by
-  suffices ∀ t u z e vt vu : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → z = t ^= u →
-      vt = termVal e t → vu = termVal e u → (BoundedSatisfied e z ↔ vt = vu) by
-    simpa [models_iff, boundedSatisfiedEq] using this;
-  rintro t u _ e _ _ ht hu rfl rfl rfl;
-  exact BoundedSatisfied.eq_iff ht hu;
-
-lemma models_boundedSatisfiedNeq : V↓[ℒₒᵣ] ⊧ boundedSatisfiedNeq := by
-  suffices ∀ t u z e vt vu : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → z = t ^≠ u →
-      vt = termVal e t → vu = termVal e u → (BoundedSatisfied e z ↔ vt ≠ vu) by
-    simpa [models_iff, boundedSatisfiedNeq] using this;
-  rintro t u _ e _ _ ht hu rfl rfl rfl;
-  exact BoundedSatisfied.neq_iff ht hu;
-
-lemma models_boundedSatisfiedLt : V↓[ℒₒᵣ] ⊧ boundedSatisfiedLt := by
-  suffices ∀ t u z e vt vu : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → z = t ^< u →
-      vt = termVal e t → vu = termVal e u → (BoundedSatisfied e z ↔ vt < vu) by
-    simpa [models_iff, boundedSatisfiedLt] using this;
-  rintro t u _ e _ _ ht hu rfl rfl rfl;
-  exact BoundedSatisfied.lt_iff ht hu;
-
-lemma models_boundedSatisfiedNlt : V↓[ℒₒᵣ] ⊧ boundedSatisfiedNlt := by
-  suffices ∀ t u z e vt vu : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → z = t ^≮ u →
-      vt = termVal e t → vu = termVal e u → (BoundedSatisfied e z ↔ ¬(vt < vu)) by
-    simpa [models_iff, boundedSatisfiedNlt] using this;
-  rintro t u _ e _ _ ht hu rfl rfl rfl;
-  exact BoundedSatisfied.nlt_iff ht hu;
-
-lemma models_boundedSatisfiedAnd : V↓[ℒₒᵣ] ⊧ boundedSatisfiedAnd := by
-  suffices ∀ p q z e : V, z = p ^⋏ q →
-    (BoundedSatisfied e z ↔ BoundedSatisfied e p ∧ BoundedSatisfied e q) by
-    simpa [models_iff, boundedSatisfiedAnd] using this;
-  rintro p q _ e rfl;
-  exact BoundedSatisfied.and_iff;
-
-lemma models_boundedSatisfiedOr : V↓[ℒₒᵣ] ⊧ boundedSatisfiedOr := by
-  suffices ∀ p q z e : V, IsBounded p → IsUFormula ℒₒᵣ p → IsBounded q → IsUFormula ℒₒᵣ q →
-      z = p ^⋎ q → (BoundedSatisfied e z ↔ BoundedSatisfied e p ∨ BoundedSatisfied e q) by
-    simpa [models_iff, boundedSatisfiedOr] using this;
-  rintro p q _ e hdp hfp hdq hfq rfl;
-  exact BoundedSatisfied.or_iff hdp hfp hdq hfq;
-
-lemma models_boundedSatisfiedBall : V↓[ℒₒᵣ] ⊧ boundedSatisfiedBall := by
-  suffices ∀ t u q z e v : V, IsUTerm ℒₒᵣ t → IsBounded q → IsUFormula ℒₒᵣ q →
-      u = termBShift ℒₒᵣ t → z = qqBall u q → v = termVal e t →
-      (BoundedSatisfied e z ↔ ∀ x < v, BoundedSatisfied (x ∷ e) q) by
-    simpa [models_iff, boundedSatisfiedBall] using this;
-  rintro t _ q _ e _ ht hdq hfq rfl rfl rfl;
-  exact BoundedSatisfied.ball_iff ht hdq hfq;
-
-lemma models_boundedSatisfiedBex : V↓[ℒₒᵣ] ⊧ boundedSatisfiedBex := by
-  suffices ∀ t u q z e v : V, IsUTerm ℒₒᵣ t → u = termBShift ℒₒᵣ t → z = qqBex u q →
-      v = termVal e t → (BoundedSatisfied e z ↔ ∃ x < v, BoundedSatisfied (x ∷ e) q) by
-    simpa [models_iff, boundedSatisfiedBex] using this;
-  rintro t _ q _ e _ ht rfl rfl rfl;
-  exact BoundedSatisfied.bex_iff ht;
-
-lemma models_termValBvar : V↓[ℒₒᵣ] ⊧ termValBvar := by
-  suffices ∀ e z t v : V, t = ^#z → (v = termVal e t ↔ v = e.[z]) by
-    simpa [models_iff, termValBvar] using this;
-  rintro e z _ v rfl;
-  simp;
-
-lemma models_termValZero : V↓[ℒₒᵣ] ⊧ termValZero := by
-  simp [models_iff, termValZero, numeral_eq_natCast];
-
-lemma models_termValOne : V↓[ℒₒᵣ] ⊧ termValOne := by
-  simp [models_iff, termValOne, numeral_eq_natCast];
-
-lemma models_termValAdd : V↓[ℒₒᵣ] ⊧ termValAdd := by
-  suffices ∀ e t u s vt vu v : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → s = t ^+ u →
-      vt = termVal e t → vu = termVal e u → (v = termVal e s ↔ v = vt + vu) by
-    simpa [models_iff, termValAdd] using this;
-  rintro e t u _ _ _ v ht hu rfl rfl rfl;
-  simp [termVal_add ht hu];
-
-lemma models_termValMul : V↓[ℒₒᵣ] ⊧ termValMul := by
-  suffices ∀ e t u s vt vu v : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → s = t ^* u →
-      vt = termVal e t → vu = termVal e u → (v = termVal e s ↔ v = vt * vu) by
-    simpa [models_iff, termValMul] using this;
-  rintro e t u _ _ _ v ht hu rfl rfl rfl;
-  simp [termVal_mul ht hu];
-
-lemma models_adjoinTotal : V↓[ℒₒᵣ] ⊧ adjoinTotal := by
-  simp [models_iff, adjoinTotal];
-
-lemma models_nthAdjoinZero : V↓[ℒₒᵣ] ⊧ nthAdjoinZero := by
-  suffices ∀ x v e y : V, e = x ∷ v → (y = e.[0] ↔ y = x) by
-    simpa [models_iff, nthAdjoinZero] using this;
-  rintro x v _ y rfl;
-  simp;
-
-lemma models_nthAdjoinSucc : V↓[ℒₒᵣ] ⊧ nthAdjoinSucc := by
-  suffices ∀ x v e i y : V, e = x ∷ v → (y = e.[i + 1] ↔ y = v.[i]) by
-    simpa [models_iff, nthAdjoinSucc] using this;
-  rintro x v _ i y rfl;
-  simp;
-
-lemma models_boundedSatisfiedProper : V↓[ℒₒᵣ] ⊧ boundedSatisfiedProper := by
-  simp [models_iff, boundedSatisfiedProper, BoundedSatisfied.defined.proper.iff];
-
-end Tarski
-
 open Bootstrapping.Tarski in
 lemma models_tarski {σ : ArithmeticSentence} (h : σ ∈ tarski) : V↓[ℒₒᵣ] ⊧ σ := by
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl;
-  exacts [models_boundedSatisfiedVerum, models_boundedSatisfiedFalsum,
-    models_boundedSatisfiedEq, models_boundedSatisfiedNeq, models_boundedSatisfiedLt,
-    models_boundedSatisfiedNlt, models_boundedSatisfiedAnd, models_boundedSatisfiedOr,
-    models_boundedSatisfiedBall, models_boundedSatisfiedBex,
-    models_boundedSatisfiedProper, models_termValBvar, models_termValZero, models_termValOne,
-    models_termValAdd, models_termValMul, models_adjoinTotal, models_nthAdjoinZero,
-    models_nthAdjoinSucc];
+  · suffices ∀ z e : V, z = ^⊤ → BoundedSatisfied e z by
+      simpa [models_iff, boundedSatisfiedVerum] using this;
+    rintro _ e rfl;
+    exact BoundedSatisfied.verum e;
+  · suffices ∀ z e : V, z = ^⊥ → ¬BoundedSatisfied e z by
+      simpa [models_iff, boundedSatisfiedFalsum] using this;
+    rintro _ e rfl;
+    exact BoundedSatisfied.falsum e;
+  · suffices ∀ t u z e vt vu : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → z = t ^= u →
+        vt = termVal e t → vu = termVal e u → (BoundedSatisfied e z ↔ vt = vu) by
+      simpa [models_iff, boundedSatisfiedEq] using this;
+    rintro t u _ e _ _ ht hu rfl rfl rfl;
+    exact BoundedSatisfied.eq_iff ht hu;
+  · suffices ∀ t u z e vt vu : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → z = t ^≠ u →
+        vt = termVal e t → vu = termVal e u → (BoundedSatisfied e z ↔ vt ≠ vu) by
+      simpa [models_iff, boundedSatisfiedNeq] using this;
+    rintro t u _ e _ _ ht hu rfl rfl rfl;
+    exact BoundedSatisfied.neq_iff ht hu;
+  · suffices ∀ t u z e vt vu : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → z = t ^< u →
+        vt = termVal e t → vu = termVal e u → (BoundedSatisfied e z ↔ vt < vu) by
+      simpa [models_iff, boundedSatisfiedLt] using this;
+    rintro t u _ e _ _ ht hu rfl rfl rfl;
+    exact BoundedSatisfied.lt_iff ht hu;
+  · suffices ∀ t u z e vt vu : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → z = t ^≮ u →
+        vt = termVal e t → vu = termVal e u → (BoundedSatisfied e z ↔ ¬(vt < vu)) by
+      simpa [models_iff, boundedSatisfiedNlt] using this;
+    rintro t u _ e _ _ ht hu rfl rfl rfl;
+    exact BoundedSatisfied.nlt_iff ht hu;
+  · suffices ∀ p q z e : V, z = p ^⋏ q →
+        (BoundedSatisfied e z ↔ BoundedSatisfied e p ∧ BoundedSatisfied e q) by
+      simpa [models_iff, boundedSatisfiedAnd] using this;
+    rintro p q _ e rfl;
+    exact BoundedSatisfied.and_iff;
+  · suffices ∀ p q z e : V, IsBounded p → IsUFormula ℒₒᵣ p → IsBounded q → IsUFormula ℒₒᵣ q →
+        z = p ^⋎ q → (BoundedSatisfied e z ↔ BoundedSatisfied e p ∨ BoundedSatisfied e q) by
+      simpa [models_iff, boundedSatisfiedOr] using this;
+    rintro p q _ e hdp hfp hdq hfq rfl;
+    exact BoundedSatisfied.or_iff hdp hfp hdq hfq;
+  · suffices ∀ t u q z e v : V, IsUTerm ℒₒᵣ t → IsBounded q → IsUFormula ℒₒᵣ q →
+        u = termBShift ℒₒᵣ t → z = qqBall u q → v = termVal e t →
+        (BoundedSatisfied e z ↔ ∀ x < v, BoundedSatisfied (x ∷ e) q) by
+      simpa [models_iff, boundedSatisfiedBall] using this;
+    rintro t _ q _ e _ ht hdq hfq rfl rfl rfl;
+    exact BoundedSatisfied.ball_iff ht hdq hfq;
+  · suffices ∀ t u q z e v : V, IsUTerm ℒₒᵣ t → u = termBShift ℒₒᵣ t → z = qqBex u q →
+        v = termVal e t → (BoundedSatisfied e z ↔ ∃ x < v, BoundedSatisfied (x ∷ e) q) by
+      simpa [models_iff, boundedSatisfiedBex] using this;
+    rintro t _ q _ e _ ht rfl rfl rfl;
+    exact BoundedSatisfied.bex_iff ht;
+  · simp [models_iff, boundedSatisfiedProper, BoundedSatisfied.defined.proper.iff];
+  · suffices ∀ e z t v : V, t = ^#z → (v = termVal e t ↔ v = e.[z]) by
+      simpa [models_iff, termValBvar] using this;
+    rintro e z _ v rfl;
+    simp;
+  · simp [models_iff, termValZero, numeral_eq_natCast];
+  · simp [models_iff, termValOne, numeral_eq_natCast];
+  · suffices ∀ e t u s vt vu v : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → s = t ^+ u →
+        vt = termVal e t → vu = termVal e u → (v = termVal e s ↔ v = vt + vu) by
+      simpa [models_iff, termValAdd] using this;
+    rintro e t u _ _ _ v ht hu rfl rfl rfl;
+    simp [termVal_add ht hu];
+  · suffices ∀ e t u s vt vu v : V, IsUTerm ℒₒᵣ t → IsUTerm ℒₒᵣ u → s = t ^* u →
+        vt = termVal e t → vu = termVal e u → (v = termVal e s ↔ v = vt * vu) by
+      simpa [models_iff, termValMul] using this;
+    rintro e t u _ _ _ v ht hu rfl rfl rfl;
+    simp [termVal_mul ht hu];
+  · simp [models_iff, adjoinTotal];
+  · suffices ∀ x v e y : V, e = x ∷ v → (y = e.[0] ↔ y = x) by
+      simpa [models_iff, nthAdjoinZero] using this;
+    rintro x v _ y rfl;
+    simp;
+  · suffices ∀ x v e i y : V, e = x ∷ v → (y = e.[i + 1] ↔ y = v.[i]) by
+      simpa [models_iff, nthAdjoinSucc] using this;
+    rintro x v _ i y rfl;
+    simp;
 
 end models
 
