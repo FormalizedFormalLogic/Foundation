@@ -96,7 +96,7 @@ private lemma mainlemma_aux (hi : i ≠ none) {B : ProvabilityLogic.Formula α}
     (i ⊮ B → T₀ ⊢ S i 🡒 ∼B.interpret S.realization 𝔅) := by
   classical
   induction B generalizing i with
-  | falsum => simp [Formula.interpret];
+  | falsum => simp;
   | atom a =>
     constructor;
     · exact fun h ↦ right_Fdisj'_intro _ _ (by simpa using h);
@@ -104,16 +104,8 @@ private lemma mainlemma_aux (hi : i ≠ none) {B : ProvabilityLogic.Formula α}
         rintro rfl;
         simp_all;
   | imp B C ihB ihC =>
-    replace ihB := ihB hi (Formula.subfmls_trans hB (by grind));
-    replace ihC := ihC hi (Formula.subfmls_trans hB (by grind));
-    constructor;
-    · intro h;
-      rcases forces_imp.mp h with hB | hC;
-      · exact C_trans (ihB.2 hB) CNC;
-      · exact C_trans (ihC.1 hC) implyK;
-    · intro h;
-      obtain ⟨hB, hC⟩ := not_forces_imp.mp h;
-      exact CNC_of_C_of_CN (ihB.1 hB) (ihC.2 hC);
+    exact Formula.interpret_imp_of (ihB hi (Formula.subfmls_trans hB (by grind)))
+      (ihC hi (Formula.subfmls_trans hB (by grind)));
   | box B ih =>
     replace ih := fun {j} (hj : j ≠ none) ↦ ih hj (Formula.subfmls_trans hB (by grind));
     have hne {j : M.extendRoot.World} (Rij : i ≺ j) : j ≠ none := by rintro rfl; simp_all;
@@ -589,12 +581,6 @@ lemma ModifiedSolovay.box_disjunction {V : Type} [ORingStructure V] [V↓[ℒₒ
     simpa using! tprovable_tquote_iff_provable_quote.mpr (Reach.provable hx hu h.1);
   exact tprovable_tquote_iff_provable_quote.mp (of_A_of_N (by simpa using! h₁) h₂);
 
-omit [𝗜𝚺₁ ⪯ T] in
-lemma provable_not_sigma_imp : 𝗜𝚺₁ ⊢ ∼σ 🡒 ∼T.modifiedSolovay M σ θ (some M.u) :=
-  complete _ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff] using fun (hσ : ¬V ⊧/![] σ) (h : T.ModifiedSolovay M σ θ V (some M.u)) ↦
-      hσ (h.1.models_sigma (hθσ V))
-
 omit hθσ in
 lemma provable_provable_sigma_imp :
     𝗜𝚺₁ ⊢ T.standardProvability σ 🡒 ∼T.modifiedSolovay M σ θ none := by
@@ -603,7 +589,7 @@ lemma provable_provable_sigma_imp :
       simpa [models_iff] using fun (hσ : V ⊧/![] σ) (h : T.ModifiedSolovay M σ θ V _) ↦
         h.2 (some M.u) (by simp) (by simpa [Payable] using hσ);
   have h₂ : 𝗜𝚺₁ ⊢ T.standardProvability σ 🡒 T.standardProvability (∼T.modifiedSolovay M σ θ _) :=
-    T.standardProvability.D2 ⨀ T.standardProvability.D1 (WeakerThan.pbl h₁);
+    T.standardProvability.mono' h₁;
   have h₃ : 𝗜𝚺₁ ⊢ T.modifiedSolovay M σ θ none 🡒
       ∼T.standardProvability (∼T.modifiedSolovay M σ θ (some M.root)) :=
     complete _ _ fun (V : Type) _ _ ↦ by
@@ -646,7 +632,9 @@ def standardModifiedSolovaySentences
     SC5 := complete _ _ fun (V : Type) _ _ ↦ by
       simpa [models_iff] using! disjunctive (hθσ V)
     SC6 := provable_provable_sigma_imp
-    SC7 := provable_not_sigma_imp hθσ }
+    SC7 := complete _ _ fun (V : Type) _ _ ↦ by
+      simpa [models_iff] using fun (hσ : ¬V ⊧/![] σ) (h : T.ModifiedSolovay M σ _ V (some M.u)) ↦
+        hσ (h.1.models_sigma (hθσ V)) }
 
 end ProvabilityLogic
 

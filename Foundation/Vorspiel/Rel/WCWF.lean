@@ -22,13 +22,13 @@ class IsWeaklyConverseWellFounded (α) (rel : Rel α α) : Prop where
 
 section
 
-variable {α} {r : Rel α α}
+variable {α : Type*} {r : Rel α α}
 
 lemma WeaklyConverseWellFounded.has_max [IsWeaklyConverseWellFounded α r] (s : Set α)
     (hs : s.Nonempty) : ∃ m ∈ s, ∀ x ∈ s, r m x → m = x := by
   obtain ⟨m, hm, h⟩ :=
-    ConverseWellFounded.iff_has_max.mp (IsWeaklyConverseWellFounded.wcwf (rel := r)) s hs;
-  exact ⟨m, hm, fun x hx hmx ↦ by grind⟩;
+    ConverseWellFounded.iff_has_max.mp (IsWeaklyConverseWellFounded.wcwf (rel := r)) s hs
+  exact ⟨m, hm, fun x hx hmx ↦ by grind⟩
 
 instance : Std.Irrefl r.IrreflGen := ⟨fun _ h ↦ h.2 rfl⟩
 

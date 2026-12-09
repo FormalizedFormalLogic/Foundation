@@ -27,31 +27,31 @@ lemma OAOO.exists (h : l.OAOO) : ∃ p ∈ l, p := h.1
 @[simp] lemma not_oaoo_nil : ¬[].OAOO := by simp [OAOO]
 
 lemma oaoo_cons : (p :: l).OAOO ↔ p ∧ (∀ q ∈ l, ¬q) ∨ ¬p ∧ l.OAOO := by
-  by_cases hp : p;
-  · suffices (p :: l).OAOO ↔ ∀ q ∈ l, ¬q by simpa [hp];
-    constructor;
-    · exact fun h q hq hq' ↦ (pairwise_cons.mp h.2).1 q hq ⟨hp, hq'⟩;
+  by_cases hp : p
+  · suffices (p :: l).OAOO ↔ ∀ q ∈ l, ¬q by simpa [hp]
+    constructor
+    · exact fun h q hq hq' ↦ (pairwise_cons.mp h.2).1 q hq ⟨hp, hq'⟩
     · exact fun h ↦ ⟨⟨p, by simp, hp⟩, pairwise_cons.mpr
-        ⟨fun q hq hpq ↦ h q hq hpq.2, pairwise_of_forall_mem_list fun q hq _ _ hqr ↦ h q hq hqr.1⟩⟩;
-  · rw [OAOO, OAOO, exists_mem_cons_iff, pairwise_cons];
+        ⟨fun q hq hpq ↦ h q hq hpq.2, pairwise_of_forall_mem_list fun q hq _ _ hqr ↦ h q hq hqr.1⟩⟩
+  · rw [OAOO, OAOO, exists_mem_cons_iff, pairwise_cons]
     simp [hp]
 
 lemma OAOO.not_getElem (h : l.OAOO) {i j : ℕ} (hi : i < l.length) (hj : j < l.length)
     (hij : i ≠ j) (hpi : l[i]) : ¬l[j] := fun hpj ↦ by
-  rcases Nat.lt_or_gt_of_ne hij with hij | hij;
-  · exact h.2.rel_getElem_of_lt hi hj hij ⟨hpi, hpj⟩;
-  · exact h.2.rel_getElem_of_lt hj hi hij ⟨hpj, hpi⟩;
+  rcases Nat.lt_or_gt_of_ne hij with hij | hij
+  · exact h.2.rel_getElem_of_lt hi hj hij ⟨hpi, hpj⟩
+  · exact h.2.rel_getElem_of_lt hj hi hij ⟨hpj, hpi⟩
 
 lemma oaoo_iff_existsUnique : l.OAOO ↔ ∃! i : Fin l.length, l[i] := by
-  constructor;
-  · intro h;
-    obtain ⟨p, hp, hpt⟩ := h.exists;
-    obtain ⟨i, hi, rfl⟩ := getElem_of_mem hp;
+  constructor
+  · intro h
+    obtain ⟨p, hp, hpt⟩ := h.exists
+    obtain ⟨i, hi, rfl⟩ := getElem_of_mem hp
     exact ⟨⟨i, hi⟩, hpt, fun j hj ↦ Fin.ext <| by_contra fun hji ↦
-      h.not_getElem hi j.2 (Ne.symm hji) hpt hj⟩;
-  · rintro ⟨i, hi, hu⟩;
+      h.not_getElem hi j.2 (Ne.symm hji) hpt hj⟩
+  · rintro ⟨i, hi, hu⟩
     exact ⟨⟨_, getElem_mem _, hi⟩, pairwise_iff_getElem.mpr fun j k hj hk hjk ⟨hpj, hpk⟩ ↦
-      Nat.ne_of_lt hjk <| congrArg Fin.val <| (hu ⟨j, hj⟩ hpj).trans (hu ⟨k, hk⟩ hpk).symm⟩;
+      Nat.ne_of_lt hjk <| congrArg Fin.val <| (hu ⟨j, hj⟩ hpj).trans (hu ⟨k, hk⟩ hpk).symm⟩
 
 end List
 

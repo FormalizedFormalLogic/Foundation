@@ -1,6 +1,6 @@
 # Contributing to Foundation
 
-How to contribute to Foundation: the flow to `master`, PR/commit titles, pre-submission checks, and disclosure of AI involvement. For the coding conventions of the Lean sources, see [style.md](./style.md).
+How to contribute to Foundation: the flow to `master`, PR/commit titles, pre-submission checks, the PR body, and disclosure of AI involvement. For the coding conventions of the Lean sources, see [style.md](./style.md).
 
 Items marked 🤖 are especially directed at AI coding agents.
 
@@ -36,7 +36,7 @@ PRs (title and body) are written in English.
 ## Before submitting
 
 - The affected modules build with `lake build --wfail`, which turns every warning (including a remaining `sorry`) into an error.
-- 🤖 Run `just forgive` and confirm it passes before submitting a PR. This checks sorry-freeness and the axiom allowlist across the project, and CI re-runs it on every PR — a failing audit blocks the merge.
+- CI runs `lake check` on every PR: it rebuilds the project in a sandbox, replays it through the kernel, and rejects `sorry` and axioms outside the allowlist (`propext`, `Classical.choice`, `Quot.sound`). A failing check blocks the merge.
 - Run import-all to keep `Foundation.lean` up to date:
   ```shell
   just mk-all
@@ -46,6 +46,25 @@ PRs (title and body) are written in English.
   just format-references
   ```
 - 🤖 No development-time artifacts survive in the code — plan references, issue numbers, step numbers, stale skeleton-era comments. See [style.md](./style.md#stale-comments-and-planning-artifacts).
+
+## PR body
+
+Every PR body follows [the template](../.github/pull_request_template.md):
+
+- `## Comment` — a human's brief account of the intent. It may be left empty when the PR is opened and filled in later on GitHub by anyone involved.
+- `## AI Summary` — optional, only when an AI agent was involved; delete it otherwise. 🤖 Written by the coding agent: the source and subject of the change in two or three sentences. Leave out build results and checklists, which CI already verifies.
+
+🤖 Agents use this template by default, even when opening the PR from the command line (e.g. `gh pr create --body`), leave `## Comment` empty unless told what to put there, and end the body with their own attribution line, for example:
+
+```
+## Comment
+
+## AI Summary
+
+...
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+```
 
 ## Disclosing AI involvement
 

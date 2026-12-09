@@ -4,7 +4,7 @@ public import Foundation.ProvabilityLogic.Arithmetic.Interpret
 public import Foundation.ProvabilityLogic.Kripke.RootExtension
 public import Foundation.FirstOrder.Incompleteness.ProvabilityAbstraction.Height
 public import Foundation.Vorspiel.List.ChainI
-public import Mathlib.Data.ENat.SuccOrder
+public import Mathlib.Order.SuccPred.ENat
 
 /-!
 # Solovay sentences
@@ -52,22 +52,14 @@ private lemma mainlemma_aux (hri : M.root ≠ i) :
     (i ⊩ A → T₀ ⊢ S.σ i 🡒 A.interpret S.realization 𝔅) ∧
     (i ⊮ A → T₀ ⊢ S.σ i 🡒 ∼A.interpret S.realization 𝔅) := by
   induction A generalizing i with
-  | falsum => simp [Formula.interpret];
+  | falsum => simp;
   | atom a =>
     constructor;
     · exact fun h ↦ right_Fdisj'_intro _ _ (by simpa using h);
     · exact fun h ↦ CN_of_CN_right <| left_Fdisj'_intro _ _ fun j hj ↦ S.SC1 _ _ <| by
         rintro rfl;
         simp_all;
-  | imp A B ihA ihB =>
-    constructor;
-    · intro h;
-      rcases forces_imp.mp h with hA | hB;
-      · exact C_trans ((ihA hri).2 hA) CNC;
-      · exact C_trans ((ihB hri).1 hB) implyK;
-    · intro h;
-      obtain ⟨hA, hB⟩ := not_forces_imp.mp h;
-      exact CNC_of_C_of_CN ((ihA hri).1 hA) ((ihB hri).2 hB);
+  | imp A B ihA ihB => exact Formula.interpret_imp_of (ihA hri) (ihB hri);
   | box A ihA =>
     have hrj {j : M.World} (Rij : i ≺ j) : M.root ≠ j := by
       rintro rfl;
@@ -89,15 +81,16 @@ theorem mainlemma_neg (hri : M.root ≠ i) : i ⊮ A → T₀ ⊢ S.σ i 🡒 �
 lemma theory_height (hSound : ∀ {σ}, T₀ ⊢ 𝔅 σ → T ⊢ σ) (h : M.root ⊩ ◇(∼A))
     (b : T ⊢ A.interpret S.realization 𝔅) : 𝔅.height < M.height := by
   classical
-  apply 𝔅.height_lt_pos_of_boxBot hSound (n := M.height) (Model.rank_pos_of_forces_dia h);
   obtain ⟨i, hi, hiA⟩ := forces_dia.mp h;
+  apply 𝔅.height_lt_pos_of_boxBot hSound (n := M.height)
+    (Nat.zero_lt_of_lt (Model.rank_lt_of_rel hi));
   have h₁ : T₀ ⊢ (⩖ j, S.σ j) 🡒 ∼S.σ M.root 🡒 𝔅^[M.height] ⊥ := by
     apply left_Udisj_intro;
     intro j;
     rcases eq_or_ne j M.root with rfl | hj;
     · cl_prover;
     · have : T₀ ⊢ S.σ j 🡒 𝔅^[M.height] ⊥ := by
-        simpa [Formula.interpret] using S.mainlemma hj.symm (A := □^[M.height] ⊥) <|
+        simpa using S.mainlemma hj.symm (A := □^[M.height] ⊥) <|
           Model.forces_boxItr_bot_iff.mpr <| RootedModel.rank_lt_height <| M.root_rel j hj;
       cl_prover [this];
   have h₂ : T₀ ⊢ 𝔅.dia (S.σ i) 🡒 ∼𝔅 (A.interpret S.realization 𝔅) := by
@@ -118,7 +111,7 @@ theorem rfl_mainlemma (ha : ∀ B, □B ∈ A.subfmls → M.root ⊩ □B 🡒 B
     (M.root ⊮ B → T₀ ⊢ S.σ none 🡒 ∼B.interpret S.realization 𝔅) := by
   classical
   induction B with
-  | falsum => simp [Formula.interpret];
+  | falsum => simp;
   | atom a =>
     constructor;
     · exact fun h ↦ right_Fdisj'_intro _ _ (by simpa [RootedModel.extendRoot] using h);
@@ -126,16 +119,8 @@ theorem rfl_mainlemma (ha : ∀ B, □B ∈ A.subfmls → M.root ⊩ □B 🡒 B
         rintro rfl;
         exact h (by simpa [RootedModel.extendRoot] using hj);
   | imp B C ihB ihC =>
-    replace ihB := ihB (Formula.subfmls_trans hB (by grind));
-    replace ihC := ihC (Formula.subfmls_trans hB (by grind));
-    constructor;
-    · intro h;
-      rcases forces_imp.mp h with hB | hC;
-      · exact C_trans (ihB.2 hB) CNC;
-      · exact C_trans (ihC.1 hC) implyK;
-    · intro h;
-      obtain ⟨hB, hC⟩ := not_forces_imp.mp h;
-      exact CNC_of_C_of_CN (ihB.1 hB) (ihC.2 hC);
+    exact Formula.interpret_imp_of (ihB (Formula.subfmls_trans hB (by grind)))
+      (ihC (Formula.subfmls_trans hB (by grind)));
   | box B ihB =>
     replace ihB := ihB (Formula.subfmls_trans hB (by grind));
     constructor;
@@ -280,17 +265,13 @@ lemma solovay_diag (i : M.World) :
 @[simp] lemma solovay_exclusive {i j : M.World} : T.solovay M i = T.solovay M j ↔ i = j := by
   simp [Theory.solovay];
 
-omit [M.IsGL] in
-private lemma θChainAux_sigma1 {N : ℕ} {t : M.World → FirstOrder.ArithmeticSemiterm Empty N}
-    (ε : List M.World) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (θChainAux T M t ε) := by
-  match ε with
-  |          [] => simp [θChainAux];
-  |         [_] => simp [θChainAux];
-  | _ :: i :: ε =>
-    simp [θChainAux, twoPointAux, θChainAux_sigma1 (i :: ε)];
-
 @[simp] lemma θ_sigma1 (i : M.World) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (θ T M i) := by
-  simp [θ, θAux, θChainAux_sigma1];
+  have h {N : ℕ} {t : M.World → FirstOrder.ArithmeticSemiterm Empty N} (ε : List M.World) :
+      ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (θChainAux T M t ε) := by
+    induction ε with
+    | nil => simp [θChainAux];
+    | cons j ε ih => rcases ε with _ | ⟨i, ε⟩ <;> simp_all [θChainAux, twoPointAux];
+  simp [θ, θAux, h];
 
 end stx
 

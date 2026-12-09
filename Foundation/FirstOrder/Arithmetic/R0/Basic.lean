@@ -12,17 +12,20 @@ noncomputable section
 
 namespace FFL.FirstOrder.Arithmetic
 
-inductive R0 : ArithmeticTheory
-  | equal : ∀ φ ∈ 𝗘𝗤 ℒₒᵣ, R0 φ
-  | Ω₁ (n m : ℕ) : R0 “↑n + ↑m = ↑(n + m)”
-  | Ω₂ (n m : ℕ) : R0 “↑n * ↑m = ↑(n * m)”
-  | Ω₃ (n : ℕ) : R0 “∀ x, x < ↑n ↔ ⋁ i < n, x = ↑i”
+inductive IsR0Axiom : Sentence ℒₒᵣ → Prop
+  | equal : ∀ φ ∈ 𝗘𝗤 ℒₒᵣ, IsR0Axiom φ
+  | Ω₁ (n m : ℕ) : IsR0Axiom “↑n + ↑m = ↑(n + m)”
+  | Ω₂ (n m : ℕ) : IsR0Axiom “↑n * ↑m = ↑(n * m)”
+  | Ω₃ (n : ℕ) : IsR0Axiom “∀ x, x < ↑n ↔ ⋁ i < n, x = ↑i”
+
+abbrev R0 : ArithmeticTheory := Set.ofPred IsR0Axiom
 
 notation "𝗥₀" => R0
 
 namespace R0
 
-instance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗥₀ := Entailment.WeakerThan.ofSubset <| fun φ hp ↦ R0.equal φ hp
+instance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗥₀ :=
+  Entailment.WeakerThan.ofSubset <| fun φ hp ↦ IsR0Axiom.equal φ hp
 
 instance : ℕ↓[ℒₒᵣ] ⊧* 𝗥₀ := ⟨by
   intro σ h
@@ -40,13 +43,13 @@ variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗥₀]
 open Language ORingStructure
 
 lemma numeral_add_numeral (n m : ℕ) : (numeral n : M) + numeral m = numeral (n + m) := by
-  simpa [models_iff] using Theory.models M _ (R0.Ω₁ n m)
+  simpa [models_iff] using Theory.models M _ (IsR0Axiom.Ω₁ n m)
 
 lemma numeral_mul_numeral (n m : ℕ) : (numeral n : M) * numeral m = numeral (n * m) := by
-  simpa [models_iff] using Theory.models M _ (R0.Ω₂ n m)
+  simpa [models_iff] using Theory.models M _ (IsR0Axiom.Ω₂ n m)
 
 lemma lt_numeral_iff {x : M} {n : ℕ} : x < numeral n ↔ ∃ i : Fin n, x = numeral i := by
-  have := by simpa [models_iff] using Theory.models M _ (R0.Ω₃ n)
+  have := by simpa [models_iff] using Theory.models M _ (IsR0Axiom.Ω₃ n)
   constructor
   · intro hx
     rcases (this x).mp hx with ⟨i, hi, rfl⟩
@@ -142,6 +145,17 @@ lemma bold_sigma_one_completeness' {n} {σ : ArithmeticSemisentence n}
     σ.Evalb (M := ℕ) bv → σ.Evalb (M := M) (numeral ∘ bv) := fun h ↦ by
   simpa [Empty.eq_elim] using
     bold_sigma_one_completeness (M := M) (φ := σ) hσ (fv := Empty.elim) (bv := bv) h
+
+lemma R0.models_iff_of_Sigma0 {n} {σ : ArithmeticSemisentence n}
+    (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 σ) {bv : Fin n → ℕ} :
+    σ.Evalb (M := M) (numeral ∘ bv) ↔ σ.Evalb (M := ℕ) bv := by
+  constructor
+  · intro h
+    by_contra h'
+    have := bold_sigma_one_completeness' (M := M) (σ := ∼σ) (by simpa using hσ.of_zero)
+      (bv := bv) (by simpa using h')
+    simp_all
+  · exact bold_sigma_one_completeness' hσ.of_zero
 
 instance consistent : Entailment.Consistent 𝗥₀ :=
   let : ℕ↓[ℒₒᵣ] ⊧* 𝗥₀ := inferInstance
@@ -255,6 +269,84 @@ end Countermodel
 lemma unprovable_addZero : 𝗥₀ ⊬ “∀ x, x + 0 = x” :=
   unprovable_of_countermodel _ (M := Countermodel.OmegaAddOne) <| by
     simpa [notModels_iff] using Countermodel.OmegaAddOne.exists_add_zero_ne_self
+
+namespace Countermodel
+
+def NatIsolated := Option ℕ
+
+namespace NatIsolated
+
+instance : NatCast NatIsolated := ⟨fun i ↦ .some i⟩
+
+instance (n : ℕ) : OfNat NatIsolated n := ⟨.some n⟩
+
+instance : Top NatIsolated := ⟨.none⟩
+
+instance : ORingStructure NatIsolated where
+  add a b :=
+    match a, b with
+    | .some i, .some j => i + j
+    |       _,       _ => ⊤
+  mul a b :=
+    match a, b with
+    | .some i, .some j => (i * j)
+    |       _,       _ => ⊤
+  lt a b :=
+    match a, b with
+    | .some i, .some j => i < j
+    |       _,       _ => False
+
+@[simp] lemma coe_zero : (↑(0 : ℕ) : NatIsolated) = 0 := rfl
+
+@[simp] lemma coe_one : (↑(1 : ℕ) : NatIsolated) = 1 := rfl
+
+@[simp] lemma coe_add (a b : ℕ) : ↑(a + b) = ((↑a + ↑b) : NatIsolated) := rfl
+
+@[simp] lemma coe_mul (a b : ℕ) : ↑(a * b) = ((↑a * ↑b) : NatIsolated) := rfl
+
+@[simp] lemma lt_coe_iff (n m : ℕ) : (n : NatIsolated) < (m : NatIsolated) ↔ n < m := by rfl
+
+@[simp] lemma not_top_lt (n : ℕ) : ¬⊤ < (n : NatIsolated) := by rintro ⟨⟩
+
+@[simp] lemma top_ne_coe (n : ℕ) : (⊤ : NatIsolated) ≠ n := nofun
+
+@[simp] lemma numeral_eq (n : ℕ) : (ORingStructure.numeral n : NatIsolated) = n :=
+  match n with
+  |     0 => rfl
+  |     1 => rfl
+  | n + 2 => by simp [ORingStructure.numeral, numeral_eq (n + 1)]; rfl
+
+@[simp] lemma coe_inj_iff (n m : ℕ) :
+    (↑n : NatIsolated) = (↑m : NatIsolated) ↔ n = m := Option.some_inj
+
+def cases' {P : NatIsolated → Sort*}
+    (nat : (n : ℕ) → P n)
+    (top : P ⊤) : ∀ x : NatIsolated, P x
+  | .some n => nat n
+  |   .none => top
+
+instance : NatIsolated↓[ℒₒᵣ] ⊧* 𝗥₀ := ⟨by
+  intro σ h
+  rcases h
+  case equal h =>
+    have : NatIsolated↓[ℒₒᵣ] ⊧* (𝗘𝗤 _ : ArithmeticTheory) := inferInstance
+    exact models_theory_iff.mp this _ h
+  case Ω₃ n =>
+    suffices ∀ x : NatIsolated, x < ↑n ↔ ∃ i < n, x = ↑i by simpa [models_iff]
+    intro x
+    cases x using cases' <;> simp
+  all_goals simp [models_iff]⟩
+
+end NatIsolated
+
+end Countermodel
+
+lemma unprovable_comparable_zero : 𝗥₀ ⊬ “∀ x, x ≤ 0 ∨ 0 ≤ x” :=
+  unprovable_of_countermodel _ (M := Countermodel.NatIsolated) <| by
+    simpa [notModels_iff, Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.val,
+      Semiformula.Operator.Eq.sentence_eq, Semiformula.Operator.LT.sentence_eq]
+      using ⟨⊤, by simpa using (⟨nofun, nofun⟩ :
+        ¬(⊤ : Countermodel.NatIsolated) < 0 ∧ ¬0 < (⊤ : Countermodel.NatIsolated))⟩
 
 end R0
 

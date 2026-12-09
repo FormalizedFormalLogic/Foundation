@@ -6,11 +6,13 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
 public import Foundation.FirstOrder.Syntax.Classical.Padding
 public import Foundation.FirstOrder.Syntax.Classical.PrimrecCoding
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.DerivabilityCondition.D1
 
 /-!
 # Craig's trick
 
 The Craig companion of a recursively enumerable theory is moreover primitive recursive.
+Consequently, the theorems of an r.e. theory form an r.e. set.
 -/
 
 @[expose] public section
@@ -96,7 +98,7 @@ variable [L.Primcodable]
 -- `[T.RE]` is spelled out instead of taken from a `variable`: the body does not use it, so Lean
 -- would drop it from the signature and let the Craig companion be built for an arbitrary theory.
 noncomputable def reCh (T : Theory L) [T.RE] : 𝚺ᴬ₁.Semisentence 1 :=
-  .mkSigma (codeOfREPred (Encodable.encode '' T)) <| by simp [codeOfREPred, codeOfPartrec']
+  .mkSigma (codeOfREPred (· ∈ Encodable.encode '' T)) <| by simp [codeOfREPred, codeOfPartrec']
 
 variable (T : Theory L) [T.RE]
 
@@ -110,7 +112,7 @@ lemma reWitness_spec (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜�
     Semiformula.eval_ex
 
 @[simp, grind .]
-lemma rePred_codes_of_RE : REPred (Encodable.encode '' T) :=
+lemma rePred_codes_of_RE : REPred (· ∈ Encodable.encode '' T) :=
   ((Theory.RE.re.comp Computable.snd).and (PrimrecPred.computablePred
     (Primrec.eq.comp (Primrec.encode.comp Primrec.snd) Primrec.fst)).to_re).projection.of_eq
     fun _ ↦ Iff.rfl
@@ -336,6 +338,13 @@ instance : T ≊ T.craig :=
 
 instance [Consistent T] : Consistent T.craig :=
   Consistent.of_le inferInstance (inferInstance : T.craig ⪯ T)
+
+/-- The theorems of an r.e. theory form an r.e. set. -/
+lemma rePred_theory : REPred (· ∈ T.theory) := by
+  have : REPred fun n : ℕ ↦ Arithmetic.Bootstrapping.Provable T.craig n :=
+    Arithmetic.rePred_iff_sigma1.mpr (by definability)
+  exact (this.comp Computable.encode).of_eq fun σ ↦ by
+    simpa [← Sentence.quote_eq_encode_nat] using (Equiv.iff.mp (inferInstance : T ≊ T.craig) σ).symm
 
 end
 
