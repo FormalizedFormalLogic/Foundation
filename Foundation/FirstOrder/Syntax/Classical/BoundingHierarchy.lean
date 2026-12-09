@@ -186,24 +186,28 @@ lemma of_zero {Γ Γ'} {s : ℕ} {φ : Semiformula L ξ n}
 /-- Every formula belongs to some level of the hierarchy. -/
 lemma exists_hierarchy (Γ : Polarity) (φ : Semiformula L ξ n) : ∃ s, ℬ.Hierarchy Γ s φ := by
   induction φ using Semiformula.rec' with
-  | hverum => exact ⟨0, .bounded _ _ _ (.verum _)⟩
-  | hfalsum => exact ⟨0, .bounded _ _ _ (.falsum _)⟩
-  | hrel r v => exact ⟨0, .bounded _ _ _ (.rel r v)⟩
-  | hnrel r v => exact ⟨0, .bounded _ _ _ (.nrel r v)⟩
+  | hverum => use 0; exact .bounded _ _ _ (.verum _)
+  | hfalsum => use 0; exact .bounded _ _ _ (.falsum _)
+  | hrel r v => use 0; exact .bounded _ _ _ (.rel r v)
+  | hnrel r v => use 0; exact .bounded _ _ _ (.nrel r v)
   | hand _ _ ihφ ihψ =>
     obtain ⟨s, hs⟩ := ihφ
     obtain ⟨t, ht⟩ := ihψ
-    exact ⟨max s t, .and (hs.mono (le_max_left _ _)) (ht.mono (le_max_right _ _))⟩
+    use max s t
+    exact .and (hs.mono (le_max_left _ _)) (ht.mono (le_max_right _ _))
   | hor _ _ ihφ ihψ =>
     obtain ⟨s, hs⟩ := ihφ
     obtain ⟨t, ht⟩ := ihψ
-    exact ⟨max s t, .or (hs.mono (le_max_left _ _)) (ht.mono (le_max_right _ _))⟩
+    use max s t
+    exact .or (hs.mono (le_max_left _ _)) (ht.mono (le_max_right _ _))
   | hall _ ih =>
     obtain ⟨s, hs⟩ := ih
-    exact ⟨s + 1 + 1, ((hs.accum 𝚷).all).accum Γ⟩
+    use s + 1 + 1
+    exact ((hs.accum 𝚷).all).accum Γ
   | hexs _ ih =>
     obtain ⟨s, hs⟩ := ih
-    exact ⟨s + 1 + 1, ((hs.accum 𝚺).exs).accum Γ⟩
+    use s + 1 + 1
+    exact ((hs.accum 𝚺).exs).accum Γ
 
 lemma neg {φ : Semiformula L ξ n} :
     ℬ.Hierarchy Γ s φ → ℬ.Hierarchy Γ.alt s (∼φ) := by

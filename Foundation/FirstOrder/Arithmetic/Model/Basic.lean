@@ -58,25 +58,27 @@ theorem models_peanoMinus [N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : M↓[ℒₒᵣ] �
 
 include e in
 /-- `𝗜𝚺₀` is preserved downward along end extensions. -/
-theorem models_ISigma0 [N↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
+theorem models_ISigma0 [N↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := by
   have := e.models_peanoMinus
-  models_ISigmaZero_of_succ_induction fun φ hφ v h0 hs a ↦ by
-    have h₁ : ∀ x : M, φ.Eval ![x] v ↔ φ.Eval ![e x] (e.emb ∘ v) := by
-      intro x
-      simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using
-        Bounding.bounded_absolute e.emb hφ ![x] v
-    have h₂ : ∀ y : N, y < e a + 1 → φ.Eval ![y] (e.emb ∘ v) :=
-      InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0)
-        ⟨(e a + 1) :>ₙ fun j ↦ e (v j),
-          “#0 < &0” 🡒 (Rew.rewriteMap Nat.succ ▹ φ),
-          by simp [Bounding.Hierarchy.zero_iff_bounded.mpr hφ],
-          fun x ↦ by simp [Semiformula.eval_rewriteMap, Function.comp_def]⟩
-        (fun _ ↦ by simpa using (h₁ 0).mp h0)
-        fun y ih hy ↦ by
-          have h₃ : y < e a := lt_of_lt_of_le (lt_add_one y) (lt_succ_iff_le.mp hy)
-          obtain ⟨x, rfl⟩ := e.mem_range_of_lt h₃
-          simpa using (h₁ (x + 1)).mp (hs x ((h₁ x).mpr (ih (lt_trans h₃ (lt_add_one _)))))
-    exact (h₁ a).mpr (h₂ (e a) (by simp))
+  apply models_ISigmaZero_of_succ_induction
+  intro φ hφ v h0 hs a
+  have h₁ : ∀ x : M, φ.Eval ![x] v ↔ φ.Eval ![e x] (e.emb ∘ v) := by
+    intro x
+    simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using
+      Bounding.bounded_absolute e.emb hφ ![x] v
+  have h₂ : ∀ y : N, y < e a + 1 → φ.Eval ![y] (e.emb ∘ v) := by
+    exact InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0)
+      ⟨(e a + 1) :>ₙ fun j ↦ e (v j),
+        “#0 < &0” 🡒 (Rew.rewriteMap Nat.succ ▹ φ),
+        by simp [Bounding.Hierarchy.zero_iff_bounded.mpr hφ],
+        by intro x; simp [Semiformula.eval_rewriteMap, Function.comp_def]⟩
+      (by intro _; simpa using (h₁ 0).mp h0)
+      (by
+        intro y ih hy
+        have h₃ : y < e a := lt_of_lt_of_le (lt_add_one y) (lt_succ_iff_le.mp hy)
+        obtain ⟨x, rfl⟩ := e.mem_range_of_lt h₃
+        simpa using (h₁ (x + 1)).mp (hs x ((h₁ x).mpr (ih (lt_trans h₃ (lt_add_one _))))))
+  exact (h₁ a).mpr (h₂ (e a) (by simp))
 
 end EndExtension
 
@@ -107,14 +109,14 @@ below some element outside it. -/
 theorem overspill (Γ : Polarity) (m : ℕ) [N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ m] (φ : Γᴬ_[m].Semiformula ℕ 1)
     (f : ℕ → N) (h : ∀ a : M, φ.val.Eval ![e a] f) :
     ∃ c : N, c ∉ Set.range e.emb ∧ ∀ x < c, φ.val.Eval ![x] f := by
-  obtain ⟨c, hc, h⟩ := overspill_definablePred e Γ m (P := fun c ↦ ∀ x < c, φ.val.Eval ![x] f)
-    ((Bounding.definablePred_of_hierarchy (φ := (φ.val/[#0]).ballLT #0) (by simp) f).of_iff <| by
+  have hP : Γᴬ_[m].DefinablePred fun c ↦ ∀ x < c, φ.val.Eval ![x] f :=
+    (Bounding.definablePred_of_hierarchy (φ := (φ.val/[#0]).ballLT #0) (by simp) f).of_iff <| by
       intro x
-      simp [eval_ballLT]) <| by
-      intro a x hx
-      obtain ⟨y, rfl⟩ := e.mem_range_of_lt hx
-      exact h y
-  use c
+      simp [eval_ballLT]
+  apply overspill_definablePred e Γ m hP
+  intro a x hx
+  obtain ⟨y, rfl⟩ := e.mem_range_of_lt hx
+  exact h y
 
 /-- Overspill in a model of `𝗣𝗔`, for every formula. -/
 theorem overspill_of_peano [N↓[ℒₒᵣ] ⊧* 𝗣𝗔] (φ : ArithmeticSemiformula ℕ 1) (f : ℕ → N)
