@@ -86,22 +86,6 @@ lemma models_of_lMap_image_subset {U : ArithmeticTheory}
 
 end
 
-section termCut
-
-variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
-
-private def termCut (c : Fin k → M) : ClosedCut M where
-  carrier := {x | ∃ t : ClosedSemiterm ℒₒᵣ k, x ≤ t.valb c}
-  succ_mem := fun ⟨t, ht⟩ ↦ ⟨‘!!t + 1’, by simpa using add_le_add_right ht 1⟩
-  mem_of_lt := fun hab ⟨t, ht⟩ ↦ ⟨t, le_trans hab.le ht⟩
-  zero_mem := ⟨‘0’, by simp⟩
-  one_mem := ⟨‘1’, by simp⟩
-  add_mem := fun ⟨s, hs⟩ ⟨t, ht⟩ ↦ ⟨‘!!s + !!t’, by simpa using add_le_add hs ht⟩
-  mul_mem := fun ⟨s, hs⟩ ⟨t, ht⟩ ↦ ⟨‘!!s * !!t’, by
-    simpa using mul_le_mul hs ht (by simp) (by simp)⟩
-
-end termCut
-
 namespace ISigma0
 
 theorem exists_term_bounded_witness_of_provable
@@ -141,12 +125,21 @@ theorem exists_term_bounded_witness_of_provable
     simpa [models_lift_iff, eval_ballLT] using modelsSet_iff.mp (ModelOfSatEq.models sat)
       <| Set.mem_iUnion_of_mem (Encodable.encode t + 1)
       <| Set.mem_union_right _ ⟨t, Nat.lt_succ_self _, rfl⟩
-  set K : ClosedCut M := termCut c;
+  obtain ⟨K, hKc⟩ : ∃ K : ClosedCut M,
+      ∀ x, x ∈ K.carrier ↔ ∃ t : ClosedSemiterm ℒₒᵣ k, x ≤ t.valb c :=
+    ⟨{ carrier := {x | ∃ t : ClosedSemiterm ℒₒᵣ k, x ≤ t.valb c}
+       succ_mem := fun ⟨t, ht⟩ ↦ ⟨‘!!t + 1’, by simpa using add_le_add_right ht 1⟩
+       mem_of_lt := fun hab ⟨t, ht⟩ ↦ ⟨t, le_trans hab.le ht⟩
+       zero_mem := ⟨‘0’, by simp⟩
+       one_mem := ⟨‘1’, by simp⟩
+       add_mem := fun ⟨s, hs⟩ ⟨t, ht⟩ ↦ ⟨‘!!s + !!t’, by simpa using add_le_add hs ht⟩
+       mul_mem := fun ⟨s, hs⟩ ⟨t, ht⟩ ↦ ⟨‘!!s * !!t’, by
+         simpa using mul_le_mul hs ht (by simp) (by simp)⟩ }, fun _ ↦ Iff.rfl⟩
   have hK : (↥K.carrier)↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := K.endExtension.models_ISigma0
   have hwit : ∀ w : Fin k → ↥K.carrier, ∃ b, φ.val.Evalb (b :> w) := by
     simpa [models_iff, eval_allClosure] using models_of_provable hK h
-  obtain ⟨b, hb⟩ := hwit fun i ↦ ⟨c i, Semiterm.bvar i, by simp⟩
-  obtain ⟨t, ht⟩ : ∃ t : ClosedSemiterm ℒₒᵣ k, (b : M) ≤ t.valb c := b.2
+  obtain ⟨b, hb⟩ := hwit fun i ↦ ⟨c i, (hKc _).mpr ⟨Semiterm.bvar i, by simp⟩⟩
+  obtain ⟨t, ht⟩ : ∃ t : ClosedSemiterm ℒₒᵣ k, (b : M) ≤ t.valb c := (hKc _).mp b.2
   have hbM : φ.val.Evalb ((b : M) :> c) := by
     have h₂ := (Bounding.bounded_absolute (ι := K.endExtension.emb)
       (Bounding.Hierarchy.zero_iff_bounded.mp φ.sigma_prop) _ Empty.elim).mp hb
