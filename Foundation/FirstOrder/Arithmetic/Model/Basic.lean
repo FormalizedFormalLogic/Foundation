@@ -116,6 +116,19 @@ theorem overspill (Γ : Polarity) (m : ℕ) [N↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗�
       exact h y
   use c
 
+/-- Overspill in a model of `𝗣𝗔`, for every class of definable predicates. -/
+lemma overspill_definablePred_of_peano [N↓[ℒₒᵣ] ⊧* 𝗣𝗔] {P : N → Prop}
+    (hP : ∃ (Γ : Polarity) (m : ℕ), Γᴬ_[m].DefinablePred P) (h : ∀ a : M, P (e a)) :
+    ∃ c : N, c ∉ Set.range e.emb ∧ P c :=
+  have ⟨Γ, m, hP⟩ := hP
+  overspill_definablePred e Γ m hP h
+
+/-- Overspill in a model of `𝗣𝗔`, for every class of formulas. -/
+theorem overspill_of_peano [N↓[ℒₒᵣ] ⊧* 𝗣𝗔] {Γ : Polarity} {m : ℕ} (φ : Γᴬ_[m].Semiformula ℕ 1)
+    (f : ℕ → N) (h : ∀ a : M, φ.val.Eval ![e a] f) :
+    ∃ c : N, c ∉ Set.range e.emb ∧ ∀ x < c, φ.val.Eval ![x] f :=
+  overspill e Γ m φ f h
+
 end Overspill
 
 /-- A downward closed subset of `M` closed under successor. -/
