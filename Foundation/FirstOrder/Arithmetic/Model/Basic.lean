@@ -61,21 +61,20 @@ include e in
 theorem models_ISigma0 [N↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : M↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
   have := e.models_peanoMinus
   models_ISigmaZero_of_succ_induction fun φ hφ v h0 hs a ↦ by
-    have h₁ : ∀ x : M, φ.Eval ![x] v ↔ φ.Eval ![e x] (e.emb ∘ v) := by
-      intro x
+    have h₁ : ∀ x : M, φ.Eval ![x] v ↔ φ.Eval ![e x] (e.emb ∘ v) := fun x ↦ by
       simpa [Matrix.comp_vecCons'', Matrix.empty_eq] using
         Bounding.bounded_absolute e.emb hφ ![x] v
-    have h₂ : ∀ y : N, y < e a + 1 → φ.Eval ![y] (e.emb ∘ v) := by
-      refine InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0)
+    have h₂ : ∀ y : N, y < e a + 1 → φ.Eval ![y] (e.emb ∘ v) :=
+      InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0)
         ⟨(e a + 1) :>ₙ fun j ↦ e (v j),
           “#0 < &0” 🡒 (Rew.rewriteMap Nat.succ ▹ φ),
           by simp [Bounding.Hierarchy.zero_iff_bounded.mpr hφ],
-          by intro x; simp [Semiformula.eval_rewriteMap, Function.comp_def]⟩
-        (by intro _; simpa using (h₁ 0).mp h0) ?_
-      intro y ih hy
-      have h₃ : y < e a := lt_of_lt_of_le (lt_add_one y) (lt_succ_iff_le.mp hy)
-      obtain ⟨x, rfl⟩ := e.mem_range_of_lt h₃
-      simpa using (h₁ (x + 1)).mp (hs x ((h₁ x).mpr (ih (lt_trans h₃ (lt_add_one _)))))
+          fun x ↦ by simp [Semiformula.eval_rewriteMap, Function.comp_def]⟩
+        (fun _ ↦ by simpa using (h₁ 0).mp h0)
+        fun y ih hy ↦ by
+          have h₃ : y < e a := lt_of_lt_of_le (lt_add_one y) (lt_succ_iff_le.mp hy)
+          obtain ⟨x, rfl⟩ := e.mem_range_of_lt h₃
+          simpa using (h₁ (x + 1)).mp (hs x ((h₁ x).mpr (ih (lt_trans h₃ (lt_add_one _)))))
     exact (h₁ a).mpr (h₂ (e a) (by simp))
 
 end EndExtension

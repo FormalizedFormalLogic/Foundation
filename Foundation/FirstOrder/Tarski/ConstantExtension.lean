@@ -99,9 +99,7 @@ lemma Tarski.Struc.eval_liftParameters_iff (φ : Semiformula L ι k) (e : Fin k 
       (cst i : Semiterm (L.addConst ι) Empty k)) = N.cstVal := by
     funext i
     exact congrArg (Tarski.Structure.func _) (funext fun j ↦ j.elim0)
-  rw [liftParameters, eval_rew]
-  simp only [Function.comp_def, Rew.rewrite_bvar, Rew.rewrite_fvar, Semiformula.eval_lMap,
-    Semiterm.val_bvar, hc]
+  simp [liftParameters, eval_rew, Function.comp_def, Semiformula.eval_lMap, hc]
 
 end
 

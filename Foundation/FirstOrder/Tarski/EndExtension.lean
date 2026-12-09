@@ -116,13 +116,11 @@ lemma trans_apply (e₁ : M ⊆ₑ[ℬ] N) (e₂ : N ⊆ₑ[ℬ] K) (x : M) : e�
 
 include e in
 theorem models_of_Pi1 [Nonempty M] [Nonempty N] (hT : ∀ σ ∈ T, ℬ.Hierarchy 𝚷 1 σ)
-    [N↓[L] ⊧* T] : M↓[L] ⊧* T := by
-  apply models_theory_iff.mpr
-  intro σ hσ
-  have h := models_theory_iff.mp (inferInstance : N↓[L] ⊧* T) σ hσ
-  simp only [models_iff] at h ⊢
-  exact Bounding.pi_one_downward e.emb (hT σ hσ) ![] Empty.elim <|
-    Eval.of_eq h (funext (·.elim0)) (funext (·.elim))
+    [N↓[L] ⊧* T] : M↓[L] ⊧* T :=
+  models_theory_iff.mpr fun σ hσ ↦ models_iff.mpr <|
+    Bounding.pi_one_downward e.emb (hT σ hσ) ![] Empty.elim <|
+      Eval.of_eq (models_iff.mp (models_theory_iff.mp (inferInstance : N↓[L] ⊧* T) σ hσ))
+        (funext (·.elim0)) (funext (·.elim))
 
 end EndExtension
 

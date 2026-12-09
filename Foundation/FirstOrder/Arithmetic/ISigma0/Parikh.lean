@@ -119,12 +119,13 @@ theorem exists_term_bounded_witness_of_provable
       obtain ⟨a, ha⟩ : ∃ a : Fin k → N,
           ∀ y < (dominatingTerm k n).valb a, ¬φ.val.Evalb (y :> a) := by
         simpa [models_iff, eval_allClosure, eval_bexsLT] using hN
-      refine ⟨strucOfTuple N a, modelsSet_iff.mpr ?_⟩
-      rintro σ ((hσ | hσ) | ⟨t, ht, rfl⟩)
-      · exact modelsSet_iff.mp (strucOfTuple_models_eq N a) hσ
-      · exact modelsSet_iff.mp (strucOfTuple_models_lMap_image N a inferInstance) hσ
-      · simpa [eval_ballLT] using fun y hy ↦
-          ha y (lt_of_lt_of_le hy (valb_le_valb_dominatingTerm ht a))
+      use strucOfTuple N a;
+      exact modelsSet_iff.mpr <| by
+        rintro σ ((hσ | hσ) | ⟨t, ht, rfl⟩)
+        · exact modelsSet_iff.mp (strucOfTuple_models_eq N a) hσ
+        · exact modelsSet_iff.mp (strucOfTuple_models_lMap_image N a inferInstance) hσ
+        · simpa [eval_ballLT] using fun y hy ↦
+            ha y (lt_of_lt_of_le hy (valb_le_valb_dominatingTerm ht a))
     have hcum : Cumulative Tn := fun _ ↦
       Set.union_subset_union_right _ (Set.image_mono fun _ ht ↦ Nat.lt_succ_of_lt ht)
     have sat : Satisfiable (⋃ n, Tn n) := Compact.satisfiable_iUnion hcum hTn
@@ -141,11 +142,9 @@ theorem exists_term_bounded_witness_of_provable
     simpa [models_iff, eval_allClosure] using models_of_provable hK h
   obtain ⟨b, hb⟩ := hwit fun i ↦ ⟨c i, Semiterm.bvar i, by simp⟩
   obtain ⟨t, ht⟩ : ∃ t : ClosedSemiterm ℒₒᵣ k, (b : M) ≤ t.valb c := b.2
-  refine hc ‘!!t + 1’ b (by simpa using lt_succ_iff_le.mpr ht) <|
-    Eval.of_eq ((Bounding.bounded_absolute K.endExtension.emb hφ _ Empty.elim).mp hb) ?_
-      (funext (·.elim))
-  funext i
-  cases i using Fin.cases <;> rfl
+  exact hc ‘!!t + 1’ b (by simpa using lt_succ_iff_le.mpr ht) <|
+    Eval.of_eq ((Bounding.bounded_absolute K.endExtension.emb hφ _ Empty.elim).mp hb)
+      (funext fun i ↦ by cases i using Fin.cases <;> rfl) (funext (·.elim))
 
 alias parikh := exists_term_bounded_witness_of_provable
 
