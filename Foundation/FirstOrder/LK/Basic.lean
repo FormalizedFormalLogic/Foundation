@@ -452,6 +452,9 @@ instance : OneSidedLK.PrincipalEntailment (LK.Derivation (L := L)) (𝐋𝐊¹ :
 
 instance classical : Entailment.Cl (𝐋𝐊¹ : LK L) := inferInstance
 
+lemma provable_imp_iff {φ ψ : Proposition L} : 𝐋𝐊¹ ⊢ φ 🡒 ψ ↔ LK.Derivable (⦃∼φ⦄ + ⦃ψ⦄) :=
+  (OneSidedLK.PrincipalEntailment.derivable_iff_provable_disj (Γ := [∼φ, ψ])).symm
+
 lemma all (φ : Semiproposition L 1) :
     𝐋𝐊¹ ⊢ φ.free → 𝐋𝐊¹ ⊢ ∀¹ φ := fun ⟨d⟩ ↦
   ⟨LK.Derivation.all (Γ := 0) (φ := φ) (d.cast (by simp [Rewriting.shifts]))⟩

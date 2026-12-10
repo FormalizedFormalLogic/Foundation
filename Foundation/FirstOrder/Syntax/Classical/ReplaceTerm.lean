@@ -617,6 +617,12 @@ lemma Occurs.symbols_subset [L.DecidableEq] :
     · exact (ihψ h).trans Finset.subset_union_right
   | hall φ ih | hexs φ ih => exact fun h ↦ by simpa using ih (t := Rew.bShift t) h
 
+lemma not_occurs_of_foreign [L.DecidableEq] (hφ : ↑φ.functionSymbols ⊆ S) (ht : t.Foreign S) :
+    ¬φ.Occurs t := by
+  cases t with
+  | bvar | fvar => exact ht.elim;
+  | func f v => exact fun hocc ↦ ht <| hφ <| hocc.symbols_subset (by simp);
+
 @[grind →] lemma Occurs.fvar? [DecidableEq ξ] {x : ξ} : φ.Occurs t → t.FVar? x → φ.FVar? x := by
   induction φ using rec' with
   | hrel r v | hnrel r v =>

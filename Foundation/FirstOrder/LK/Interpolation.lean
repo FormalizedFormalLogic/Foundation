@@ -199,26 +199,53 @@ lemma IsInterpolant.swap (h : IsInterpolant S₂ S₁ Γ₂ Γ₁ χ) :
   posRel := by simpa [Set.inter_comm] using h.negRel
   negRel := by simpa [Set.inter_comm] using h.posRel
 
-variable [L.DecidableEq]
-
 def abstractFVars (Γ : LK.Sequent L) (χ : Proposition L) : List ℕ → Proposition L
   |      [] => χ
   | x :: xs => if x ∈ Γ.fv then abstractFVars Γ χ xs else ∀¹ (abstractFVars Γ χ xs).abstract x
 
-private lemma derivable_abstractFVars (h₁ : LK.Derivable (Γ₁ + ⦃χ⦄))
-    (h₂ : LK.Derivable (Γ₂ + ⦃∼χ⦄)) (xs : List ℕ) :
-    letI χ' := abstractFVars Γ₁ χ xs
-    LK.Derivable (Γ₁ + ⦃χ'⦄) ∧ LK.Derivable (Γ₂ + ⦃∼χ'⦄) ∧
-      χ'.freeVariables ⊆ χ.freeVariables ∧ (∀ x ∈ xs, χ'.FVar? x → x ∈ Γ₁.fv) ∧
-      χ'.functionSymbols ⊆ χ.functionSymbols ∧ χ'.posRels = χ.posRels ∧
-      χ'.negRels = χ.negRels := by
+section abstractFVars
+
+variable {Γ : LK.Sequent L} {xs : List ℕ}
+
+lemma derivable_abstractFVars (h : LK.Derivable (Γ + ⦃χ⦄)) :
+    LK.Derivable (Γ + ⦃abstractFVars Γ χ xs⦄) := by
   induction xs with
-  | nil => exact ⟨h₁, h₂, by simp [abstractFVars]⟩;
+  | nil => exact h;
   | cons x xs ih =>
-    obtain ⟨hl, hr, h⟩ := ih;
-    by_cases hx : x ∈ Γ₁.fv;
-    · simpa [abstractFVars, hx] using ⟨hl, hr, by grind⟩;
-    · simpa [abstractFVars, hx] using ⟨hl.all_abstract hx, hr.exs_abstract x, by grind⟩;
+    by_cases hx : x ∈ Γ.fv;
+    · simpa [abstractFVars, hx] using ih;
+    · simpa [abstractFVars, hx] using ih.all_abstract hx;
+
+lemma derivable_neg_abstractFVars (h : LK.Derivable (Δ + ⦃∼χ⦄)) :
+    LK.Derivable (Δ + ⦃∼abstractFVars Γ χ xs⦄) := by
+  induction xs with
+  | nil => exact h;
+  | cons x xs ih =>
+    by_cases hx : x ∈ Γ.fv;
+    · simpa [abstractFVars, hx] using ih;
+    · simpa [abstractFVars, hx] using ih.exs_abstract x;
+
+lemma freeVariables_abstractFVars_subset :
+    (abstractFVars Γ χ xs).freeVariables ⊆ χ.freeVariables := by
+  induction xs <;> grind [abstractFVars]
+
+lemma mem_fv_of_fvar?_abstractFVars {x : ℕ} (hx : x ∈ xs) (h : (abstractFVars Γ χ xs).FVar? x) :
+    x ∈ Γ.fv := by
+  induction xs <;> grind [abstractFVars]
+
+lemma functionSymbols_abstractFVars_subset [L.DecidableEq] :
+    (abstractFVars Γ χ xs).functionSymbols ⊆ χ.functionSymbols := by
+  induction xs <;> grind [abstractFVars]
+
+@[simp, grind =] lemma posRels_abstractFVars : (abstractFVars Γ χ xs).posRels = χ.posRels := by
+  induction xs <;> grind [abstractFVars]
+
+@[simp, grind =] lemma negRels_abstractFVars : (abstractFVars Γ χ xs).negRels = χ.negRels := by
+  induction xs <;> grind [abstractFVars]
+
+end abstractFVars
+
+variable [L.DecidableEq]
 
 lemma IsInterpolant.all_abstractTerm (h₁ : ∀ φ ∈ Γ₁, φ.Pure S₁) (h : IsInterpolant S₁ S₂ Γ₁ Γ₂ χ)
     (ht : t.Foreign S₁) (hΓ : ∀ φ ∈ Γ₁, ¬φ.Occurs t)
@@ -421,68 +448,99 @@ theorem isInterpolant_interpolantOf {d : ⊢ᴸᴷ¹ Δ} (hd : d.IsCutFree) (h :
         (fun x ↦ by have := @h x; grind) (by grind) h₁).exs_left hφ₂ |>.swap;
   | contraction _ ih | weakening _ ih => exact ih (fun x hx ↦ h (by simp_all)) h₁ h₂;
 
-lemma isInterpolant_interpolantOf_hauptsatz (d : ⊢ᴸᴷ¹ Γ₁ + Γ₂) (h₁ : ∀ φ ∈ Γ₁, φ.Pure S₁)
-    (h₂ : ∀ φ ∈ Γ₂, φ.Pure S₂) :
+variable (h₁ : ∀ φ ∈ Γ₁, ↑φ.functionSymbols ⊆ S₁) (h₂ : ∀ φ ∈ Γ₂, ↑φ.functionSymbols ⊆ S₂)
+include h₁ h₂
+
+lemma isInterpolant_interpolantOf_hauptsatz (d : ⊢ᴸᴷ¹ Γ₁ + Γ₂) :
     IsInterpolant S₁ S₂ Γ₁ Γ₂ (interpolantOf S₁ S₂ Γ₁ Γ₂ (Derivation.Canonical.hauptsatz d).1) :=
-  isInterpolant_interpolantOf (Derivation.Canonical.hauptsatz d).2 (by simp) h₁ h₂
+  isInterpolant_interpolantOf (Derivation.Canonical.hauptsatz d).2 (by simp)
+    (fun φ hφ ↦ Semiformula.pure_of_functionSymbols_subset (h₁ φ hφ))
+    (fun φ hφ ↦ Semiformula.pure_of_functionSymbols_subset (h₂ φ hφ))
+
+lemma IsInterpolant.isInterpolant_abstractForeign (h : IsInterpolant S₁ S₂ Γ₁ Γ₂ χ) :
+    IsInterpolant S₁ S₂ Γ₁ Γ₂ (LK.abstractForeign S₁ S₂ (fun _ ↦ True) χ) :=
+  (h.abstractForeign (P := fun _ ↦ True) (by simp)
+    (fun φ hφ ↦ Semiformula.pure_of_functionSymbols_subset (h₁ φ hφ))
+    (fun φ hφ ↦ Semiformula.pure_of_functionSymbols_subset (h₂ φ hφ))
+    (fun _ _ _ ht φ hφ ↦ Semiformula.not_occurs_of_foreign (h₁ φ hφ) ht)
+    (fun _ _ _ ht φ hφ ↦ Semiformula.not_occurs_of_foreign (h₂ φ hφ) ht)).1
+
+lemma IsInterpolant.functionSymbols_abstractForeign_subset (h : IsInterpolant S₁ S₂ Γ₁ Γ₂ χ) :
+    ↑(LK.abstractForeign S₁ S₂ (fun _ ↦ True) χ).functionSymbols ⊆ S₁ ∩ S₂ :=
+  have ⟨h', hocc, _⟩ := h.abstractForeign (P := fun _ ↦ True) (by simp)
+    (fun φ hφ ↦ Semiformula.pure_of_functionSymbols_subset (h₁ φ hφ))
+    (fun φ hφ ↦ Semiformula.pure_of_functionSymbols_subset (h₂ φ hφ))
+    (fun _ _ _ ht φ hφ ↦ Semiformula.not_occurs_of_foreign (h₁ φ hφ) ht)
+    (fun _ _ _ ht φ hφ ↦ Semiformula.not_occurs_of_foreign (h₂ φ hφ) ht)
+  Semiformula.functionSymbols_subset_of_pure h'.pure fun t ht hf ↦ (hocc t ht hf).1 trivial
 
 end
 
-def interpolant (d : ⊢ᴸᴷ¹ ⦃∼φ⦄ + ⦃ψ⦄) : Proposition L :=
+variable {φ ψ : Proposition L} (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ)
+
+/--
+- [Lyn59]
+-/
+noncomputable def interpolant : Proposition L :=
   letI χ := abstractForeign φ.functionSymbols ψ.functionSymbols (fun _ ↦ True) <|
     interpolantOf φ.functionSymbols ψ.functionSymbols ⦃∼φ⦄ ⦃ψ⦄
-      (Derivation.Canonical.hauptsatz d).1
+      (Derivation.Canonical.hauptsatz (LK.Proof.provable_imp_iff.mp h).some).1
   ∼abstractFVars ⦃ψ⦄ (∼abstractFVars ⦃∼φ⦄ χ χ.fvarList) χ.fvarList
 
-/--
-- [Lyn59]
--/
-theorem interpolant_spec (d : ⊢ᴸᴷ¹ ⦃∼φ⦄ + ⦃ψ⦄) :
-    𝐋𝐊¹ ⊢ φ 🡒 interpolant d ∧
-      𝐋𝐊¹ ⊢ interpolant d 🡒 ψ ∧
-      (interpolant d).freeVariables ⊆ φ.freeVariables ∩ ψ.freeVariables ∧
-      (interpolant d).functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols ∧
-      (interpolant d).posRels ⊆ φ.posRels ∩ ψ.posRels ∧
-      (interpolant d).negRels ⊆ φ.negRels ∩ ψ.negRels := by
-  have e {φ' ψ' : Proposition L} : 𝐋𝐊¹ ⊢ φ' 🡒 ψ' ↔ LK.Derivable (⦃∼φ'⦄ + ⦃ψ'⦄) :=
-    (OneSidedLK.PrincipalEntailment.derivable_iff_provable_disj (Γ := [∼φ', ψ'])).symm;
-  have hS {θ : Proposition L} (t : SyntacticTerm L) (ht : t.Foreign θ.functionSymbols) :
-      ¬θ.Occurs t := by
-    cases t with
-    | bvar | fvar => exact ht.elim;
-    | func f v => exact fun hocc ↦ ht <| hocc.symbols_subset (by simp);
-  have h₁ : ∀ θ ∈ ⦃∼φ⦄, θ.Pure φ.functionSymbols := by
-    simpa using Semiformula.pure_of_functionSymbols_subset (φ := φ) subset_rfl;
-  have h₂ : ∀ θ ∈ ⦃ψ⦄, θ.Pure ψ.functionSymbols := by
-    simpa using Semiformula.pure_of_functionSymbols_subset (φ := ψ) subset_rfl;
-  obtain ⟨h', hocc, -⟩ := (isInterpolant_interpolantOf_hauptsatz d h₁ h₂).abstractForeign
-    (P := fun _ ↦ True) (by simp) h₁ h₂ (by simpa using fun t _ ht ↦ hS t (by simpa using ht))
-    (by simpa using fun t _ ↦ hS t);
-  unfold interpolant;
-  set χ₁ := abstractForeign (φ.functionSymbols : Set (Σ k, L.Func k)) ψ.functionSymbols
-    (fun _ ↦ True) _;
-  have : χ₁.functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols := by
-    exact_mod_cast Semiformula.functionSymbols_subset_of_pure h'.pure fun t ht hf ↦
-      (hocc t ht hf).1 trivial;
-  obtain ⟨hl₂, hr₂, hc₂⟩ := derivable_abstractFVars h'.left h'.right χ₁.fvarList;
-  obtain ⟨hl₃, hr₃, hc₃⟩ := derivable_abstractFVars hr₂ (by simpa using hl₂) χ₁.fvarList;
-  exact ⟨e.mpr hr₃, e.mpr <| by simpa [add_comm] using hl₃, by
-    grind [Semiformula.mem_fvarList_iff_fvar?]⟩;
+theorem provable_imp_interpolant : 𝐋𝐊¹ ⊢ φ 🡒 interpolant h := by
+  have := isInterpolant_interpolantOf_hauptsatz (S₁ := ↑φ.functionSymbols)
+    (S₂ := ↑ψ.functionSymbols) (by simp) (by simp) (LK.Proof.provable_imp_iff.mp h).some
+    |>.isInterpolant_abstractForeign (by simp) (by simp);
+  exact LK.Proof.provable_imp_iff.mpr <| derivable_neg_abstractFVars <| by
+    simpa using derivable_abstractFVars this.left
 
-/--
-- [Lyn59]
--/
-theorem exists_interpolant (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ) :
-    ∃ χ,
-      𝐋𝐊¹ ⊢ φ 🡒 χ ∧
-      𝐋𝐊¹ ⊢ χ 🡒 ψ ∧
-      χ.freeVariables ⊆ φ.freeVariables ∩ ψ.freeVariables ∧
-      χ.functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols ∧
-      χ.posRels ⊆ φ.posRels ∩ ψ.posRels ∧
-      χ.negRels ⊆ φ.negRels ∩ ψ.negRels := by
-  obtain ⟨d⟩ := (OneSidedLK.PrincipalEntailment.derivable_iff_provable_disj
-    (Γ := [∼φ, ψ])).mpr h;
-  exact ⟨_, interpolant_spec d⟩
+theorem provable_interpolant_imp : 𝐋𝐊¹ ⊢ interpolant h 🡒 ψ := by
+  have := isInterpolant_interpolantOf_hauptsatz (S₁ := ↑φ.functionSymbols)
+    (S₂ := ↑ψ.functionSymbols) (by simp) (by simp) (LK.Proof.provable_imp_iff.mp h).some
+    |>.isInterpolant_abstractForeign (by simp) (by simp);
+  refine LK.Proof.provable_imp_iff.mpr ?_;
+  simpa [interpolant, add_comm] using
+    derivable_abstractFVars (derivable_neg_abstractFVars this.right)
+
+theorem freeVariables_interpolant_subset :
+    (interpolant h).freeVariables ⊆ φ.freeVariables ∩ ψ.freeVariables := by
+  have (χ : Proposition L) :
+      (∼abstractFVars ⦃ψ⦄ (∼abstractFVars ⦃∼φ⦄ χ χ.fvarList) χ.fvarList).freeVariables ⊆
+        φ.freeVariables ∩ ψ.freeVariables := by
+    intro x hx;
+    replace hx := by simpa using hx;
+    have hB : x ∈ (abstractFVars ⦃∼φ⦄ χ χ.fvarList).freeVariables := by
+      simpa using freeVariables_abstractFVars_subset hx;
+    have hxs : x ∈ χ.fvarList :=
+      Semiformula.mem_fvarList_iff_fvar?.mpr <| freeVariables_abstractFVars_subset hB;
+    have h₁ := mem_fv_of_fvar?_abstractFVars hxs hB;
+    have h₂ := mem_fv_of_fvar?_abstractFVars hxs hx;
+    simp_all;
+  exact this _
+
+theorem functionSymbols_interpolant_subset :
+    (interpolant h).functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols := by
+  have := isInterpolant_interpolantOf_hauptsatz (S₁ := ↑φ.functionSymbols)
+    (S₂ := ↑ψ.functionSymbols) (by simp) (by simp) (LK.Proof.provable_imp_iff.mp h).some
+    |>.functionSymbols_abstractForeign_subset (by simp) (by simp);
+  rw [← Finset.coe_subset, Finset.coe_inter];
+  refine Set.Subset.trans ?_ this;
+  simpa [interpolant] using functionSymbols_abstractFVars_subset.trans <| by
+    simpa using functionSymbols_abstractFVars_subset
+
+theorem posRels_interpolant_subset :
+    (interpolant h).posRels ⊆ φ.posRels ∩ ψ.posRels := by
+  have := isInterpolant_interpolantOf_hauptsatz (S₁ := ↑φ.functionSymbols)
+    (S₂ := ↑ψ.functionSymbols) (by simp) (by simp) (LK.Proof.provable_imp_iff.mp h).some
+    |>.isInterpolant_abstractForeign (by simp) (by simp);
+  simpa [interpolant] using this.posRel
+
+theorem negRels_interpolant_subset :
+    (interpolant h).negRels ⊆ φ.negRels ∩ ψ.negRels := by
+  have := isInterpolant_interpolantOf_hauptsatz (S₁ := ↑φ.functionSymbols)
+    (S₂ := ↑ψ.functionSymbols) (by simp) (by simp) (LK.Proof.provable_imp_iff.mp h).some
+    |>.isInterpolant_abstractForeign (by simp) (by simp);
+  simpa [interpolant] using this.negRel
 
 end LK
 
