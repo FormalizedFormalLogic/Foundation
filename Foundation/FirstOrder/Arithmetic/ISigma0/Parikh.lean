@@ -12,6 +12,7 @@ quantifier bounded by a term.
 ## References
 
 - [HP98]
+- [Par71]
 - [Bus98]
 -/
 
