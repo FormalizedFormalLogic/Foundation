@@ -145,7 +145,7 @@ theorem fgh_theorem (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
 theorem fgh_theorem_con (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
   ∃ π : 𝚺ᴬ₁.Sentence, 𝗜𝚺₁ ∪ T.Con ⊢ σ 🡘 provabilityPred T π.val := by
   obtain ⟨π, heq⟩ := fgh_theorem T hσ;
-  have hcon : 𝗜𝚺₁ ∪ T.Con ⊢ ∼provabilityPred T ⊥ := by_axm (by simp [Theory.consistent]);
+  have hcon : 𝗜𝚺₁ ∪ T.Con ⊢ ∼provabilityPred T ⊥ := by_axm (by simp [consistent_val]);
   exact ⟨π, by cl_prover [heq, hcon]⟩
 
 end FFL.FirstOrder.Arithmetic
