@@ -99,15 +99,7 @@ variable {α β : Type*} {A : Formula α}
 lemma provable_subst {B : Formula β} {s : Substitution β α} (h : 𝐃 ⊢ B) : 𝐃 ⊢ B⟦s⟧ := by
   classical
   apply (provability_TFAE.out 1 3).mpr;
-  intro κ _ M _ V;
-  apply forces_subst.mp;
-  apply (forces_congr (M := ((M.subst s).toFreeTail fun i a ↦
-    Sum.inr i ⊩[(M.toFreeTail V).toModel] s a).toModel) _ _).mp (sound_freeTail h (M.subst s) _);
-  · funext x y;
-    rcases x <;> rcases y <;> rfl;
-  · rintro (x | i) a;
-    · exact toFreeTail.forces_inl.symm;
-    · rfl;
+  exact fun M _ _ ↦ toFreeTail.forces_subst_iff.mp (sound_freeTail h (M.subst s) _);
 
 variable [DecidableEq α]
 
@@ -168,7 +160,7 @@ theorem provable_reflection_of_not_D (hT : (T.provabilityLogicRelativeTo U (α :
     | mem₂ hC =>
       obtain rfl := hC;
       intro g;
-      simpa [interpret_subst, interpret] using hA ⟨fun a ↦ g.val (some a)⟩;
+      simpa [interpret_subst] using hA ⟨fun a ↦ g.val (some a)⟩;
     | mdp _ _ ih₁ ih₂ => exact provabilityLogic_mdp ih₁ ih₂;
     | subst _ ih => exact provabilityLogic_subst ih;
   have h₂ : 𝐃 ⊬ A⟦fun a ↦ #(some a)⟧ := by

@@ -34,7 +34,7 @@ lemma forces_lift_iff : x ⊩ ↑A ↔ x.rank ∈ spectrum A := by
       simpa [forces_box, ih];
     constructor;
     · intro h i hi;
-      obtain ⟨y, Rxy, rfl⟩ := exists_rel_rank_eq_of_lt hi;
+      obtain ⟨y, Rxy, rfl⟩ := exists_cwfHeight_eq_of_lt hi;
       exact h y Rxy;
     · exact fun h y Rxy ↦ h _ (rank_lt_of_rel Rxy);
 

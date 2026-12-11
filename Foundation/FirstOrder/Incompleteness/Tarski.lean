@@ -22,13 +22,8 @@ lemma not_exists_tarski_predicate :
 
 /-- Tarski's Undefinability of Truth Theorem. -/
 theorem undefinability_of_truth :
-    ¬∃ τ : ArithmeticSemisentence 1, ∀ σ : ArithmeticSentence, ℕ↓[ℒₒᵣ] ⊧ σ ↔ ℕ↓[ℒₒᵣ] ⊧ τ/[⌜σ⌝] := by
-  have := not_exists_tarski_predicate (T := 𝗧𝗔);
-  contrapose! this;
-  obtain ⟨τ, hτ⟩ := this;
-  use τ;
-  intro σ;
-  apply TA.provable_iff.mpr;
-  simpa using hτ σ;
+    ¬∃ τ : ArithmeticSemisentence 1, ∀ σ : ArithmeticSentence, ℕ↓[ℒₒᵣ] ⊧ σ ↔ ℕ↓[ℒₒᵣ] ⊧ τ/[⌜σ⌝] :=
+  fun ⟨τ, hτ⟩ ↦ not_exists_tarski_predicate (T := 𝗧𝗔)
+    ⟨τ, fun σ ↦ TA.provable_iff.mpr <| by simpa using hτ σ⟩
 
 end FFL.FirstOrder.Arithmetic

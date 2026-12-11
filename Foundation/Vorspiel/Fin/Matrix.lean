@@ -13,10 +13,7 @@ lemma forall_le_vec_iff_forall_le_forall_vec [LE α]
     (∀ v ≤ f, P v) ↔ ∀ x ≤ f 0, ∀ v ≤ (f ·.succ), P (x :> v) := by
   constructor
   · intro h x hx v hv
-    refine h (x :> v) ?_
-    intro i; cases i using Fin.cases with
-    | zero => exact hx
-    | succ i => exact hv i
+    exact h (x :> v) (Fin.cases hx hv)
   · intro h v hv
     simpa using h (v 0) (hv 0) (v ·.succ) (hv ·.succ)
 
@@ -27,10 +24,7 @@ lemma exists_le_vec_iff_exists_le_exists_vec [LE α]
   · rintro ⟨w, hw, h⟩
     exact ⟨w 0, hw 0, (w ·.succ), fun i ↦ hw i.succ, by simpa using h⟩
   · rintro ⟨x, hx, v, hv, h⟩
-    refine ⟨x :> v, ?_, h⟩
-    intro i; cases i using Fin.cases with
-    | zero => exact hx
-    | succ i => exact hv i
+    exact ⟨x :> v, Fin.cases hx hv, h⟩
 
 end Fin
 

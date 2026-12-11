@@ -80,9 +80,7 @@ lemma provable_D3_context [𝗣𝗔⁻ ⪯ T] [𝗜𝚺₁ ⪯ U] {Γ σ} (hσπ
   Γ ⊢[U] □□σ := FiniteContext.of' (WeakerThan.pbl provable_D3) ⨀ hσπ
 
 lemma provable_sound [U.SoundOnHierarchy 𝚺 1] {σ} : U ⊢ □σ → T ⊢ σ := fun h ↦ by
-  have : ℕ↓[ℒₒᵣ] ⊧ provabilityPred T σ :=
-    ArithmeticTheory.SoundOn.sound (F := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) h (by simp)
-  simpa [models_iff] using this
+  simpa [models_iff] using ArithmeticTheory.SoundOn.sound (F := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) h (by simp)
 
 lemma provable_complete [U.SoundOnHierarchy 𝚺 1] [𝗜𝚺₁ ⪯ U] {σ} : T ⊢ σ ↔ U ⊢ □σ :=
   ⟨fun h ↦ WeakerThan.pbl (provable_D1 h), provable_sound⟩
@@ -156,8 +154,8 @@ open FFL.Entailment in
 lemma exists_true_but_unprovable_sentence_of_incomplete {T : ArithmeticTheory} (h : Incomplete T) :
     ∃ δ : ArithmeticSentence, ℕ↓[ℒₒᵣ] ⊧ δ ∧ T ⊬ δ := by
   obtain ⟨δ, hδ⟩ := incomplete_def.mp h;
-  by_cases ℕ↓[ℒₒᵣ] ⊧ δ
-  · exact ⟨δ, by assumption, hδ.1⟩
+  by_cases hm : ℕ↓[ℒₒᵣ] ⊧ δ
+  · exact ⟨δ, hm, hδ.1⟩
   · exact ⟨∼δ, by simpa, hδ.2⟩
 
 end FFL.FirstOrder.Arithmetic

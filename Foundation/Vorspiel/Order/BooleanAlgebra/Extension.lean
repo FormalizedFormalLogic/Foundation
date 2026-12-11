@@ -17,25 +17,19 @@ namespace BooleanAlgebra
 
 variable {γ : Type*} [BooleanAlgebra γ]
 
-lemma eq_insertRep_self (x a : γ) : x = (x ⊓ a) ⊔ (x ⊓ aᶜ) := by
-  rw [← inf_sup_left, sup_compl_eq_top, inf_top_eq]
+lemma eq_insertRep_self (x a : γ) : x = (x ⊓ a) ⊔ (x ⊓ aᶜ) := sup_inf_inf_compl.symm
 
 lemma sup_insertRep (y₁ z₁ y₂ z₂ a : γ) :
     ((y₁ ⊓ a) ⊔ (z₁ ⊓ aᶜ)) ⊔ ((y₂ ⊓ a) ⊔ (z₂ ⊓ aᶜ)) = ((y₁ ⊔ y₂) ⊓ a) ⊔ ((z₁ ⊔ z₂) ⊓ aᶜ) := by
-  simp [inf_sup_right]
+  rw [inf_sup_right, inf_sup_right]
   ac_rfl
 
 lemma inf_insertRep (y₁ z₁ y₂ z₂ a : γ) :
     ((y₁ ⊓ a) ⊔ (z₁ ⊓ aᶜ)) ⊓ ((y₂ ⊓ a) ⊔ (z₂ ⊓ aᶜ)) = ((y₁ ⊓ y₂) ⊓ a) ⊔ ((z₁ ⊓ z₂) ⊓ aᶜ) := by
-  have h₁ : y₁ ⊓ a ⊓ (z₂ ⊓ aᶜ) = ⊥ := by
-    calc y₁ ⊓ a ⊓ (z₂ ⊓ aᶜ) = (y₁ ⊓ z₂) ⊓ (a ⊓ aᶜ) := by ac_rfl
-    _ = ⊥ := by simp
-  have h₂ : z₁ ⊓ aᶜ ⊓ (y₂ ⊓ a) = ⊥ := by
-    calc z₁ ⊓ aᶜ ⊓ (y₂ ⊓ a) = (z₁ ⊓ y₂) ⊓ (a ⊓ aᶜ) := by ac_rfl
-    _ = ⊥ := by simp
-  rw [inf_sup_right, inf_sup_left, inf_sup_left, h₁, h₂]
-  simp only [sup_bot_eq, bot_sup_eq]
-  congr 1 <;> ac_rfl
+  have h₁ : y₁ ⊓ a ⊓ (z₂ ⊓ aᶜ) = ⊥ := by rw [inf_inf_inf_comm, inf_compl_self, inf_bot_eq]
+  have h₂ : z₁ ⊓ aᶜ ⊓ (y₂ ⊓ a) = ⊥ := by rw [inf_inf_inf_comm, compl_inf_self, inf_bot_eq]
+  rw [inf_sup_right, inf_sup_left, inf_sup_left, h₁, h₂, sup_bot_eq, bot_sup_eq,
+    inf_inf_inf_comm, inf_idem, inf_inf_inf_comm z₁, inf_idem]
 
 end BooleanAlgebra
 
@@ -62,8 +56,10 @@ def insertRep : BooleanSubalgebra α where
 theorem mem_closure_insert :
     x ∈ closure (insert a (A : Set α)) ↔
       ∃ y ∈ A, ∃ z ∈ A, x = (y ⊓ a) ⊔ (z ⊓ aᶜ) := by
-  refine ⟨fun hx => closure_le (L := insertRep A a) |>.2 ?_ hx, ?_⟩
-  · rintro w (rfl | hw)
+  constructor
+  · intro hx
+    apply closure_le (L := insertRep A a) |>.2 _ hx
+    rintro w (rfl | hw)
     · exact ⟨⊤, top_mem, ⊥, bot_mem, by simp⟩
     · exact ⟨w, hw, w, hw, BooleanAlgebra.eq_insertRep_self ..⟩
   · rintro ⟨y, hy, z, hz, rfl⟩
@@ -145,15 +141,21 @@ lemma IsCompanion.symm (h : IsCompanion e a b) : IsCompanion e.symm b a := by
 lemma exists_companionPiece [DenselyOrdered β] (e : A ≃o B) (a : α) (p : A) :
     ∃ c : β, c ≤ (e p : β) ∧ (c = ⊥ ↔ (p : α) ⊓ a = ⊥) ∧ (c = (e p : β) ↔ (p : α) ≤ a) := by
   by_cases h₁ : (p : α) ⊓ a = ⊥
-  · refine ⟨⊥, bot_le, iff_of_true rfl h₁, ?_⟩
-    rw [eq_comm, val_map_eq_bot]
-    exact ⟨fun h => le_of_eq_of_le h bot_le, fun h => by rw [← h₁, inf_eq_left.2 h]⟩
-  · by_cases h₂ : (p : α) ≤ a
-    · exact ⟨(e p : β), le_rfl,
-        ⟨fun h => by rw [val_map_eq_bot] at h; simp [h], fun h => absurd h h₁⟩, iff_of_true rfl h₂⟩
-    · obtain ⟨c, hc₁, hc₂⟩ :=
-        exists_between (bot_lt_iff_ne_bot.2 fun h => h₁ (by rw [(val_map_eq_bot e p).1 h]; simp))
-      exact ⟨c, hc₂.le, iff_of_false hc₁.ne' h₁, iff_of_false hc₂.ne h₂⟩
+  · use ⊥
+    and_intros
+    · exact bot_le
+    · exact iff_of_true rfl h₁
+    · rw [eq_comm, val_map_eq_bot]
+      exact ⟨fun h => le_of_eq_of_le h bot_le, fun h => by rw [← h₁, inf_eq_left.2 h]⟩
+  by_cases h₂ : (p : α) ≤ a
+  · use e p
+    and_intros
+    · exact le_rfl
+    · exact ⟨fun h => by simp_all, fun h => absurd h h₁⟩
+    · exact iff_of_true rfl h₂
+  have : ⊥ < (e p : β) := bot_lt_iff_ne_bot.2 fun h => h₁ (by simp [(val_map_eq_bot e p).1 h])
+  obtain ⟨c, hc₁, hc₂⟩ := exists_between this
+  exact ⟨c, hc₂.le, iff_of_false hc₁.ne' h₁, iff_of_false hc₂.ne h₂⟩
 
 theorem exists_isCompanion [Nontrivial β] [DenselyOrdered β]
     (hA : (A : Set α).Finite) (e : A ≃o B) (a : α) :
@@ -161,52 +163,69 @@ theorem exists_isCompanion [Nontrivial β] [DenselyOrdered β]
   have : Finite A := hA.to_subtype
   let := Fintype.ofFinite A
   have hmemw : ∀ {w p : A}, p ∈ BooleanAlgebra.atomsBelow w ↔ IsAtom p ∧ p ≤ w := by
-    intro w p; simp [BooleanAlgebra.atomsBelow]
+    simp [BooleanAlgebra.atomsBelow]
   choose bp hs₁ hs₂ hs₃ using exists_companionPiece e a
   obtain ⟨atoms, hmem⟩ : ∃ s : Finset A, ∀ p, p ∈ s ↔ IsAtom p :=
     ⟨BooleanAlgebra.atomsBelow ⊤, fun p => by simp [hmemw]⟩
-  have hX : ∀ p ∈ atoms, (e p : β) ⊓ atoms.sup bp = bp p := fun p hp => by
+  have hX : ∀ p ∈ atoms, (e p : β) ⊓ atoms.sup bp = bp p := by
+    intro p hp
     rw [Finset.sup_inf_distrib_left]
-    refine le_antisymm (Finset.sup_le fun q hq => ?_) ?_
-    · rcases eq_or_ne q p with rfl | hqp
+    apply le_antisymm
+    · apply Finset.sup_le
+      intro q hq
+      rcases eq_or_ne q p with rfl | hqp
       · exact inf_le_right
-      · calc (e p : β) ⊓ bp q ≤ (e p : β) ⊓ (e q : β) := inf_le_inf_left _ (hs₁ q)
-          _ = ⊥ := val_map_inf_eq_bot e (disjoint_iff.mp
-            (((hmem p).1 hp).disjoint_of_ne ((hmem q).1 hq) hqp.symm))
+      · have : p ⊓ q = ⊥ :=
+          disjoint_iff.mp (((hmem p).1 hp).disjoint_of_ne ((hmem q).1 hq) hqp.symm)
+        calc (e p : β) ⊓ bp q ≤ (e p : β) ⊓ (e q : β) := inf_le_inf_left _ (hs₁ q)
+          _ = ⊥ := val_map_inf_eq_bot e this
           _ ≤ bp p := bot_le
     · calc bp p = (e p : β) ⊓ bp p := (inf_eq_right.2 (hs₁ p)).symm
         _ ≤ atoms.sup fun q => (e p : β) ⊓ bp q :=
           Finset.le_sup (f := fun q => (e p : β) ⊓ bp q) hp
-  refine ⟨atoms.sup bp, fun w => ?_⟩
+  use atoms.sup bp
+  intro w
   have hsub : ∀ p ∈ BooleanAlgebra.atomsBelow w, p ∈ atoms := fun _ hp =>
     (hmem _).2 (hmemw.1 hp).1
+  have hle : ∀ p ∈ BooleanAlgebra.atomsBelow w, (e p : β) ≤ (e w : β) := fun _ hp =>
+    e.monotone (hmemw.1 hp).2
   have hvalw : (w : α) = (BooleanAlgebra.atomsBelow w).sup fun p => (p : α) := by
     rw [← val_finsetSup, BooleanAlgebra.sup_atomsBelow_eq]
   have hvalew : (e w : β) = (BooleanAlgebra.atomsBelow w).sup fun p => (e p : β) := by
     rw [← val_map_finsetSup e, BooleanAlgebra.sup_atomsBelow_eq]
-  refine ⟨⟨fun hw => ?_, fun hw => ?_⟩, fun hw => ?_, fun hw => ?_⟩
-  · rw [Finset.sup_inf_distrib_left, Finset.sup_eq_bot_iff]
-    intro p hp
-    rcases BooleanAlgebra.IsAtom.le_or_disjoint ((hmem p).1 hp) w with hle | hdis
-    · rw [(hs₂ p).2 (le_bot_iff.1 ((inf_le_inf_right a (show (p : α) ≤ (w : α) from hle)).trans_eq
-        hw)), inf_bot_eq]
-    · exact le_bot_iff.1 <| (inf_le_inf_left _ (hs₁ p)).trans_eq
-        (val_map_inf_eq_bot e (by rwa [inf_comm] at hdis))
-  · rw [hvalw, Finset.sup_inf_distrib_right, Finset.sup_eq_bot_iff]
-    intro p hp
-    refine (hs₂ p).1 (le_bot_iff.1 ?_)
-    calc bp p = (e p : β) ⊓ atoms.sup bp := (hX p (hsub p hp)).symm
-      _ ≤ (e w : β) ⊓ atoms.sup bp :=
-        inf_le_inf_right _ (show (e p : β) ≤ (e w : β) from e.monotone (hmemw.1 hp).2)
-      _ = ⊥ := hw
-  · rw [hvalew]
-    refine Finset.sup_le fun p hp => ?_
-    rw [← (hs₃ p).2 (le_trans (show (p : α) ≤ (w : α) from (hmemw.1 hp).2) hw)]
-    exact Finset.le_sup (hsub p hp)
-  · rw [hvalw]
-    refine Finset.sup_le fun p hp => (hs₃ p).1 ?_
-    rw [← hX p (hsub p hp), inf_eq_left]
-    exact le_trans (show (e p : β) ≤ (e w : β) from e.monotone (hmemw.1 hp).2) hw
+  constructor
+  · constructor
+    · intro hw
+      rw [Finset.sup_inf_distrib_left, Finset.sup_eq_bot_iff]
+      intro p hp
+      by_cases hpw : p ≤ w
+      · have : (p : α) ⊓ a = ⊥ :=
+          le_bot_iff.1 ((inf_le_inf_right a (show (p : α) ≤ (w : α) from hpw)).trans_eq hw)
+        rw [(hs₂ p).2 this, inf_bot_eq]
+      · have : w ⊓ p = ⊥ := by
+          simpa [inf_comm, disjoint_iff] using ((hmem p).1 hp).not_le_iff_disjoint.mp hpw
+        exact le_bot_iff.1 <| (inf_le_inf_left _ (hs₁ p)).trans_eq (val_map_inf_eq_bot e this)
+    · intro hw
+      rw [hvalw, Finset.sup_inf_distrib_right, Finset.sup_eq_bot_iff]
+      intro p hp
+      apply (hs₂ p).1 (le_bot_iff.1 _)
+      calc bp p = (e p : β) ⊓ atoms.sup bp := (hX p (hsub p hp)).symm
+        _ ≤ (e w : β) ⊓ atoms.sup bp := inf_le_inf_right _ (hle p hp)
+        _ = ⊥ := hw
+  · constructor
+    · intro hw
+      rw [hvalew]
+      apply Finset.sup_le
+      intro p hp
+      rw [← (hs₃ p).2 (le_trans (show (p : α) ≤ (w : α) from (hmemw.1 hp).2) hw)]
+      exact Finset.le_sup (hsub p hp)
+    · intro hw
+      rw [hvalw]
+      apply Finset.sup_le
+      intro p hp
+      apply (hs₃ p).1
+      rw [← hX p (hsub p hp), inf_eq_left]
+      exact (hle p hp).trans hw
 
 noncomputable section
 
@@ -216,7 +235,8 @@ lemma IsCompanion.map_le_map (h : IsCompanion e a b) {y₁ z₁ y₂ z₂ : A}
   obtain ⟨h₁, h₂⟩ := BooleanAlgebra.insertRep_le_insertRep_iff.mp hle
   rw [← val_sdiff] at h₁
   rw [← sdiff_eq, sdiff_eq_bot_iff, ← val_sdiff] at h₂
-  refine BooleanAlgebra.insertRep_le_insertRep_iff.mpr ⟨?_, ?_⟩
+  apply BooleanAlgebra.insertRep_le_insertRep_iff.mpr
+  and_intros
   · rw [← val_sdiff, ← map_sdiff' e]
     exact (h (y₁ \ y₂)).1.mp h₁
   · rw [← val_sdiff, ← map_sdiff' e, ← sdiff_eq, sdiff_eq_bot_iff]
@@ -251,7 +271,7 @@ lemma IsCompanion.mapRep_mono (h : IsCompanion e a b) (hu : u₁ ≤ u₂) :
   exact h.map_le_map (by rw [← insertRepPair_spec u₁, ← insertRepPair_spec u₂]; exact hu)
 
 lemma IsCompanion.mapRep_mapRep (h : IsCompanion e a b) : h.symm.mapRep (h.mapRep u) = u := by
-  refine Subtype.ext ?_
+  apply Subtype.ext
   rw [h.symm.mapRep_eq (y := e (insertRepPair u).1) (z := e (insertRepPair u).2) h.val_mapRep,
     OrderIso.symm_apply_apply, OrderIso.symm_apply_apply]
   exact (insertRepPair_spec u).symm
@@ -267,9 +287,10 @@ def IsCompanion.extend (h : IsCompanion e a b) :
   right_inv _ := h.symm.mapRep_mapRep
   map_rel_iff' {x₁ x₂} := by
     change h.mapRep x₁ ≤ h.mapRep x₂ ↔ x₁ ≤ x₂
-    refine ⟨fun hu => ?_, h.mapRep_mono⟩
-    have := h.symm.mapRep_mono hu
-    rwa [h.mapRep_mapRep, h.mapRep_mapRep] at this
+    constructor
+    · intro hu
+      simpa [h.mapRep_mapRep] using h.symm.mapRep_mono hu
+    · exact h.mapRep_mono
 
 end
 

@@ -17,9 +17,11 @@ open FirstOrder FirstOrder.Arithmetic
 
 variable {α : Type*} {n : ℕ}
 
+-- Hygiene is turned off so that the notations refer to the section variable `α`.
 set_option hygiene false in
 local notation "PL(" T ")" => ArithmeticTheory.provabilityLogic T (α := α)
 
+-- Hygiene is turned off so that the notations refer to the section variable `α`.
 set_option hygiene false in
 local notation "PL(" T ", " U ")" => ArithmeticTheory.provabilityLogicRelativeTo T U (α := α)
 
@@ -32,7 +34,7 @@ instance : (𝐆𝐋 : Logic α) ⪱ Logic.GLPlusBoxBot 1 :=
 theorem provabilityLogic_add_incon_equiv_GLPlusBoxBot_one_peano :
     PL(𝗣𝗔 ∪ 𝗣𝗔.Incon) ≊ Logic.GLPlusBoxBot 1 := by
   simpa [height_union_incon_eq_one] using
-    (Logic.equiv_of_eq (Logic.GLPlusBoxBot.eq_provabilityLogic (T := 𝗣𝗔 ∪ 𝗣𝗔.Incon))).symm
+    (Logic.GLPlusBoxBot.equiv_provabilityLogic (T := 𝗣𝗔 ∪ 𝗣𝗔.Incon)).symm
 
 theorem provabilityLogicRelativeTo_add_incon_equiv_GLPlusBoxBot_one_peano :
     PL(𝗣𝗔, 𝗣𝗔 ∪ 𝗣𝗔.Incon) ≊ Logic.GLPlusBoxBot 1 :=

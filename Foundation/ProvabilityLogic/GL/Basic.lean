@@ -39,11 +39,7 @@ lemma forces_axiomL [M.IsGL] {x : M.World} : x ⊩ □(□A 🡒 A) 🡒 □A :=
   by_contra hA;
   obtain ⟨y, Rxy, hy⟩ := not_forces_box.mp hA;
   obtain ⟨t, ⟨Rxt, ht⟩, tmax⟩ := M.terminalOf {y | x ≺ y ∧ y ⊮ A} ⟨y, Rxy, hy⟩;
-  apply ht;
-  apply hx t Rxt;
-  intro z Rtz;
-  by_contra hz;
-  exact tmax z ⟨IsTrans.trans _ _ _ Rxt Rtz, hz⟩ Rtz;
+  exact ht <| hx t Rxt fun z Rtz ↦ by_contra fun hz ↦ tmax z ⟨IsTrans.trans _ _ _ Rxt Rtz, hz⟩ Rtz;
 
 theorem sound (M : Model κ α) [M.IsGL] (h : 𝐆𝐋 ⊢ A) : M ⊧ A := by
   apply normalOf.sound _ h;
@@ -61,20 +57,12 @@ instance : Consistent (𝐆𝐋 : Logic α) :=
 lemma of_gentzen [DecidableEq α] {S : Sequent α} (h : ⊢ᴳ[𝐆𝐋] S) : 𝐆𝐋 ⊢ S.ant.conj 🡒 S.suc.disj := by
   induction h with
   | axm A => simp;
-  | botL => simp only [Finset.conj_singleton]; exact efq;
+  | botL => simp;
   | wkL _ hΓ ih => exact C_trans (CFConjFConj_of_subset hΓ) ih;
   | wkR _ hΔ ih =>
     exact C_trans ih <| left_Fdisj_intro _ fun B hB ↦ right_Fdisj_intro _ (hΔ hB);
-  | @impL Γ Δ A B _ _ ih₁ ih₂ =>
-    have h₁ : 𝐆𝐋 ⊢ (insert (A 🡒 B) Γ).conj 🡒 (A 🡒 B) ⋏ Γ.conj := CinsertFConjKFConj;
-    have h₂ : 𝐆𝐋 ⊢ (insert A Δ).disj 🡒 A ⋎ Δ.disj := CinsertFDisjAFDisj;
-    have h₃ : 𝐆𝐋 ⊢ B ⋏ Γ.conj 🡒 (insert B Γ).conj := CKFConjinsertFConj;
-    cl_prover [ih₁, ih₂, h₁, h₂, h₃];
-  | @impR Γ Δ A B _ ih =>
-    have h₁ : 𝐆𝐋 ⊢ A ⋏ Γ.conj 🡒 (insert A Γ).conj := CKFConjinsertFConj;
-    have h₂ : 𝐆𝐋 ⊢ (insert B Δ).disj 🡒 B ⋎ Δ.disj := CinsertFDisjAFDisj;
-    have h₃ : 𝐆𝐋 ⊢ (A 🡒 B) ⋎ Δ.disj 🡒 (insert (A 🡒 B) Δ).disj := CAFDisjinsertFDisj;
-    cl_prover [ih, h₁, h₂, h₃];
+  | impL _ _ ih₁ ih₂ => exact conj_imp_disj_impL ih₁ ih₂;
+  | impR _ ih => exact conj_imp_disj_impR ih;
   | @boxGL Γ A _ ih =>
     have h₁ : 𝐆𝐋 ⊢ □A ⋏ (Γ ∪ Γ.box).conj 🡒 (insert (□A) (Γ ∪ Γ.box)).conj := CKFConjinsertFConj;
     have ih : 𝐆𝐋 ⊢ (insert (□A) (Γ ∪ Γ.box)).conj 🡒 A := by simpa using ih;
@@ -93,9 +81,10 @@ lemma of_gentzen [DecidableEq α] {S : Sequent α} (h : ⊢ᴳ[𝐆𝐋] S) : �
 
 /-! ### Quasi-normal extensions -/
 
-lemma sumQuasiNormal_of_conj [DecidableEq α] {L : Logic α} {Γ : FormulaFinset α}
-    (hΓ : ∀ B ∈ Γ, 𝐆𝐋 +ᴸ L ⊢ B) (h : 𝐆𝐋 ⊢ Γ.conj 🡒 A) : 𝐆𝐋 +ᴸ L ⊢ A :=
-  sumQuasiNormal.of_left h ⨀ FConj_iff_forall_provable.mpr hΓ
+lemma sumQuasiNormal_of_conj {L : Logic α} {Γ : FormulaFinset α}
+    (hΓ : ∀ B ∈ Γ, 𝐆𝐋 +ᴸ L ⊢ B) (h : 𝐆𝐋 ⊢ Γ.conj 🡒 A) : 𝐆𝐋 +ᴸ L ⊢ A := by
+  classical
+  exact sumQuasiNormal.of_left h ⨀ FConj_iff_forall_provable.mpr hΓ
 
 /-! ### Completeness -/
 
@@ -115,8 +104,7 @@ theorem provability_TFAE : [
   tfae_have 3 → 2 := fun h ↦ Gentzen.complete fun M _ x _ ↦ ⟨A, by simp, h M x⟩;
   tfae_have 2 → 1 := fun h ↦ by simpa using of_gentzen h ⨀ (by simp [Finset.conj]);
   tfae_have 3 → 5 := fun h _ _ M _ _ ↦ h M.toModel M.root;
-  tfae_have 5 → 4 := fun h _ _ M _ ↦
-    RootedModel.unravelling.tipMap.forces_iff.mp <| h M.unravelling;
+  tfae_have 5 → 4 := fun h _ _ M _ ↦ RootedModel.unravelling.forces_root_iff.mp <| h M.unravelling;
   tfae_have 4 → 3 := fun h _ _ M _ x ↦ Model.forces_cone.mp <| h (M.cone x);
   tfae_finish;
 

@@ -207,17 +207,14 @@ lemma C_replace [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] (h₁ : 𝓢 ⊢ ψ�
     𝓢 ⊢ φ₁ 🡒 φ₂ → 𝓢 ⊢ ψ₁ 🡒 ψ₂ := fun h => C_trans h₁ <| C_trans h h₂
 
 lemma E_replace [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢]
-    (h₁ : 𝓢 ⊢ φ₁ 🡘 ψ₁) (h₂ : 𝓢 ⊢ φ₂ 🡘 ψ₂) (h₃ : 𝓢 ⊢ φ₁ 🡘 φ₂) : 𝓢 ⊢ ψ₁ 🡘 ψ₂ := by
-  apply E_intro;
-  · exact C_replace (C_of_E_mpr h₁) (C_of_E_mp h₂) (C_of_E_mp h₃);
-  · exact C_replace (C_of_E_mpr h₂) (C_of_E_mp h₁) (C_of_E_mpr h₃);
+    (h₁ : 𝓢 ⊢ φ₁ 🡘 ψ₁) (h₂ : 𝓢 ⊢ φ₂ 🡘 ψ₂) (h₃ : 𝓢 ⊢ φ₁ 🡘 φ₂) : 𝓢 ⊢ ψ₁ 🡘 ψ₂ :=
+  E_intro (C_replace (K_right h₁) (K_left h₂) (K_left h₃))
+    (C_replace (K_right h₂) (K_left h₁) (K_right h₃))
 
 @[grind <=]
 lemma E_trans [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢]
-    (h₁ : 𝓢 ⊢ φ 🡘 ψ) (h₂ : 𝓢 ⊢ ψ 🡘 χ) : 𝓢 ⊢ φ 🡘 χ := by
-  apply E_intro;
-  · exact C_trans (K_left h₁) (K_left h₂);
-  · exact C_trans (K_right h₂) (K_right h₁);
+    (h₁ : 𝓢 ⊢ φ 🡘 ψ) (h₂ : 𝓢 ⊢ ψ 🡘 χ) : 𝓢 ⊢ φ 🡘 χ :=
+  E_intro (C_trans (K_left h₁) (K_left h₂)) (C_trans (K_right h₂) (K_right h₁))
 
 @[grind .]
 lemma CCCC [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] :
@@ -240,11 +237,9 @@ lemma CK_of_C_of_C [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK
     [HasAxiomImplyS 𝓢] (h : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊢ ψ 🡘 φ := CEE ⨀ h
 
 @[simp, grind .] lemma ECKCC [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢]
-    [HasAxiomImplyS 𝓢] : 𝓢 ⊢ (φ ⋏ ψ 🡒 χ) 🡘 (φ 🡒 ψ 🡒 χ) := by
-  let b₁ : 𝓢 ⊢ (φ ⋏ ψ 🡒 χ) 🡒 φ 🡒 ψ 🡒 χ := CCCC ⨀₃ C_of_conseq (ψ := φ ⋏ ψ 🡒 χ) and₃
-  let b₂ : 𝓢 ⊢ (φ 🡒 ψ 🡒 χ) 🡒 φ ⋏ ψ 🡒 χ :=
-    implyK ⨀₂ (C_of_conseq (ψ := φ 🡒 ψ 🡒 χ) and₁) ⨀₂ (C_of_conseq (ψ := φ 🡒 ψ 🡒 χ) and₂);
-  exact E_intro b₁ b₂
+    [HasAxiomImplyS 𝓢] : 𝓢 ⊢ (φ ⋏ ψ 🡒 χ) 🡘 (φ 🡒 ψ 🡒 χ) :=
+  E_intro (CCCC ⨀₃ C_of_conseq (ψ := φ ⋏ ψ 🡒 χ) and₃)
+    (implyK ⨀₂ C_of_conseq (ψ := φ 🡒 ψ 🡒 χ) and₁ ⨀₂ C_of_conseq (ψ := φ 🡒 ψ 🡒 χ) and₂)
 
 lemma CC_of_CK [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢]
     (d : 𝓢 ⊢ φ ⋏ ψ 🡒 χ) : 𝓢 ⊢ φ 🡒 ψ 🡒 χ := (K_left <| ECKCC) ⨀ d
@@ -259,16 +254,11 @@ lemma CK_of_CC [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK �
 
 @[grind →]
 lemma unprovable_C_trans [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] (hpq : 𝓢 ⊢ φ 🡒 ψ) :
-    𝓢 ⊬ φ 🡒 χ → 𝓢 ⊬ ψ 🡒 χ := by
-  contrapose!;
-  exact C_trans hpq;
+    𝓢 ⊬ φ 🡒 χ → 𝓢 ⊬ ψ 🡒 χ := fun h h' ↦ h (C_trans hpq h')
 
 @[grind →]
 lemma uniff_of_E [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢]
-    (H : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊬ φ ↔ 𝓢 ⊬ ψ := by
-  constructor;
-  · intro hp hq; have := K_right H ⨀ hq; contradiction;
-  · intro hq hp; have := K_left H ⨀ hp; contradiction;
+    (H : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊬ φ ↔ 𝓢 ⊬ ψ := (iff_of_E H).not
 
 end
 
@@ -319,19 +309,18 @@ lemma left_Conj₂_intro {Γ : List F} {φ : F} (h : φ ∈ Γ) : 𝓢 ⊢ ⋀Γ
 lemma Conj₂_intro {Γ : List F} (b : (φ : F) → φ ∈ Γ → 𝓢 ⊢ φ) : 𝓢 ⊢ ⋀Γ :=
   match Γ with
   |          [] => verum
-  |         [ψ] => by apply b; simp;
+  |         [ψ] => b ψ (by simp)
   | ψ :: χ :: Γ => K_intro (b ψ (by simp)) (Conj₂_intro (by aesop))
 
 lemma right_Conj₂_intro (φ : F) (Γ : List F) (b : (ψ : F) → ψ ∈ Γ → 𝓢 ⊢ φ 🡒 ψ) : 𝓢 ⊢ φ 🡒 ⋀Γ :=
   match Γ with
   |          [] => C_of_conseq verum
-  |         [ψ] => by apply b; simp;
-  | ψ :: χ :: Γ => by
-    apply CK_of_C_of_C (b ψ (by simp)) (right_Conj₂_intro φ _ (fun ψ hq ↦ b ψ (by simp [hq])));
+  |         [ψ] => b ψ (by simp)
+  | ψ :: χ :: Γ =>
+    CK_of_C_of_C (b ψ (by simp)) (right_Conj₂_intro φ _ (fun ψ hq ↦ b ψ (by simp [hq])))
 
-open scoped Classical in
-lemma CConj₂Conj₂ {Γ Δ : List F} (h : Δ ⊆ Γ) : 𝓢 ⊢ ⋀Γ 🡒 ⋀Δ :=
-  right_Conj₂_intro _ _ (fun _ hq ↦ left_Conj₂_intro (h hq))
+lemma CConj₂Conj₂_of_subset (h : ∀ φ, φ ∈ Γ → φ ∈ Δ) : 𝓢 ⊢ ⋀Δ 🡒 ⋀Γ :=
+  right_Conj₂_intro _ _ fun _ hq ↦ left_Conj₂_intro (h _ hq)
 
 section
 
@@ -427,7 +416,7 @@ variable [Entailment.Minimal 𝓢]
 open scoped Classical in
 instance : Axiomatized (FiniteContext F 𝓢) where
   prfAxm := fun hp ↦ left_Conj₂_intro hp
-  weakening := fun H _ b ↦ C_trans (CConj₂Conj₂ H) b
+  weakening := fun H _ b ↦ C_trans (CConj₂Conj₂_of_subset H) b
 
 instance : Compact (FiniteContext F 𝓢) where
   finite_provable {Γ _} b :=
@@ -590,18 +579,8 @@ open scoped Classical in
 lemma deduct {φ ψ : F} {Γ : Set F} : (insert φ Γ) *⊢[𝓢] ψ → Γ *⊢[𝓢] φ 🡒 ψ
   | ⟨Δ, h, b⟩ =>
     have h : ∀ ψ ∈ Δ, ψ = φ ∨ ψ ∈ Γ := by simpa using h
-    have b' : (φ :: Δ.filter (· ≠ φ)) ⊢[𝓢] ψ :=
-      FiniteContext.weakening
-        (by simp [List.subset_def, List.mem_filter]; grind)
-        b
-    ⟨ Δ.filter (· ≠ φ), by
-      intro ψ
-      suffices ψ ∈ Δ → ψ ≠ φ → ψ ∈ Γ by simpa [List.mem_filter]
-      intro hq ne
-      rcases h ψ hq
-      · contradiction
-      · assumption,
-      FiniteContext.deduct b' ⟩
+    ⟨Δ.filter (· ≠ φ), fun ψ hψ ↦ show ψ ∈ Γ by grind,
+      FiniteContext.deduct <| FiniteContext.weakening (by grind) b⟩
 
 lemma deductInv {φ ψ : F} {Γ : Set F} : Γ *⊢[𝓢] φ 🡒 ψ → (insert φ Γ) *⊢[𝓢] ψ
   | ⟨Δ, h, b⟩ => ⟨φ :: Δ, by simpa using fun χ hr ↦ Or.inr (h χ hr), FiniteContext.deductInv b⟩
@@ -636,18 +615,9 @@ open scoped Classical in
 lemma iff_provable_context_provable_finiteContext_toList {Δ : Finset F} :
     ↑Δ *⊢[𝓢] φ ↔ Δ.toList ⊢[𝓢] φ := by
   constructor;
-  · intro h;
-    obtain ⟨Γ, hΓ₁, hΓ₂⟩ := Context.provable_iff.mp h;
-    apply FiniteContext.weakening ?_ hΓ₂;
-    intro ψ hψ;
-    simpa using hΓ₁ ψ hψ;
-  · intro h;
-    apply Context.provable_iff.mpr;
-    use Δ.toList;
-    constructor;
-    · simp only [Finset.mem_toList, SetLike.mem_coe];
-      tauto;
-    · assumption;
+  · rintro ⟨Γ, hΓ₁, hΓ₂⟩;
+    exact FiniteContext.weakening (fun ψ hψ ↦ by simpa using hΓ₁ ψ hψ) hΓ₂
+  · exact fun h ↦ ⟨Δ.toList, by simp, h⟩
 
 open scoped Classical in
 instance minimal (Γ : Context F 𝓢) : Entailment.Minimal Γ where
@@ -685,50 +655,22 @@ open List
 
 @[simp] lemma CVNO : 𝓢 ⊢ ⊤ 🡒 ∼⊥ := deduct' NO
 
-open scoped Classical in
-lemma inner_mdp : 𝓢 ⊢ φ ⋏ (φ 🡒 ψ) 🡒 ψ := by
-  apply deduct';
-  have hp  : [φ, φ 🡒 ψ] ⊢[𝓢] φ := FiniteContext.by_axm;
-  have hpq : [φ, φ 🡒 ψ] ⊢[𝓢] φ 🡒 ψ := FiniteContext.by_axm;
-  exact hpq ⨀ hp;
+lemma inner_mdp : 𝓢 ⊢ φ ⋏ (φ 🡒 ψ) 🡒 ψ := and₂ ⨀₁ and₁
 
-open scoped Classical in
-lemma bot_of_mem_either (h₁ : φ ∈ Γ) (h₂ : ∼φ ∈ Γ) : Γ ⊢[𝓢] ⊥ := by
-  have hp : Γ ⊢[𝓢] φ := FiniteContext.by_axm h₁;
-  have hnp : Γ ⊢[𝓢] φ 🡒 ⊥ := CO_of_N <| FiniteContext.by_axm h₂;
-  exact hnp ⨀ hp
+lemma bot_of_mem_either (h₁ : φ ∈ Γ) (h₂ : ∼φ ∈ Γ) : Γ ⊢[𝓢] ⊥ :=
+  CO_of_N (FiniteContext.by_axm h₂) ⨀ FiniteContext.by_axm h₁
 
 lemma neg_mdp (hnp : 𝓢 ⊢ ∼φ) (hn : 𝓢 ⊢ φ) : 𝓢 ⊢ ⊥ := (CO_of_N hnp) ⨀ hn
 
-lemma right_A_intro_left (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ 🡒 (χ ⋎ ψ) := by
-  apply deduct';
-  apply A_intro_left;
-  apply deductInv;
-  exact of h;
+lemma right_A_intro_left (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ 🡒 (χ ⋎ ψ) := C_trans h or₁
 
-lemma right_A_intro_right (h : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ ψ 🡒 (φ ⋎ χ) := by
-  apply deduct';
-  apply A_intro_right;
-  apply deductInv;
-  exact of h;
-
-open scoped Classical in
-lemma right_K_intro (hq : 𝓢 ⊢ φ 🡒 ψ) (hr : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ 🡒 ψ ⋏ χ := by
-  apply deduct';
-  replace hq : [] ⊢[𝓢] φ 🡒 ψ := of hq;
-  replace hr : [] ⊢[𝓢] φ 🡒 χ := of hr;
-  exact K_intro (mdp' hq FiniteContext.id) (mdp' hr FiniteContext.id)
+lemma right_A_intro_right (h : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ ψ 🡒 (φ ⋎ χ) := C_trans h or₂
 
 lemma left_K_symm (d : 𝓢 ⊢ φ ⋏ ψ 🡒 χ) : 𝓢 ⊢ ψ ⋏ φ 🡒 χ := C_trans CKK d
 
-open scoped Classical in
-lemma left_K_intro_right (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ (ψ ⋏ φ) 🡒 χ := by
-  apply CK_iff_CC.mpr;
-  apply deduct';
-  exact FiniteContext.of' (Γ := [ψ]) h;
+lemma left_K_intro_right (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ (ψ ⋏ φ) 🡒 χ := C_trans and₂ h
 
-open scoped Classical in
-lemma left_K_intro_left (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ (φ ⋏ ψ) 🡒 χ := C_trans CKK (left_K_intro_right h)
+lemma left_K_intro_left (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ (φ ⋏ ψ) 🡒 χ := C_trans and₁ h
 
 open scoped Classical in
 lemma cut {c : F} (d₁ : 𝓢 ⊢ φ₁ ⋏ c 🡒 ψ₁) (d₂ : 𝓢 ⊢ φ₂ 🡒 c ⋎ ψ₂) :
@@ -737,49 +679,19 @@ lemma cut {c : F} (d₁ : 𝓢 ⊢ φ₁ ⋏ c 🡒 ψ₁) (d₂ : 𝓢 ⊢ φ�
   exact of_C_of_C_of_A (right_A_intro_left <| of' (CK_iff_CC.mp d₁) ⨀ (K_left id)) or₂
     (of' d₂ ⨀ K_right id);
 
-lemma CAA : 𝓢 ⊢ φ ⋎ ψ 🡒 ψ ⋎ φ := by
-  apply deduct';
-  exact of_C_of_C_of_A or₂ or₁ <| FiniteContext.id
+lemma CAA : 𝓢 ⊢ φ ⋎ ψ 🡒 ψ ⋎ φ := left_A_intro or₂ or₁
 
 lemma A_symm (h : 𝓢 ⊢ φ ⋎ ψ) : 𝓢 ⊢ ψ ⋎ φ := CAA ⨀ h
 
-lemma A_assoc : 𝓢 ⊢ φ ⋎ (ψ ⋎ χ) ↔ 𝓢 ⊢ (φ ⋎ ψ) ⋎ χ := by
-  constructor;
-  · intro h;
-    exact of_C_of_C_of_A
-      (right_A_intro_left <| right_A_intro_left C_id)
-      (by
-        apply provable_iff_provable.mpr;
-        apply deduct_iff.mpr;
-        exact of_C_of_C_of_A (right_A_intro_left <| right_A_intro_right C_id)
-          (right_A_intro_right C_id) id;
-      )
-      h;
-  · intro h;
-    exact of_C_of_C_of_A
-      (by
-        apply provable_iff_provable.mpr;
-        apply deduct_iff.mpr;
-        exact of_C_of_C_of_A (right_A_intro_left C_id)
-          (right_A_intro_right <| right_A_intro_left C_id) id;
-      )
-      (right_A_intro_right <| right_A_intro_right C_id)
-      h;
+lemma EAAAA : 𝓢 ⊢ φ ⋎ (ψ ⋎ χ) 🡘 (φ ⋎ ψ) ⋎ χ :=
+  E_intro (left_A_intro (C_trans or₁ or₁) (left_A_intro (C_trans or₂ or₁) or₂))
+    (left_A_intro (left_A_intro or₁ (C_trans or₁ or₂)) (C_trans or₂ or₂))
 
-lemma K_assoc : 𝓢 ⊢ (φ ⋏ ψ) ⋏ χ 🡘 φ ⋏ (ψ ⋏ χ) := by
-  apply E_intro;
-  · apply FiniteContext.deduct';
-    have hp : [(φ ⋏ ψ) ⋏ χ] ⊢[𝓢] φ := K_left <| K_left id;
-    have hq : [(φ ⋏ ψ) ⋏ χ] ⊢[𝓢] ψ := K_right <| K_left id;
-    have hr : [(φ ⋏ ψ) ⋏ χ] ⊢[𝓢] χ := K_right id;
-    exact K_intro hp (K_intro hq hr);
-  · apply FiniteContext.deduct';
-    have hp : [φ ⋏ (ψ ⋏ χ)] ⊢[𝓢] φ := K_left id;
-    have hq : [φ ⋏ (ψ ⋏ χ)] ⊢[𝓢] ψ := K_left <| K_right id;
-    have hr : [φ ⋏ (ψ ⋏ χ)] ⊢[𝓢] χ := K_right <| K_right id;
-    apply K_intro;
-    · exact K_intro hp hq;
-    · exact hr;
+lemma A_assoc : 𝓢 ⊢ φ ⋎ (ψ ⋎ χ) ↔ 𝓢 ⊢ (φ ⋎ ψ) ⋎ χ := iff_of_E EAAAA
+
+lemma K_assoc : 𝓢 ⊢ (φ ⋏ ψ) ⋏ χ 🡘 φ ⋏ (ψ ⋏ χ) :=
+  E_intro (CK_of_C_of_C (C_trans and₁ and₁) (CK_of_C_of_C (C_trans and₁ and₂) and₂))
+    (CK_of_C_of_C (CK_of_C_of_C and₁ (C_trans and₂ and₁)) (C_trans and₂ and₂))
 
 lemma K_assoc_mp (h : 𝓢 ⊢ (φ ⋏ ψ) ⋏ χ) : 𝓢 ⊢ φ ⋏ (ψ ⋏ χ) := C_of_E_mp K_assoc ⨀ h
 lemma K_assoc_mpr (h : 𝓢 ⊢ φ ⋏ (ψ ⋏ χ)) : 𝓢 ⊢ (φ ⋏ ψ) ⋏ χ := C_of_E_mpr K_assoc ⨀ h
@@ -787,85 +699,58 @@ lemma K_assoc_mpr (h : 𝓢 ⊢ φ ⋏ (ψ ⋏ χ)) : 𝓢 ⊢ (φ ⋏ ψ) ⋏ �
 lemma K_replace_left (hc : 𝓢 ⊢ φ ⋏ ψ) (h : 𝓢 ⊢ φ 🡒 χ) :
     𝓢 ⊢ χ ⋏ ψ := K_intro (h ⨀ K_left hc) (K_right hc)
 
-lemma CKK_of_C (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ ⋏ ψ 🡒 χ ⋏ ψ := by
-  apply deduct';
-  exact K_replace_left FiniteContext.id (of h)
+lemma CKK_of_C (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ ⋏ ψ 🡒 χ ⋏ ψ := CK_of_C_of_C (C_trans and₁ h) and₂
 
 lemma K_replace_right (hc : 𝓢 ⊢ φ ⋏ ψ) (h : 𝓢 ⊢ ψ 🡒 χ) :
     𝓢 ⊢ φ ⋏ χ := K_intro (K_left hc) (h ⨀ K_right hc)
 
-lemma CKK_of_C' (h : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ φ ⋏ ψ 🡒 φ ⋏ χ := by
-  apply deduct';
-  exact K_replace_right (FiniteContext.id) (of h)
+lemma CKK_of_C' (h : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ φ ⋏ ψ 🡒 φ ⋏ χ := CK_of_C_of_C and₁ (C_trans and₂ h)
 
 lemma K_replace (hc : 𝓢 ⊢ φ ⋏ ψ) (h₁ : 𝓢 ⊢ φ 🡒 χ) (h₂ : 𝓢 ⊢ ψ 🡒 ξ) :
     𝓢 ⊢ χ ⋏ ξ := K_replace_right (K_replace_left hc h₁) h₂
 
-lemma CKK_of_C_of_C (h₁ : 𝓢 ⊢ φ 🡒 χ) (h₂ : 𝓢 ⊢ ψ 🡒 ξ) : 𝓢 ⊢ φ ⋏ ψ 🡒 χ ⋏ ξ := by
-  apply deduct';
-  exact K_replace FiniteContext.id (of h₁) (of h₂)
+lemma CKK_of_C_of_C (h₁ : 𝓢 ⊢ φ 🡒 χ) (h₂ : 𝓢 ⊢ ψ 🡒 ξ) : 𝓢 ⊢ φ ⋏ ψ 🡒 χ ⋏ ξ :=
+  CK_of_C_of_C (C_trans and₁ h₁) (C_trans and₂ h₂)
 
 lemma A_replace_left (hc : 𝓢 ⊢ φ ⋎ ψ) (hp : 𝓢 ⊢ φ 🡒 χ) :
     𝓢 ⊢ χ ⋎ ψ := of_C_of_C_of_A (C_trans hp or₁) (or₂) hc
 
-lemma CAA_of_C_left (hp : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ ⋎ ψ 🡒 χ ⋎ ψ := by
-  apply deduct';
-  exact A_replace_left FiniteContext.id (of hp)
+lemma CAA_of_C_left (hp : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ ⋎ ψ 🡒 χ ⋎ ψ := left_A_intro (C_trans hp or₁) or₂
 
 lemma A_replace_right (hc : 𝓢 ⊢ φ ⋎ ψ) (hq : 𝓢 ⊢ ψ 🡒 χ) :
     𝓢 ⊢ φ ⋎ χ := of_C_of_C_of_A (or₁) (C_trans hq or₂) hc
 
-lemma CAA_of_C_right (hq : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ φ ⋎ ψ 🡒 φ ⋎ χ := by
-  apply deduct';
-  exact A_replace_right FiniteContext.id (of hq)
+lemma CAA_of_C_right (hq : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ φ ⋎ ψ 🡒 φ ⋎ χ := left_A_intro or₁ (C_trans hq or₂)
 
 lemma A_replace (h : 𝓢 ⊢ φ₁ ⋎ ψ₁) (hp : 𝓢 ⊢ φ₁ 🡒 φ₂) (hq : 𝓢 ⊢ ψ₁ 🡒 ψ₂) :
     𝓢 ⊢ φ₂ ⋎ ψ₂ := A_replace_right (A_replace_left h hp) hq
 
-lemma CAA_of_C_of_C (hp : 𝓢 ⊢ φ₁ 🡒 φ₂) (hq : 𝓢 ⊢ ψ₁ 🡒 ψ₂) : 𝓢 ⊢ φ₁ ⋎ ψ₁ 🡒 φ₂ ⋎ ψ₂ := by
-  apply deduct';
-  exact A_replace FiniteContext.id (of hp) (of hq) ;
+lemma CAA_of_C_of_C (hp : 𝓢 ⊢ φ₁ 🡒 φ₂) (hq : 𝓢 ⊢ ψ₁ 🡒 ψ₂) : 𝓢 ⊢ φ₁ ⋎ ψ₁ 🡒 φ₂ ⋎ ψ₂ :=
+  left_A_intro (C_trans hp or₁) (C_trans hq or₂)
 
-lemma EAA_of_E_of_E (hp : 𝓢 ⊢ φ₁ 🡘 φ₂) (hq : 𝓢 ⊢ ψ₁ 🡘 ψ₂) : 𝓢 ⊢ φ₁ ⋎ ψ₁ 🡘 φ₂ ⋎ ψ₂ := by
-  apply E_intro;
-  · exact CAA_of_C_of_C (K_left hp) (K_left hq);
-  · exact CAA_of_C_of_C (K_right hp) (K_right hq);
+lemma EAA_of_E_of_E (hp : 𝓢 ⊢ φ₁ 🡘 φ₂) (hq : 𝓢 ⊢ ψ₁ 🡘 ψ₂) : 𝓢 ⊢ φ₁ ⋎ ψ₁ 🡘 φ₂ ⋎ ψ₂ :=
+  E_intro (CAA_of_C_of_C (K_left hp) (K_left hq)) (CAA_of_C_of_C (K_right hp) (K_right hq))
 
-lemma EAAAA : 𝓢 ⊢ φ ⋎ (ψ ⋎ χ) 🡘 (φ ⋎ ψ) ⋎ χ := by
-  apply E_intro;
-  · exact deduct' <| A_assoc.mp id;
-  · exact deduct' <| A_assoc.mpr id;
+lemma EAA_of_E_right (d : 𝓢 ⊢ ψ 🡘 χ) : 𝓢 ⊢ φ ⋎ ψ 🡘 φ ⋎ χ :=
+  E_intro (CAA_of_C_right (K_left d)) (CAA_of_C_right (K_right d))
 
-lemma EAA_of_E_right (d : 𝓢 ⊢ ψ 🡘 χ) : 𝓢 ⊢ φ ⋎ ψ 🡘 φ ⋎ χ := by
-  apply E_intro;
-  · apply CAA_of_C_right; exact K_left d;
-  · apply CAA_of_C_right; exact K_right d;
+lemma EAA_of_E_left (d : 𝓢 ⊢ φ 🡘 χ) : 𝓢 ⊢ φ ⋎ ψ 🡘 χ ⋎ ψ :=
+  E_intro (CAA_of_C_left (K_left d)) (CAA_of_C_left (K_right d))
 
-lemma EAA_of_E_left (d : 𝓢 ⊢ φ 🡘 χ) : 𝓢 ⊢ φ ⋎ ψ 🡘 χ ⋎ ψ := by
-  apply E_intro;
-  · apply CAA_of_C_left; exact K_left d;
-  · apply CAA_of_C_left; exact K_right d;
+lemma EKK_of_E_of_E (hp : 𝓢 ⊢ φ₁ 🡘 φ₂) (hq : 𝓢 ⊢ ψ₁ 🡘 ψ₂) : 𝓢 ⊢ φ₁ ⋏ ψ₁ 🡘 φ₂ ⋏ ψ₂ :=
+  E_intro (CKK_of_C_of_C (K_left hp) (K_left hq)) (CKK_of_C_of_C (K_right hp) (K_right hq))
 
-lemma EKK_of_E_of_E (hp : 𝓢 ⊢ φ₁ 🡘 φ₂) (hq : 𝓢 ⊢ ψ₁ 🡘 ψ₂) : 𝓢 ⊢ φ₁ ⋏ ψ₁ 🡘 φ₂ ⋏ ψ₂ := by
-  apply E_intro;
-  · exact CKK_of_C_of_C (K_left hp) (K_left hq);
-  · exact CKK_of_C_of_C (K_right hp) (K_right hq);
-
-lemma ECC_of_E_of_E (hp : 𝓢 ⊢ φ₁ 🡘 φ₂) (hq : 𝓢 ⊢ ψ₁ 🡘 ψ₂) : 𝓢 ⊢ (φ₁ 🡒 ψ₁) 🡘 (φ₂ 🡒 ψ₂) := by
-  apply E_intro;
-  · apply deduct'; exact C_trans (of <| K_right hp) <| C_trans (FiniteContext.id) (of <| K_left hq);
-  · apply deduct'; exact C_trans (of <| K_left hp) <| C_trans (FiniteContext.id) (of <| K_right hq);
+lemma ECC_of_E_of_E (hp : 𝓢 ⊢ φ₁ 🡘 φ₂) (hq : 𝓢 ⊢ ψ₁ 🡘 ψ₂) : 𝓢 ⊢ (φ₁ 🡒 ψ₁) 🡘 (φ₂ 🡒 ψ₂) :=
+  E_intro (deduct' <| C_trans (of <| K_right hp) <| C_trans FiniteContext.id (of <| K_left hq))
+    (deduct' <| C_trans (of <| K_left hp) <| C_trans FiniteContext.id (of <| K_right hq))
 
 open scoped Classical in
 lemma C_iff_C_of_E_of_E (hp : 𝓢 ⊢ φ₁ 🡘 φ₂) (hq : 𝓢 ⊢ ψ₁ 🡘 ψ₂) : 𝓢 ⊢ φ₁ 🡒 ψ₁ ↔ 𝓢 ⊢ φ₂ 🡒 ψ₂ :=
   iff_of_E (ECC_of_E_of_E hp hq)
 
 open scoped Classical in
-@[simp] lemma dni : 𝓢 ⊢ φ 🡒 ∼∼φ := by
-  apply deduct';
-  apply N_of_CO;
-  apply deduct;
-  exact bot_of_mem_either (φ := φ) (by simp) (by simp);
+@[simp] lemma dni : 𝓢 ⊢ φ 🡒 ∼∼φ :=
+  deduct' <| N_of_CO <| deduct <| bot_of_mem_either (φ := φ) (by simp) (by simp)
 
 open scoped Classical in
 lemma dni' (b : 𝓢 ⊢ φ) : 𝓢 ⊢ ∼∼φ := dni ⨀ b
@@ -877,26 +762,14 @@ lemma ANNNN_of_A (d : 𝓢 ⊢ φ ⋎ ψ) :
 open scoped Classical in
 lemma KNNNN_of_K (d : 𝓢 ⊢ φ ⋏ ψ) : 𝓢 ⊢ ∼∼φ ⋏ ∼∼ψ := K_intro (dni' <| K_left d) (dni' <| K_right d)
 
-lemma CNNOO : 𝓢 ⊢ ∼∼⊥ 🡒 ⊥ := by
-  apply deduct'
-  have d₁ : [∼∼⊥] ⊢[𝓢] ∼⊥ 🡒 ⊥ := CO_of_N by_axm₀
-  have d₂ : [∼∼⊥] ⊢[𝓢] ∼⊥ := N_of_CO C_id
-  exact d₁ ⨀ d₂
+lemma CNNOO : 𝓢 ⊢ ∼∼⊥ 🡒 ⊥ := deduct' <| CO_of_N by_axm₀ ⨀ NO
 
 open scoped Classical in
 lemma ENNOO : 𝓢 ⊢ ∼∼⊥ 🡘 ⊥ := K_intro CNNOO dni
 
 open scoped Classical in
-@[simp] theorem CCCNN : 𝓢 ⊢ (φ 🡒 ψ) 🡒 (∼ψ 🡒 ∼φ) := by
-  apply deduct';
-  apply deduct;
-  apply N_of_CO;
-  apply deduct;
-  have dp  : [φ, ∼ψ, φ 🡒 ψ] ⊢[𝓢] φ := FiniteContext.by_axm;
-  have dpq : [φ, ∼ψ, φ 🡒 ψ] ⊢[𝓢] φ 🡒 ψ := FiniteContext.by_axm;
-  have dq  : [φ, ∼ψ, φ 🡒 ψ] ⊢[𝓢] ψ := dpq ⨀ dp;
-  have dnq : [φ, ∼ψ, φ 🡒 ψ] ⊢[𝓢] ψ 🡒 ⊥ := CO_of_N <| FiniteContext.by_axm;
-  exact dnq ⨀ dq;
+@[simp] theorem CCCNN : 𝓢 ⊢ (φ 🡒 ψ) 🡒 (∼ψ 🡒 ∼φ) :=
+  deduct' <| deduct <| N_of_CO <| deduct <| CO_of_N by_axm₁ ⨀ (by_axm₂ ⨀ by_axm₀)
 
 @[deprecated "use `CCCNN`" (since := "2026-07-20")] alias contra₀ := CCCNN
 
@@ -923,10 +796,9 @@ lemma ENN_of_E (b : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊢ ∼φ 🡘 ∼ψ := E_intro 
 section NegationEquiv
 
 open scoped Classical in
-@[simp] lemma ENNCCOO : 𝓢 ⊢ ∼∼φ 🡘 ((φ 🡒 ⊥) 🡒 ⊥) := by
-  apply E_intro;
-  · exact C_trans (by apply contra; exact K_right neg_equiv) (K_left neg_equiv)
-  · exact C_trans (K_right neg_equiv) (by apply contra; exact K_left neg_equiv)
+@[simp] lemma ENNCCOO : 𝓢 ⊢ ∼∼φ 🡘 ((φ 🡒 ⊥) 🡒 ⊥) :=
+  E_intro (C_trans (contra <| K_right neg_equiv) (K_left neg_equiv))
+    (C_trans (K_right neg_equiv) (contra <| K_left neg_equiv))
 
 end NegationEquiv
 
@@ -939,36 +811,22 @@ lemma tne' (b : 𝓢 ⊢ ∼(∼∼φ)) : 𝓢 ⊢ ∼φ := tne ⨀ b
 open scoped Classical in
 lemma tneIff : 𝓢 ⊢ ∼∼∼φ 🡘 ∼φ := K_intro tne dni
 
-lemma CCC_of_C_left (h : 𝓢 ⊢ ψ 🡒 φ) : 𝓢 ⊢ (φ 🡒 χ) 🡒 (ψ 🡒 χ) := by
-  apply deduct';
-  exact C_trans (of h) id;
+lemma CCC_of_C_left (h : 𝓢 ⊢ ψ 🡒 φ) : 𝓢 ⊢ (φ 🡒 χ) 🡒 (ψ 🡒 χ) := deduct' <| C_trans (of h) id
 
 @[deprecated "use `CCC_of_C_left`" (since := "2026-07-20")] alias rev_dhyp_imp' := CCC_of_C_left
 
-lemma C_iff_C_of_iff_left (h : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊢ φ 🡒 χ ↔ 𝓢 ⊢ ψ 🡒 χ := by
-  constructor;
-  · exact C_trans <| K_right h;
-  · exact C_trans <| K_left h;
+lemma C_iff_C_of_iff_left (h : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊢ φ 🡒 χ ↔ 𝓢 ⊢ ψ 🡒 χ :=
+  ⟨C_trans (K_right h), C_trans (K_left h)⟩
 
-lemma C_iff_C_of_iff_right (h : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊢ χ 🡒 φ ↔ 𝓢 ⊢ χ 🡒 ψ := by
-  constructor;
-  · intro hrp; exact C_trans hrp <| K_left h;
-  · intro hrq; exact C_trans hrq <| K_right h;
+lemma C_iff_C_of_iff_right (h : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊢ χ 🡒 φ ↔ 𝓢 ⊢ χ 🡒 ψ :=
+  ⟨(C_trans · (K_left h)), (C_trans · (K_right h))⟩
 
-open scoped Classical in
-lemma C_swap (h : 𝓢 ⊢ φ 🡒 ψ 🡒 χ) : 𝓢 ⊢ ψ 🡒 φ 🡒 χ := by
-  apply deduct';
-  apply deduct;
-  exact (of (Γ := [φ, ψ]) h) ⨀ FiniteContext.by_axm ⨀ FiniteContext.by_axm;
+lemma C_swap (h : 𝓢 ⊢ φ 🡒 ψ 🡒 χ) : 𝓢 ⊢ ψ 🡒 φ 🡒 χ := deduct' <| deduct <| of h ⨀ by_axm₀ ⨀ by_axm₁
 
 open scoped Classical in
 @[simp] lemma CCCCC : 𝓢 ⊢ (φ 🡒 ψ 🡒 χ) 🡒 (ψ 🡒 φ 🡒 χ) := deduct' <| C_swap FiniteContext.id
 
-open scoped Classical in
-lemma C_of_CC (h : 𝓢 ⊢ φ 🡒 φ 🡒 ψ) : 𝓢 ⊢ φ 🡒 ψ := by
-  apply deduct';
-  have := of (Γ := [φ]) h;
-  exact this ⨀ (FiniteContext.by_axm) ⨀ (FiniteContext.by_axm);
+lemma C_of_CC (h : 𝓢 ⊢ φ 🡒 φ 🡒 ψ) : 𝓢 ⊢ φ 🡒 ψ := h ⨀₁ C_id
 
 open scoped Classical in
 lemma CCC : 𝓢 ⊢ φ 🡒 (φ 🡒 ψ) 🡒 ψ := C_swap <| C_id
@@ -988,9 +846,7 @@ lemma O_intro_of_KN (h : 𝓢 ⊢ φ ⋏ ∼φ) : 𝓢 ⊢ ⊥ := (CO_of_N <| K_
 /-- Law of contradiction -/
 alias lac' := O_intro_of_KN
 
-@[simp] lemma CKNO : 𝓢 ⊢ φ ⋏ ∼φ 🡒 ⊥ := by
-  apply deduct';
-  exact O_intro_of_KN (φ := φ) <| FiniteContext.id
+@[simp] lemma CKNO : 𝓢 ⊢ φ ⋏ ∼φ 🡒 ⊥ := deduct' <| O_intro_of_KN (φ := φ) FiniteContext.id
 /-- Law of contradiction -/
 alias lac := CKNO
 
@@ -1001,22 +857,15 @@ open scoped Classical in
 lemma NK_of_ANN (d : 𝓢 ⊢ ∼φ ⋎ ∼ψ) : 𝓢 ⊢ ∼(φ ⋏ ψ)  := CANNNK ⨀ d
 
 open scoped Classical in
-@[simp] lemma CKNNNA : 𝓢 ⊢ (∼φ ⋏ ∼ψ) 🡒 ∼(φ ⋎ ψ) := by
-  apply CK_of_CC;
-  apply deduct';
-  apply deduct;
-  apply N_of_CO;
-  apply deduct;
-  exact of_C_of_C_of_A (CO_of_N FiniteContext.by_axm) (CO_of_N FiniteContext.by_axm)
-    (FiniteContext.by_axm (φ := φ ⋎ ψ));
+@[simp] lemma CKNNNA : 𝓢 ⊢ (∼φ ⋏ ∼ψ) 🡒 ∼(φ ⋎ ψ) :=
+  CK_of_CC <| deduct' <| deduct <| N_of_CO <| deduct <|
+    of_C_of_C_of_A (CO_of_N by_axm₂) (CO_of_N by_axm₁) by_axm₀
 
 open scoped Classical in
 lemma NA_of_KNN (d : 𝓢 ⊢ ∼φ ⋏ ∼ψ) : 𝓢 ⊢ ∼(φ ⋎ ψ) := CKNNNA ⨀ d
 
 open scoped Classical in
-@[simp] lemma CNAKNN : 𝓢 ⊢ ∼(φ ⋎ ψ) 🡒 (∼φ ⋏ ∼ψ) := by
-  apply deduct';
-  exact K_intro (deductInv <| contra <| or₁) (deductInv <| contra <| or₂)
+@[simp] lemma CNAKNN : 𝓢 ⊢ ∼(φ ⋎ ψ) 🡒 (∼φ ⋏ ∼ψ) := CK_of_C_of_C (contra or₁) (contra or₂)
 
 open scoped Classical in
 lemma KNN_of_NA (b : 𝓢 ⊢ ∼(φ ⋎ ψ)) : 𝓢 ⊢ ∼φ ⋏ ∼ψ := CNAKNN ⨀ b
@@ -1067,210 +916,96 @@ open scoped Classical in
 lemma left_Uconj_intro [Fintype ι] (φ : ι → F) (i) :
     𝓢 ⊢ (⩕ i, φ i) 🡒 φ i := left_Fconj'_intro _ <| by simp
 
-open scoped Classical in
-lemma Conj₂_iff_forall_provable {Γ : List F} : (𝓢 ⊢ ⋀Γ) ↔ (∀ φ ∈ Γ, 𝓢 ⊢ φ) := by
-  induction Γ using List.induction_with_singleton with
-  | hnil => simp;
-  | hsingle => simp;
-  | hcons φ Γ hΓ ih =>
-    simp_all only [ne_eq, not_false_eq_true, conj₂_cons_nonempty, mem_cons, forall_eq_or_imp];
-    constructor;
-    · intro h;
-      constructor;
-      · exact K_left h;
-      · exact ih.mp (K_right h);
-    · rintro ⟨h₁, h₂⟩;
-      exact K_intro h₁ (ih.mpr h₂);
+@[simp, grind =] lemma Conj₂_iff_forall_provable {Γ : List F} : (𝓢 ⊢ ⋀Γ) ↔ (∀ φ ∈ Γ, 𝓢 ⊢ φ) := by
+  induction Γ using List.induction_with_singleton <;> simp_all [K_intro_iff]
 
-open scoped Classical in
-lemma CConj₂Conj₂_of_subset (h : ∀ φ, φ ∈ Γ → φ ∈ Δ) : 𝓢 ⊢ ⋀Δ 🡒 ⋀Γ := by
-  induction Γ using List.induction_with_singleton with
-  | hnil => simp;
-  | hsingle =>
-    simp_all only [mem_cons, not_mem_nil, or_false, forall_eq, conj₂_singleton]
-    exact left_Conj₂_intro h;
-  | hcons φ Γ hne ih =>
-    simp_all only [ne_eq, mem_cons, or_true, implies_true, forall_const, forall_eq_or_imp,
-      not_false_eq_true, conj₂_cons_nonempty];
-    exact right_K_intro (left_Conj₂_intro h.1) ih;
-
-open scoped Classical in
 lemma CConj₂Conj₂_of_provable (h : ∀ φ, φ ∈ Γ → Δ ⊢[𝓢] φ) : 𝓢 ⊢ ⋀Δ 🡒 ⋀Γ :=
-  by induction Γ using List.induction_with_singleton with
-  | hnil => exact C_of_conseq verum;
-  | hsingle =>
-    simp_all only [mem_cons, not_mem_nil, or_false, forall_eq, conj₂_singleton]
-    exact provable_iff.mp h;
-  | hcons φ Γ hne ih =>
-    simp_all only [ne_eq, mem_cons, or_true, implies_true, forall_const, forall_eq_or_imp,
-      not_false_eq_true, conj₂_cons_nonempty];
-    exact right_K_intro (provable_iff.mp h.1) ih;
+  right_Conj₂_intro _ _ h
 
 open scoped Classical in
 lemma CConj₂_of_forall_provable (h : ∀ φ, φ ∈ Γ → Δ ⊢[𝓢] φ) :
     Δ ⊢[𝓢] ⋀Γ := provable_iff.mpr <| CConj₂Conj₂_of_provable h
 
-open scoped Classical in
-lemma CConj₂_of_unique (he : ∀ g ∈ Γ, g = φ) : 𝓢 ⊢ φ 🡒 ⋀Γ := by
-  induction Γ using List.induction_with_singleton with
-  | hcons χ Γ h ih =>
-    simp_all only [ne_eq, mem_cons, true_or, or_true, implies_true, forall_const, forall_eq_or_imp,
-      not_false_eq_true, conj₂_cons_nonempty];
-    have ⟨he₁, he₂⟩ := he; subst he₁;
-    exact right_K_intro C_id ih;
-  | _ => simp_all;
+lemma CConj₂_of_unique (he : ∀ g ∈ Γ, g = φ) : 𝓢 ⊢ φ 🡒 ⋀Γ :=
+  right_Conj₂_intro _ _ fun ψ hψ ↦ he ψ hψ ▸ C_id
 
-open scoped Classical in
 lemma C_of_CConj₂_of_unique (he : ∀ g ∈ Γ, g = φ) (hd : 𝓢 ⊢ ⋀Γ 🡒 ψ) :
     𝓢 ⊢ φ 🡒 ψ := C_trans (CConj₂_of_unique he) hd
 
 open scoped Classical in
 lemma CConj₂_iff_CKConj₂ : 𝓢 ⊢ ⋀(φ :: Γ) 🡒 ψ ↔ 𝓢 ⊢ φ ⋏ ⋀Γ 🡒 ψ := by
   induction Γ with
-  | nil =>
-    simp only [conj₂_singleton, conj₂_nil, CK_iff_CC];
-    constructor;
-    · intro h; apply C_swap; exact C_of_conseq h;
-    · intro h; exact C_swap h ⨀ verum;
+  | nil => exact ⟨C_trans and₁, C_trans (CK_of_C_of_C C_id CV)⟩
   | cons ψ ih => simp;
 
-open scoped Classical in
-@[simp] lemma CConj₂AppendKConj₂Conj₂ : 𝓢 ⊢ ⋀(Γ ++ Δ) 🡒 ⋀Γ ⋏ ⋀Δ := by
-  apply FiniteContext.deduct';
-  have : [⋀(Γ ++ Δ)] ⊢[𝓢] ⋀(Γ ++ Δ) := id;
-  have d := Conj₂_iff_forall_provable.mp this;
-  apply K_intro;
-  · apply Conj₂_iff_forall_provable.mpr;
-    intro φ hp;
-    exact d φ (by simp only [mem_append]; left; exact hp);
-  · apply Conj₂_iff_forall_provable.mpr;
-    intro φ hp;
-    exact d φ (by simp only [mem_append]; right; exact hp);
+@[simp] lemma CConj₂AppendKConj₂Conj₂ : 𝓢 ⊢ ⋀(Γ ++ Δ) 🡒 ⋀Γ ⋏ ⋀Δ :=
+  CK_of_C_of_C (CConj₂Conj₂_of_subset fun _ ↦ mem_append_left _)
+    (CConj₂Conj₂_of_subset fun _ ↦ mem_append_right _)
 
 @[simp]
-lemma CKConj₂RemoveConj₂ [DecidableEq F] : 𝓢 ⊢ ⋀(Γ.remove φ) ⋏ φ 🡒 ⋀Γ := by
-  apply deduct';
-  apply Conj₂_iff_forall_provable.mpr;
-  intro ψ hq;
-  by_cases e : ψ = φ;
-  · subst e; exact K_right id;
-  · exact Conj₂_iff_forall_provable.mp (K_left id) ψ (by apply List.mem_remove_iff.mpr; simp_all);
+lemma CKConj₂RemoveConj₂ [DecidableEq F] : 𝓢 ⊢ ⋀(Γ.remove φ) ⋏ φ 🡒 ⋀Γ :=
+  right_Conj₂_intro _ _ fun ψ hψ ↦
+    if e : ψ = φ then e ▸ and₂
+    else left_K_intro_left <| left_Conj₂_intro <| List.mem_remove_iff.mpr ⟨hψ, e⟩
 
 lemma CKConj₂Remove_of_CConj₂ [DecidableEq F] (b : 𝓢 ⊢ ⋀Γ 🡒 ψ) :
     𝓢 ⊢ ⋀(Γ.remove φ) ⋏ φ 🡒 ψ := C_trans CKConj₂RemoveConj₂ b
 
-open scoped Classical in
-lemma Conj₂Append_iff_KConj₂Conj₂ : 𝓢 ⊢ ⋀(Γ ++ Δ) ↔ 𝓢 ⊢ ⋀Γ ⋏ ⋀Δ := by
-  constructor;
-  · intro h;
-    replace h := Conj₂_iff_forall_provable.mp h;
-    apply K_intro;
-    · apply Conj₂_iff_forall_provable.mpr;
-      intro φ hp; exact h φ (by simp only [List.mem_append]; left; simpa);
-    · apply Conj₂_iff_forall_provable.mpr;
-      intro φ hp; exact h φ (by simp only [List.mem_append]; right; simpa);
-  · intro h;
-    apply Conj₂_iff_forall_provable.mpr;
-    simp only [List.mem_append];
-    rintro φ (hp₁ | hp₂);
-    · exact (Conj₂_iff_forall_provable.mp <| K_left h) φ hp₁;
-    · exact (Conj₂_iff_forall_provable.mp <| K_right h) φ hp₂;
+lemma Conj₂Append_iff_KConj₂Conj₂ : 𝓢 ⊢ ⋀(Γ ++ Δ) ↔ 𝓢 ⊢ ⋀Γ ⋏ ⋀Δ := by grind
+
+@[simp] lemma EConj₂AppendKConj₂Conj₂ : 𝓢 ⊢ ⋀(Γ ++ Δ) 🡘 ⋀Γ ⋏ ⋀Δ :=
+  E_intro CConj₂AppendKConj₂Conj₂ <| right_Conj₂_intro _ _ fun _ h ↦ (mem_append.mp h).elim
+    (left_K_intro_left <| left_Conj₂_intro ·) (left_K_intro_right <| left_Conj₂_intro ·)
+
+lemma CConj₂Append_iff_CKConj₂Conj₂ : 𝓢 ⊢ ⋀(Γ ++ Δ) 🡒 φ ↔ 𝓢 ⊢ (⋀Γ ⋏ ⋀Δ) 🡒 φ :=
+  C_iff_C_of_iff_left EConj₂AppendKConj₂Conj₂
+
+@[simp] lemma CConj₂FConj {Γ : Finset F} : 𝓢 ⊢ ⋀Γ.toList 🡒 Γ.conj :=
+  CConj₂Conj₂_of_provable fun _ h ↦ FiniteContext.by_axm h
+
+@[simp] lemma CConj₂FConj_list [DecidableEq F] {Γ : List F} : 𝓢 ⊢ ⋀Γ 🡒 Γ.toFinset.conj :=
+  C_trans (CConj₂Conj₂_of_subset (by simp)) CConj₂FConj
 
 open scoped Classical in
-@[simp] lemma EConj₂AppendKConj₂Conj₂ : 𝓢 ⊢ ⋀(Γ ++ Δ) 🡘 ⋀Γ ⋏ ⋀Δ := by
-  apply E_intro;
-  · apply deduct'; apply Conj₂Append_iff_KConj₂Conj₂.mp; exact id;
-  · apply deduct'; apply Conj₂Append_iff_KConj₂Conj₂.mpr; exact id;
+@[simp] lemma CFConjConj₂ {Γ : Finset F} : 𝓢 ⊢ Γ.conj 🡒 ⋀Γ.toList :=
+  right_Conj₂_intro _ _ fun _ hφ ↦ left_Fconj_intro (by simpa using hφ)
 
-open scoped Classical in
-lemma CConj₂Append_iff_CKConj₂Conj₂ : 𝓢 ⊢ ⋀(Γ ++ Δ) 🡒 φ ↔ 𝓢 ⊢ (⋀Γ ⋏ ⋀Δ) 🡒 φ := by
-  constructor;
-  · intro h; exact C_trans (K_right EConj₂AppendKConj₂Conj₂) h;
-  · intro h; exact C_trans (K_left EConj₂AppendKConj₂Conj₂) h;
+@[simp] lemma CFConjConj₂_list [DecidableEq F] {Γ : List F} : 𝓢 ⊢ Γ.toFinset.conj 🡒 ⋀Γ :=
+  C_trans CFConjConj₂ (CConj₂Conj₂_of_subset (by simp))
 
-open scoped Classical in
-@[simp] lemma CConj₂FConj {Γ : Finset F} : 𝓢 ⊢ ⋀Γ.toList 🡒 Γ.conj := by
-  apply CConj₂Conj₂_of_provable;
-  apply FiniteContext.by_axm;
-
-@[simp] lemma CConj₂FConj_list [DecidableEq F] {Γ : List F} : 𝓢 ⊢ ⋀Γ 🡒 Γ.toFinset.conj := by
-  apply C_trans ?_ CConj₂FConj;
-  apply CConj₂Conj₂_of_subset;
-  simp;
-
-open scoped Classical in
-@[simp] lemma CFConjConj₂ {Γ : Finset F} : 𝓢 ⊢ Γ.conj 🡒 ⋀Γ.toList := by
-  apply right_Conj₂_intro;
-  intro φ hφ;
-  apply left_Fconj_intro;
-  simpa using hφ;
-
-@[simp] lemma CFConjConj₂_list [DecidableEq F] {Γ : List F} : 𝓢 ⊢ Γ.toFinset.conj 🡒 ⋀Γ := by
-  apply C_trans <| CFConjConj₂;
-  apply CConj₂Conj₂_of_subset;
-  simp;
-
-open scoped Classical in
 lemma FConj_DT {Γ : Finset F} : 𝓢 ⊢ Γ.conj 🡒 φ ↔ Γ *⊢[𝓢] φ := by
   constructor;
-  · intro h;
-    apply Context.provable_iff.mpr;
-    use Γ.toList;
-    constructor;
-    · simp;
-    · apply FiniteContext.provable_iff.mpr;
-      exact C_trans (by simp) h;
-  · intro h;
-    obtain ⟨Δ, hΔ₁, hΔ₂⟩ := Context.provable_iff.mp h;
-    replace hΔ₂ : 𝓢 ⊢ ⋀Γ.toList 🡒 φ :=
-      C_trans (CConj₂Conj₂_of_subset (by simpa)) <| FiniteContext.provable_iff.mp hΔ₂
-    exact C_trans (by simp) hΔ₂;
+  · exact fun h ↦ ⟨Γ.toList, by simp, C_trans CConj₂FConj h⟩
+  · rintro ⟨Δ, hΔ₁, hΔ₂⟩;
+    exact C_trans CFConjConj₂ <| C_trans (CConj₂Conj₂_of_subset (by simpa)) hΔ₂
 
-lemma FConj_iff_forall_provable [DecidableEq F] {Γ : Finset F} :
-    (𝓢 ⊢ Γ.conj) ↔ (∀ φ ∈ Γ, 𝓢 ⊢ φ) := by
-  apply Iff.trans Conj₂_iff_forall_provable;
-  constructor <;> simp_all;
+@[grind =] lemma FConj_iff_forall_provable [DecidableEq F] {Γ : Finset F} :
+    (𝓢 ⊢ Γ.conj) ↔ (∀ φ ∈ Γ, 𝓢 ⊢ φ) := by simp [Finset.conj]
 
 open scoped Classical in
 lemma FConj_of_FConj_of_subset {Γ Δ : Finset F} (h : Δ ⊆ Γ) (hΓ : 𝓢 ⊢ Γ.conj) : 𝓢 ⊢ Δ.conj := by
-  rw [FConj_iff_forall_provable] at hΓ ⊢;
-  intro φ hφ;
-  apply hΓ;
-  apply h hφ;
+  grind
 
 open scoped Classical in
-lemma CFConjFConj_of_subset {Γ Δ : Finset F} (h : Δ ⊆ Γ) : 𝓢 ⊢ Γ.conj 🡒 Δ.conj := by
-  apply FConj_DT.mpr;
-  apply FConj_of_FConj_of_subset h;
-  apply FConj_DT.mp;
-  simp;
+lemma CFConjFConj_of_subset {Γ Δ : Finset F} (h : Δ ⊆ Γ) : 𝓢 ⊢ Γ.conj 🡒 Δ.conj :=
+  right_Fconj_intro _ _ fun _ hψ ↦ left_Fconj_intro (h hψ)
 
 @[simp] lemma CFconjUnionKFconj [DecidableEq F] {Γ Δ : Finset F} :
-    𝓢 ⊢ (Γ ∪ Δ).conj 🡒 Γ.conj ⋏ Δ.conj := by
-  apply FConj_DT.mpr;
-  apply K_intro <;>
-  · apply FConj_DT.mp;
-    apply CFConjFConj_of_subset;
-    simp;
+    𝓢 ⊢ (Γ ∪ Δ).conj 🡒 Γ.conj ⋏ Δ.conj :=
+  CK_of_C_of_C (CFConjFConj_of_subset (by simp)) (CFConjFConj_of_subset (by simp))
 
 @[simp] lemma CinsertFConjKFConj [DecidableEq F] {Γ : Finset F} :
     𝓢 ⊢ (insert φ Γ).conj 🡒 φ ⋏ Γ.conj := by
-  suffices 𝓢 ⊢ ({φ} ∪ Γ).conj 🡒 (Finset.conj {φ}) ⋏ Γ.conj by simpa using this;
-  apply CFconjUnionKFconj;
+  simpa using CFconjUnionKFconj (𝓢 := 𝓢) (Γ := {φ}) (Δ := Γ)
 
 @[simp] lemma CKFconjFconjUnion [DecidableEq F] {Γ Δ : Finset F} :
-    𝓢 ⊢ Γ.conj ⋏ Δ.conj 🡒 (Γ ∪ Δ).conj := by
-  apply right_Fconj_intro;
-  simp only [Finset.mem_union];
-  rintro φ (hφ | hφ);
-  · exact C_trans CKK (left_K_intro_right (left_Fconj_intro hφ));
-  · apply left_K_intro_right;
-    apply left_Fconj_intro hφ;
+    𝓢 ⊢ Γ.conj ⋏ Δ.conj 🡒 (Γ ∪ Δ).conj :=
+  right_Fconj_intro _ _ fun _ hφ ↦ (Finset.mem_union.mp hφ).elim
+    (left_K_intro_left <| left_Fconj_intro ·) (left_K_intro_right <| left_Fconj_intro ·)
 
 @[simp]
 lemma CKFConjinsertFConj [DecidableEq F] {Γ : Finset F} : 𝓢 ⊢ φ ⋏ Γ.conj 🡒 (insert φ Γ).conj := by
-  suffices 𝓢 ⊢ (Finset.conj {φ}) ⋏ Γ.conj 🡒 ({φ} ∪ Γ).conj by simpa using this;
-  apply CKFconjFconjUnion;
+  simpa using CKFconjFconjUnion (𝓢 := 𝓢) (Γ := {φ}) (Δ := Γ)
 
 lemma FConj_DT' [DecidableEq F] {Γ Δ : Finset F} : Γ *⊢[𝓢] Δ.conj 🡒 φ ↔ ↑(Γ ∪ Δ) *⊢[𝓢] φ := by
   constructor;
@@ -1278,15 +1013,9 @@ lemma FConj_DT' [DecidableEq F] {Γ Δ : Finset F} : Γ *⊢[𝓢] Δ.conj 🡒 
   · intro h; exact FConj_DT.mp <| CK_iff_CC.mp <| C_trans CKFconjFconjUnion <| FConj_DT.mpr h;
 
 lemma CFconjFconj_of_provable [DecidableEq F] {Γ Δ : Finset _} (h : ∀ φ, φ ∈ Γ → Δ *⊢[𝓢] φ) :
-    𝓢 ⊢ Δ.conj 🡒 Γ.conj := by
-  have : 𝓢 ⊢ ⋀(Δ.toList) 🡒 ⋀(Γ.toList) := CConj₂Conj₂_of_provable <| by
-    intro φ hφ;
-    apply Context.iff_provable_context_provable_finiteContext_toList.mp
-    apply h φ;
-    simpa using hφ;
-  refine C_replace ?_ ?_ this;
-  · simp;
-  · simp;
+    𝓢 ⊢ Δ.conj 🡒 Γ.conj :=
+  C_replace (by simp) (by simp) <| CConj₂Conj₂_of_provable (Γ := Γ.toList) fun φ hφ ↦
+    Context.iff_provable_context_provable_finiteContext_toList.mp <| h φ (by simpa using hφ)
 
 end Conjunction
 
@@ -1342,50 +1071,19 @@ section
 variable {Γ Δ : Finset F}
 
 lemma CFConjFDisj_of_K_intro [DecidableEq F] (hp : φ ∈ Γ) (hpq : ψ ∈ Γ) (hψ : φ ⋏ ψ ∈ Δ) :
-    𝓢 ⊢ Γ.conj 🡒 Δ.disj := by
-  apply C_trans (ψ := Finset.disj {φ ⋏ ψ});
-  · apply C_trans (ψ := Finset.conj {φ, ψ}) ?_;
-    · apply FConj_DT.mpr;
-      simp only [Finset.coe_insert, Finset.coe_singleton, Finset.disj_singleton];
-      apply K_intro <;> exact Context.by_axm <| by simp;
-    · apply CFConjFConj_of_subset;
-      apply Finset.doubleton_subset.mpr;
-      tauto;
-  · simp only [Finset.disj_singleton];
-    apply right_Fdisj_intro _ hψ;
+    𝓢 ⊢ Γ.conj 🡒 Δ.disj :=
+  C_trans (CK_of_C_of_C (left_Fconj_intro hp) (left_Fconj_intro hpq)) (right_Fdisj_intro _ hψ)
 
 lemma CFConjFDisj_of_innerMDP [DecidableEq F] (hp : φ ∈ Γ) (hpq : φ 🡒 ψ ∈ Γ) (hψ : ψ ∈ Δ) :
-    𝓢 ⊢ Γ.conj 🡒 Δ.disj := by
-  apply C_trans (ψ := Finset.disj {ψ});
-  · apply C_trans (ψ := Finset.conj {φ, φ 🡒 ψ}) ?_;
-    · apply FConj_DT.mpr;
-      have h₁ : ({φ, φ 🡒 ψ}) *⊢[𝓢] φ 🡒 ψ := Context.by_axm <| by simp;
-      have h₂ : ({φ, φ 🡒 ψ}) *⊢[𝓢] φ := Context.by_axm <| by simp;
-      simpa using h₁ ⨀ h₂;
-    · apply CFConjFConj_of_subset;
-      apply Finset.doubleton_subset.mpr;
-      tauto;
-  · simp only [Finset.disj_singleton];
-    apply right_Fdisj_intro _ hψ;
+    𝓢 ⊢ Γ.conj 🡒 Δ.disj :=
+  C_trans (left_Fconj_intro hpq ⨀₁ left_Fconj_intro hp) (right_Fdisj_intro _ hψ)
 
-lemma iff_FiniteContext_Context [DecidableEq F] {Γ : List F} : Γ ⊢[𝓢] φ ↔ ↑Γ.toFinset *⊢[𝓢] φ := by
-  constructor;
-  · intro h;
-    replace h := FiniteContext.provable_iff.mp h;
-    apply FConj_DT.mp;
-    exact C_trans (by simp) h;
-  · intro h;
-    replace h := FConj_DT.mpr h;
-    apply FiniteContext.provable_iff.mpr;
-    exact C_trans (by simp) h;
+lemma iff_FiniteContext_Context [DecidableEq F] {Γ : List F} : Γ ⊢[𝓢] φ ↔ ↑Γ.toFinset *⊢[𝓢] φ :=
+  ⟨fun h ↦ FConj_DT.mp <| C_trans (by simp) h, fun h ↦ C_trans (by simp) <| FConj_DT.mpr h⟩
 
 open scoped Classical in
 lemma FConj'_iff_forall_provable {α : Type*} {s : Finset α} {ι : α → F} :
-    (𝓢 ⊢ ⩕ i ∈ s, ι i) ↔ (∀ i ∈ s, 𝓢 ⊢ ι i) := by
-  have : 𝓢 ⊢ ⋀(s.toList.map ι) ↔ ∀ i ∈ s, 𝓢 ⊢ ι i := by
-    simpa using Conj₂_iff_forall_provable (Γ := s.toList.map ι);
-  apply Iff.trans ?_ this;
-  simp [Finset.conj', List.conj'];
+    (𝓢 ⊢ ⩕ i ∈ s, ι i) ↔ (∀ i ∈ s, 𝓢 ⊢ ι i) := by simp [Finset.conj', List.conj']
 
 end
 
@@ -1394,28 +1092,14 @@ namespace Context
 open scoped Classical in
 lemma provable_iff_finset {Γ : Set F} {φ : F} : Γ *⊢[𝓢] φ ↔ ∃ Δ :
     Finset F, (↑Δ ⊆ Γ) ∧ Δ *⊢[𝓢] φ := by
-  apply Iff.trans Context.provable_iff;
   constructor;
   · rintro ⟨Δ, hΔ₁, hΔ₂⟩;
-    use Δ.toFinset;
-    constructor;
-    · simpa;
-    · apply provable_iff.mpr
-      use Δ;
-      constructor <;> simp_all;
+    exact ⟨Δ.toFinset, by simpa, Δ, by simp, hΔ₂⟩
   · rintro ⟨Δ, hΔ₁, hΔ₂⟩;
-    use Δ.toList;
-    constructor;
-    · simpa;
-    · apply FiniteContext.provable_iff.mpr;
-      refine C_trans ?_ (FConj_DT.mpr hΔ₂);
-      simp;
+    exact ⟨Δ.toList, by simpa, C_trans CConj₂FConj (FConj_DT.mpr hΔ₂)⟩
 
-open scoped Classical in
-lemma bot_of_mem_neg {Γ : Set F} (h₁ : φ ∈ Γ) (h₂ : ∼φ ∈ Γ) : Γ *⊢[𝓢] ⊥ := by
-  replace h₁ : Γ *⊢[𝓢] φ := by_axm h₁;
-  replace h₂ : Γ *⊢[𝓢] φ 🡒 ⊥ := N_iff_CO.mp <| by_axm h₂;
-  exact h₂ ⨀ h₁;
+lemma bot_of_mem_neg {Γ : Set F} (h₁ : φ ∈ Γ) (h₂ : ∼φ ∈ Γ) : Γ *⊢[𝓢] ⊥ :=
+  CO_of_N (by_axm h₂) ⨀ by_axm h₁
 
 end Context
 

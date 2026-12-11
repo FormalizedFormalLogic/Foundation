@@ -40,29 +40,6 @@ private noncomputable def truncatedTruthFormula : Polarity → ArithmeticSemisen
 private noncomputable def truncatedTruthSentence (Γ : Polarity) : ArithmeticSentence :=
   (truncatedTruthFormula T U Y n Γ)/[⌜fixedpoint (truncatedTruthFormula T U Y n Γ)⌝]
 
-private lemma hierarchy_truncatedTruthSentence (Γ : Polarity) :
-    ℬ[<, ℒₒᵣ].Hierarchy Γ (n + 1) (truncatedTruthSentence T U Y n Γ) := by
-  have h : 1 ≤ n + 1 := Nat.le_add_left 1 n;
-  suffices ℬ[<, ℒₒᵣ].Hierarchy Γ (n + 1) (truncatedTruthFormula T U Y n Γ) by
-    simpa [truncatedTruthSentence];
-  cases Γ with
-  | sigma =>
-    simpa [
-      truncatedTruthFormula,
-      Y.Δ₁ch.sigma.sigma_prop.mono h,
-      (impGraph ℒₒᵣ).sigma_prop.mono h,
-      (proof T).sigma.sigma_prop.mono h,
-      U.Δ₁ch.pi.pi_prop.mono h, (isSemiformula ℒₒᵣ).pi.pi_prop.mono h
-    ] using (partialTrue 𝚺 (n + 1)).sigma_prop;
-  | pi =>
-    simpa [
-      truncatedTruthFormula, U.Δ₁ch.sigma.sigma_prop.mono h,
-      (isSemiformula ℒₒᵣ).sigma.sigma_prop.mono h,
-      Y.Δ₁ch.pi.pi_prop.mono h,
-      (impGraph ℒₒᵣ).sigma_prop.mono h,
-      (proof T).pi.pi_prop.mono h
-    ] using (partialTrue 𝚷 (n + 1)).pi_prop;
-
 end truncatedTruth
 
 variable {T : ArithmeticTheory} [T.Δ₁] {n : ℕ} {Γ : Polarity}
@@ -199,13 +176,6 @@ private lemma provable_union_of_truncatedTruthSentence_imp_sigma
       exact partialTrue_natCast_of_mem_Δ₁Class hU hΓ hmem hsemi;
   exact (WeakerThan.ofSubset Set.subset_union_left).pbl h ⨀ hθ;
 
-private lemma provable_union_of_truncatedTruthSentence_imp
-    (hΓ : ∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy Γ (n + 1) σ) {ψ : ArithmeticSentence}
-    (hψ : ψ ∈ Y) (h : T ⊢ truncatedTruthSentence T U Y n Γ 🡒 ψ) : T ∪ U ⊢ ψ := by
-  cases Γ with
-  | sigma => exact provable_union_of_truncatedTruthSentence_imp_sigma hΓ hψ h;
-  | pi => exact provable_union_of_truncatedTruthSentence_imp_pi hΓ hψ h;
-
 private lemma not_proof_natCast_fixedpoint_imp
     {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
     (hY : ∀ ψ ∈ Y, T ⊬ truncatedTruthSentence T U Y n Γ 🡒 ψ) {m j : ℕ}
@@ -253,14 +223,6 @@ private lemma truncatedTruthSentence_imp_of_mem_sigma
     exact not_proof_natCast_fixedpoint_imp hY hzY hpu;
   exact (partialTrue_quote_iff φ).mp (hall _ hlt (Δ₁Class.mem_iff.mpr hσ) (by simp));
 
-private lemma truncatedTruthSentence_imp_of_mem
-    (hΓ : ∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy Γ (n + 1) σ)
-    (hY : ∀ ψ ∈ Y, T ⊬ truncatedTruthSentence T U Y n Γ 🡒 ψ) {σ : ArithmeticSentence}
-    (hσ : σ ∈ U) : 𝗜𝚺₁ ⊢ truncatedTruthSentence T U Y n Γ 🡒 σ := by
-  cases Γ with
-  | sigma => exact truncatedTruthSentence_imp_of_mem_sigma hΓ hY hσ;
-  | pi => exact truncatedTruthSentence_imp_of_mem_pi hΓ hY hσ;
-
 end
 
 variable {U U' Y : ArithmeticTheory} [U'.Δ₁] [Y.Δ₁] [𝗜𝚺₁ ⪯ T]
@@ -271,18 +233,45 @@ theorem exists_sentence_weakerThan_of_unprovable
     (hY : ∀ ψ ∈ Y, T ∪ U ⊬ ψ) :
     ∃ θ : ArithmeticSentence, ℬ[<, ℒₒᵣ].Hierarchy Γ (n + 1) θ ∧
       T ∪ U ⪯ insert θ T ∧ ∀ ψ ∈ Y, insert θ T ⊬ ψ := by
-  have hY' : ∀ ψ ∈ Y, T ⊬ truncatedTruthSentence T U' Y n Γ 🡒 ψ := fun ψ hψ h ↦
-    hY ψ hψ (e.symm.le.pbl (provable_union_of_truncatedTruthSentence_imp hΓ hψ h));
+  have hY' : ∀ ψ ∈ Y, T ⊬ truncatedTruthSentence T U' Y n Γ 🡒 ψ := fun ψ hψ h ↦ by
+    apply hY ψ hψ <| e.symm.le.pbl ?_;
+    cases Γ with
+    | sigma => exact provable_union_of_truncatedTruthSentence_imp_sigma hΓ hψ h;
+    | pi => exact provable_union_of_truncatedTruthSentence_imp_pi hΓ hψ h;
+  have hU' {σ : ArithmeticSentence} (hσ : σ ∈ U') :
+      𝗜𝚺₁ ⊢ truncatedTruthSentence T U' Y n Γ 🡒 σ := by
+    cases Γ with
+    | sigma => exact truncatedTruthSentence_imp_of_mem_sigma hΓ hY' hσ;
+    | pi => exact truncatedTruthSentence_imp_of_mem_pi hΓ hY' hσ;
   have hT : T ⪯ insert (truncatedTruthSentence T U' Y n Γ) T :=
     WeakerThan.ofSubset (Set.subset_insert _ _);
   use truncatedTruthSentence T U' Y n Γ;
   and_intros;
-  · exact hierarchy_truncatedTruthSentence T U' Y n Γ;
+  · have h : 1 ≤ n + 1 := Nat.le_add_left 1 n;
+    suffices ℬ[<, ℒₒᵣ].Hierarchy Γ (n + 1) (truncatedTruthFormula T U' Y n Γ) by
+      simpa [truncatedTruthSentence];
+    cases Γ with
+    | sigma =>
+      simpa [
+        truncatedTruthFormula,
+        Y.Δ₁ch.sigma.sigma_prop.mono h,
+        (impGraph ℒₒᵣ).sigma_prop.mono h,
+        (proof T).sigma.sigma_prop.mono h,
+        U'.Δ₁ch.pi.pi_prop.mono h, (isSemiformula ℒₒᵣ).pi.pi_prop.mono h
+      ] using (partialTrue 𝚺 (n + 1)).sigma_prop;
+    | pi =>
+      simpa [
+        truncatedTruthFormula, U'.Δ₁ch.sigma.sigma_prop.mono h,
+        (isSemiformula ℒₒᵣ).sigma.sigma_prop.mono h,
+        Y.Δ₁ch.pi.pi_prop.mono h,
+        (impGraph ℒₒᵣ).sigma_prop.mono h,
+        (proof T).pi.pi_prop.mono h
+      ] using (partialTrue 𝚷 (n + 1)).pi_prop;
   · apply e.le.trans;
     apply WeakerThan.ofAxm!;
     rintro φ (hφ | hφ);
     · exact by_axm (Set.mem_insert_of_mem _ hφ);
-    · exact hT.pbl (WeakerThan.pbl (truncatedTruthSentence_imp_of_mem hΓ hY' hφ)) ⨀
+    · exact hT.pbl (WeakerThan.pbl (hU' hφ)) ⨀
         by_axm (Set.mem_insert _ _);
   · intro ψ hψ;
     simpa [Set.cons_eq] using deduction_iff.not.mpr (hY' ψ hψ);
@@ -290,7 +279,7 @@ theorem exists_sentence_weakerThan_of_unprovable
 theorem inconsistent_of_provable_localReflectionOn_union
     (hΓ : ∀ σ ∈ U', ℬ[<, ℒₒᵣ].PrenexHierarchy Γ (n + 1) σ) (e : T ∪ U ≊ T ∪ U')
     (h : T ∪ U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy Γ.alt (n + 1)] T) : Inconsistent (T ∪ U) := by
-  by_contra! hC;
+  by_contra hC;
   obtain ⟨θ, hθ, hle, hcon⟩ := exists_sentence_weakerThan_of_unprovable (Y := {⊥}) hΓ e <| by
     simpa [consistent_iff_unprovable_bot] using hC;
   apply hcon ⊥ rfl;

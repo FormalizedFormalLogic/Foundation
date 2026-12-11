@@ -98,14 +98,9 @@ lemma le_antisymm : φ ≼ ψ → ψ ≼ φ → φ = ψ := by
   simpa using this
 
 
-lemma iff_le_refl_provable : φ ≼ φ ↔ □φ := by
-  constructor
-  · exact le_to_provable
-  · rintro ⟨b, hb⟩
-    have : ∃ b, Proof T b φ ∧ ∀ z < b, ¬Proof T z φ :=
-      InductionOnHierarchy.least_number_sigma 𝚺 1 (P := (Proof T · φ)) (by definability) hb
-    rcases this with ⟨b, bd, h⟩
-    exact ⟨b, bd, h⟩
+lemma iff_le_refl_provable : φ ≼ φ ↔ □φ :=
+  ⟨le_to_provable, fun ⟨_, hb⟩ ↦
+    InductionOnHierarchy.least_number_sigma 𝚺 1 (P := (Proof T · φ)) (by definability) hb⟩
 
 @[grind .]
 lemma lt_irrefl : ¬φ ≺ φ := by

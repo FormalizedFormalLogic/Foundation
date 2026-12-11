@@ -117,11 +117,11 @@ local prefix:90 "𝗥" => T.rosserPred
 
 theorem rosserProvable_D1 {σ} : T ⊢ σ → 𝗜𝚺₁ ⊢ 𝗥σ := fun h ↦
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff, Sentence.quote_def] using! rosser_internalize h
+    simpa [models_iff] using rosser_internalize_sentence h
 
 theorem rosserProvable_rosser {σ} : T ⊢ ∼σ → 𝗜𝚺₁ ⊢ ∼𝗥σ := fun h ↦
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff, Sentence.quote_def] using! not_rosserProvable h
+    simpa [models_iff] using not_rosserProvable_sentence h
 
 end
 
@@ -143,12 +143,10 @@ instance : T.rosserProvability.Rosser := ⟨rosserProvable_rosser⟩
 
 lemma rosserProvability_def (σ : Sentence L) : T.rosserProvability σ = T.rosserPred σ := rfl
 
-instance : T.rosserProvability.SoundOn ℕ := by
-  constructor;
-  intro σ h;
-  apply Bootstrapping.provable_iff_provable.mp
-    <| Bootstrapping.ProvabilityComparison.le_to_provable
-    <| by simpa [models_iff, Provability.pr, Theory.RosserProvable] using h;
+instance : T.rosserProvability.SoundOn ℕ :=
+  ⟨fun h ↦ Bootstrapping.provable_iff_provable.mp <|
+    Bootstrapping.ProvabilityComparison.le_to_provable <|
+      by simpa [models_iff, Provability.pr, Theory.RosserProvable] using h⟩
 
 end rosserProvability
 

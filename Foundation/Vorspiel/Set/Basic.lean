@@ -24,40 +24,34 @@ lemma infinitely_finset_approximate (count : s.Countable) (inf : s.Infinite) (ha
   have count' : Countable X' := (count.mono Set.sdiff_subset).to_subtype
   have inf' : Infinite X' := (inf.sdiff (Set.finite_singleton a)).to_subtype
   obtain ⟨eq⟩ : Nonempty (Nat ≃ X') := nonempty_equiv_of_countable
-  refine ⟨
-    fun n => Finset.cons a ((Finset.range n).map
-    (eq.toEmbedding.trans (Function.Embedding.subtype _))) ?_, ?_, ?_, ?_, ?_
-  ⟩
-  · suffices ∀ x < n, ¬↑(eq x) = a by simpa;
-    intro x _
-    exact (eq x).prop.right
+  let f : ℕ ↪ α := eq.toEmbedding.trans (Function.Embedding.subtype _)
+  have hf : ∀ n, a ∉ (Finset.range n).map f := fun n ↦ by
+    simpa [f] using fun x _ ↦ (eq x).prop.right
+  use fun n ↦ Finset.cons a ((Finset.range n).map f) (hf n)
+  and_intros
   · rfl
   · simp [Finset.ssubset_def]
-  · suffices ∀ (i : ℕ), Set.Iio i ⊆ (fun a ↦ ↑(eq a)) ⁻¹' s by simpa [Set.insert_subset_iff, ha]
-    intro i x _;
-    exact (eq x).prop.left
+  · suffices ∀ (i : ℕ), Set.Iio i ⊆ (fun a ↦ ↑(eq a)) ⁻¹' s by simpa [f, Set.insert_subset_iff, ha]
+    exact fun i x _ ↦ (eq x).prop.left
   · intro b hb
     by_cases hba : b = a
     · exact ⟨0, by simp [hba]⟩
-    · refine ⟨eq.symm ⟨b, hb, hba⟩ + 1, ?_⟩
-      apply Finset.mem_cons_of_mem;
-      suffices ∃ a_1 < eq.symm ⟨b, _⟩ + 1, ↑(eq _) = b by simpa;
-      exact ⟨eq.symm ⟨b, hb, hba⟩, by simp⟩
+    · use eq.symm ⟨b, hb, hba⟩ + 1
+      apply Finset.mem_cons_of_mem
+      simpa [f] using ⟨eq.symm ⟨b, hb, hba⟩, by simp⟩
 
 lemma subset_mem_chain_of_finite (c : Set (Set α)) (hc : Set.Nonempty c)
-    (hchain : IsChain (· ⊆ ·) c) {s} (hfin : Set.Finite s) : s ⊆ ⋃₀ c → ∃ t ∈ c, s ⊆ t :=
-  Set.Finite.induction_on s hfin
-    (by rcases hc with ⟨t, ht⟩; intro; exact ⟨t, ht, by simp⟩)
-    (by intro a s _ _ ih h
-        have : ∃ t ∈ c, s ⊆ t := ih (subset_trans (Set.subset_insert a s) h)
-        rcases this with ⟨t, htc, ht⟩
-        have : ∃ u ∈ c, a ∈ u := by
-          have : (∃ t ∈ c, a ∈ t) ∧ s ⊆ ⋃₀ c := by simpa [Set.insert_subset_iff] using h
-          exact this.1
-        rcases this with ⟨u, huc, hu⟩
-        have : ∃ z ∈ c, t ⊆ z ∧ u ⊆ z := IsChain.directedOn hchain t htc u huc
-        rcases this with ⟨z, hzc, htz, huz⟩
-        exact ⟨z, hzc, Set.insert_subset (huz hu) (Set.Subset.trans ht htz)⟩)
+    (hchain : IsChain (· ⊆ ·) c) {s} (hfin : Set.Finite s) : s ⊆ ⋃₀ c → ∃ t ∈ c, s ⊆ t := by
+  induction s, hfin using Set.Finite.induction_on with
+  | empty =>
+    obtain ⟨t, ht⟩ := hc
+    exact fun _ ↦ ⟨t, ht, empty_subset t⟩
+  | @insert a s _ _ ih =>
+    intro h
+    obtain ⟨t, htc, ht⟩ := ih ((subset_insert a s).trans h)
+    obtain ⟨u, huc, hu⟩ : ∃ u ∈ c, a ∈ u := by simpa using h (mem_insert a s)
+    obtain ⟨z, hzc, htz, huz⟩ := hchain.directedOn t htc u huc
+    exact ⟨z, hzc, insert_subset (huz hu) (ht.trans htz)⟩
 
 end Set
 

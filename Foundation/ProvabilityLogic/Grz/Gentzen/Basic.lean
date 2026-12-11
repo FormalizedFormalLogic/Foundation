@@ -38,7 +38,7 @@ notation:45 "⊬ᴳ[𝐆𝐫𝐳] " S:50 => ¬Gentzen S
 
 namespace Gentzen
 
-variable {Γ Γ' Δ Δ' : FormulaFinset α} {A : Formula α} {S : Sequent α}
+variable {Γ Γ' Δ Δ' : FormulaFinset α} {A : Formula α}
 
 lemma union (A) (hΓ : A ∈ Γ := by grind) (hΔ : A ∈ Δ := by grind) : ⊢ᴳ[𝐆𝐫𝐳] Γ ⟹ Δ :=
   wkR (wkL (axm A) (by simpa)) (by simpa)

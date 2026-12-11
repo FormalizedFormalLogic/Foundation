@@ -17,15 +17,7 @@ variable {α : Type*} {β : Type*} {a b : α} {s : Finset α}
 
 @[grind =]
 lemma doubleton_subset [DecidableEq α] : ({a, b} : Finset α) ⊆ s ↔ a ∈ s ∧ b ∈ s := by
-  constructor;
-  · intro h;
-    have ⟨ha, hb⟩ := Finset.insert_subset_iff.mp h;
-    tauto;
-  · rintro ⟨ha, hb⟩;
-    apply Finset.insert_subset_iff.mpr;
-    constructor;
-    · assumption;
-    · simpa;
+  simp [insert_subset_iff]
 
 /-
   Thanks to @plp127
@@ -69,22 +61,11 @@ open scoped Classical in
     Finset.sup Finset.univ (fun i => f (e i)) = Finset.sup Finset.univ f := by
   simpa [Function.comp] using! Eq.symm <| Finset.sup_image Finset.univ e f
 
-lemma sup_univ_cast {α : Type _} [SemilatticeSup α] [OrderBot α]
-    {n} (f : Fin n → α) (n') {h : n' = n} :
-    Finset.sup Finset.univ (fun (i : Fin n') => f (i.cast h)) = Finset.sup Finset.univ f := by
-  rcases h with rfl; simp
-
 end
 
 lemma biUnion_eq_empty [DecidableEq β] {s : Finset α} {f : α → Finset β} :
     s.biUnion f = ∅ ↔ ∀ i ∈ s, f i = ∅ := by
-  constructor
-  · intro h a ha; ext b
-    have := by simpa using congrFun (congrArg Membership.mem h) b
-    simpa using this a ha
-  · intro h; ext b
-    suffices ∀ x ∈ s, b ∉ f x by simpa
-    intro a ha; simpa using congrFun (congrArg Membership.mem (h a ha)) b
+  simp [← Finset.subset_empty]
 
 end Finset
 

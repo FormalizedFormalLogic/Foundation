@@ -70,12 +70,10 @@ variable
   [Diagonalization T₀]
   {𝔚 : Refutability T₀ T}
 
-lemma unprovable_jeroslow [T₀ ⪯ T] [Consistent T] [𝔚.SoundOn (jeroslow 𝔚)] : T ⊬ jeroslow 𝔚 := by
-  by_contra hC;
-  apply Entailment.Consistent.not_bot (𝓢 := T);
-  have : T ⊢ ∼(jeroslow 𝔚) :=
-    Refutability.sound_on <| (Entailment.iff_of_E <| jeroslow_def') |>.mp hC;
-  exact (N_iff_CO.mp this) ⨀ hC;
+lemma unprovable_jeroslow [T₀ ⪯ T] [Consistent T] [𝔚.SoundOn (jeroslow 𝔚)] :
+    T ⊬ jeroslow 𝔚 := fun h ↦
+  Consistent.not_bot (𝓢 := T) <|
+    N_iff_CO.mp (Refutability.sound_on <| (iff_of_E jeroslow_def').mp h) ⨀ h
 
 end
 
@@ -100,37 +98,31 @@ end
 section
 
 variable
-  [L.DecidableEq] [L.ReferenceableBy L] {T₀ T : Theory L}
+  [L.ReferenceableBy L] {T₀ T : Theory L}
   [Diagonalization T₀] [T₀ ⪯ T]
   {𝔅 : Provability T₀ T} {𝔚 : Refutability T₀ T}
 
 local notation "𝐉" => jeroslow 𝔚
 
-omit [L.DecidableEq] in
 lemma jeroslow_not_safe [𝔅.FormalizedCompleteOn 𝐉] : T ⊢ 𝐉 🡒 (𝔅 𝐉 ⋏ 𝔚 𝐉) := by
-  classical
   have h₁ : T ⊢ 𝐉 🡒 𝔅 𝐉 := Entailment.WeakerThan.pbl <| 𝔅.formalized_complete_on;
   have h₂ : T ⊢ 𝐉 🡘 𝔚 𝐉 := jeroslow_def';
   cl_prover [h₁, h₂];
 
-omit [L.DecidableEq] in
 /--
 Formalized law of noncontradiction cannot be proved.
 Alternative formulation of Gödel's second incompleteness theorem.
 -/
 lemma unprovable_flon [consis : Consistent T] [𝔅.FormalizedCompleteOn 𝐉] : T ⊬ flon 𝔅 𝔚 := by
-  classical
-  contrapose! consis;
+  contrapose consis;
   replace consis : T ⊢ ∀¹ safe 𝔅 𝔚 := by simpa [flon] using consis;
   have h₁ : T ⊢ ∼(𝔅 𝐉 ⋏ 𝔚 𝐉) := by
     simpa [safe] using! FirstOrder.Theory.Proof.specialize _ _ ⨀ consis;
   have h₂ : T ⊢ ∼𝐉 := (contra jeroslow_not_safe) ⨀ h₁;
   have h₃ : T ⊢ 𝐉 🡘 𝔚 𝐉 := jeroslow_def';
-  have h₄ : T ⊢ 𝔚 𝐉 := WeakerThan.pbl (R1 h₂);
-  have h₅ : T ⊢ 𝔚 𝐉 🡒 𝐉 := by cl_prover [h₃];
-  have h₆ : T ⊢ 𝐉 := h₅ ⨀ h₄;
+  have h₄ : T ⊢ 𝔚 𝐉 := R1' h₂;
   exact not_consistent_iff_inconsistent.mpr <|
-    inconsistent_iff_provable_bot.mpr <| (N_iff_CO.mp h₂) ⨀ h₆;
+    inconsistent_iff_provable_bot.mpr <| by cl_prover [h₂, h₃, h₄];
 
 end
 

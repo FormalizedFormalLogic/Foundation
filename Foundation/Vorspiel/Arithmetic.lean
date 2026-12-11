@@ -12,8 +12,6 @@ open Mathlib List.Vector Part
 
 namespace Nat
 
-lemma pos_of_eq_one {n : ℕ} (h : n = 1) : 0 < n := by simp [h]
-
 def isEqNat (n m : ℕ) : ℕ := if n = m then 1 else 0
 
 def isLtNat (n m : ℕ) : ℕ := if n < m then 1 else 0
@@ -23,16 +21,16 @@ def isLeNat (n m : ℕ) : ℕ := if n ≤ m then 1 else 0
 def isDvdNat (n m : ℕ) : ℕ := if n ∣ m then 1 else 0
 
 @[simp] lemma isEqNat_pos_iff {n m : ℕ} : 0 < isEqNat n m ↔ n = m := by
-  simp [isEqNat]; by_cases n = m <;> simp [*]
+  unfold isEqNat; split <;> simp_all
 
 @[simp] lemma isLtNat_pos_iff {n m : ℕ} : 0 < isLtNat n m ↔ n < m := by
-  simp [isLtNat]; by_cases n < m <;> simp [*]
+  unfold isLtNat; split <;> simp_all
 
 @[simp] lemma isLeNat_pos_iff {n m : ℕ} : 0 < isLeNat n m ↔ n ≤ m := by
-  simp [isLeNat]; by_cases n ≤ m <;> simp [*]
+  unfold isLeNat; split <;> simp_all
 
 @[simp] lemma isDvdNat_pos_iff {n m : ℕ} : 0 < isDvdNat n m ↔ n ∣ m := by
-  simp [isDvdNat]; by_cases n ∣ m <;> simp [*]
+  unfold isDvdNat; split <;> simp_all
 
 def inv (n : ℕ) : ℕ := isEqNat n 0
 
@@ -61,10 +59,10 @@ lemma and_eq_one (n m : ℕ) : and n m = 1 ↔ 0 < n ∧ 0 < m := by
 lemma or_eq (n m : ℕ) : or n m = if 0 < n ∨ 0 < m then 1 else 0 := by simp [or, isLtNat]
 
 @[simp] lemma and_pos_iff (n m : ℕ) : 0 < and n m ↔ 0 < n ∧ 0 < m := by
-  simp [and_eq]; by_cases 0 < n ∧ 0 < m <;> simp [*]
+  rw [and_eq]; split <;> simp_all
 
 @[simp] lemma orNat_pos_iff (n m : ℕ) : 0 < or n m ↔ 0 < n ∨ 0 < m := by
-  simp [or_eq]; by_cases 0 < n ∨ 0 < m <;> simp [*]
+  rw [or_eq]; split <;> simp_all
 
 @[simp] lemma inv_pos_iff (n : ℕ) : 0 < inv n ↔ ¬0 < n := by simp [inv]
 
@@ -186,11 +184,6 @@ lemma comp₂ (f : ℕ → ℕ →. ℕ) (hf : @ArithPart₁ 2 fun v => f (v.get
           funext j; cases j using Fin.cases <;> simp
         simp [this])
 
-lemma rfind'₁ {n} (i : Fin n) {f : ℕ → ℕ → ℕ}
-    (h : Arithmetic₁ (n := 2) (fun v => f (v.get 0) (v.get 1))) :
-    ArithPart₁ (fun v => Nat.rfind fun n => Part.some (f n (v.get i) = 0)) :=
-  (rfind h).comp₁ (fun m => Nat.rfind fun n => Part.some (f n m = 0)) (proj i)
-
 end Nat.ArithPart₁
 
 namespace Nat.Arithmetic₁
@@ -298,10 +291,10 @@ lemma rfindPos₁ {n} (i : Fin n) {f : ℕ → ℕ → ℕ}
 lemma inv_fun {n} (i : Fin n) (f : ℕ → ℕ) (hf : Arithmetic₁ (n := 1) (fun v => f (v.get 0))) :
     ArithPart₁ (fun v => Nat.rfind (fun x => Part.some (f x ≤ v.get i ∧ v.get i < f (x + 1)))) := by
   let F : ℕ → ℕ → ℕ := fun x y => (isLeNat (f x) y).and (isLtNat y (f (x + 1)))
-  have := rfindPos₁ i (f := F) <| (Arithmetic₁.and 0 1).comp₂ _
-      ((Arithmetic₁.le 0 1).comp₂ _ (hf.comp₁ _ (proj 0)) (proj 1))
-      ((Arithmetic₁.lt 0 1).comp₂ _ (proj 1) (hf.comp₁ _ <| (Arithmetic₁.succ 0).comp₁ _ <| proj 0))
-  exact this.of_eq <| by intro v; simp [F]
+  have : Arithmetic₁ (n := 2) fun v ↦ F (v.get 0) (v.get 1) := (Arithmetic₁.and 0 1).comp₂ _
+    ((Arithmetic₁.le 0 1).comp₂ _ (hf.comp₁ _ (proj 0)) (proj 1))
+    ((Arithmetic₁.lt 0 1).comp₂ _ (proj 1) (hf.comp₁ _ <| (Arithmetic₁.succ 0).comp₁ _ <| proj 0))
+  exact (rfindPos₁ i this).of_eq <| by intro v; simp [F]
 
 lemma implicit_fun {n} (i : Fin n) (f : List.Vector ℕ n → ℕ → ℕ)
   (hf : Arithmetic₁ (n := n + 1) (fun v => f v.tail v.head)) :
@@ -317,8 +310,7 @@ lemma implicit_fun {n} (i : Fin n) (f : List.Vector ℕ n → ℕ → ℕ)
         (Arithmetic₁.comp' hf (Arithmetic₁.cons
           ((Arithmetic₁.add 0 1).comp₂ _ Arithmetic₁.head one)
           (fun i => Arithmetic₁.tail (proj i)))))
-  have := rfindPos this
-  exact this.of_eq <| by intro v; simp [F]
+  exact (rfindPos this).of_eq <| by intro v; simp [F]
 
 end Nat.ArithPart₁
 
@@ -350,10 +342,7 @@ lemma sub {n} (i j : Fin n) : Arithmetic₁ (fun v => v.get i - v.get j) := by
     refine Nat.mem_rfind.mpr ⟨?_, ?_⟩ <;> simp only [Part.mem_some_iff]
     · suffices v.get i - v.get j + v.get j = v.get i ∨ v.get i < v.get j ∧ v.get i - v.get j = 0 by
         symm; simpa
-      have : v.get i < v.get j ∨ v.get j ≤ v.get i := Nat.lt_or_ge _ _
-      rcases this with (hv | hv)
-      · right; exact ⟨hv, Nat.sub_eq_zero_of_le (Nat.le_of_lt hv)⟩
-      · left; exact Nat.sub_add_cancel hv
+      omega
     · intro m hm; symm
       simp only [Bool.or_eq_false_eq_eq_false_and_eq_false,
         decide_eq_false_iff_not, Bool.and_eq_false_eq_eq_false_or_eq_false, not_lt]
@@ -364,8 +353,7 @@ protected lemma pair {n} (i j : Fin n) : Arithmetic₁ (fun v => (v.get i).pair 
   have := if_pos (lt i j)
     ((add 0 1).comp₂ _ (mul j j) (proj i))
     ((add 0 1).comp₂ _ ((add 0 1).comp₂ _ (mul i i) (proj i)) (proj j))
-  exact this.of_eq <| by
-    intro v; simp [pair]
+  exact this.of_eq <| by simp [pair]
 
 lemma unpair₁ {n} (i : Fin n) : Arithmetic₁ (fun v => (v.get i).unpair.1) := by
   have hf : Arithmetic₁
@@ -377,8 +365,7 @@ lemma unpair₁ {n} (i : Fin n) : Arithmetic₁ (fun v => (v.get i).unpair.1) :=
   have hg : Arithmetic₁ (fun v => v.get i - (v.get i).sqrt * (v.get i).sqrt) :=
     (sub 0 1).comp₂ _ (proj i) ((mul 0 1).comp₂ _ (Arithmetic₁.sqrt i) (Arithmetic₁.sqrt i))
   have hh : Arithmetic₁ (fun v => sqrt (v.get i)) := Arithmetic₁.sqrt i
-  have := if_pos hf hg hh
-  exact this.of_eq <| by
+  exact (if_pos hf hg hh).of_eq <| by
     intro v
     simp only [isLtNat_pos_iff, unpair]
     by_cases v.get i - (v.get i).sqrt * (v.get i).sqrt < sqrt (v.get i) <;> simp [*]
@@ -395,8 +382,7 @@ lemma unpair₂ {n} (i : Fin n) : Arithmetic₁ (fun v => (v.get i).unpair.2) :=
     (sub 0 1).comp₂ _
       ((sub 0 1).comp₂ _ (proj i) ((mul 0 1).comp₂ _ (Arithmetic₁.sqrt i) (Arithmetic₁.sqrt i)))
       (Arithmetic₁.sqrt i)
-  have := if_pos hf hg hh
-  exact this.of_eq <| by
+  exact (if_pos hf hg hh).of_eq <| by
     intro v
     simp only [isLtNat_pos_iff, unpair]
     by_cases v.get i - (v.get i).sqrt * (v.get i).sqrt < sqrt (v.get i) <;> simp [*]
@@ -425,17 +411,21 @@ lemma dvd {n : ℕ} (i j : Fin n) : Arithmetic₁ (fun v => isDvdNat (v.get i) (
             simp [hvi] at hk
             have : v.get j ≠ 0 := hkm 0 (Nat.pos_of_ne_zero hkz)
             contradiction)
-      refine ⟨k,
-        ⟨by grind [mul_comm],
-         by intro m hm; simp [mul_comm m, Ne.symm (hkm m hm), le_of_lt (lt_of_lt_of_le hm hkvj)]⟩,
-        by simp [isLeNat, hkvj]⟩
+      use k
+      and_intros
+      · grind [mul_comm]
+      · intro m hm
+        simp [mul_comm m, Ne.symm (hkm m hm), le_of_lt (lt_of_lt_of_le hm hkvj)]
+      · simp [isLeNat, hkvj]
     · simp only [hv, ↓reduceIte]
-      refine ⟨v.get j + 1, ⟨by simp, ?_⟩, by simp [isLeNat]⟩
-      intro m hm
-      suffices ¬m * v.get i = v.get j by simpa [Nat.lt_succ_iff.mp hm]
-      intro A
-      have : v.get i ∣ v.get j := by rw [←A]; exact Nat.dvd_mul_left (List.Vector.get v i) m
-      contradiction
+      use v.get j + 1
+      and_intros
+      · simp
+      · intro m hm
+        suffices ¬m * v.get i = v.get j by simpa [Nat.lt_succ_iff.mp hm]
+        intro A
+        exact hv (A ▸ Nat.dvd_mul_left _ m)
+      · simp [isLeNat]
 
 lemma rem {n : ℕ} (i j : Fin n) : Arithmetic₁ (fun v => v.get i % v.get j) := by
   let F : List.Vector ℕ (n + 1) → ℕ := fun v => isDvdNat (v.get j.succ) (v.get i.succ - v.head)
@@ -490,19 +480,21 @@ lemma ball {n : ℕ} {φ : List.Vector ℕ n → ℕ → ℕ}
       nonpos_iff_eq_zero, isLeNat_pos_iff, Bool.decide_or, PFun.coe_val, eq_some_iff, mem_map_iff,
       mem_rfind, mem_some_iff, F]
     by_cases H : ∀ m < v.get i, 0 < φ v m
-    · exact ⟨v.get i,
-        ⟨by symm; simp, by intro m hm; symm; simpa [hm] using Nat.ne_zero_of_lt (H m hm)⟩,
-        by symm; simpa [isEqNat] using ball_pos_iff_eq_one.mpr (by simpa)⟩
-    · have : ∃ x < List.Vector.get v i, φ v x = 0 ∧ ∀ y < x, φ v y ≠ 0 := by
+    · use v.get i
+      and_intros
+      · symm; simp
+      · intro m hm; symm; simpa [hm] using Nat.ne_zero_of_lt (H m hm)
+      · symm; simpa [isEqNat] using ball_pos_iff_eq_one.mpr (by simpa)
+    · obtain ⟨x, hx, hpx, hlx⟩ : ∃ x < v.get i, φ v x = 0 ∧ ∀ y < x, φ v y ≠ 0 := by
         have H : ∃ x < v.get i, φ v x = 0 := by simpa using H
-        rcases least_number _ H with ⟨x, hx, hxl⟩
-        exact ⟨x, hx.1, hx.2, by
-          intro y hy; have : y < v.get i → φ v y ≠ 0 := by simpa using hxl y hy
-          exact this (lt_trans hy hx.1)⟩
-      rcases this with ⟨x, hx, hpx, hlx⟩
-      exact ⟨x, ⟨by symm; simp [hpx], by intro m hm; symm; simp [hlx m hm, lt_trans hm hx]⟩, by
-        have : isEqNat x (v.get i) = 0 := by simpa [isEqNat, imp_false] using ne_of_lt hx
-        symm; simpa [this] using ⟨x, hx, hpx⟩⟩
+        obtain ⟨x, hx, hxl⟩ := least_number _ H
+        exact ⟨x, hx.1, hx.2, fun y hy ↦ by grind⟩
+      use x
+      and_intros
+      · symm; simp [hpx]
+      · intro m hm; symm; simp [hlx m hm, lt_trans hm hx]
+      · have : isEqNat x (v.get i) = 0 := by simpa [isEqNat, imp_false] using ne_of_lt hx
+        symm; simpa [this] using ⟨x, hx, hpx⟩
 
 def recSequence {n : ℕ} (f : List.Vector ℕ n → ℕ) (g : List.Vector ℕ (n + 2) → ℕ) (z : ℕ)
     (v : List.Vector ℕ n) : List ℕ :=

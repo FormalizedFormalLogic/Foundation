@@ -35,12 +35,9 @@ lemma Model.validateSequent_boxGL [M.IsGL] (h : M ⊧ (insert (□A) (Γ ∪ Γ.
   apply validateSequent_singleton_iff.mp h t;
   simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image];
   rintro C (rfl | hC | ⟨C, hC, rfl⟩);
-  · intro z Rtz;
-    by_contra hz;
-    exact tmax z ⟨IsTrans.trans _ _ _ Rxt Rtz, hz⟩ Rtz;
+  · exact fun z Rtz ↦ by_contra fun hz ↦ tmax z ⟨IsTrans.trans _ _ _ Rxt Rtz, hz⟩ Rtz;
   · exact hΓ C hC t Rxt;
-  · intro z Rtz;
-    exact hΓ C hC z (IsTrans.trans _ _ _ Rxt Rtz);
+  · exact fun z Rtz ↦ hΓ C hC z (IsTrans.trans _ _ _ Rxt Rtz);
 
 end Kripke
 
@@ -92,7 +89,7 @@ instance : Finite (SaturatedSequent BS) :=
     (β := BS.subfmls.powerset × BS.subfmls.powerset)
     (fun S ↦ (⟨S.ant, Finset.mem_powerset.mpr (by grind [S.subset_subfmls])⟩,
               ⟨S.suc, Finset.mem_powerset.mpr (by grind [S.subset_subfmls])⟩))
-    (fun S T h ↦ by simp only [Prod.mk.injEq, Subtype.mk.injEq] at h; exact ext h.1 h.2)
+    (fun _ _ h ↦ ext (congrArg (·.1.1) h) (congrArg (·.2.1) h))
 
 lemma lindenbaum {S₀ : Sequent α} (h₀ : ⊬ᴳ[𝐆𝐋] S₀) (hS₀ : S₀.ant ∪ S₀.suc ⊆ BS.subfmls) :
     ∃ S : SaturatedSequent BS, S₀ ⊆ S.toSequent := by
@@ -127,18 +124,10 @@ lemma truthlemma : (A ∈ x.ant → x ⊩ A) ∧ (A ∈ x.suc → x ⊮ A) := by
   | atom a => exact ⟨id, fun h hf ↦ not_mem_both ⟨hf, h⟩⟩;
   | falsum => exact ⟨fun h ↦ absurd h bot_not_mem_ant, fun _ ↦ id⟩;
   | imp A B ihA ihB =>
-    constructor;
-    · intro h hA;
-      rcases x.saturated.impL h with hA' | hB;
-      · exact absurd hA (ihA.2 hA');
-      · exact ihB.1 hB;
-    · intro h hf;
-      obtain ⟨hA, hB⟩ := x.saturated.impR h;
-      exact ihB.2 hB (hf (ihA.1 hA));
+    exact x.saturated.truth_imp ihA ihB;
   | box A ih =>
     constructor;
-    · intro h y Rxy;
-      exact ih.1 <| Rxy.2 (by simpa);
+    · exact fun h y Rxy ↦ ih.1 <| Rxy.2 (by simpa);
     · intro h;
       apply not_forces_box.mpr;
       have h₀ : ⊬ᴳ[𝐆𝐋] insert (□A) (x.ant.prebox ∪ x.ant.prebox.box) ⟹ {A} := fun hp ↦
@@ -160,15 +149,13 @@ lemma truthlemma : (A ∈ x.ant → x ⊩ A) ∧ (A ∈ x.suc → x ⊮ A) := by
       obtain ⟨y, hy⟩ := lindenbaum h₀ hS₀;
       use y;
       and_intros;
-      · intro B hB;
-        exact FormulaFinset.mem_prebox.mpr <| hy.ant <|
+      · exact fun B hB ↦ FormulaFinset.mem_prebox.mpr <| hy.ant <|
           Finset.mem_insert_of_mem <| Finset.mem_union_right _ <| Finset.mem_image_of_mem _ hB;
       · intro hsub;
         have : A ∈ y.ant.prebox :=
           FormulaFinset.mem_prebox.mpr <| hy.ant <| Finset.mem_insert_self _ _;
         exact not_mem_both (S := x) ⟨FormulaFinset.mem_prebox.mp (hsub this), h⟩;
-      · intro B hB;
-        exact hy.ant <| Finset.mem_insert_of_mem <| Finset.mem_union_left _ hB;
+      · exact fun B hB ↦ hy.ant <| Finset.mem_insert_of_mem <| Finset.mem_union_left _ hB;
       · exact ih.2 (hy.suc (by simp));
 
 end countermodel
