@@ -364,6 +364,9 @@ instance domain_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
 
 instance : Bounded₁ (domain : V → V) := ⟨‘x. 2 * x’, fun _ ↦ by simp⟩
 
+lemma mem_domain_of_pair_mem {x y s : V} (h : ⟪x, y⟫ ∈ s) : x ∈ domain s :=
+  mem_domain_iff.mpr ⟨y, h⟩
+
 lemma domain_subset_domain_of_subset {s t : V} (h : s ⊆ t) : domain s ⊆ domain t := by
   intro x hx
   rcases mem_domain_iff.mp hx with ⟨y, hy⟩
@@ -568,11 +571,11 @@ lemma IsMapping.union_of_disjoint_domain {m₁ m₂ : V}
       intro y
       rintro (hy | hy)
       · exact h₁.get_uniq hx hy
-      · by_contra; exact Disjoint.not_of_mem hx (mem_domain_iff.mpr ⟨_, hy⟩) disjoint)
+      · by_contra; exact Disjoint.not_of_mem hx (mem_domain_of_pair_mem hy) disjoint)
   · exact ExistsUnique.intro (h₂.get hx) (by simp) (by
       intro y
       rintro (hy | hy)
-      · by_contra; exact Disjoint.not_of_mem hx (mem_domain_iff.mpr ⟨_, hy⟩) disjoint.symm
+      · by_contra; exact Disjoint.not_of_mem hx (mem_domain_of_pair_mem hy) disjoint.symm
       · exact h₂.get_uniq hx hy)
 
 @[simp] lemma IsMapping.singleton (x y : V) : IsMapping ({⟪x, y⟫} : V) := by
