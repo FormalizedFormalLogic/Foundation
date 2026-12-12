@@ -76,9 +76,17 @@ lemma DefinedFunction.sigmaZero_absolute_func {k} {f : (Fin k → ℕ) → ℕ} 
     (f v : V) = f' (Nat.cast ∘ v) :=
   HierarchySymbol.DefinedFunction.sigmaZero_absolute_func (natCastEmbedding V) hf hf' v
 
+lemma sigmaZero_upward_absolute {k} (φ : 𝚺ᴬ₀.Semisentence k) (v : Fin k → ℕ) :
+    φ.val.Evalb v → φ.val.Evalb (M := V) (Nat.cast ∘ v) :=
+  (sigmaZero_absolute V φ v).mp
+
 lemma sigmaOne_upward_absolute {k} (φ : 𝚺ᴬ₁.Semisentence k) (v : Fin k → ℕ) :
     φ.val.Evalb v → φ.val.Evalb (M := V) (Nat.cast ∘ v) :=
   Bounding.sigmaOne_upward_absolute (natCastEmbedding V) φ v
+
+lemma deltaOne_upward_absolute {k} (φ : 𝚫ᴬ₁.Semisentence k) (v : Fin k → ℕ) :
+    φ.val.Evalb v → φ.val.Evalb (M := V) (Nat.cast ∘ v) := by
+  simpa [HierarchySymbol.Semiformula.val_sigma] using sigmaOne_upward_absolute V φ.sigma v
 
 lemma piOne_downward_absolute {k} (φ : 𝚷ᴬ₁.Semisentence k) (v : Fin k → ℕ) :
     φ.val.Evalb (M := V) (Nat.cast ∘ v) → φ.val.Evalb v :=
