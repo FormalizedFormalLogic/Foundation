@@ -127,6 +127,7 @@ public import Foundation.FirstOrder.LK.CutFree
 public import Foundation.FirstOrder.LK.Eq
 public import Foundation.FirstOrder.LK.ForcingInterpretation
 public import Foundation.FirstOrder.LK.Hauptsatz
+public import Foundation.FirstOrder.LK.Interpolation
 public import Foundation.FirstOrder.LK.Interpretation
 public import Foundation.FirstOrder.LK.Simplified
 public import Foundation.FirstOrder.LK.Soundness
@@ -168,7 +169,9 @@ public import Foundation.FirstOrder.Syntax.Classical.Operator
 public import Foundation.FirstOrder.Syntax.Classical.Padding
 public import Foundation.FirstOrder.Syntax.Classical.Polarity
 public import Foundation.FirstOrder.Syntax.Classical.PrimrecCoding
+public import Foundation.FirstOrder.Syntax.Classical.ReplaceTerm
 public import Foundation.FirstOrder.Syntax.Classical.Rew
+public import Foundation.FirstOrder.Syntax.Classical.Symbols
 public import Foundation.FirstOrder.Syntax.Intuitionistic.Formula
 public import Foundation.FirstOrder.Syntax.Intuitionistic.Rew
 public import Foundation.FirstOrder.Tarski

@@ -4,6 +4,7 @@ module
 public import Foundation.Logic.Calculus
 public import Foundation.Propositional.Entailment.Int
 public import Foundation.FirstOrder.Syntax.Classical.Rew
+public import Foundation.FirstOrder.Syntax.Classical.Symbols
 public import Mathlib.Data.List.MinMax
 
 /-! # One-sided sequent calculus for first-order classical logic -/
@@ -307,6 +308,122 @@ def generalizeByNewVar {φ : Semiproposition L 1} (hp : ¬φ.FVar? m)
 
 end LK.Derivation
 
+namespace LK.Sequent
+
+attribute [local grind =] Multiset.mem_atom_iff Multiset.subset_iff Multiset.mem_map
+
+variable {Γ Δ : LK.Sequent L} {φ : Proposition L} {x : ℕ} {f : Σ k, L.Func k}
+  {r : Σ k, L.Rel k}
+
+def fv (Γ : LK.Sequent L) : Multiset ℕ := Γ.bind (·.freeVariables.val)
+
+def funcs (Γ : LK.Sequent L) : Multiset (Σ k, L.Func k) := Γ.bind (·.functionSymbols)
+
+section fv
+
+@[simp, grind =] lemma mem_fv : x ∈ Γ.fv ↔ ∃ φ ∈ Γ, φ.FVar? x := by
+  simp [fv]
+
+@[simp, grind =] lemma fv_zero : (0 : LK.Sequent L).fv = 0 := by
+  simp [fv]
+
+@[simp, grind =] lemma fv_add : (Γ + Δ).fv = Γ.fv + Δ.fv := by
+  simp [fv]
+
+@[simp, grind =] lemma fv_singleton : fv (⦃φ⦄ : LK.Sequent L) = φ.freeVariables.val := by
+  simp [fv, Multiset.atom_eq_singleton]
+
+lemma freeVariables_subset_fv (h : φ ∈ Γ) : φ.freeVariables.val ⊆ Γ.fv :=
+  fun _ hx ↦ mem_fv.mpr ⟨φ, h, hx⟩
+
+@[simp, grind =] lemma fv_shifts : fv Γ⁺ = Γ.fv.map (· + 1) := by
+  have (φ : Proposition L) :
+      (Rewriting.shift φ).freeVariables.val = φ.freeVariables.val.map (· + 1) := by
+    rw [← Finset.image_val_of_injOn (fun _ _ _ _ h ↦ Nat.succ_injective h)]
+    congr 1
+    ext x; cases x <;> simp
+  simp [fv, Rewriting.shifts, this, Multiset.map_bind, Multiset.bind_map]
+
+end fv
+
+section funcs
+
+@[simp, grind =] lemma mem_funcs : f ∈ Γ.funcs ↔ ∃ φ ∈ Γ, f ∈ φ.functionSymbols := by
+  simp [funcs]
+
+@[simp, grind =] lemma funcs_zero : (0 : LK.Sequent L).funcs = 0 := by
+  simp [funcs]
+
+@[simp, grind =] lemma funcs_add : (Γ + Δ).funcs = Γ.funcs + Δ.funcs := by
+  simp [funcs]
+
+@[simp, grind =] lemma funcs_singleton : funcs (⦃φ⦄ : LK.Sequent L) = φ.functionSymbols := by
+  simp [funcs, Multiset.atom_eq_singleton]
+
+lemma functionSymbols_subset_funcs (h : φ ∈ Γ) : φ.functionSymbols ⊆ Γ.funcs :=
+  fun _ hf ↦ mem_funcs.mpr ⟨φ, h, hf⟩
+
+@[simp, grind =] lemma funcs_shifts : funcs Γ⁺ = Γ.funcs := by
+  simp [funcs, Rewriting.shifts, Multiset.bind_map]
+
+end funcs
+
+end LK.Sequent
+
+variable {Γ Δ : LK.Sequent L}
+
+def LK.Derivation.unshift (d : ⊢ᴸᴷ¹ Γ⁺) : ⊢ᴸᴷ¹ Γ :=
+  LK.Derivation.cast (d.map Nat.pred)
+    (by simp [Rewriting.shifts, Multiset.map_map, Rewriting.rewriteMap_pred_shift])
+
+abbrev LK.Derivable (Γ : LK.Sequent L) : Prop := Nonempty (⊢ᴸᴷ¹ Γ)
+
+namespace LK.Derivable
+
+variable {φ ψ χ : Proposition L}
+
+lemma of_subset [L.DecidableEq] (d : LK.Derivable Δ) (h : Δ ⊆ Γ) : LK.Derivable Γ :=
+  d.map (LK.Derivation.contra · default h)
+
+lemma verum [L.DecidableEq] (h : ⊤ ∈ Γ) : LK.Derivable Γ :=
+  of_subset ⟨.verum⟩ (by simpa using h)
+
+lemma identity [L.DecidableEq] {k} (r : L.Rel k) (v : Fin k → SyntacticTerm L)
+    (h₁ : .rel r v ∈ Γ) (h₂ : .nrel r v ∈ Γ) : LK.Derivable Γ :=
+  of_subset ⟨.identity r v⟩ fun ψ hψ ↦ by
+    rcases Multiset.mem_add.mp hψ with h | h <;> simp_all
+
+lemma or : LK.Derivable (Γ + ⦃φ, ψ⦄) → LK.Derivable (Γ + ⦃φ ⋎ ψ⦄) := fun ⟨d⟩ ↦ ⟨d.or⟩
+
+lemma and : LK.Derivable (Γ + ⦃φ⦄) → LK.Derivable (Γ + ⦃ψ⦄) → LK.Derivable (Γ + ⦃φ ⋏ ψ⦄) :=
+  fun ⟨d₁⟩ ⟨d₂⟩ ↦ ⟨d₁.and d₂⟩
+
+section
+
+variable {φ : Semiproposition L 1}
+
+lemma all :
+    LK.Derivable (Γ⁺ + ⦃φ.free⦄) → LK.Derivable (Γ + ⦃∀¹ φ⦄) := fun ⟨d⟩ ↦ ⟨d.all⟩
+
+lemma exs (t : SyntacticTerm L) :
+    LK.Derivable (Γ + ⦃φ/[t]⦄) → LK.Derivable (Γ + ⦃∃¹ φ⦄) := fun ⟨d⟩ ↦ ⟨d.exs⟩
+
+end
+
+lemma unshift : LK.Derivable Γ⁺ → LK.Derivable Γ := fun ⟨d⟩ ↦ ⟨d.unshift⟩
+
+lemma all_abstract {x : ℕ} (hx : x ∉ Γ.fv) :
+    LK.Derivable (Γ + ⦃χ⦄) → LK.Derivable (Γ + ⦃∀¹ χ.abstract x⦄) := fun ⟨d⟩ ↦
+  ⟨LK.Derivation.generalizeByNewVar (m := x) (by simp)
+    (fun ψ hψ h ↦ hx (LK.Sequent.mem_fv.mpr ⟨ψ, hψ, h⟩)) (d.cast (by simp))⟩
+
+lemma exs_abstract (x : ℕ) :
+    LK.Derivable (Γ + ⦃∼χ⦄) → LK.Derivable (Γ + ⦃∼(∀¹ χ.abstract x)⦄) := fun ⟨d⟩ ↦
+  ⟨(LK.Derivation.exs (Γ := Γ) (φ := ∼χ.abstract x) (t := &x) (d.cast (by simp))).cast
+    (by simp)⟩
+
+end LK.Derivable
+
 /-! ## Classical proof system -/
 
 inductive LK (L : Language)
@@ -334,6 +451,9 @@ instance : OneSidedLK.PrincipalEntailment (LK.Derivation (L := L)) (𝐋𝐊¹ :
   iff := Iff.rfl
 
 instance classical : Entailment.Cl (𝐋𝐊¹ : LK L) := inferInstance
+
+lemma provable_imp_iff {φ ψ : Proposition L} : 𝐋𝐊¹ ⊢ φ 🡒 ψ ↔ LK.Derivable (⦃∼φ⦄ + ⦃ψ⦄) :=
+  (OneSidedLK.PrincipalEntailment.derivable_iff_provable_disj (Γ := [∼φ, ψ])).symm
 
 lemma all (φ : Semiproposition L 1) :
     𝐋𝐊¹ ⊢ φ.free → 𝐋𝐊¹ ⊢ ∀¹ φ := fun ⟨d⟩ ↦

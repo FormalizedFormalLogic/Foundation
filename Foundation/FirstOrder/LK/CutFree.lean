@@ -1,6 +1,7 @@
 module
 
 public import Foundation.FirstOrder.LK.Basic
+public import Foundation.FirstOrder.Syntax.Classical.ReplaceTerm
 
 @[expose] public section
 set_option autoImplicit true
@@ -116,6 +117,43 @@ set_option backward.isDefEq.respectTransparency false in
 @[simp] lemma IsCutFree.generalizeByNewVar_isCutFree {φ : Semiproposition L 1} (hp : ¬φ.FVar? m)
     (hΔ : ∀ ψ ∈ Δ, ¬ψ.FVar? m) (d : ⊢ᴸᴷ¹ Δ + ⦃φ/[&m]⦄) :
     IsCutFree (generalizeByNewVar hp hΔ d) ↔ IsCutFree d := by simp [generalizeByNewVar]
+
+lemma IsCutFree.derivable_replaceTerm [L.DecidableEq] {S : Set (Σ k, L.Func k)} {d : ⊢ᴸᴷ¹ Δ}
+    (hd : IsCutFree d) (hΔ : ∀ φ ∈ Δ, φ.Pure S) {t : SyntacticTerm L} (ht : t.Foreign S)
+    (u : SyntacticTerm L) : LK.Derivable (Δ.map (·.replaceTerm t u)) := by
+  induction hd generalizing t u with
+  | identity r v => exact ⟨(LK.Derivation.identity r fun i ↦ (v i).replaceTerm t u).cast (by simp)⟩
+  | verum => exact ⟨LK.Derivation.verum.cast (by simp)⟩
+  | @or Γ φ ψ _ _ ih =>
+    have : LK.Derivable (Γ.map (·.replaceTerm t u) + ⦃φ.replaceTerm t u, ψ.replaceTerm t u⦄) := by
+      simpa using ih (by simp_all [or_imp, forall_and]) ht u;
+    simpa using this.or;
+  | @and Γ φ ψ _ _ _ _ ih₁ ih₂ =>
+    have h₁ : LK.Derivable (Γ.map (·.replaceTerm t u) + ⦃φ.replaceTerm t u⦄) := by
+      simpa using ih₁ (by simp_all [or_imp, forall_and]) ht u;
+    have h₂ : LK.Derivable (Γ.map (·.replaceTerm t u) + ⦃ψ.replaceTerm t u⦄) := by
+      simpa using ih₂ (by simp_all [or_imp, forall_and]) ht u;
+    simpa using h₁.and h₂;
+  | @all Γ φ _ _ ih =>
+    have : LK.Derivable ((Γ.map (·.replaceTerm t u))⁺ +
+        ⦃(φ.replaceTerm (Rew.bShift t) (Rew.bShift u)).free⦄) := by
+      simpa [Rewriting.shifts, Multiset.map_map] using
+        ih (t := Rew.shift t) (by simp_all [Rewriting.shifts, or_imp, forall_and])
+          (by cases t <;> simp_all) (Rew.shift u);
+    simpa using this.all;
+  | @exs Γ φ s _ _ ih =>
+    have hφ : φ.Pure S := hΔ (∃¹ φ) (by simp);
+    have : LK.Derivable (Γ.map (·.replaceTerm t u) +
+        ⦃(φ.replaceTerm (Rew.bShift t) (Rew.bShift u))/[s.replaceTerm t u]⦄) := by
+      simpa [Semiformula.replaceTerm_subst hφ ht] using ih (by simp_all [or_imp]) ht u;
+    simpa using this.exs;
+  | @contraction Γ φ _ _ ih =>
+    obtain ⟨d⟩ := ih (by simp_all [or_imp, forall_and]) ht u;
+    exact ⟨(LK.Derivation.contraction (Γ := Γ.map (·.replaceTerm t u))
+      (φ := φ.replaceTerm t u) (d.cast (by simp))).cast (by simp)⟩
+  | @weakening Γ φ _ _ ih =>
+    obtain ⟨d⟩ := ih (by simp_all [or_imp, forall_and]) ht u;
+    exact ⟨(d.weakening (φ := φ.replaceTerm t u)).cast (by simp)⟩
 
 end LK.Derivation
 
