@@ -105,6 +105,11 @@ end termCut
 
 namespace ISigma0
 
+/-- Parikh's theorem: an `𝗜𝚺₀`-provable $\Pi_2$ sentence with a $\Delta_0$ matrix is provable with
+the existential quantifier bounded by a closed term.
+- [Par71]
+- [HP98, Theorem V.1.4]
+- [Bus98, Theorem 1.2.7.1] -/
 theorem exists_term_bounded_witness_of_provable
     (φ : 𝚺ᴬ₀.Semisentence (k + 1)) (h : 𝗜𝚺₀ ⊢ ∀¹* ∃¹ φ.val) :
     ∃ t : ClosedSemiterm ℒₒᵣ k, 𝗜𝚺₀ ⊢ ∀¹* ∃¹[“#0 < !!(Rew.bShift t)”] φ.val := by
