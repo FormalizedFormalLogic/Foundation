@@ -46,7 +46,6 @@ end Language
 namespace Semiterm
 
 open Language
-variable [∀ k, DecidableEq (L.Func k)]
 
 def toSublanguage (pf : ∀ k, L.Func k → Prop) (pr : ∀ k, L.Rel k → Prop) : ∀ t : Semiterm L ξ n,
     (∀ k f, ⟨k, f⟩ ∈ t.symbols → pf k f) → Semiterm (sublanguage L pf pr) ξ n
@@ -67,8 +66,6 @@ end Semiterm
 
 namespace Semiformula
 
-variable [L.DecidableEq]
-
 def toSublanguage (pf : ∀ k, L.Func k → Prop) (pr : ∀ k, L.Rel k → Prop) {n} :
     (φ : Semiformula L ξ n) →
     (∀ k f, ⟨k, f⟩ ∈ φ.functionSymbols → pf k f) →
@@ -83,15 +80,15 @@ def toSublanguage (pf : ∀ k, L.Func k → Prop) (pr : ∀ k, L.Rel k → Prop)
   |        ⊤,  _,  _ => ⊤
   |        ⊥,  _,  _ => ⊥
   |    φ ⋏ ψ,  hf, hr =>
-      toSublanguage pf pr φ (fun k f h ↦ hf k f (Finset.mem_union_left _ h))
-          (fun k r h ↦ hr k r (Finset.mem_union_left _ h)) ⋏
-      toSublanguage pf pr ψ (fun k f h ↦ hf k f (Finset.mem_union_right _ h))
-          (fun k r h ↦ hr k r (Finset.mem_union_right _ h))
+      toSublanguage pf pr φ (fun k f h ↦ hf k f (Multiset.mem_add.mpr (.inl h)))
+          (fun k r h ↦ hr k r (Multiset.mem_add.mpr (.inl h))) ⋏
+      toSublanguage pf pr ψ (fun k f h ↦ hf k f (Multiset.mem_add.mpr (.inr h)))
+          (fun k r h ↦ hr k r (Multiset.mem_add.mpr (.inr h)))
   |    φ ⋎ ψ, hf, hr =>
-      toSublanguage pf pr φ (fun k f h ↦ hf k f (Finset.mem_union_left _ h))
-          (fun k r h ↦ hr k r (Finset.mem_union_left _ h)) ⋎
-      toSublanguage pf pr ψ (fun k f h ↦ hf k f (Finset.mem_union_right _ h))
-          (fun k r h ↦ hr k r (Finset.mem_union_right _ h))
+      toSublanguage pf pr φ (fun k f h ↦ hf k f (Multiset.mem_add.mpr (.inl h)))
+          (fun k r h ↦ hr k r (Multiset.mem_add.mpr (.inl h))) ⋎
+      toSublanguage pf pr ψ (fun k f h ↦ hf k f (Multiset.mem_add.mpr (.inr h)))
+          (fun k r h ↦ hr k r (Multiset.mem_add.mpr (.inr h)))
   |     ∀¹ φ, hf, hr => ∀¹ toSublanguage pf pr φ hf hr
   |     ∃¹ φ, hf, hr => ∃¹ toSublanguage pf pr φ hf hr
 
@@ -120,21 +117,27 @@ abbrev sublanguage : Language :=
   Language.sublanguage L (fun k f ↦ ⟨k, f⟩ ∈ φ.functionSymbols)
     (fun k r ↦ ⟨k, r⟩ ∈ φ.relationSymbols)
 
+variable [L.DecidableEq]
+
 noncomputable instance (k) : Fintype (φ.sublanguage.Func k) :=
   Fintype.subtype
-    (φ.functionSymbols.preimage (⟨k, ·⟩) (Set.injOn_of_injective sigma_mk_injective)) (by simp)
+    (φ.functionSymbols.toFinset.preimage (⟨k, ·⟩)
+      (Set.injOn_of_injective sigma_mk_injective)) (by simp)
 
 noncomputable instance (k) : Fintype (φ.sublanguage.Rel k) :=
   Fintype.subtype
-    (φ.relationSymbols.preimage (⟨k, ·⟩) (Set.injOn_of_injective sigma_mk_injective)) (by simp)
+    (φ.relationSymbols.toFinset.preimage (⟨k, ·⟩)
+      (Set.injOn_of_injective sigma_mk_injective)) (by simp)
 
 noncomputable instance : φ.sublanguage.Encodable where
   func _ := Fintype.toEncodable _
   rel  _ := Fintype.toEncodable _
 
+omit [L.DecidableEq] in
 def toSubLanguageSelf (φ : Semiformula L ξ n) : Semiformula φ.sublanguage ξ n :=
   φ.toSublanguage _ _ (fun _ _ ↦ id) (fun _ _ ↦ id)
 
+omit [L.DecidableEq] in
 @[simp] lemma lMap_toSubLanguage {φ : Semiformula L ξ n} :
     φ.toSubLanguageSelf.lMap L.unsub = φ :=
   lMap_toSublanguage _ _ _ _ _

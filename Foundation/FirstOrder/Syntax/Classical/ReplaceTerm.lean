@@ -76,8 +76,9 @@ lemma pure_of_bv_eq_empty (h : t.bv = ∅) : t.Pure S := by
 lemma Pure.mono (h : S ⊆ S') : t.Pure S → t.Pure S' := by
   induction t <;> simp_all [pure_func]; grind
 
-lemma pure_of_symbols_subset [L.DecidableEq] (h : ↑t.symbols ⊆ S) : t.Pure S := by
-  induction t <;> simp_all [pure_func, symbols_func, Set.insert_subset_iff]
+lemma pure_of_symbols_subset (h : {f | f ∈ t.symbols} ⊆ S) : t.Pure S := by
+  induction t <;> simp_all [pure_func, symbols_func, Set.ofPred_subset]
+  grind
 
 @[simp, grind =] lemma occurs_bvar (x : Fin n) :
     (#x : Semiterm L ξ n).Occurs t ↔ #x = t := Iff.rfl
@@ -108,13 +109,13 @@ lemma Occurs.complexity_lt (h : s.Occurs t) (hne : s ≠ t) : t.complexity < s.c
     obtain ⟨i, hi⟩ := h.resolve_left hne;
     exact hi.complexity_le.trans_lt (complexity_func_lt f v i)
 
-lemma Occurs.symbols_subset [L.DecidableEq] : s.Occurs t → t.symbols ⊆ s.symbols := by
+lemma Occurs.symbols_subset : s.Occurs t → t.symbols ⊆ s.symbols := by
   induction s with
   | bvar | fvar => rintro rfl; rfl
   | func f v ih =>
     rintro (rfl | ⟨i, hi⟩);
     · rfl
-    · exact (ih i hi).trans (lang_func_ss f v i)
+    · exact Multiset.Subset.trans (ih i hi) (lang_func_ss f v i)
 
 lemma Occurs.fvar? [DecidableEq ξ] {x : ξ} : s.Occurs t → t.FVar? x → s.FVar? x := by
   induction s <;> grind [fvar?_func]
@@ -192,13 +193,14 @@ instance [DecidablePred (· ∈ S)] : DecidablePred (Foreign (ξ := ξ) (n := n)
   |       &_ => isFalse id
   | func f _ => inferInstanceAs (Decidable (⟨_, f⟩ ∉ S))
 
-lemma symbols_subset_of_not_foreign [L.DecidableEq] (h : ∀ t, s.Occurs t → ¬t.Foreign S) :
-    ↑s.symbols ⊆ S := by
+lemma symbols_subset_of_not_foreign (h : ∀ t, s.Occurs t → ¬t.Foreign S) :
+    {f | f ∈ s.symbols} ⊆ S := by
   induction s with
   | bvar | fvar => simp
   | func f v ih =>
     have hf : ⟨_, f⟩ ∈ S := by simpa using h _ (occurs_self _);
-    simpa [symbols_func, Set.insert_subset_iff, hf] using fun i ↦ ih i fun t ht ↦ h t (by grind)
+    simp only [symbols_func, Set.ofPred_subset, Multiset.mem_cons, Multiset.mem_sum] at ih ⊢
+    grind
 
 section rew
 
@@ -333,8 +335,8 @@ lemma rew_replaceTerm_rew [DecidableEq ξ₁] [DecidableEq ξ₂] {ξ₃ : Type*
   induction s <;> grind [fvar?_func]
 
 @[grind .] lemma symbols_replaceTerm_subset (s : Semiterm L ξ n) :
-    (s.replaceTerm t u).symbols ⊆ s.symbols ∪ u.symbols := by
-  induction s <;> grind
+    (s.replaceTerm t u).symbols ⊆ s.symbols + u.symbols := by
+  induction s <;> grind [Multiset.subset_iff, Multiset.mem_sum]
 
 lemma termSize_replaceTerm_le (h : u.termSize ≤ t.termSize) (s : Semiterm L ξ n) :
     (s.replaceTerm t u).termSize ≤ s.termSize := by
@@ -541,13 +543,12 @@ variable {φ : Semiformula L ξ n}
 lemma Pure.mono (h : S ⊆ S') : φ.Pure S → φ.Pure S' := by
   induction φ using rec' <;> simp_all [Semiterm.Pure.mono h]
 
-lemma pure_of_functionSymbols_subset [L.DecidableEq] (h : ↑φ.functionSymbols ⊆ S) :
+lemma pure_of_functionSymbols_subset (h : {f | f ∈ φ.functionSymbols} ⊆ S) :
     φ.Pure S := by
   induction φ using rec' with
   | hrel r v | hnrel r v =>
-    exact fun i ↦ Semiterm.pure_of_symbols_subset <|
-      (Finset.coe_subset.mpr (functionSymbols_rel_ss r v i)).trans h
-  | _ => simp_all [Set.union_subset_iff]
+    exact fun i ↦ Semiterm.pure_of_symbols_subset fun f hf ↦ h (functionSymbols_rel_ss r v i hf)
+  | _ => simp_all [Set.ofPred_subset]
 
 lemma Pure.bv_eq_empty_of_occurs {t : Semiterm L ξ n} (hφ : φ.Pure S) (h : φ.Occurs t)
     (ht : t.Foreign S) : t.bv = ∅ := by
@@ -604,20 +605,20 @@ section occurs
 
 variable {φ : Semiformula L ξ n} {t : Semiterm L ξ n}
 
-lemma Occurs.symbols_subset [L.DecidableEq] :
+lemma Occurs.symbols_subset :
     φ.Occurs t → t.symbols ⊆ φ.functionSymbols := by
   induction φ using rec' with
   | hrel r v | hnrel r v =>
     rintro ⟨i, hi⟩;
-    exact hi.symbols_subset.trans (functionSymbols_rel_ss r v i)
+    exact Multiset.Subset.trans hi.symbols_subset (functionSymbols_rel_ss r v i)
   | hverum | hfalsum => simp
   | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
     rintro (h | h);
-    · exact (ihφ h).trans Finset.subset_union_left
-    · exact (ihψ h).trans Finset.subset_union_right
+    · exact Multiset.Subset.trans (ihφ h) Multiset.subset_add_left
+    · exact Multiset.Subset.trans (ihψ h) Multiset.subset_add_right
   | hall φ ih | hexs φ ih => exact fun h ↦ by simpa using ih (t := Rew.bShift t) h
 
-lemma not_occurs_of_foreign [L.DecidableEq] (hφ : ↑φ.functionSymbols ⊆ S) (ht : t.Foreign S) :
+lemma not_occurs_of_foreign (hφ : {f | f ∈ φ.functionSymbols} ⊆ S) (ht : t.Foreign S) :
     ¬φ.Occurs t := by
   cases t with
   | bvar | fvar => exact ht.elim;
@@ -635,12 +636,13 @@ lemma not_occurs_of_foreign [L.DecidableEq] (hφ : ↑φ.functionSymbols ⊆ S) 
 @[simp, grind =] lemma mem_subterms : t ∈ φ.subterms ↔ φ.Occurs t := by
   induction φ using rec' <;> simp_all [subterms]
 
-lemma functionSymbols_subset_of_pure [L.DecidableEq] (hφ : φ.Pure S)
-    (h : ∀ t, φ.Occurs t → ¬t.Foreign S) : ↑φ.functionSymbols ⊆ S := by
+lemma functionSymbols_subset_of_pure (hφ : φ.Pure S)
+    (h : ∀ t, φ.Occurs t → ¬t.Foreign S) : {f | f ∈ φ.functionSymbols} ⊆ S := by
   induction φ using rec' with
   | hrel r v | hnrel r v =>
-    simpa [functionSymbols_rel, functionSymbols_nrel] using fun i ↦
-      Semiterm.symbols_subset_of_not_foreign fun t ht ↦ h t ⟨i, ht⟩
+    simp only [functionSymbols_rel, functionSymbols_nrel, Set.ofPred_subset, Multiset.mem_sum,
+      Finset.mem_univ, true_and, forall_exists_index]
+    exact fun f i hf ↦ Semiterm.symbols_subset_of_not_foreign (fun t ht ↦ h t ⟨i, ht⟩) hf
   | hverum | hfalsum => simp
   | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ => grind
   | hall φ ih | hexs φ ih =>
@@ -760,14 +762,16 @@ lemma replaceTerm_of_not_occurs {φ : Semiformula L ξ n} (h : ¬φ.Occurs t) :
   | _ => simp_all [fvar?_rel, fvar?_nrel]; grind [Semiterm.fvar?_replaceTerm]
 
 @[grind .] lemma functionSymbols_replaceTerm_subset :
-    (φ.replaceTerm t u).functionSymbols ⊆ φ.functionSymbols ∪ u.symbols := by
+    (φ.replaceTerm t u).functionSymbols ⊆ φ.functionSymbols + u.symbols := by
   induction φ using rec' with
   | hrel r v | hnrel r v =>
     intro s hs;
-    obtain ⟨i, -, hi⟩ := Finset.mem_biUnion.mp hs;
-    grind [Semiterm.symbols_replaceTerm_subset (t := t) (u := u) (v i)]
+    obtain ⟨i, hi⟩ : ∃ i, s ∈ ((v i).replaceTerm t u).symbols := by
+      simpa [functionSymbols_rel, functionSymbols_nrel] using hs
+    grind [Semiterm.symbols_replaceTerm_subset (t := t) (u := u) (v i), Multiset.mem_sum,
+      Multiset.subset_iff]
   | hall φ ih | hexs φ ih => simpa using ih (t := Rew.bShift t) (u := Rew.bShift u)
-  | _ => grind
+  | _ => grind [Multiset.subset_iff]
 
 lemma termSize_replaceTerm_le (h : u.termSize ≤ t.termSize) (φ : Semiformula L ξ n) :
     (φ.replaceTerm t u).termSize ≤ φ.termSize := by

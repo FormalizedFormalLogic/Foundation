@@ -315,56 +315,56 @@ attribute [local grind =] Multiset.mem_atom_iff Multiset.subset_iff Multiset.mem
 variable {Γ Δ : LK.Sequent L} {φ : Proposition L} {x : ℕ} {f : Σ k, L.Func k}
   {r : Σ k, L.Rel k}
 
-def fv (Γ : LK.Sequent L) : Set ℕ := {x | ∃ φ ∈ Γ, φ.FVar? x}
+def fv (Γ : LK.Sequent L) : Multiset ℕ := Γ.bind (·.freeVariables.val)
 
-def funcs [L.DecidableEq] (Γ : LK.Sequent L) : Set (Σ k, L.Func k) :=
-  {f | ∃ φ ∈ Γ, f ∈ φ.functionSymbols}
+def funcs (Γ : LK.Sequent L) : Multiset (Σ k, L.Func k) := Γ.bind (·.functionSymbols)
 
 section fv
 
-@[simp, grind =] lemma mem_fv : x ∈ Γ.fv ↔ ∃ φ ∈ Γ, φ.FVar? x := Iff.rfl
+@[simp, grind =] lemma mem_fv : x ∈ Γ.fv ↔ ∃ φ ∈ Γ, φ.FVar? x := by
+  simp [fv]
 
-instance : DecidablePred (· ∈ Γ.fv) := fun _ ↦ Multiset.decidableExistsMultiset
+@[simp, grind =] lemma fv_zero : (0 : LK.Sequent L).fv = 0 := by
+  simp [fv]
 
-@[simp, grind =] lemma fv_zero : (0 : LK.Sequent L).fv = ∅ := by
-  ext; simp
+@[simp, grind =] lemma fv_add : (Γ + Δ).fv = Γ.fv + Δ.fv := by
+  simp [fv]
 
-@[simp, grind =] lemma fv_add : (Γ + Δ).fv = Γ.fv ∪ Δ.fv := by
-  ext; grind
+@[simp, grind =] lemma fv_singleton : fv (⦃φ⦄ : LK.Sequent L) = φ.freeVariables.val := by
+  simp [fv, Multiset.atom_eq_singleton]
 
-@[simp, grind =] lemma fv_singleton : fv (⦃φ⦄ : LK.Sequent L) = ↑φ.freeVariables := by
-  ext; simp
+lemma freeVariables_subset_fv (h : φ ∈ Γ) : φ.freeVariables.val ⊆ Γ.fv :=
+  fun _ hx ↦ mem_fv.mpr ⟨φ, h, hx⟩
 
-lemma freeVariables_subset_fv (h : φ ∈ Γ) : ↑φ.freeVariables ⊆ Γ.fv :=
-  fun _ hx ↦ ⟨φ, h, hx⟩
-
-@[simp, grind =] lemma fv_shifts : fv Γ⁺ = (· + 1) '' Γ.fv := by
-  ext x;
-  cases x <;> simp [Rewriting.shifts]
+@[simp, grind =] lemma fv_shifts : fv Γ⁺ = Γ.fv.map (· + 1) := by
+  have (φ : Proposition L) :
+      (Rewriting.shift φ).freeVariables.val = φ.freeVariables.val.map (· + 1) := by
+    rw [← Finset.image_val_of_injOn (fun _ _ _ _ h ↦ Nat.succ_injective h)]
+    congr 1
+    ext x; cases x <;> simp
+  simp [fv, Rewriting.shifts, this, Multiset.map_bind, Multiset.bind_map]
 
 end fv
 
 section funcs
 
-variable [L.DecidableEq]
+@[simp, grind =] lemma mem_funcs : f ∈ Γ.funcs ↔ ∃ φ ∈ Γ, f ∈ φ.functionSymbols := by
+  simp [funcs]
 
-@[simp, grind =] lemma mem_funcs : f ∈ Γ.funcs ↔ ∃ φ ∈ Γ, f ∈ φ.functionSymbols :=
-  Iff.rfl
+@[simp, grind =] lemma funcs_zero : (0 : LK.Sequent L).funcs = 0 := by
+  simp [funcs]
 
-@[simp, grind =] lemma funcs_zero : (0 : LK.Sequent L).funcs = ∅ := by
-  ext; simp
+@[simp, grind =] lemma funcs_add : (Γ + Δ).funcs = Γ.funcs + Δ.funcs := by
+  simp [funcs]
 
-@[simp, grind =] lemma funcs_add : (Γ + Δ).funcs = Γ.funcs ∪ Δ.funcs := by
-  ext; grind
+@[simp, grind =] lemma funcs_singleton : funcs (⦃φ⦄ : LK.Sequent L) = φ.functionSymbols := by
+  simp [funcs, Multiset.atom_eq_singleton]
 
-@[simp, grind =] lemma funcs_singleton : funcs (⦃φ⦄ : LK.Sequent L) = ↑φ.functionSymbols := by
-  ext; simp
-
-lemma functionSymbols_subset_funcs (h : φ ∈ Γ) : ↑φ.functionSymbols ⊆ Γ.funcs :=
-  fun _ hf ↦ ⟨φ, h, hf⟩
+lemma functionSymbols_subset_funcs (h : φ ∈ Γ) : φ.functionSymbols ⊆ Γ.funcs :=
+  fun _ hf ↦ mem_funcs.mpr ⟨φ, h, hf⟩
 
 @[simp, grind =] lemma funcs_shifts : funcs Γ⁺ = Γ.funcs := by
-  ext; simp [Rewriting.shifts]
+  simp [funcs, Rewriting.shifts, Multiset.bind_map]
 
 end funcs
 
