@@ -116,7 +116,7 @@ open FFL.Entailment in
 theorem ehrenfeucht_mycielski_speedup_arithmetic (hσ : T ⊬ σ) (f : ℕ → ℕ) (hf : Computable f) :
   ∃ π : ArithmeticSentence, T ⊢ π ∧ f ((insert σ T).minProof π) < T.minProof π :=
   have : 𝗥₀ ⪯ (insert (∼σ) T) :=
-    WeakerThan.trans ‹𝗥₀ ⪯ T› (Axiomatized.le_of_subset (Set.subset_insert _ T));
+    WeakerThan.trans ‹𝗥₀ ⪯ T› (WeakerThan.ofSubset (Set.subset_insert _ T));
   have : Consistent (insert (∼σ) T) := unprovable_iff_consistent_adjoin.mp hσ;
   ehrenfeucht_mycielski_speedup (fun h ↦ R0.undecidable_of_consistent _ ⟨h⟩) f hf
 
