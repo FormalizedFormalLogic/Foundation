@@ -5,24 +5,33 @@ public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Basic
 
 /-!
 # Lévy definability
-
-The closure properties below specialize the general bounded definability results to
-membership. They are routine adaptations of the arithmetical hierarchy results in this library.
 -/
 
 @[expose] public section
 
-namespace FFL.FirstOrder.Bounding.HierarchySymbol.Definable
+namespace FFL.FirstOrder.Bounding.HierarchySymbol
 
-open FFL.FirstOrder.SetTheory
 open FFL.FirstOrder.Semiformula (Operator)
 open scoped FFL.FirstOrder.SetTheory
 
 variable {V : Type*} [SetStructure V]
 
+/- The old definability class records no Lévy level. -/
+instance (priority := low) {k : ℕ} {P : (Fin k → V) → Prop}
+    [h : 𝚺ᴸ₀.Definable P] : (ℒₛₑₜ).Definable P := h.forget
+
+instance (priority := low) {k : ℕ} {P : (Fin k → V) → Prop}
+    [h : 𝚷ᴸ₁.Definable P] : (ℒₛₑₜ).Definable P := h.forget
+
+namespace Definable
+
 section
 
 variable {k : ℕ} {ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol}
+
+@[definability] lemma lévy_mem (i j : Fin k) :
+    ℌ.Definable fun v : Fin k → V ↦ v i ∈ v j :=
+  Definable.retraction (DefinableRel.mem (ℌ := ℌ)) ![i, j]
 
 lemma lévy_ball {P : (Fin k → V) → V → Prop}
     (h : ℌ.Definable fun w ↦ P (w ·.succ) (w 0)) (t : SetTheorySemiterm V k) :
@@ -50,17 +59,20 @@ section
 
 variable {k m : ℕ} {Γ : SigmaPiDelta}
 
-lemma lévy_ball_mem {P : (Fin k → V) → V → Prop} {f : (Fin k → V) → V}
+lemma lévy_ball_function {P : (Fin k → V) → V → Prop} {f : (Fin k → V) → V}
     (hf : 𝚺ᴸ_[m + 1].DefinableFunction f)
-    (h : Γᴸ_[m + 1].Definable fun w ↦ P (w ·.succ) (w 0)) :
-    Γᴸ_[m + 1].Definable fun v ↦ ∀ x ∈ f v, P v x :=
-  ball_operator (R := Operator.Mem.mem) (by rfl) hf h
+    (h : Γ-[ℬ[∈, ℒₛₑₜ], m + 1].Definable fun w ↦ P (w ·.succ) (w 0)) :
+    Γ-[ℬ[∈, ℒₛₑₜ], m + 1].Definable fun v ↦ ∀ x ∈ f v, P v x := by
+  simpa using ball_operator (R := Operator.Mem.mem) (by rfl) hf h
 
-lemma lévy_bexs_mem {P : (Fin k → V) → V → Prop} {f : (Fin k → V) → V}
+lemma lévy_bexs_function {P : (Fin k → V) → V → Prop} {f : (Fin k → V) → V}
     (hf : 𝚺ᴸ_[m + 1].DefinableFunction f)
-    (h : Γᴸ_[m + 1].Definable fun w ↦ P (w ·.succ) (w 0)) :
-    Γᴸ_[m + 1].Definable fun v ↦ ∃ x ∈ f v, P v x :=
-  bexs_operator (R := Operator.Mem.mem) (by rfl) hf h
+    (h : Γ-[ℬ[∈, ℒₛₑₜ], m + 1].Definable fun w ↦ P (w ·.succ) (w 0)) :
+    Γ-[ℬ[∈, ℒₛₑₜ], m + 1].Definable fun v ↦ ∃ x ∈ f v, P v x := by
+  simpa using bexs_operator (R := Operator.Mem.mem) (by rfl) hf h
+
+attribute [aesop 8 (rule_sets := [Definability]) safe]
+  lévy_ball_function lévy_bexs_function
 
 @[elab_as_elim]
 theorem lévy_sigma_succ_induction
@@ -94,7 +106,37 @@ theorem lévy_sigma_succ_induction
 
 end
 
-attribute [aesop 8 (rule_sets := [Definability]) safe]
-  lévy_ball_mem lévy_bexs_mem
+end Definable
 
-end FFL.FirstOrder.Bounding.HierarchySymbol.Definable
+abbrev ExtDefinableFunction (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) {k} (f : (Fin k → V) → V) :=
+  ℌ.Definable fun v ↦ v 0 ∈ f (v ·.succ)
+
+abbrev ExtDefinableFunction₀ (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) (c : V) : Prop :=
+  ℌ.ExtDefinableFunction (fun _ : Fin 0 → V ↦ c)
+
+abbrev ExtDefinableFunction₁ (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) (f : V → V) : Prop :=
+  ℌ.ExtDefinableFunction (fun v : Fin 1 → V ↦ f (v 0))
+
+abbrev ExtDefinableFunction₂ (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) (f : V → V → V) : Prop :=
+  ℌ.ExtDefinableFunction (fun v : Fin 2 → V ↦ f (v 0) (v 1))
+
+abbrev ExtDefinableFunction₃ (ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol) (f : V → V → V → V) : Prop :=
+  ℌ.ExtDefinableFunction (fun v : Fin 3 → V ↦ f (v 0) (v 1) (v 2))
+
+namespace ExtDefinableFunction
+
+variable {ℌ : ℬ[∈, ℒₛₑₜ].HierarchySymbol}
+
+@[definability] instance proj {k} (i : Fin k) :
+    ℌ.ExtDefinableFunction (fun v : Fin k → V ↦ v i) :=
+  Definable.retraction (DefinableRel.mem (ℌ := ℌ)) ![0, i.succ]
+
+lemma retraction {k n} {f : (Fin k → V) → V} (h : ℌ.ExtDefinableFunction f)
+    (e : Fin k → Fin n) : ℌ.ExtDefinableFunction fun v ↦ f (fun i ↦ v (e i)) :=
+  have : ℌ.Definable fun v ↦ v 0 ∈ f fun x ↦ v (e x).succ :=
+    Definable.retraction h (0 :> fun i ↦ (e i).succ)
+  this.of_iff (by intro x; simp)
+
+end ExtDefinableFunction
+
+end FFL.FirstOrder.Bounding.HierarchySymbol
