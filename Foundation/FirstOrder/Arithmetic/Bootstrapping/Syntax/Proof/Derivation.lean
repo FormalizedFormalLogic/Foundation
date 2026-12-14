@@ -107,12 +107,6 @@ lemma union_iff (hs : IsMultiset s) (ht : IsMultiset t) :
     IsFormulaMultiset L (s +ₘ t) ↔ IsFormulaMultiset L s ∧ IsFormulaMultiset L t :=
   ⟨fun h ↦ ⟨h.of_union_left hs, h.of_union_right ht⟩, fun ⟨h₁, h₂⟩ ↦ h₁.union h₂⟩
 
-lemma dedup (hs : IsFormulaMultiset L s) : IsFormulaMultiset L (IsMultiset.dedup s) :=
-  ⟨IsMultiset.dedup_isMultiset s, fun p hp ↦ hs.2 p (by simpa using hp)⟩
-
-lemma sub (hs : IsFormulaMultiset L s) : IsFormulaMultiset L (s -ₘ t) :=
-  ⟨IsMultiset.sub_isMultiset s t, fun p hp ↦ hs.2 p (IsMultiset.domain_sub_subset s t hp)⟩
-
 end IsFormulaMultiset
 
 namespace IsSentenceMultiset
@@ -1232,292 +1226,25 @@ lemma eta (hp : IsFormula L p) : Derivable L (⦃p⦄ₘ +ₘ ⦃neg L p⦄ₘ) 
     rw [neg_free hp] at ih
     simpa [neg_ex hp.isUFormula] using exs_all hp.neg hp (swap ih)
 
-private noncomputable def multisetRepeat (x c : V) : V :=
-  if c = 0 then ∅ else {⟪x, c⟫}
-
-private lemma multisetRepeat_isMultiset (x c : V) : IsMultiset (multisetRepeat x c) := by
-  by_cases hc : c = 0
-  · simp [multisetRepeat, hc]
-  · constructor
-    · simp [multisetRepeat, hc]
-    · intro hz
-      obtain ⟨y, hy⟩ := mem_range_iff.mp hz
-      simp only [multisetRepeat, hc, ↓reduceIte, mem_singleton_iff, pair_ext_iff] at hy
-      exact hc hy.2.symm
-
-private lemma count_multisetRepeat (x c y : V) :
-    IsMultiset.count (multisetRepeat x c) y = if y = x then c else 0 := by
-  by_cases hc : c = 0
-  · simp [multisetRepeat, hc]
-  · by_cases hy : y = x
-    · subst hy
-      have hmem : ⟪y, c⟫ ∈ multisetRepeat y c := by simp [multisetRepeat, hc]
-      simpa using (multisetRepeat_isMultiset y c).1.zget_eq_of_mem hmem
-    · have hndom : y ∉ domain (multisetRepeat x c) := by simp [multisetRepeat, hc, hy]
-      simp [hy, IsMultiset.count, IsMapping.zget_prop_not (Or.inr hndom)]
-
-private lemma multisetRepeat_succ (x c : V) :
-    multisetRepeat x (c + 1) = multisetRepeat x c +ₘ ⦃x⦄ₘ :=
-  IsMultiset.ext (multisetRepeat_isMultiset x (c + 1))
-    (IsMultiset.union_isMultiset (multisetRepeat_isMultiset x c)
-      (IsMultiset.singleton_isMultiset x))
-    fun y ↦ by by_cases hy : y = x <;> simp [count_multisetRepeat, IsMultiset.count_singleton, hy]
-
-private lemma multisetRepeat_one (x : V) : multisetRepeat x 1 = ⦃x⦄ₘ := by
-  simp [multisetRepeat, IsMultiset.singleton]
-
-private def multisetRepeatDef : 𝚺ᴬ₀.Semisentence 3 := .mkSigma
-  “u x c. (c = 0 ∧ u = 0) ∨ (c ≠ 0 ∧ ∃ p < u, !pairDef p x c ∧ !insertDef u p 0)”
-
-private lemma multisetRepeat_defined :
-    𝚺ᴬ₀-Function₂ (multisetRepeat : V → V → V) via multisetRepeatDef := .mk fun v ↦ by
-  by_cases hc : v 2 = 0
-  · simp [multisetRepeatDef, multisetRepeat, hc, emptyset_def]
-  · suffices (⟪v 1, v 2⟫ < v 0 ∧ v 0 = {⟪v 1, v 2⟫}) ↔ v 0 = {⟪v 1, v 2⟫} by
-      simpa [multisetRepeatDef, multisetRepeat, hc, singleton_eq_insert, emptyset_def] using this
-    exact ⟨fun h ↦ h.2, fun h ↦ by rw [h]; exact ⟨lt_of_mem (mem_singleton_iff.mpr rfl), rfl⟩⟩
-
-private instance : 𝚺ᴬ₁-Function₂ (multisetRepeat : V → V → V) :=
-  multisetRepeat_defined.to_definable.of_zero
-
-variable {x y c u : V}
-
-private lemma contract_repeat (hΓ : IsMultiset Γ) (hc : 0 < c)
-    (hd : Derivable L (Γ +ₘ multisetRepeat x c)) :
-    Derivable L (Γ +ₘ ⦃x⦄ₘ) := by
-  have hmain : ∀ i, i < c → Derivable L (Γ +ₘ multisetRepeat x (c - i)) := by
-    intro i
-    induction i using ISigma1.sigma1_succ_induction
-    · definability
-    case zero => intro _; simpa using hd
-    case succ i ih =>
-      intro hi
-      have hi' : i < c := lt_trans (by simp) hi
-      have hsub : c - i = (c - (i + 1)) + 1 := by
-        have hpos : 1 ≤ c - i := by simpa using succ_le_iff_lt.mpr (pos_sub_iff_lt.mpr hi')
-        simpa [Arithmetic.sub_sub] using (sub_add_self_of_le hpos).symm
-      have hpos2 : 1 ≤ c - (i + 1) := by simpa using succ_le_iff_lt.mpr (pos_sub_iff_lt.mpr hi)
-      have hsub2 : c - (i + 1) = (c - (i + 1) - 1) + 1 := (sub_add_self_of_le hpos2).symm
-      have hprev : Derivable L (Γ +ₘ multisetRepeat x ((c - (i + 1) - 1) + 1 + 1)) := by
-        have h0 := ih hi'
-        rw [hsub, hsub2] at h0
-        exact h0
-      have hprev' : Derivable L
-          (((Γ +ₘ multisetRepeat x (c - (i + 1) - 1)) +ₘ ⦃x⦄ₘ) +ₘ ⦃x⦄ₘ) := by
-        rw [multisetRepeat_succ, multisetRepeat_succ,
-          ← IsMultiset.union_assoc hΓ
-            (IsMultiset.union_isMultiset (multisetRepeat_isMultiset _ _)
-              (IsMultiset.singleton_isMultiset _))
-            (IsMultiset.singleton_isMultiset _),
-          ← IsMultiset.union_assoc hΓ (multisetRepeat_isMultiset _ _)
-            (IsMultiset.singleton_isMultiset _)] at hprev
-        exact hprev
-      have hcon := contraction
-        (IsMultiset.union_isMultiset hΓ (multisetRepeat_isMultiset _ _)) hprev'
-      rw [IsMultiset.union_assoc hΓ (multisetRepeat_isMultiset _ _)
-        (IsMultiset.singleton_isMultiset _), ← multisetRepeat_succ, ← hsub2] at hcon
-      exact hcon
-  have h1le : 1 ≤ c := by simpa using succ_le_iff_lt.mpr hc
-  have hcm : c - 1 < c := by
-    have hadd : c - 1 + 1 = c := sub_add_self_of_le h1le
-    calc c - 1 < c - 1 + 1 := by simp
-      _ = c := hadd
-  have h1 : c - (c - 1) = 1 := by
-    have hadd : c = 1 + (c - 1) := (add_tsub_self_of_le h1le).symm
-    exact sub_remove_left hadd
-  simpa [h1, multisetRepeat_one] using hmain (c - 1) hcm
-
-open Classical in
-private noncomputable def contractEntry (s u x : V) : V :=
-  ⟪x, if x ∈ u then 1 else IsMultiset.count s x⟫
-
-private def contractEntryDef : 𝚺ᴬ₀.Semisentence 4 := .mkSigma
-  “p s u x. (x ∈ u ∧ !pairDef p x 1) ∨ (x ∉ u ∧ ∃ c <⁺ s, !zgetDef c s x ∧ !pairDef p x c)”
-
-private instance contractEntry_defined :
-    𝚺ᴬ₀-Function₃ (contractEntry : V → V → V → V) via contractEntryDef := .mk fun v ↦ by
-  by_cases hx : v 3 ∈ v 2
-  · simp [contractEntryDef, contractEntry, hx]
-  · simp [contractEntryDef, contractEntry, hx, IsMultiset.count_le]
-
-private instance : 𝚺ᴬ₁-Function₃ (contractEntry : V → V → V → V) :=
-  contractEntry_defined.to_definable.of_zero
-
-private noncomputable def contractOn (s u : V) : V :=
-  have : 𝚺ᴬ₁-Function₁ (contractEntry s u) := by definability
-  hfsImage (contractEntry s u) (domain s)
-
-open Classical in
-private lemma mem_contractOn_iff :
-    p ∈ contractOn s u ↔ ∃ x ∈ domain s, p = ⟪x, if x ∈ u then 1 else IsMultiset.count s x⟫ := by
-  have : 𝚺ᴬ₁-Function₁ (contractEntry s u) := by definability
-  simpa [contractOn, contractEntry] using
-    mem_hfsImage_iff (f := contractEntry s u) (s := domain s) (y := p)
-
-open Classical in
-private lemma pair_mem_contractOn_iff :
-    ⟪x, y⟫ ∈ contractOn s u ↔ x ∈ domain s ∧ y = if x ∈ u then 1 else IsMultiset.count s x := by
-  constructor
-  · intro h
-    obtain ⟨z, hz, hp⟩ := mem_contractOn_iff.mp h
-    obtain ⟨rfl, rfl⟩ := pair_ext_iff.mp hp
-    exact ⟨hz, rfl⟩
-  · rintro ⟨hx, rfl⟩
-    exact mem_contractOn_iff.mpr ⟨x, hx, rfl⟩
-
-private lemma domain_contractOn (s u : V) : domain (contractOn s u) = domain s :=
-  mem_ext fun x ↦ by
-    classical
-    simp only [mem_domain_iff, pair_mem_contractOn_iff]
-    exact ⟨fun ⟨_, hx, _⟩ ↦ hx, fun hx ↦ ⟨_, hx, rfl⟩⟩
-
-private lemma contractOn_isMultiset (hs : IsMultiset s) :
-    IsMultiset (contractOn s u) := by
-  classical
-  constructor
-  · intro x hx
-    have hdom : x ∈ domain s := by simpa [domain_contractOn] using hx
-    exact ExistsUnique.intro (if x ∈ u then 1 else IsMultiset.count s x)
-      (pair_mem_contractOn_iff.mpr ⟨hdom, rfl⟩) fun y hy ↦ (pair_mem_contractOn_iff.mp hy).2
-  · intro hz
-    obtain ⟨x, hx⟩ := mem_range_iff.mp hz
-    obtain ⟨hdom, hzero⟩ := pair_mem_contractOn_iff.mp hx
-    by_cases hxu : x ∈ u
-    · simp only [hxu, ↓reduceIte] at hzero; exact zero_ne_one hzero
-    · simp only [hxu, ↓reduceIte] at hzero
-      exact IsMultiset.count_ne_zero_of_mem_domain hs hdom hzero.symm
-
-open Classical in
-private lemma count_contractOn (hs : IsMultiset s) :
-    IsMultiset.count (contractOn s u) x =
-      if x ∈ domain s then (if x ∈ u then 1 else IsMultiset.count s x) else 0 := by
-  by_cases hx : x ∈ domain s
-  · simpa [hx] using (contractOn_isMultiset hs).1.zget_eq_of_mem
-      (pair_mem_contractOn_iff.mpr ⟨hx, rfl⟩)
-  · have hndom : x ∉ domain (contractOn s u) := by simpa [domain_contractOn] using hx
-    simp [hx, IsMultiset.count, IsMapping.zget_prop_not (Or.inr hndom)]
-
-private lemma contractOn_empty (hs : IsMultiset s) : contractOn s ∅ = s :=
-  IsMultiset.ext (contractOn_isMultiset hs) hs fun x ↦ by
-    by_cases hx : x ∈ domain s
-    · simp [count_contractOn hs, hx]
-    · simp [count_contractOn hs, hx, IsMultiset.count, IsMapping.zget_prop_not (Or.inr hx)]
-
-private lemma contractOn_domain (hs : IsMultiset s) :
-    contractOn s (domain s) = IsMultiset.dedup s :=
-  IsMultiset.ext (contractOn_isMultiset hs) (IsMultiset.dedup_isMultiset s) fun x ↦ by
-    by_cases hx : x ∈ domain s <;> simp [count_contractOn hs, IsMultiset.count_dedup, hx]
-
-private def contractOnDef : 𝚺ᴬ₀.Semisentence 3 := .mkSigma
-  “w s u. ∃ d <⁺ 2 * s, !domainDef d s ∧
-    (∀ p ∈' w, ∃ x ∈' d, !contractEntryDef p s u x) ∧
-    (∀ x ∈' d, ∃ p ∈' w, !contractEntryDef p s u x)”
-
-private lemma contractOn_defined :
-    𝚺ᴬ₀-Function₂ (contractOn : V → V → V) via contractOnDef := .mk fun v ↦ by
-  classical
-  suffices ((∀ p ∈ v 0, ∃ x ∈ domain (v 1), p = contractEntry (v 1) (v 2) x) ∧
-      ∀ x ∈ domain (v 1), contractEntry (v 1) (v 2) x ∈ v 0) ↔
-      v 0 = contractOn (v 1) (v 2) by
-    simpa [contractOnDef] using this
-  constructor
-  · rintro ⟨h₁, h₂⟩
-    apply mem_ext
-    intro p
-    constructor
-    · intro hp
-      obtain ⟨x, hx, rfl⟩ := h₁ p hp
-      exact mem_contractOn_iff.mpr ⟨x, hx, rfl⟩
-    · intro hp
-      obtain ⟨x, hx, rfl⟩ := mem_contractOn_iff.mp hp
-      exact h₂ x hx
-  · intro h; rw [h]
-    constructor
-    · intro p hp
-      obtain ⟨x, hx, rfl⟩ := mem_contractOn_iff.mp hp
-      exact ⟨x, hx, rfl⟩
-    · intro x hx
-      exact mem_contractOn_iff.mpr ⟨x, hx, rfl⟩
-
-private instance : 𝚺ᴬ₁-Function₂ (contractOn : V → V → V) :=
-  contractOn_defined.to_definable.of_zero
-
-lemma dedup (hd : Derivable L s) : Derivable L (IsMultiset.dedup s) := by
-  have hs : IsMultiset s := hd.isFormulaMultiset.1
-  have hmain : ∀ u, u ⊆ domain s → Derivable L (contractOn s u) := by
-    intro u
-    induction u using insert_induction_sigmaOne
-    · definability
-    case hempty => intro _; simpa [contractOn_empty hs] using hd
-    case hinsert a u ha ih =>
-      intro hsub
-      have hsub_u : u ⊆ domain s := subset_trans (susbset_insert a u) hsub
-      have ha_dom : a ∈ domain s := hsub (by simp)
-      have hdu : Derivable L (contractOn s u) := ih hsub_u
-      let r : V := bitRemove ⟪a, IsMultiset.count s a⟫ (contractOn s u)
-      have hr : IsMultiset r := by
-        constructor
-        · exact (contractOn_isMultiset hs).1.of_subset fun _ hp ↦ (mem_bitRemove_iff.mp hp).2
-        · intro hz
-          obtain ⟨y, hy⟩ := mem_range_iff.mp hz
-          exact (contractOn_isMultiset hs).2
-            (mem_range_iff.mpr ⟨y, (mem_bitRemove_iff.mp hy).2⟩)
-      have hcount_r : ∀ y, IsMultiset.count r y =
-          if y = a then 0 else IsMultiset.count (contractOn s u) y := by
-        intro y
-        by_cases hy : y = a
-        · subst hy
-          have hndom : y ∉ domain r := by
-            intro hdom
-            obtain ⟨c, hc⟩ := mem_domain_iff.mp hdom
-            obtain ⟨hne, hmem⟩ := mem_bitRemove_iff.mp hc
-            have hce := (pair_mem_contractOn_iff.mp hmem).2
-            simp only [ha, ↓reduceIte] at hce
-            exact hne (by rw [hce])
-          simp [IsMultiset.count, IsMapping.zget_prop_not (Or.inr hndom)]
-        · by_cases hdom : y ∈ domain (contractOn s u)
-          · have hmem : ⟪y, IsMultiset.count (contractOn s u) y⟫ ∈ r :=
-              mem_bitRemove_iff.mpr ⟨fun h ↦ hy (pair_ext_iff.mp h).1,
-                (contractOn_isMultiset hs).1.zget_mem hdom⟩
-            simpa [hy] using hr.1.zget_eq_of_mem hmem
-          · have hndom : y ∉ domain r := fun h ↦
-              hdom (by obtain ⟨c, hc⟩ := mem_domain_iff.mp h
-                       exact mem_domain_of_pair_mem (mem_bitRemove_iff.mp hc).2)
-            simp [hy, IsMultiset.count, IsMapping.zget_prop_not (Or.inr hdom),
-              IsMapping.zget_prop_not (Or.inr hndom)]
-      have hsplit_u : contractOn s u = r +ₘ multisetRepeat a (IsMultiset.count s a) :=
-        IsMultiset.ext (contractOn_isMultiset hs)
-          (IsMultiset.union_isMultiset hr (multisetRepeat_isMultiset _ _)) fun y ↦ by
-            by_cases hy : y = a
-            · subst hy; simp [hcount_r, count_multisetRepeat, count_contractOn hs, ha_dom, ha]
-            · simp [hcount_r, count_multisetRepeat, hy]
-      have hsplit_au : contractOn s (insert a u) = r +ₘ ⦃a⦄ₘ :=
-        IsMultiset.ext (contractOn_isMultiset hs)
-          (IsMultiset.union_isMultiset hr (IsMultiset.singleton_isMultiset a)) fun y ↦ by
-            by_cases hy : y = a
-            · subst hy; simp [hcount_r, count_contractOn hs, ha_dom]
-            · have hmem : y ∈ insert a u ↔ y ∈ u := by simp [hy]
-              by_cases hdom : y ∈ domain s
-              · by_cases hyu : y ∈ u <;>
-                  simp [hcount_r, IsMultiset.count_singleton, count_contractOn hs,
-                    hy, hdom, hyu, hmem]
-              · simp [hcount_r, IsMultiset.count_singleton, count_contractOn hs, hy, hdom]
-      rw [hsplit_au]
-      exact contract_repeat hr (IsMultiset.count_pos_of_mem_domain hs ha_dom) (hsplit_u ▸ hdu)
-  simpa [contractOn_domain hs] using hmain (domain s) (fun _ h ↦ h)
-
 lemma contra (hΔ : IsFormulaMultiset L Δ) (hsub : domain Γ ⊆ domain Δ)
     (h : Derivable L Γ) : Derivable L Δ := by
-  have hd : Derivable L (IsMultiset.dedup Γ) := dedup h
-  have hle : ∀ x, IsMultiset.count (IsMultiset.dedup Γ) x ≤ IsMultiset.count Δ x := fun x ↦ by
-    by_cases hx : x ∈ domain Γ
-    · have h1 : 1 ≤ IsMultiset.count Δ x := by
-        simpa using succ_le_iff_lt.mpr (IsMultiset.count_pos_of_mem_domain hΔ.1 (hsub hx))
-      simp [IsMultiset.count_dedup, hx, h1]
-    · simp [IsMultiset.count_dedup, hx]
-  have heq : IsMultiset.dedup Γ +ₘ (Δ -ₘ IsMultiset.dedup Γ) = Δ :=
-    IsMultiset.union_sub_of_count_le hΔ.1 (IsMultiset.dedup_isMultiset Γ) hle
-  simpa [heq] using wkMany (hΔ.sub (t := IsMultiset.dedup Γ)) hd
+  by_contra hnot
+  have hmain : ∀ s, IsMultiset s → domain s ⊆ domain Δ → ¬Derivable L (s +ₘ Δ) := by
+    apply IsMultiset.induction_piOne
+    · definability
+    · intro _ hd
+      exact hnot (by simpa [IsMultiset.empty_union hΔ.1] using hd)
+    · intro x s hs ih hsub hd
+      have hx : x ∈ domain Δ := hsub (by simp)
+      have hr : IsMultiset (IsMultiset.eraseOne Δ x) := IsMultiset.eraseOne_isMultiset hΔ.1
+      have he : s +ₘ Δ = (s +ₘ IsMultiset.eraseOne Δ x) +ₘ ⦃x⦄ₘ := by
+        rw [IsMultiset.union_assoc hs hr (IsMultiset.singleton_isMultiset x),
+          IsMultiset.eraseOne_union_singleton hΔ.1 hx]
+      apply ih (fun _ hy ↦ hsub (by simp [hy]))
+      rw [IsMultiset.union_right_comm hs (IsMultiset.singleton_isMultiset x) hΔ.1, he] at hd
+      rw [he]
+      exact contraction (IsMultiset.union_isMultiset hs hr) hd
+  exact hmain Γ h.isFormulaMultiset.1 hsub (wkMany hΔ h)
 
 section
 

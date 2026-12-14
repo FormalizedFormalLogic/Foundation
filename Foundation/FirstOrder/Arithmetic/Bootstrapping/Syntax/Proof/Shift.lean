@@ -297,14 +297,6 @@ lemma termShiftAtVec_inj (hv₁ : IsUTermVec L k v₁) (hv₂ : IsUTermVec L k v
   rw [nth_termShiftAtVec hv₁ hi, nth_termShiftAtVec hv₂ hi] at hni
   exact termShiftAt_inj (hv₁.nth hi) (hv₂.nth hi) hni
 
-lemma termShift_inj (ht₁ : IsUTerm L t₁) (ht₂ : IsUTerm L t₂)
-    (heq : termShift L t₁ = termShift L t₂) : t₁ = t₂ :=
-  termShiftAt_inj (m := 0) ht₁ ht₂ (by rwa [termShiftAt_zero ht₁, termShiftAt_zero ht₂])
-
-lemma termShiftVec_inj (hv₁ : IsUTermVec L k v₁) (hv₂ : IsUTermVec L k v₂)
-    (heq : termShiftVec L k v₁ = termShiftVec L k v₂) : v₁ = v₂ :=
-  termShiftAtVec_inj (m := 0) hv₁ hv₂ (by rwa [termShiftAtVec_zero hv₁, termShiftAtVec_zero hv₂])
-
 end termShiftAt
 
 /-! ### Formula shifting above a threshold -/
