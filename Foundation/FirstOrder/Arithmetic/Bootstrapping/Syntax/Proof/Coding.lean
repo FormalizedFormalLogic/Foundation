@@ -3,6 +3,14 @@ module
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Typed
 public import Foundation.FirstOrder.LK.Basic
 
+/-!
+# Arithmetic coding of LK derivations
+
+This module connects the arithmetic representation of sequents and derivations with the
+one-sided LK calculus in `Foundation.FirstOrder.LK.Basic`. The representation and its
+correctness proofs are specific to Foundation's Gödel coding.
+-/
+
 @[expose] public section
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
@@ -18,8 +26,8 @@ variable {L : Language} [L.DecidableEq] [L.Encodable] [L.LORDefinable]
 
 variable {T : Theory L} [T.Δ₁]
 
-private lemma mem_sum_exp_iff {α : Type*} [DecidableEq α] {s : Finset α} {f : α → V}
-    (hf : Function.Injective f) {p : V} :
+variable {α : Type*} [DecidableEq α] {s : Finset α} {f : α → V} {p : V} in
+private lemma mem_sum_exp_iff (hf : Function.Injective f) :
     p ∈ ∑ a ∈ s, Exp.exp (f a) ↔ ∃ a ∈ s, p = f a := by
   induction s using Finset.induction generalizing p with
   | empty => simp [← emptyset_def]
@@ -49,34 +57,38 @@ lemma quote_def (Γ : LK.Sequent L) :
 
 variable {V}
 
-lemma mem_quote_iff {Γ : LK.Sequent L} {p : V} :
+variable {Γ Δ : LK.Sequent L} {φ : Proposition L} {p x c : V}
+
+lemma mem_quote_iff :
     p ∈ (⌜Γ⌝ : V) ↔ ∃ φ ∈ Γ, p = ⟪(⌜φ⌝ : V), (Γ.count φ : V)⟫ := by
   have hinj : Function.Injective fun φ : Proposition L ↦ ⟪(⌜φ⌝ : V), (Γ.count φ : V)⟫ :=
     fun φ ψ h ↦ Semiformula.quote_inj_iff.mp (pair_ext_iff.mp h).1
   simpa [quote_def] using mem_sum_exp_iff (s := Γ.toFinset) hinj (p := p)
 
-lemma pair_mem_quote_iff {Γ : LK.Sequent L} {x c : V} :
+lemma pair_mem_quote_iff :
     ⟪x, c⟫ ∈ (⌜Γ⌝ : V) ↔ ∃ φ ∈ Γ, x = ⌜φ⌝ ∧ c = (Γ.count φ : V) := by
   simp only [mem_quote_iff, pair_ext_iff]
 
-lemma mem_domain_quote_iff {Γ : LK.Sequent L} {x : V} :
+lemma mem_domain_quote_iff :
     x ∈ domain (⌜Γ⌝ : V) ↔ ∃ φ ∈ Γ, x = ⌜φ⌝ := by
   simp only [mem_domain_iff, pair_mem_quote_iff]
   exact ⟨fun ⟨_, φ, hφ, hx, _⟩ ↦ ⟨φ, hφ, hx⟩, fun ⟨φ, hφ, hx⟩ ↦ ⟨_, φ, hφ, hx, rfl⟩⟩
 
-@[simp] lemma quote_mem_domain_quote_iff {Γ : LK.Sequent L} {φ : Proposition L} :
+@[simp] lemma quote_mem_domain_quote_iff :
     (⌜φ⌝ : V) ∈ domain (⌜Γ⌝ : V) ↔ φ ∈ Γ := by
   simp [mem_domain_quote_iff]
 
 @[simp] lemma quote_isMultiset (Γ : LK.Sequent L) : IsMultiset (⌜Γ⌝ : V) := by
-  refine ⟨fun x hx ↦ ?_, fun hz ↦ ?_⟩
-  · obtain ⟨φ, hφ, rfl⟩ := mem_domain_quote_iff.mp hx
-    refine ExistsUnique.intro (Γ.count φ : V) (pair_mem_quote_iff.mpr ⟨φ, hφ, rfl, rfl⟩)
-      fun c hc ↦ ?_
+  constructor
+  · intro x hx
+    obtain ⟨φ, hφ, rfl⟩ := mem_domain_quote_iff.mp hx
+    apply ExistsUnique.intro (Γ.count φ : V) (pair_mem_quote_iff.mpr ⟨φ, hφ, rfl, rfl⟩)
+    intro c hc
     obtain ⟨ψ, _, hψ, rfl⟩ := pair_mem_quote_iff.mp hc
     rcases Semiformula.quote_inj_iff.mp hψ with rfl
     rfl
-  · obtain ⟨x, hx⟩ := mem_range_iff.mp hz
+  · intro hz
+    obtain ⟨x, hx⟩ := mem_range_iff.mp hz
     obtain ⟨φ, hφ, _, hzero⟩ := pair_mem_quote_iff.mp hx
     have hpos : 0 < Γ.count φ := Multiset.count_pos.mpr hφ
     have h0 : Γ.count φ = 0 := by simpa using hzero.symm
@@ -89,7 +101,7 @@ lemma mem_domain_quote_iff {Γ : LK.Sequent L} {x : V} :
   · have hndom : (⌜φ⌝ : V) ∉ domain (⌜Γ⌝ : V) := by simp [hφ]
     simp [IsMultiset.count, IsMapping.zget_prop_not (Or.inr hndom), Multiset.count_eq_zero.mpr hφ]
 
-lemma count_quote_of_not_mem {Γ : LK.Sequent L} {x : V} (hx : ∀ φ ∈ Γ, x ≠ ⌜φ⌝) :
+lemma count_quote_of_not_mem (hx : ∀ φ ∈ Γ, x ≠ ⌜φ⌝) :
     IsMultiset.count (⌜Γ⌝ : V) x = 0 := by
   have hndom : x ∉ domain (⌜Γ⌝ : V) := by
     intro h; obtain ⟨φ, hφ, rfl⟩ := mem_domain_quote_iff.mp h; exact hx φ hφ rfl
@@ -122,14 +134,16 @@ lemma count_quote_of_not_mem {Γ : LK.Sequent L} {x : V} (hx : ∀ φ ∈ Γ, x 
       count_quote_of_not_mem (fun φ hφ ↦ hx φ (Multiset.mem_add.mpr (Or.inr hφ))),
       add_zero]
 
-lemma quote_inj {Γ Δ : LK.Sequent L} (h : (⌜Γ⌝ : V) = ⌜Δ⌝) : Γ = Δ := by
+lemma quote_inj (h : (⌜Γ⌝ : V) = ⌜Δ⌝) : Γ = Δ := by
   ext φ
   have hc : (Γ.count φ : V) = (Δ.count φ : V) := by
     rw [← count_quote (V := V) Γ φ, h, count_quote (V := V) Δ φ]
   exact Nat.cast_inj.mp hc
 
 @[simp] lemma quote_isFormulaMultiset (Γ : LK.Sequent L) : IsFormulaMultiset L (⌜Γ⌝ : V) := by
-  refine ⟨quote_isMultiset Γ, fun x hx ↦ ?_⟩
+  constructor
+  · exact quote_isMultiset Γ
+  intro x hx
   obtain ⟨φ, _, rfl⟩ := mem_domain_quote_iff.mp hx
   simp
 
@@ -146,37 +160,31 @@ omit [L.DecidableEq] [L.Encodable] [L.LORDefinable] in
 private lemma neg_injective : Function.Injective (fun φ : Proposition L ↦ ∼φ) :=
   fun φ ψ h ↦ by simpa using congrArg (∼·) h
 
-@[simp] lemma multisetShift_quote (Γ : LK.Sequent L) :
-    multisetShift L (⌜Γ⌝ : V) = ⌜Γ⁺⌝ := by
+private lemma injMap_quote (f : Proposition L → Proposition L) (g : V → V)
+    [𝚺ᴬ₁-Function₁ g] (hf : Function.Injective f) (hg : ∀ φ, g ⌜φ⌝ = ⌜f φ⌝)
+    (Γ : LK.Sequent L) :
+    IsMultiset.injMap g (⌜Γ⌝ : V) = ⌜Γ.map f⌝ := by
   apply mem_ext
   intro q
-  simp only [multisetShift, IsMultiset.mem_injMap_iff, mem_quote_iff]
+  simp only [IsMultiset.mem_injMap_iff, mem_quote_iff]
   constructor
   · rintro ⟨p, ⟨φ, hφ, rfl⟩, rfl⟩
-    refine ⟨Rewriting.shift φ, Multiset.mem_map_of_mem _ hφ, ?_⟩
-    simp [Rewriting.shifts, Multiset.count_map_eq_count' _ Γ shift_injective,
-      Semiformula.quote_shift]
+    exact ⟨f φ, Multiset.mem_map_of_mem _ hφ, by
+      simp [Multiset.count_map_eq_count' _ Γ hf, hg]⟩
   · rintro ⟨ψ, hψ, rfl⟩
     obtain ⟨φ, hφ, rfl⟩ := Multiset.mem_map.mp hψ
-    refine ⟨⟪(⌜φ⌝ : V), (Γ.count φ : V)⟫, ⟨φ, hφ, rfl⟩, ?_⟩
-    simp [Rewriting.shifts, Multiset.count_map_eq_count' _ Γ shift_injective,
-      Semiformula.quote_shift]
+    exact ⟨⟪(⌜φ⌝ : V), (Γ.count φ : V)⟫, ⟨φ, hφ, rfl⟩, by
+      simp [Multiset.count_map_eq_count' _ Γ hf, hg]⟩
+
+@[simp] lemma multisetShift_quote (Γ : LK.Sequent L) :
+    multisetShift L (⌜Γ⌝ : V) = ⌜Γ⁺⌝ :=
+  injMap_quote Rewriting.shift (shift L) shift_injective
+    (fun φ ↦ (Semiformula.quote_shift φ).symm) Γ
 
 @[simp] lemma multisetNeg_quote (Γ : LK.Sequent L) :
-    multisetNeg L (⌜Γ⌝ : V) = ⌜∼Γ⌝ := by
-  apply mem_ext
-  intro q
-  simp only [multisetNeg, IsMultiset.mem_injMap_iff, mem_quote_iff]
-  constructor
-  · rintro ⟨p, ⟨φ, hφ, rfl⟩, rfl⟩
-    refine ⟨∼φ, Multiset.mem_map_of_mem _ hφ, ?_⟩
-    simp [Multiset.tilde_def, Multiset.count_map_eq_count' _ Γ neg_injective,
-      Semiformula.quote_def]
-  · rintro ⟨ψ, hψ, rfl⟩
-    obtain ⟨φ, hφ, rfl⟩ := Multiset.mem_map.mp hψ
-    refine ⟨⟪(⌜φ⌝ : V), (Γ.count φ : V)⟫, ⟨φ, hφ, rfl⟩, ?_⟩
-    simp [Multiset.tilde_def, Multiset.count_map_eq_count' _ Γ neg_injective,
-      Semiformula.quote_def]
+    multisetNeg L (⌜Γ⌝ : V) = ⌜∼Γ⌝ :=
+  injMap_quote (∼·) (neg L) neg_injective
+    (fun φ ↦ by simp [Semiformula.quote_def]) Γ
 
 lemma coe_quote_eq (Γ : LK.Sequent L) : (↑(⌜Γ⌝ : ℕ) : V) = ⌜Γ⌝ := by
   induction Γ using Multiset.induction with
@@ -211,7 +219,7 @@ noncomputable instance : GödelQuote (LK.Sequent L) (Bootstrapping.Sequent V L) 
     (⌜∼Γ⌝ : Bootstrapping.Sequent V L) = (⌜Γ⌝ : Bootstrapping.Sequent V L).neg :=
   Bootstrapping.Sequent.ext' (multisetNeg_quote Γ).symm
 
-lemma typed_quote_inj {Γ Δ : LK.Sequent L}
+lemma typed_quote_inj
     (h : (⌜Γ⌝ : Bootstrapping.Sequent V L) = ⌜Δ⌝) : Γ = Δ :=
   quote_inj (congrArg Bootstrapping.Sequent.val h)
 
@@ -246,23 +254,23 @@ lemma coe_quote_sentenceMultiset_eq (A : Multiset (Sentence L)) :
     (↑(⌜A⌝ : ℕ) : V) = ⌜A⌝ :=
   LK.Sequent.coe_quote_eq (LK.Sequent.embed A)
 
-omit [L.DecidableEq] in
-lemma Sentence.quote_isSentence (σ : Sentence L) : IsSentence L (⌜σ⌝ : V) := by
-  refine ⟨Sentence.quote_isSemiformula₀ σ, ?_⟩
-  rw [Sentence.quote_def, ← Semiformula.quote_shift]
-  simp
+variable {A : Multiset (Sentence L)} {s a : ℕ}
 
-lemma quote_sentenceMultiset_isAxiomMultiset {A : Multiset (Sentence L)}
-    (hA : ∀ σ ∈ A, σ ∈ T) : IsAxiomMultiset T (⌜A⌝ : V) := by
-  refine ⟨⟨LK.Sequent.quote_isMultiset _, fun x hx ↦ ?_⟩, fun x hx ↦ ?_⟩
-  · obtain ⟨φ, hφ, rfl⟩ := LK.Sequent.mem_domain_quote_iff.mp hx
+lemma quote_sentenceMultiset_isAxiomMultiset (hA : ∀ σ ∈ A, σ ∈ T) :
+    IsAxiomMultiset T (⌜A⌝ : V) := by
+  constructor
+  · constructor
+    · exact LK.Sequent.quote_isMultiset _
+    intro x hx
+    obtain ⟨φ, hφ, rfl⟩ := LK.Sequent.mem_domain_quote_iff.mp hx
     obtain ⟨σ, _, rfl⟩ := Multiset.mem_map.mp hφ
     exact Sentence.quote_isSentence σ
-  · obtain ⟨φ, hφ, rfl⟩ := LK.Sequent.mem_domain_quote_iff.mp hx
+  · intro x hx
+    obtain ⟨φ, hφ, rfl⟩ := LK.Sequent.mem_domain_quote_iff.mp hx
     obtain ⟨σ, hσ, rfl⟩ := Multiset.mem_map.mp hφ
     exact Δ₁Class.mem_iff.mpr (hA σ hσ)
 
-lemma isFormulaMultiset_sound {s : ℕ} (hs : IsFormulaMultiset L s) :
+lemma isFormulaMultiset_sound (hs : IsFormulaMultiset L s) :
     ∃ Γ : LK.Sequent L, ⌜Γ⌝ = s := by
   have hdec : ∀ x : ℕ, ∃ φ : Proposition L, x ∈ domain s → ⌜φ⌝ = x := by
     intro x
@@ -274,7 +282,7 @@ lemma isFormulaMultiset_sound {s : ℕ} (hs : IsFormulaMultiset L s) :
   let Γ : LK.Sequent L := ∑ x ∈ D, Multiset.replicate (IsMultiset.count s x) (ps x)
   have hD : ∀ x : ℕ, x ∈ D ↔ x ∈ domain s := fun x ↦ by
     simp [D, mem_iff_mem_bitIndices, Nat.mem_bitIndices]
-  refine ⟨Γ, ?_⟩
+  use Γ
   apply IsMultiset.ext (LK.Sequent.quote_isMultiset Γ) hs.1
   intro y
   by_cases hy : y ∈ domain s
@@ -301,7 +309,7 @@ lemma isFormulaMultiset_sound {s : ℕ} (hs : IsFormulaMultiset L s) :
     rw [LK.Sequent.count_quote_of_not_mem hnot]
     simp [IsMultiset.count, IsMapping.zget_prop_not (Or.inr hy)]
 
-lemma isAxiomMultiset_sound {a : ℕ} (ha : IsAxiomMultiset T a) :
+lemma isAxiomMultiset_sound (ha : IsAxiomMultiset T a) :
     ∃ A : Multiset (Sentence L), (∀ σ ∈ A, σ ∈ T) ∧ ⌜A⌝ = a := by
   obtain ⟨Γ, hΓ⟩ := isFormulaMultiset_sound ha.isFormulaMultiset
   have hmem : ∀ φ ∈ Γ, ∃ σ ∈ T, (σ : Proposition L) = φ := by
@@ -317,8 +325,10 @@ lemma isAxiomMultiset_sound {a : ℕ} (ha : IsAxiomMultiset T a) :
     · exact ⟨⊤, fun h ↦ absurd h hφ⟩
   choose f hf using hdec
   let A : Multiset (Sentence L) := Γ.map f
-  refine ⟨A, fun σ hσ ↦ ?_, ?_⟩
-  · obtain ⟨φ, hφ, rfl⟩ := Multiset.mem_map.mp hσ
+  use A
+  constructor
+  · intro σ hσ
+    obtain ⟨φ, hφ, rfl⟩ := Multiset.mem_map.mp hσ
     exact (hf φ hφ).1
   · have hemb : LK.Sequent.embed A = Γ := by
       simp only [LK.Sequent.embed, A, Multiset.map_map]
@@ -329,6 +339,8 @@ lemma isAxiomMultiset_sound {a : ℕ} (ha : IsAxiomMultiset T a) :
 end sentenceMultiset
 
 /-! ### Coding of $\mathbf{LK}$ derivations -/
+
+variable {Γ Δ : LK.Sequent L} {k : ℕ}
 
 namespace LK.Derivation
 
@@ -370,18 +382,18 @@ noncomputable instance (Γ : LK.Sequent L) : GödelQuote (⊢ᴸᴷ¹ Γ) V :=
 
 variable {V}
 
-lemma quote_def {Γ : LK.Sequent L} (d : ⊢ᴸᴷ¹ Γ) : (⌜d⌝ : V) = (typedQuote V d).val := rfl
+lemma quote_def (d : ⊢ᴸᴷ¹ Γ) : (⌜d⌝ : V) = (typedQuote V d).val := rfl
 
-@[simp] lemma quote_cast {Γ Δ : LK.Sequent L} (d : ⊢ᴸᴷ¹ Γ) (h : Γ = Δ) :
+@[simp] lemma quote_cast (d : ⊢ᴸᴷ¹ Γ) (h : Γ = Δ) :
     (⌜LK.Derivation.cast d h⌝ : V) = ⌜d⌝ := by subst h; rfl
 
 section quote_simps
 
 attribute [local simp] Semiformula.quote_def Semiterm.quote_def
 
-variable {Γ Δ : LK.Sequent L} {φ ψ : Proposition L}
+variable {φ ψ : Proposition L}
 
-lemma quote_identity {k : ℕ} (r : L.Rel k) (v : Fin k → SyntacticTerm L) :
+lemma quote_identity (r : L.Rel k) (v : Fin k → SyntacticTerm L) :
     (⌜identity r v⌝ : V) =
       idRule ↑k ⌜r⌝ (SemitermVec.val (fun i ↦ (⌜v i⌝ : Bootstrapping.Term V L))) := by
   simp [quote_def, typedQuote]
@@ -409,18 +421,20 @@ lemma quote_and (dp : ⊢ᴸᴷ¹ Γ + ⦃φ⦄) (dq : ⊢ᴸᴷ¹ Γ + ⦃ψ⦄
     (⌜and dp dq⌝ : V) = andRule ⌜Γ⌝ ⌜φ⌝ ⌜ψ⌝ ⌜dp⌝ ⌜dq⌝ := by
   simp [quote_def, typedQuote]
 
-lemma quote_all {φ : Semiproposition L 1} (d : ⊢ᴸᴷ¹ Γ⁺ + ⦃φ.free⦄) :
+variable {φ : Semiproposition L 1} {t : SyntacticTerm L}
+
+lemma quote_all (d : ⊢ᴸᴷ¹ Γ⁺ + ⦃φ.free⦄) :
     (⌜all d⌝ : V) = allRule ⌜Γ⌝ ⌜φ⌝ ⌜d⌝ := by
   simp [quote_def, typedQuote]
 
-lemma quote_exs {φ : Semiproposition L 1} {t : SyntacticTerm L} (d : ⊢ᴸᴷ¹ Γ + ⦃φ/[t]⦄) :
+lemma quote_exs (d : ⊢ᴸᴷ¹ Γ + ⦃φ/[t]⦄) :
     (⌜exs (t := t) d⌝ : V) = exsRule ⌜Γ⌝ ⌜φ⌝ ⌜t⌝ ⌜d⌝ := by
   simp [quote_def, typedQuote]
 
 end quote_simps
 
 omit [L.DecidableEq] in
-private lemma coe_semitermVec_quote_eq {k : ℕ} (v : Fin k → SyntacticTerm L) :
+private lemma coe_semitermVec_quote_eq (v : Fin k → SyntacticTerm L) :
     (↑(SemitermVec.val (fun i ↦ (⌜v i⌝ : Bootstrapping.Term ℕ L))) : V) =
       SemitermVec.val (fun i ↦ (⌜v i⌝ : Bootstrapping.Term V L)) := by
   induction k with
@@ -430,56 +444,43 @@ private lemma coe_semitermVec_quote_eq {k : ℕ} (v : Fin k → SyntacticTerm L)
       Matrix.vecHead, Matrix.vecTail, Function.comp_def]
     rw [Semiterm.coe_quote_eq_quote', ih (fun i ↦ v i.succ)]
 
-lemma coe_quote_eq {Γ : LK.Sequent L} (d : ⊢ᴸᴷ¹ Γ) : (↑(⌜d⌝ : ℕ) : V) = ⌜d⌝ :=
-  match d with
-  | identity (k := k) r v => by
-      have h := DefinedFunction.sigmaZero_absolute_func V
-        (idRule.defined (V := ℕ)) (idRule.defined (V := V))
+open DefinedFunction in
+attribute [local simp] LK.Sequent.coe_quote_eq Semiformula.coe_quote_eq_quote
+  Semiterm.coe_quote_eq_quote in
+lemma coe_quote_eq (d : ⊢ᴸᴷ¹ Γ) : (↑(⌜d⌝ : ℕ) : V) = ⌜d⌝ := by
+  induction d with
+  | @identity k r v =>
+    simpa [quote_identity, Matrix.comp_vecCons', quote_rel_def, coe_semitermVec_quote_eq] using
+      sigmaZero_absolute_func V (idRule.defined (V := ℕ)) (idRule.defined (V := V))
         ![k, ⌜r⌝, SemitermVec.val (fun i ↦ (⌜v i⌝ : Bootstrapping.Term ℕ L))]
-      simpa [quote_identity, Matrix.comp_vecCons', quote_rel_def, coe_semitermVec_quote_eq] using h
-  | cut (Γ := Γ) (Δ := Δ) (φ := φ) d₁ d₂ => by
-      have h := DefinedFunction.sigmaZero_absolute_func V
-        (cutRule.defined (V := ℕ)) (cutRule.defined (V := V)) ![⌜Γ⌝, ⌜Δ⌝, ⌜φ⌝, ⌜d₁⌝, ⌜d₂⌝]
-      simpa [quote_cut, Matrix.comp_vecCons', LK.Sequent.coe_quote_eq,
-        Semiformula.coe_quote_eq_quote, d₁.coe_quote_eq, d₂.coe_quote_eq] using h
-  | contraction (Γ := Γ) (φ := φ) d => by
-      have h := DefinedFunction.sigmaZero_absolute_func V
-        (contractionRule.defined (V := ℕ)) (contractionRule.defined (V := V)) ![⌜Γ⌝, ⌜φ⌝, ⌜d⌝]
-      simpa [quote_contraction, Matrix.comp_vecCons', LK.Sequent.coe_quote_eq,
-        Semiformula.coe_quote_eq_quote, d.coe_quote_eq] using h
-  | weakening (Γ := Γ) (φ := φ) d => by
-      have h := DefinedFunction.sigmaZero_absolute_func V
-        (wkRule.defined (V := ℕ)) (wkRule.defined (V := V)) ![⌜Γ⌝, ⌜φ⌝, ⌜d⌝]
-      simpa [quote_weakening, Matrix.comp_vecCons', LK.Sequent.coe_quote_eq,
-        Semiformula.coe_quote_eq_quote, d.coe_quote_eq] using h
-  | verum => by
-      have h := DefinedFunction.sigmaZero_absolute_func V
-        (verumRule.defined (V := ℕ)) (verumRule.defined (V := V)) ![]
-      simpa [quote_verum] using h
-  | or (Γ := Γ) (φ := φ) (ψ := ψ) d => by
-      have h := DefinedFunction.sigmaZero_absolute_func V
-        (orRule.defined (V := ℕ)) (orRule.defined (V := V)) ![⌜Γ⌝, ⌜φ⌝, ⌜ψ⌝, ⌜d⌝]
-      simpa [quote_or, Matrix.comp_vecCons', LK.Sequent.coe_quote_eq,
-        Semiformula.coe_quote_eq_quote, d.coe_quote_eq] using h
-  | and (Γ := Γ) (φ := φ) (ψ := ψ) dp dq => by
-      have h := DefinedFunction.sigmaZero_absolute_func V
-        (andRule.defined (V := ℕ)) (andRule.defined (V := V)) ![⌜Γ⌝, ⌜φ⌝, ⌜ψ⌝, ⌜dp⌝, ⌜dq⌝]
-      simpa [quote_and, Matrix.comp_vecCons', LK.Sequent.coe_quote_eq,
-        Semiformula.coe_quote_eq_quote, dp.coe_quote_eq, dq.coe_quote_eq] using h
-  | all (Γ := Γ) (φ := φ) d => by
-      have h := DefinedFunction.sigmaZero_absolute_func V
-        (allRule.defined (V := ℕ)) (allRule.defined (V := V)) ![⌜Γ⌝, ⌜φ⌝, ⌜d⌝]
-      simpa [quote_all, Matrix.comp_vecCons', LK.Sequent.coe_quote_eq,
-        Semiformula.coe_quote_eq_quote, d.coe_quote_eq] using h
-  | exs (Γ := Γ) (φ := φ) (t := t) d => by
-      have h := DefinedFunction.sigmaZero_absolute_func V
-        (exsRule.defined (V := ℕ)) (exsRule.defined (V := V)) ![⌜Γ⌝, ⌜φ⌝, ⌜t⌝, ⌜d⌝]
-      simpa [quote_exs, Matrix.comp_vecCons', LK.Sequent.coe_quote_eq,
-        Semiformula.coe_quote_eq_quote, Semiterm.coe_quote_eq_quote, d.coe_quote_eq] using h
+  | @cut Γ φ Δ d₁ d₂ ih₁ ih₂ =>
+    simpa [quote_cut, Matrix.comp_vecCons', ih₁, ih₂] using sigmaZero_absolute_func V
+      (cutRule.defined (V := ℕ)) (cutRule.defined (V := V)) ![⌜Γ⌝, ⌜Δ⌝, ⌜φ⌝, ⌜d₁⌝, ⌜d₂⌝]
+  | @contraction Γ φ d ih =>
+    simpa [quote_contraction, Matrix.comp_vecCons', ih] using sigmaZero_absolute_func V
+      (contractionRule.defined (V := ℕ)) (contractionRule.defined (V := V)) ![⌜Γ⌝, ⌜φ⌝, ⌜d⌝]
+  | @weakening Γ φ d ih =>
+    simpa [quote_weakening, Matrix.comp_vecCons', ih] using sigmaZero_absolute_func V
+      (wkRule.defined (V := ℕ)) (wkRule.defined (V := V)) ![⌜Γ⌝, ⌜φ⌝, ⌜d⌝]
+  | verum =>
+    simpa [quote_verum] using sigmaZero_absolute_func V
+      (verumRule.defined (V := ℕ)) (verumRule.defined (V := V)) ![]
+  | @or Γ φ ψ d ih =>
+    simpa [quote_or, Matrix.comp_vecCons', ih] using sigmaZero_absolute_func V
+      (orRule.defined (V := ℕ)) (orRule.defined (V := V)) ![⌜Γ⌝, ⌜φ⌝, ⌜ψ⌝, ⌜d⌝]
+  | @and Γ φ ψ dp dq ihp ihq =>
+    simpa [quote_and, Matrix.comp_vecCons', ihp, ihq] using sigmaZero_absolute_func V
+      (andRule.defined (V := ℕ)) (andRule.defined (V := V)) ![⌜Γ⌝, ⌜φ⌝, ⌜ψ⌝, ⌜dp⌝, ⌜dq⌝]
+  | @all Γ φ d ih =>
+    simpa [quote_all, Matrix.comp_vecCons', ih] using sigmaZero_absolute_func V
+      (allRule.defined (V := ℕ)) (allRule.defined (V := V)) ![⌜Γ⌝, ⌜φ⌝, ⌜d⌝]
+  | @exs Γ φ t d ih =>
+    simpa [quote_exs, Matrix.comp_vecCons', ih] using sigmaZero_absolute_func V
+      (exsRule.defined (V := ℕ)) (exsRule.defined (V := V)) ![⌜Γ⌝, ⌜φ⌝, ⌜t⌝, ⌜d⌝]
 
 end LK.Derivation
 
-@[simp] lemma derivation_of_quote_derivation {Γ : LK.Sequent L} (b : ⊢ᴸᴷ¹ Γ) :
+@[simp] lemma derivation_of_quote_derivation (b : ⊢ᴸᴷ¹ Γ) :
     DerivationOf L (⌜b⌝ : V) ⌜Γ⌝ :=
   (LK.Derivation.typedQuote V b).derivationOf
 
@@ -488,164 +489,124 @@ end LK.Derivation
 noncomputable instance (σ : Sentence L) : GödelQuote (T.Proof σ) V :=
   ⟨fun b ↦ ⟪(⌜b.axioms⌝ : V), (⌜(b.derivation : ⊢ᴸᴷ¹ (⦃σ⦄ + ∼b.axioms).map Rewriting.emb)⌝ : V)⟫⟩
 
+variable {σ : Sentence L}
+
 omit [T.Δ₁] in
-lemma quote_proof_def {σ : Sentence L} (b : T.Proof σ) :
+lemma quote_proof_def (b : T.Proof σ) :
     (⌜b⌝ : V) = ⟪(⌜b.axioms⌝ : V),
       (⌜(b.derivation : ⊢ᴸᴷ¹ (⦃σ⦄ + ∼b.axioms).map Rewriting.emb)⌝ : V)⟫ := rfl
 
-@[simp] lemma proof_of_quote_proof {σ : Sentence L} (b : T.Proof σ) :
+private lemma quote_proofSequent (σ : Sentence L) (A : Multiset (Sentence L)) :
+    (⌜((⦃σ⦄ + ∼A).map Rewriting.emb : LK.Sequent L)⌝ : V) =
+      ⦃(⌜σ⌝ : V)⦄ₘ +ₘ multisetNeg L (⌜A⌝ : V) := by
+  have h : (⦃σ⦄ + ∼A).map Rewriting.emb = ⦃(σ : Proposition L)⦄ + ∼LK.Sequent.embed A := by
+    simp [LK.Sequent.embed, Multiset.map_tilde_comm]
+  rw [h, LK.Sequent.quote_add, LK.Sequent.quote_singleton, ← LK.Sequent.multisetNeg_quote]
+  rfl
+
+@[simp] lemma proof_of_quote_proof (b : T.Proof σ) :
     Proof T (⌜b⌝ : V) ⌜σ⌝ := by
-  refine ⟨by simpa [quote_proof_def] using quote_sentenceMultiset_isAxiomMultiset b.axioms_mem, ?_⟩
-  have hder : DerivationOf L
-      (⌜(b.derivation : ⊢ᴸᴷ¹ (⦃σ⦄ + ∼b.axioms).map Rewriting.emb)⌝ : V)
-      ⌜((⦃σ⦄ + ∼b.axioms).map Rewriting.emb : LK.Sequent L)⌝ :=
-    derivation_of_quote_derivation b.derivation
-  have hseq : (⌜((⦃σ⦄ + ∼b.axioms).map Rewriting.emb : LK.Sequent L)⌝ : V) =
-      ⦃(⌜σ⌝ : V)⦄ₘ +ₘ multisetNeg L (⌜b.axioms⌝ : V) := by
-    have heq : ((⦃σ⦄ + ∼b.axioms).map Rewriting.emb : LK.Sequent L) =
-        ⦃(σ : Proposition L)⦄ + ∼LK.Sequent.embed b.axioms := by
-      simp [LK.Sequent.embed, Multiset.map_tilde_comm]
-    rw [heq, LK.Sequent.quote_add, LK.Sequent.quote_singleton, ← LK.Sequent.multisetNeg_quote]
-    rfl
-  rw [hseq] at hder
-  simpa [quote_proof_def] using hder
+  constructor
+  · exact Sentence.quote_isSentence σ
+  constructor
+  · simpa [quote_proof_def] using quote_sentenceMultiset_isAxiomMultiset b.axioms_mem
+  · have h := derivation_of_quote_derivation (V := V)
+      (b.derivation : ⊢ᴸᴷ¹ (⦃σ⦄ + ∼b.axioms).map Rewriting.emb)
+    rw [quote_proofSequent] at h
+    simpa [quote_proof_def] using h
 
 omit [T.Δ₁] in
-lemma coe_quote_proof_eq {σ : Sentence L} (b : T.Proof σ) : (↑(⌜b⌝ : ℕ) : V) = ⌜b⌝ := by
+lemma coe_quote_proof_eq (b : T.Proof σ) : (↑(⌜b⌝ : ℕ) : V) = ⌜b⌝ := by
   simp [quote_proof_def, nat_cast_pair, coe_quote_sentenceMultiset_eq, LK.Derivation.coe_quote_eq]
 
 /-! ### Soundness of coded derivations and proofs in `ℕ` -/
 
 namespace Arithmetic.Bootstrapping
 
-lemma Derivation.sound {d : ℕ} (h : Derivation L d) :
-    ∃ Γ : LK.Sequent L, ⌜Γ⌝ = fstIdx d ∧ Nonempty (⊢ᴸᴷ¹ Γ) := by
-  induction d using Nat.strongRec
-  case ind d ih =>
-  rcases h.case with ⟨hs, H⟩
-  rcases H with ⟨k, r, v, rfl⟩ |
-    ⟨Γ, Δ, p, d₁, d₂, rfl, hΓ, hΔ, ⟨h₁, hd₁⟩, ⟨h₂, hd₂⟩⟩ |
-    ⟨Γ, p, d', rfl, hΓ, h', hd'⟩ |
-    ⟨Γ, p, d', rfl, hΓ, h', hd'⟩ |
-    rfl |
-    ⟨Γ, p, q, d', rfl, hΓ, h', hd'⟩ |
-    ⟨Γ, p, q, dp, dq, rfl, hΓ, ⟨hp, hdp⟩, ⟨hq, hdq⟩⟩ |
-    ⟨Γ, p, d', rfl, hΓ, h', hd'⟩ |
-    ⟨Γ, p, t, d', rfl, hΓ, ht, h', hd'⟩
-  · have hrel : IsFormula L (^rel k r v) := hs.2 _ (by simp)
-    obtain ⟨hr, hv⟩ := IsSemiformula.rel.mp hrel
-    have hvdec : ∀ i : Fin k, ∃ t : SyntacticTerm L, ⌜t⌝ = v.[i] :=
-      fun i ↦ (hv.nth i.prop).sound
-    choose v' hv' using hvdec
-    obtain ⟨R, rfl⟩ := (isRel_quote_quote (V := ℕ) (L := L) (x := r) (k := k)).mp (by simp [hr])
-    have hv_eq : SemitermVec.val (fun i ↦ (⌜v' i⌝ : Bootstrapping.Term ℕ L)) = v := by
-      apply nth_ext' k (by simp) (by simp [hv.lh])
-      intro i hik
-      let j : Fin k := ⟨i, hik⟩
-      calc
-        (SemitermVec.val fun i ↦ (⌜v' i⌝ : Bootstrapping.Term ℕ L)).[i]
+variable {d s k r v p : ℕ}
+
+private def LKDerivable (L : Language) [L.DecidableEq] [L.Encodable] [L.LORDefinable]
+    (s : ℕ) : Prop :=
+  ∃ Γ : LK.Sequent L, ⌜Γ⌝ = s ∧ Nonempty (⊢ᴸᴷ¹ Γ)
+
+private lemma LKDerivable.atQuote (h : LKDerivable L s) (Γ : LK.Sequent L)
+    (he : ⌜Γ⌝ = s) : Nonempty (⊢ᴸᴷ¹ Γ) := by
+  obtain ⟨Δ, hΔ, ⟨b⟩⟩ := h
+  exact ⟨b.cast (LK.Sequent.quote_inj (hΔ.trans he.symm))⟩
+
+private lemma LKDerivable.pair (Γ : LK.Sequent L) (φ ψ : Proposition L)
+    (h : LKDerivable L ((⌜Γ⌝ +ₘ ⦃⌜φ⌝⦄ₘ) +ₘ ⦃⌜ψ⌝⦄ₘ)) : Nonempty (⊢ᴸᴷ¹ Γ + ⦃φ, ψ⦄) :=
+  h.atQuote _ (by simp [IsMultiset.union_assoc (LK.Sequent.quote_isMultiset Γ)
+    (IsMultiset.singleton_isMultiset _) (IsMultiset.singleton_isMultiset _)])
+
+private lemma idRule_sound (hr : L.IsRel k r) (hv : IsTermVec L k v) :
+    LKDerivable L (⦃^rel k r v⦄ₘ +ₘ ⦃^nrel k r v⦄ₘ) := by
+  have hvdec : ∀ i : Fin k, ∃ t : SyntacticTerm L, ⌜t⌝ = v.[i] :=
+    fun i ↦ (hv.nth i.prop).sound
+  choose v' hv' using hvdec
+  obtain ⟨R, rfl⟩ := (isRel_quote_quote (V := ℕ) (L := L) (x := r) (k := k)).mp (by simp [hr])
+  have hv_eq : SemitermVec.val (fun i ↦ (⌜v' i⌝ : Bootstrapping.Term ℕ L)) = v := by
+    apply nth_ext' k (by simp) (by simp [hv.lh])
+    intro i hi
+    let j : Fin k := ⟨i, hi⟩
+    calc
+      (SemitermVec.val fun i ↦ (⌜v' i⌝ : Bootstrapping.Term ℕ L)).[i]
           = ⌜v' j⌝ := by
             simpa [Semiterm.quote_def] using
               SemitermVec.val_nth_eq (fun i ↦ (⌜v' i⌝ : Bootstrapping.Term ℕ L)) j
-        _ = v.[i] := hv' j
-    refine ⟨⦃FirstOrder.Semiformula.rel R v', FirstOrder.Semiformula.nrel R v'⦄, ?_,
-      ⟨LK.Derivation.identity R v'⟩⟩
-    simp [Semiformula.quote_rel, Semiformula.quote_nrel, quote_rel_def, hv_eq]
-  · obtain ⟨Γ', hΓ'⟩ :=
-      isFormulaMultiset_sound ((DerivationOf.isFormulaMultiset ⟨h₁, hd₁⟩).of_union_left hΓ)
-    obtain ⟨Δ', hΔ'⟩ :=
-      isFormulaMultiset_sound ((DerivationOf.isFormulaMultiset ⟨h₂, hd₂⟩).of_union_left hΔ)
-    have hpf : IsFormula L p :=
-      IsFormulaMultiset.singleton_iff.mp
-        ((DerivationOf.isFormulaMultiset ⟨h₁, hd₁⟩).of_union_right
-          (IsMultiset.singleton_isMultiset p))
-    obtain ⟨φ, rfl⟩ := hpf.sound
-    obtain ⟨Ξ₁, hΞ₁, ⟨b₁⟩⟩ := ih d₁ (by simp) hd₁
-    obtain ⟨Ξ₂, hΞ₂, ⟨b₂⟩⟩ := ih d₂ (by simp) hd₂
-    have e₁ : Ξ₁ = Γ' + ⦃φ⦄ := LK.Sequent.quote_inj (V := ℕ) (by simp [hΞ₁, h₁, hΓ'])
-    have e₂ : Ξ₂ = Δ' + ⦃∼φ⦄ := LK.Sequent.quote_inj (V := ℕ)
-      (by simp [hΞ₂, h₂, hΔ', Semiformula.quote_def])
-    exact ⟨Γ' + Δ', by simp [hΓ', hΔ'], ⟨LK.Derivation.cut (b₁.cast e₁) (b₂.cast e₂)⟩⟩
-  · rw [fstIdx_contractionRule] at hs
-    obtain ⟨Γ', hΓ'⟩ := isFormulaMultiset_sound (hs.of_union_left hΓ)
-    have hpf : IsFormula L p :=
-      IsFormulaMultiset.singleton_iff.mp (hs.of_union_right (IsMultiset.singleton_isMultiset p))
-    obtain ⟨φ, rfl⟩ := hpf.sound
-    obtain ⟨Ξ, hΞ, ⟨b⟩⟩ := ih d' (by simp) hd'
-    have e : Ξ = Γ' + ⦃φ, φ⦄ := LK.Sequent.quote_inj (V := ℕ)
-      (by simp [hΞ, h', hΓ', IsMultiset.union_assoc hΓ
-        (IsMultiset.singleton_isMultiset _) (IsMultiset.singleton_isMultiset _)])
-    exact ⟨Γ' + ⦃φ⦄, by simp [hΓ'], ⟨LK.Derivation.contraction (b.cast e)⟩⟩
-  · rw [fstIdx_wkRule] at hs
-    obtain ⟨Γ', hΓ'⟩ := isFormulaMultiset_sound (hs.of_union_left hΓ)
-    have hpf : IsFormula L p :=
-      IsFormulaMultiset.singleton_iff.mp (hs.of_union_right (IsMultiset.singleton_isMultiset p))
-    obtain ⟨φ, rfl⟩ := hpf.sound
-    obtain ⟨Ξ, hΞ, ⟨b⟩⟩ := ih d' (by simp) hd'
-    have e : Ξ = Γ' := LK.Sequent.quote_inj (V := ℕ) (by simp [hΞ, h', hΓ'])
-    exact ⟨Γ' + ⦃φ⦄, by simp [hΓ'], ⟨LK.Derivation.weakening (φ := φ) (b.cast e)⟩⟩
-  · exact ⟨⦃⊤⦄, by simp, ⟨LK.Derivation.verum⟩⟩
-  · rw [fstIdx_orRule] at hs
-    obtain ⟨Γ', hΓ'⟩ := isFormulaMultiset_sound (hs.of_union_left hΓ)
-    have hpq : IsFormula L (p ^⋎ q) :=
-      IsFormulaMultiset.singleton_iff.mp (hs.of_union_right (IsMultiset.singleton_isMultiset _))
-    obtain ⟨hpf, hqf⟩ := IsSemiformula.or.mp hpq
-    obtain ⟨φ, rfl⟩ := hpf.sound
-    obtain ⟨ψ, rfl⟩ := hqf.sound
-    obtain ⟨Ξ, hΞ, ⟨b⟩⟩ := ih d' (by simp) hd'
-    have e : Ξ = Γ' + ⦃φ, ψ⦄ := LK.Sequent.quote_inj (V := ℕ)
-      (by simp [hΞ, h', hΓ', IsMultiset.union_assoc hΓ
-        (IsMultiset.singleton_isMultiset _) (IsMultiset.singleton_isMultiset _)])
-    exact ⟨Γ' + ⦃φ ⋎ ψ⦄, by simp [hΓ'], ⟨LK.Derivation.or (b.cast e)⟩⟩
-  · rw [fstIdx_andRule] at hs
-    obtain ⟨Γ', hΓ'⟩ := isFormulaMultiset_sound (hs.of_union_left hΓ)
-    have hpq : IsFormula L (p ^⋏ q) :=
-      IsFormulaMultiset.singleton_iff.mp (hs.of_union_right (IsMultiset.singleton_isMultiset _))
-    obtain ⟨hpf, hqf⟩ := IsSemiformula.and.mp hpq
-    obtain ⟨φ, rfl⟩ := hpf.sound
-    obtain ⟨ψ, rfl⟩ := hqf.sound
-    obtain ⟨Ξp, hΞp, ⟨bp⟩⟩ := ih dp (by simp) hdp
-    obtain ⟨Ξq, hΞq, ⟨bq⟩⟩ := ih dq (by simp) hdq
-    have ep : Ξp = Γ' + ⦃φ⦄ := LK.Sequent.quote_inj (V := ℕ) (by simp [hΞp, hp, hΓ'])
-    have eq : Ξq = Γ' + ⦃ψ⦄ := LK.Sequent.quote_inj (V := ℕ) (by simp [hΞq, hq, hΓ'])
-    exact ⟨Γ' + ⦃φ ⋏ ψ⦄, by simp [hΓ'], ⟨LK.Derivation.and (bp.cast ep) (bq.cast eq)⟩⟩
-  · rw [fstIdx_allRule] at hs
-    obtain ⟨Γ', hΓ'⟩ := isFormulaMultiset_sound (hs.of_union_left hΓ)
-    have hap : IsFormula L (^∀ p) :=
-      IsFormulaMultiset.singleton_iff.mp (hs.of_union_right (IsMultiset.singleton_isMultiset _))
-    have hp1 : IsSemiformula L 1 p := by simpa using IsSemiformula.all.mp hap
-    obtain ⟨φ, rfl⟩ := hp1.sound
-    obtain ⟨Ξ, hΞ, ⟨b⟩⟩ := ih d' (by simp) hd'
-    have e : Ξ = Γ'⁺ + ⦃φ.free⦄ := LK.Sequent.quote_inj (V := ℕ) (by
-      rw [hΞ, h', ← hΓ', LK.Sequent.multisetShift_quote]
-      simp [Semiformula.quote_def])
-    exact ⟨Γ' + ⦃∀¹ φ⦄, by simp [hΓ'], ⟨LK.Derivation.all (b.cast e)⟩⟩
-  · rw [fstIdx_exsRule] at hs
-    obtain ⟨Γ', hΓ'⟩ := isFormulaMultiset_sound (hs.of_union_left hΓ)
-    have hep : IsFormula L (^∃ p) :=
-      IsFormulaMultiset.singleton_iff.mp (hs.of_union_right (IsMultiset.singleton_isMultiset _))
-    have hp1 : IsSemiformula L 1 p := by simpa using IsSemiformula.exs.mp hep
-    obtain ⟨φ, rfl⟩ := hp1.sound
-    obtain ⟨t', rfl⟩ := ht.sound
-    obtain ⟨Ξ, hΞ, ⟨b⟩⟩ := ih d' (by simp) hd'
-    have e : Ξ = Γ' + ⦃φ/[t']⦄ := LK.Sequent.quote_inj (V := ℕ)
-      (by simp [hΞ, h', hΓ', substs1, Matrix.constant_eq_singleton,
-        Semiformula.quote_def, Semiterm.quote_def])
-    exact ⟨Γ' + ⦃∃¹ φ⦄, by simp [hΓ'], ⟨LK.Derivation.exs (t := t') (b.cast e)⟩⟩
+      _ = v.[i] := hv' j
+  exact ⟨⦃FirstOrder.Semiformula.rel R v', FirstOrder.Semiformula.nrel R v'⦄,
+    by simp [Semiformula.quote_rel, Semiformula.quote_nrel, quote_rel_def, hv_eq],
+    ⟨LK.Derivation.identity R v'⟩⟩
 
-lemma Proof.sound {p : ℕ} {σ : Sentence L} (h : Proof T p (⌜σ⌝ : ℕ)) : T ⊢ σ := by
-  obtain ⟨A, hA, hAq⟩ := isAxiomMultiset_sound h.1
-  obtain ⟨Γ, hΓq, ⟨d⟩⟩ := h.2.2.sound
-  have hΓ : Γ = (⦃σ⦄ + ∼A).map Rewriting.emb := by
-    apply LK.Sequent.quote_inj (V := ℕ)
-    have hseq : (⦃σ⦄ + ∼A).map Rewriting.emb = ⦃(σ : Proposition L)⦄ + ∼LK.Sequent.embed A := by
-      simp [LK.Sequent.embed, Multiset.map_tilde_comm]
-    rw [hΓq, h.2.1, hseq, LK.Sequent.quote_add, LK.Sequent.quote_singleton,
-      ← LK.Sequent.multisetNeg_quote, ← quote_sentenceMultiset_def, hAq]
-    rfl
-  exact ⟨⟨A, hA, d.cast hΓ⟩⟩
+lemma Derivation.sound (h : Derivation L d) :
+    ∃ Γ : LK.Sequent L, ⌜Γ⌝ = fstIdx d ∧ Nonempty (⊢ᴸᴷ¹ Γ) := by
+  induction d using Nat.strongRec
+  case ind d ih =>
+  apply h.inductionStep (P := LKDerivable L) (Q := LKDerivable L) ih
+  case hid => exact fun _ _ _ ↦ idRule_sound
+  case htrue => exact ⟨⦃⊤⦄, by simp, ⟨LK.Derivation.verum⟩⟩
+  case' hcut =>
+    intro _ _ _ hΓ hΔ hp h₁ h₂
+    obtain ⟨Δ, rfl⟩ := isFormulaMultiset_sound hΔ
+  case' hcontr | hwk | hall => intro _ _ hΓ hp h
+  case' hor | hand =>
+    intro _ _ _ hΓ hp hq
+    obtain ⟨ψ, rfl⟩ := hq.sound
+  case' hexs =>
+    intro _ _ _ hΓ hp ht h
+    obtain ⟨t, rfl⟩ := ht.sound
+  all_goals
+    obtain ⟨Γ, rfl⟩ := isFormulaMultiset_sound hΓ
+    obtain ⟨φ, rfl⟩ := hp.sound
+  case hcut =>
+    exact ⟨Γ + Δ, by simp, Nonempty.map2 LK.Derivation.cut
+      (h₁.atQuote (Γ + ⦃φ⦄) (by simp)) (h₂.atQuote (Δ + ⦃∼φ⦄) (by simp [Semiformula.quote_def]))⟩
+  case hcontr =>
+    exact ⟨Γ + ⦃φ⦄, by simp, (h.pair Γ φ φ).map LK.Derivation.contraction⟩
+  case hwk =>
+    exact ⟨Γ + ⦃φ⦄, by simp, (h.atQuote Γ rfl).map LK.Derivation.weakening⟩
+  case hor =>
+    exact fun h ↦ ⟨Γ + ⦃φ ⋎ ψ⦄, by simp, (h.pair Γ φ ψ).map LK.Derivation.or⟩
+  case hand =>
+    exact fun h₁ h₂ ↦ ⟨Γ + ⦃φ ⋏ ψ⦄, by simp, Nonempty.map2 LK.Derivation.and
+      (h₁.atQuote (Γ + ⦃φ⦄) (by simp)) (h₂.atQuote (Γ + ⦃ψ⦄) (by simp))⟩
+  case hall =>
+    exact ⟨Γ + ⦃∀¹ φ⦄, by simp, (h.atQuote (Γ⁺ + ⦃φ.free⦄)
+      (by simp [Semiformula.quote_def])).map LK.Derivation.all⟩
+  case hexs =>
+    have hd := h.atQuote (Γ + ⦃φ/[t]⦄) (by
+      simp [substs1, Matrix.vecHead, Semiformula.quote_def, Semiterm.quote_def])
+    exact ⟨Γ + ⦃∃¹ φ⦄, by simp, hd.map (LK.Derivation.exs (t := t))⟩
 
-lemma Provable.sound {σ : Sentence L} (h : Provable T (⌜σ⌝ : ℕ)) : T ⊢ σ := by
+lemma Proof.sound (h : Proof T p (⌜σ⌝ : ℕ)) : T ⊢ σ := by
+  obtain ⟨A, hA, hAq⟩ := isAxiomMultiset_sound h.2.isAxiomMultiset
+  have hd : LKDerivable L (fstIdx (π₂ p)) := h.2.derivationOf.2.sound
+  obtain ⟨b⟩ := hd.atQuote ((⦃σ⦄ + ∼A).map Rewriting.emb) (by
+    rw [quote_proofSequent, hAq, h.2.derivationOf.1])
+  exact ⟨⟨A, hA, b⟩⟩
+
+lemma Provable.sound (h : Provable T (⌜σ⌝ : ℕ)) : T ⊢ σ := by
   obtain ⟨_, hp⟩ := h
   exact hp.sound
 

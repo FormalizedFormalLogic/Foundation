@@ -4,10 +4,14 @@ public import Foundation.Meta.ClProver
 public import Foundation.FirstOrder.Arithmetic.Basic.Model
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.DerivabilityCondition.D1
 
-@[expose] public section
 /-!
 # Bootstrapping theory of equality
+
+The replacement lemmas use Foundation's internal formula codes. Their induction hypotheses
+allow free variables in the terms and formulas being substituted.
 -/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
@@ -133,7 +137,8 @@ lemma vec2_eq {v : V} (h : len v = 2) : ?[v.[0], v.[1]] = v :=
 open scoped Classical in
 lemma term_replace_aux (t : V) :
     IsSemiterm ℒₒᵣ 1 t →
-    Provable T (^∀ ^∀ imp ℒₒᵣ (^#1 ^= ^#0) (termSubst ℒₒᵣ (^#1 ∷ 0) t ^= termSubst ℒₒᵣ (^#0 ∷ 0) t))
+    FormulaProvable T
+      (^∀ ^∀ imp ℒₒᵣ (^#1 ^= ^#0) (termSubst ℒₒᵣ (^#1 ∷ 0) t ^= termSubst ℒₒᵣ (^#0 ∷ 0) t))
       := by
   apply IsSemiterm.sigma1_induction
   · definability
@@ -361,7 +366,7 @@ lemma replace_nlt (t u : Semiterm V ℒₒᵣ 1) :
 
 lemma replace_aux (φ : V) :
     IsSemiformula ℒₒᵣ 1 φ →
-    Provable T
+    FormulaProvable T
       (^∀ ^∀ imp ℒₒᵣ (^#1 ^= ^#0) (imp ℒₒᵣ (subst ℒₒᵣ (^#1 ∷ 0) φ) (subst ℒₒᵣ (^#0 ∷ 0) φ)))
       := by
   classical

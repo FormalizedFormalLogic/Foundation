@@ -2,12 +2,15 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.HFS.Basic
 
-@[expose] public section
 /-!
+# Finite multisets in arithmetic
 
-# Multiset
-
+The representation by a finite graph of positive multiplicities is specific to this
+formalization. It supports induction by deleting one occurrence and maps that are
+injective on the support, as needed for coded LK sequents.
 -/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic
 
@@ -15,7 +18,7 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- Mulltiset is a finitely supported mapping in $\mathbb{N} \to \mathbb{N}$ -/
+/-- A finite map whose values are positive multiplicities. -/
 def IsMultiset (s : V) : Prop := IsMapping s ∧ 0 ∉ range s
 
 def _root_.FFL.FirstOrder.Arithmetic.isMultisetDef : 𝚺ᴬ₀.Semisentence 1 := .mkSigma
@@ -251,24 +254,28 @@ lemma union_absolute (s t : ℕ) : ((s +ₘ t : ℕ) : V) = (s : V) +ₘ (t : V)
       (φ := multisetUnionDef) union_defined union_defined ![s, t]
   simpa using this
 
-lemma union_right_comm {s t u : V} (hs : IsMultiset s) (ht : IsMultiset t) (hu : IsMultiset u) :
+section union
+
+variable {s t u x : V}
+
+lemma union_right_comm (hs : IsMultiset s) (ht : IsMultiset t) (hu : IsMultiset u) :
     (s +ₘ t) +ₘ u = (s +ₘ u) +ₘ t := by
   rw [union_assoc hs ht hu, union_comm ht hu, ← union_assoc hs hu ht]
 
-lemma union_left_comm {s t u : V} (hs : IsMultiset s) (ht : IsMultiset t) (hu : IsMultiset u) :
+lemma union_left_comm (hs : IsMultiset s) (ht : IsMultiset t) (hu : IsMultiset u) :
     s +ₘ (t +ₘ u) = t +ₘ (s +ₘ u) := by
   rw [← union_assoc hs ht hu, union_comm hs ht, union_assoc ht hs hu]
 
-lemma mem_domain_of_count_pos {s x : V} (h : 0 < count s x) : x ∈ domain s := by
+lemma mem_domain_of_count_pos (h : 0 < count s x) : x ∈ domain s := by
   by_contra hx
   have hz : count s x = 0 := IsMapping.zget_prop_not (Or.inr hx)
   exact (ne_of_gt h) hz
 
-lemma count_pos_of_mem_domain {s x : V} (hs : IsMultiset s) (hx : x ∈ domain s) :
+lemma count_pos_of_mem_domain (hs : IsMultiset s) (hx : x ∈ domain s) :
     0 < count s x :=
   pos_iff_ne_zero.mpr (count_ne_zero_of_mem_domain hs hx)
 
-lemma union_eq_empty_iff {s t : V} (hs : IsMultiset s) (ht : IsMultiset t) :
+lemma union_eq_empty_iff (hs : IsMultiset s) (ht : IsMultiset t) :
     s +ₘ t = ∅ ↔ s = ∅ ∧ t = ∅ := by
   constructor
   · intro h
@@ -279,20 +286,25 @@ lemma union_eq_empty_iff {s t : V} (hs : IsMultiset s) (ht : IsMultiset t) :
   · rintro ⟨rfl, rfl⟩
     simp
 
+end union
+
 section singleton
+
+variable {s p x y : V}
 
 noncomputable def singleton (x : V) : V := {⟪x, 1⟫}
 
 scoped notation "⦃" x "⦄ₘ" => IsMultiset.singleton x
 
-@[simp] lemma mem_singleton_iff {p x : V} : p ∈ ⦃x⦄ₘ ↔ p = ⟪x, 1⟫ := by
+@[simp] lemma mem_singleton_iff : p ∈ ⦃x⦄ₘ ↔ p = ⟪x, 1⟫ := by
   simp [singleton]
 
 @[simp] lemma domain_singleton (x : V) : domain (⦃x⦄ₘ : V) = {x} := by
   simp [singleton]
 
 @[simp] lemma singleton_isMultiset (x : V) : IsMultiset (⦃x⦄ₘ : V) := by
-  refine ⟨by simp [singleton], ?_⟩
+  constructor
+  · simp [singleton]
   intro hz
   obtain ⟨y, hy⟩ := mem_range_iff.mp hz
   have h1 : (0 : V) = 1 := (pair_ext_iff.mp (mem_singleton_iff.mp hy)).2
@@ -309,7 +321,7 @@ lemma count_singleton (x y : V) : count (⦃x⦄ₘ : V) y = if y = x then 1 els
 @[simp] lemma count_singleton_self (x : V) : count (⦃x⦄ₘ : V) x = 1 := by
   simp [count_singleton]
 
-@[simp] lemma singleton_inj {x y : V} : (⦃x⦄ₘ : V) = ⦃y⦄ₘ ↔ x = y := by
+@[simp] lemma singleton_inj : (⦃x⦄ₘ : V) = ⦃y⦄ₘ ↔ x = y := by
   simp [singleton]
 
 @[simp] lemma singleton_ne_empty (x : V) : (⦃x⦄ₘ : V) ≠ ∅ := by
@@ -320,7 +332,7 @@ lemma count_singleton (x y : V) : count (⦃x⦄ₘ : V) y = if y = x then 1 els
 def _root_.FFL.FirstOrder.Arithmetic.multisetSingletonDef : 𝚺ᴬ₀.Semisentence 2 := .mkSigma
   “s x. ∃ p < s, !pairDef p x 1 ∧ !insertDef s p 0”
 
-private lemma singleton_graph {s x : V} :
+private lemma singleton_graph :
     (∃ p < s, p = ⟪x, 1⟫ ∧ s = insert p 0) ↔ s = ⦃x⦄ₘ := by
   constructor
   · rintro ⟨_, _, rfl, rfl⟩
@@ -349,12 +361,14 @@ end singleton
 
 section induction
 
+variable {s x y p : V}
+
 open Classical in
 noncomputable def eraseOne (s x : V) : V :=
   if count s x ≤ 1 then bitRemove ⟪x, count s x⟫ s
   else insert ⟪x, count s x - 1⟫ (bitRemove ⟪x, count s x⟫ s)
 
-private lemma mem_eraseOne_iff {s x p : V} :
+private lemma mem_eraseOne_iff :
     p ∈ eraseOne s x ↔
       (p ∈ s ∧ p ≠ ⟪x, count s x⟫) ∨ (1 < count s x ∧ p = ⟪x, count s x - 1⟫) := by
   by_cases h1 : count s x ≤ 1
@@ -363,9 +377,11 @@ private lemma mem_eraseOne_iff {s x p : V} :
   · have hlt : 1 < count s x := lt_of_not_ge h1
     simp [eraseOne, h1, hlt, or_comm, and_comm]
 
-lemma eraseOne_isMultiset {s x : V} (hs : IsMultiset s) : IsMultiset (eraseOne s x) := by
+lemma eraseOne_isMultiset (hs : IsMultiset s) : IsMultiset (eraseOne s x) := by
   by_cases h1 : count s x ≤ 1
-  · refine ⟨hs.1.of_subset (by simp [eraseOne, h1]), fun hz ↦ ?_⟩
+  · constructor
+    · exact hs.1.of_subset (by simp [eraseOne, h1])
+    intro hz
     obtain ⟨y, hy⟩ := mem_range_iff.mp hz
     have hmem : ⟪y, 0⟫ ∈ bitRemove ⟪x, count s x⟫ s := by simpa [eraseOne, h1] using hy
     exact hs.2 (mem_range_iff.mpr ⟨y, (mem_bitRemove_iff.mp hmem).2⟩)
@@ -377,7 +393,9 @@ lemma eraseOne_isMultiset {s x : V} (hs : IsMultiset s) : IsMultiset (eraseOne s
       exact hne (congrArg (⟪x, ·⟫) (hs.1.zget_eq_of_mem hmem).symm)
     have hmap : IsMapping (eraseOne s x) := by
       simpa [eraseOne, h1] using (hs.1.of_subset (by simp)).insert (y := count s x - 1) hnotdom
-    refine ⟨hmap, fun hz ↦ ?_⟩
+    constructor
+    · exact hmap
+    intro hz
     obtain ⟨y, hy⟩ := mem_range_iff.mp hz
     rcases mem_eraseOne_iff.mp hy with ⟨hmem, _⟩ | ⟨_, heq⟩
     · exact hs.2 (mem_range_iff.mpr ⟨y, hmem⟩)
@@ -385,7 +403,7 @@ lemma eraseOne_isMultiset {s x : V} (hs : IsMultiset s) : IsMultiset (eraseOne s
       have : 0 < count s x - 1 := pos_sub_iff_lt.mpr hlt
       exact (ne_of_gt this) hzero
 
-lemma count_eraseOne {s x y : V} (hs : IsMultiset s) :
+lemma count_eraseOne (hs : IsMultiset s) :
     count (eraseOne s x) y = if y = x then count s x - 1 else count s y := by
   have he : IsMultiset (eraseOne s x) := eraseOne_isMultiset hs
   by_cases hy : y = x
@@ -416,7 +434,7 @@ lemma count_eraseOne {s x y : V} (hs : IsMultiset s) :
       simp [hy, count, IsMapping.zget_prop_not (Or.inr hdom),
         IsMapping.zget_prop_not (Or.inr hndom)]
 
-lemma eraseOne_union_singleton {s x : V} (hs : IsMultiset s) (hx : x ∈ domain s) :
+lemma eraseOne_union_singleton (hs : IsMultiset s) (hx : x ∈ domain s) :
     eraseOne s x +ₘ ⦃x⦄ₘ = s := by
   apply ext (union_isMultiset (eraseOne_isMultiset hs) (singleton_isMultiset x)) hs
   intro y
@@ -426,7 +444,7 @@ lemma eraseOne_union_singleton {s x : V} (hs : IsMultiset s) (hx : x ∈ domain 
     simp [count_eraseOne hs, sub_add_self_of_le hpos]
   · simp [count_eraseOne hs, count_singleton, hy]
 
-lemma eraseOne_lt {s x : V} (hs : IsMultiset s) (hx : x ∈ domain s) : eraseOne s x < s := by
+lemma eraseOne_lt (hs : IsMultiset s) (hx : x ∈ domain s) : eraseOne s x < s := by
   have hmem : ⟪x, count s x⟫ ∈ s := hs.1.zget_mem hx
   by_cases h1 : count s x ≤ 1
   · simpa [eraseOne, h1] using bitRemove_lt_of_mem hmem
@@ -453,7 +471,9 @@ lemma eraseOne_lt {s x : V} (hs : IsMultiset s) (hx : x ∈ domain s) : eraseOne
           simpa [add_comm] using add_lt_add_left hexplt (s - Exp.exp ⟪x, count s x⟫)
       _ = s := sub_add_self_of_le hle
 
-theorem induction {Γ} {P : V → Prop} (hP : Γᴬ_[1]-Predicate P)
+variable {Γ : SigmaPiDelta} {P : V → Prop}
+
+theorem induction (hP : Γᴬ_[1]-Predicate P)
     (hempty : P ∅) (hcons : ∀ x s, IsMultiset s → P s → P (s +ₘ ⦃x⦄ₘ)) :
     ∀ s, IsMultiset s → P s := by
   have hQ : Γᴬ_[1]-Predicate fun s ↦ IsMultiset s → P s := by definability
@@ -469,13 +489,13 @@ theorem induction {Γ} {P : V → Prop} (hP : Γᴬ_[1]-Predicate P)
     rwa [eraseOne_union_singleton hs hx] at hstep
 
 @[elab_as_elim]
-lemma induction_sigmaOne {P : V → Prop} (hP : 𝚺ᴬ₁-Predicate P)
+lemma induction_sigmaOne (hP : 𝚺ᴬ₁-Predicate P)
     (hempty : P ∅) (hcons : ∀ x s, IsMultiset s → P s → P (s +ₘ ⦃x⦄ₘ)) :
     ∀ s, IsMultiset s → P s :=
   induction hP hempty hcons
 
 @[elab_as_elim]
-lemma induction_piOne {P : V → Prop} (hP : 𝚷ᴬ₁-Predicate P)
+lemma induction_piOne (hP : 𝚷ᴬ₁-Predicate P)
     (hempty : P ∅) (hcons : ∀ x s, IsMultiset s → P s → P (s +ₘ ⦃x⦄ₘ)) :
     ∀ s, IsMultiset s → P s :=
   induction hP hempty hcons
@@ -484,17 +504,19 @@ end induction
 
 section dedup_sub
 
+variable {u s t p x y : V}
+
 noncomputable def dedup (s : V) : V :=
   let f : V → V := fun x ↦ ⟪x, 1⟫
   have : 𝚺ᴬ₁-Function₁ f := by definability
   hfsImage f (domain s)
 
-lemma mem_dedup_iff {s p : V} : p ∈ dedup s ↔ ∃ x ∈ domain s, p = ⟪x, 1⟫ := by
+lemma mem_dedup_iff : p ∈ dedup s ↔ ∃ x ∈ domain s, p = ⟪x, 1⟫ := by
   let f : V → V := fun x ↦ ⟪x, 1⟫
   have : 𝚺ᴬ₁-Function₁ f := by definability
   simpa [dedup, f] using mem_hfsImage_iff (f := f) (s := domain s) (y := p)
 
-@[simp] lemma pair_mem_dedup_iff {s x y : V} :
+@[simp] lemma pair_mem_dedup_iff :
     ⟪x, y⟫ ∈ dedup s ↔ x ∈ domain s ∧ y = 1 := by
   constructor
   · intro h
@@ -508,11 +530,13 @@ lemma mem_dedup_iff {s p : V} : p ∈ dedup s ↔ ∃ x ∈ domain s, p = ⟪x, 
   mem_ext fun x ↦ by simp [mem_domain_iff]
 
 @[simp] lemma dedup_isMultiset (s : V) : IsMultiset (dedup s) := by
-  refine ⟨fun x hx ↦ ?_, fun hz ↦ ?_⟩
-  · have hdom : x ∈ domain s := by simpa using hx
+  constructor
+  · intro x hx
+    have hdom : x ∈ domain s := by simpa using hx
     exact ExistsUnique.intro 1 (pair_mem_dedup_iff.mpr ⟨hdom, rfl⟩)
       fun y hy ↦ (pair_mem_dedup_iff.mp hy).2
-  · obtain ⟨x, hx⟩ := mem_range_iff.mp hz
+  · intro hz
+    obtain ⟨x, hx⟩ := mem_range_iff.mp hz
     exact zero_ne_one (pair_mem_dedup_iff.mp hx).2
 
 open Classical in
@@ -530,7 +554,7 @@ def _root_.FFL.FirstOrder.Arithmetic.multisetDedupDef : 𝚺ᴬ₀.Semisentence 
     (∀ p ∈' u, ∃ x ∈' d, !pairDef p x 1) ∧
     (∀ x ∈' d, ∃ p ∈' u, !pairDef p x 1)”
 
-private lemma dedup_graph {u s : V} :
+private lemma dedup_graph :
     (∃ d ≤ 2 * s, d = domain s ∧
       (∀ p ∈ u, ∃ x ∈ d, p = ⟪x, 1⟫) ∧
       (∀ x ∈ d, ∃ p ∈ u, p = ⟪x, 1⟫)) ↔ u = dedup s := by
@@ -564,24 +588,24 @@ lemma sub_exists_unique (s t : V) :
       ∃ x ∈ domain s, count t x < count s x ∧ p = ⟪x, count s x - count t x⟫ := by
   have hP : 𝚺ᴬ₁-Predicate fun p ↦
       ∃ x ∈ domain s, count t x < count s x ∧ p = ⟪x, count s x - count t x⟫ := by definability
-  refine finite_comprehension₁! hP ⟨s, fun p hp ↦ ?_⟩
-  obtain ⟨x, hx, _, rfl⟩ := hp
+  apply finite_comprehension₁! hP
+  use s
+  rintro _ ⟨x, hx, hlt, rfl⟩
   have hle : count s x - count t x ≤ count s x := by simp
   by_cases hs : IsMapping s
   · exact lt_of_le_of_lt (pair_le_pair_right x hle) (lt_of_mem (hs.zget_mem hx))
   · have hc : count s x = 0 := IsMapping.zget_prop_not (Or.inl hs)
-    obtain ⟨y, hy⟩ := mem_domain_iff.mp hx
-    exact lt_of_le_of_lt (by simpa [hc] using pair_le_pair_right x (zero_le : 0 ≤ y)) (lt_of_mem hy)
+    exact absurd (hc ▸ hlt : count t x < 0) (not_lt.mpr zero_le)
 
 noncomputable def sub (s t : V) : V := Classical.choose! (sub_exists_unique s t)
 
 scoped infix:65 " -ₘ " => IsMultiset.sub
 
-lemma mem_sub_iff {s t p : V} :
+lemma mem_sub_iff :
     p ∈ s -ₘ t ↔ ∃ x ∈ domain s, count t x < count s x ∧ p = ⟪x, count s x - count t x⟫ :=
   Classical.choose!_spec (sub_exists_unique s t) p
 
-lemma pair_mem_sub_iff {s t x y : V} :
+lemma pair_mem_sub_iff :
     ⟪x, y⟫ ∈ s -ₘ t ↔ x ∈ domain s ∧ count t x < count s x ∧ y = count s x - count t x := by
   constructor
   · intro h
@@ -596,12 +620,14 @@ lemma domain_sub_subset (s t : V) : domain (s -ₘ t) ⊆ domain s := fun x hx �
   exact (pair_mem_sub_iff.mp hy).1
 
 lemma sub_isMultiset (s t : V) : IsMultiset (s -ₘ t) := by
-  refine ⟨fun x hx ↦ ?_, fun hz ↦ ?_⟩
-  · obtain ⟨y, hy⟩ := mem_domain_iff.mp hx
+  constructor
+  · intro x hx
+    obtain ⟨y, hy⟩ := mem_domain_iff.mp hx
     obtain ⟨hdom, hlt, rfl⟩ := pair_mem_sub_iff.mp hy
     exact ExistsUnique.intro (count s x - count t x) (pair_mem_sub_iff.mpr ⟨hdom, hlt, rfl⟩)
       fun y' hy' ↦ (pair_mem_sub_iff.mp hy').2.2
-  · obtain ⟨x, hx⟩ := mem_range_iff.mp hz
+  · intro hz
+    obtain ⟨x, hx⟩ := mem_range_iff.mp hz
     obtain ⟨_, hlt, hzero⟩ := pair_mem_sub_iff.mp hx
     exact (ne_of_gt (pos_sub_iff_lt.mpr hlt)) hzero.symm
 
@@ -616,7 +642,7 @@ lemma count_sub (s t x : V) : count (s -ₘ t) x = count s x - count t x := by
       exact hlt (pair_mem_sub_iff.mp hy).2.1
     simp [hsub, count, IsMapping.zget_prop_not (Or.inr hndom)]
 
-lemma union_sub_of_count_le {s t : V} (hs : IsMultiset s) (ht : IsMultiset t)
+lemma union_sub_of_count_le (hs : IsMultiset s) (ht : IsMultiset t)
     (h : ∀ x, count t x ≤ count s x) : t +ₘ (s -ₘ t) = s :=
   ext (union_isMultiset ht (sub_isMultiset s t)) hs fun x ↦ by
     rw [count_union, count_sub, add_tsub_self_of_le (h x)]
@@ -630,15 +656,15 @@ noncomputable def injMap (f : V → V) [𝚺ᴬ₁-Function₁ f] (s : V) : V :=
   have : 𝚺ᴬ₁-Function₁ g := by definability
   hfsImage g s
 
-variable {f : V → V} [𝚺ᴬ₁-Function₁ f]
+variable {f : V → V} [𝚺ᴬ₁-Function₁ f] {s t x y q c : V}
 
-lemma mem_injMap_iff {s q : V} :
+lemma mem_injMap_iff :
     q ∈ injMap f s ↔ ∃ p ∈ s, q = ⟪f (π₁ p), π₂ p⟫ := by
   let g : V → V := fun p ↦ ⟪f (π₁ p), π₂ p⟫
   have : 𝚺ᴬ₁-Function₁ g := by definability
   simpa [injMap, g] using mem_hfsImage_iff (f := g) (s := s) (y := q)
 
-lemma pair_mem_injMap_iff {s y c : V} :
+lemma pair_mem_injMap_iff :
     ⟪y, c⟫ ∈ injMap f s ↔ ∃ x, ⟪x, c⟫ ∈ s ∧ f x = y := by
   constructor
   · intro h
@@ -657,27 +683,29 @@ lemma pair_mem_injMap_iff {s y c : V} :
     · rintro ⟨x, ⟨c, hx⟩, rfl⟩
       exact ⟨c, x, hx, rfl⟩
 
-lemma injMap_isMultiset {s : V} (hs : IsMultiset s)
+lemma injMap_isMultiset (hs : IsMultiset s)
     (hinj : ∀ x ∈ domain s, ∀ y ∈ domain s, f x = f y → x = y) :
     IsMultiset (injMap f s) := by
-  refine ⟨fun y hy ↦ ?_, fun hz ↦ ?_⟩
-  · obtain ⟨x, hx, rfl⟩ := mem_hfsImage_iff.mp (by simpa [domain_injMap] using hy)
-    refine ExistsUnique.intro (count s x)
-      (pair_mem_injMap_iff.mpr ⟨x, hs.1.zget_mem hx, rfl⟩) fun c hc ↦ ?_
+  constructor
+  · intro y hy
+    obtain ⟨x, hx, rfl⟩ := mem_hfsImage_iff.mp (by simpa [domain_injMap] using hy)
+    apply ExistsUnique.intro (count s x) (pair_mem_injMap_iff.mpr ⟨x, hs.1.zget_mem hx, rfl⟩)
+    intro c hc
     obtain ⟨x', hx', hfx⟩ := pair_mem_injMap_iff.mp hc
     have hxx' : x' = x := hinj x' (mem_domain_of_pair_mem hx') x hx hfx
     subst hxx'
     exact (hs.1.zget_eq_of_mem hx').symm
-  · obtain ⟨y, hy⟩ := mem_range_iff.mp hz
+  · intro hz
+    obtain ⟨y, hy⟩ := mem_range_iff.mp hz
     obtain ⟨x, hx, _⟩ := pair_mem_injMap_iff.mp hy
     exact hs.2 (mem_range_iff.mpr ⟨x, hx⟩)
 
-lemma count_injMap_apply {s x : V} (hs : IsMultiset s)
+lemma count_injMap_apply (hs : IsMultiset s)
     (hinj : ∀ a ∈ domain s, ∀ b ∈ domain s, f a = f b → a = b) (hx : x ∈ domain s) :
     count (injMap f s) (f x) = count s x :=
   (injMap_isMultiset hs hinj).1.zget_eq_of_mem (pair_mem_injMap_iff.mpr ⟨x, hs.1.zget_mem hx, rfl⟩)
 
-lemma count_injMap_of_not_mem {s y : V} (hy : y ∉ hfsImage f (domain s)) :
+lemma count_injMap_of_not_mem (hy : y ∉ hfsImage f (domain s)) :
     count (injMap f s) y = 0 :=
   IsMapping.zget_prop_not (Or.inr (by simpa [domain_injMap] using hy))
 
@@ -687,7 +715,19 @@ lemma count_injMap_of_not_mem {s y : V} (hy : y ∉ hfsImage f (domain s)) :
 @[simp] lemma injMap_singleton (x : V) : injMap f (⦃x⦄ₘ : V) = ⦃f x⦄ₘ :=
   mem_ext fun q ↦ by simp [mem_injMap_iff]
 
-lemma injMap_union {s t : V} (hs : IsMultiset s) (ht : IsMultiset t)
+private lemma count_injMap_of_injOn (hs : IsMultiset s)
+    (hinj : ∀ a ∈ domain s, ∀ b ∈ domain s, f a = f b → a = b)
+    (hx : ∀ a ∈ domain s, f a = f x → a = x) :
+    count (injMap f s) (f x) = count s x := by
+  by_cases h : x ∈ domain s
+  · exact count_injMap_apply hs hinj h
+  · have hn : f x ∉ hfsImage f (domain s) := by
+      intro hm
+      obtain ⟨a, ha, he⟩ := mem_hfsImage_iff.mp hm
+      exact h (hx a ha he.symm ▸ ha)
+    exact (count_injMap_of_not_mem hn).trans (IsMapping.zget_prop_not (Or.inr h)).symm
+
+lemma injMap_union (hs : IsMultiset s) (ht : IsMultiset t)
     (hinj : ∀ x ∈ domain s ∪ domain t, ∀ y ∈ domain s ∪ domain t, f x = f y → x = y) :
     injMap f (s +ₘ t) = injMap f s +ₘ injMap f t := by
   have hinj_s : ∀ x ∈ domain s, ∀ y ∈ domain s, f x = f y → x = y :=
@@ -701,33 +741,17 @@ lemma injMap_union {s t : V} (hs : IsMultiset s) (ht : IsMultiset t)
   intro y
   by_cases hy : y ∈ hfsImage f (domain s ∪ domain t)
   · obtain ⟨x, hx, rfl⟩ := mem_hfsImage_iff.mp hy
-    have hl : count (injMap f (s +ₘ t)) (f x) = count s x + count t x := by
-      rw [count_injMap_apply (union_isMultiset hs ht) hinj_st (by simpa using hx), count_union]
-    have hcs : count (injMap f s) (f x) = count s x := by
-      by_cases hxs : x ∈ domain s
-      · exact count_injMap_apply hs hinj_s hxs
-      · have hnf : f x ∉ hfsImage f (domain s) := by
-          intro h
-          obtain ⟨z, hz, hfz⟩ := mem_hfsImage_iff.mp h
-          exact hxs (hinj z (by simp [hz]) x hx hfz.symm ▸ hz)
-        rw [count_injMap_of_not_mem hnf]
-        exact (IsMapping.zget_prop_not (Or.inr hxs)).symm
-    have hct : count (injMap f t) (f x) = count t x := by
-      by_cases hxt : x ∈ domain t
-      · exact count_injMap_apply ht hinj_t hxt
-      · have hnf : f x ∉ hfsImage f (domain t) := by
-          intro h
-          obtain ⟨z, hz, hfz⟩ := mem_hfsImage_iff.mp h
-          exact hxt (hinj z (by simp [hz]) x hx hfz.symm ▸ hz)
-        rw [count_injMap_of_not_mem hnf]
-        exact (IsMapping.zget_prop_not (Or.inr hxt)).symm
-    rw [hl, count_union, hcs, hct]
+    have h₁ := count_injMap_of_injOn (x := x) hs hinj_s
+      (fun a ha ↦ hinj a (by simp [ha]) x hx)
+    have h₂ := count_injMap_of_injOn (x := x) ht hinj_t
+      (fun a ha ↦ hinj a (by simp [ha]) x hx)
+    simp [count_injMap_apply (x := x) (union_isMultiset hs ht) hinj_st (by simpa using hx), h₁, h₂]
   · have hns : y ∉ hfsImage f (domain s) := fun h ↦ hy (hfsImage_subset_of_subset (by simp) h)
     have hnt : y ∉ hfsImage f (domain t) := fun h ↦ hy (hfsImage_subset_of_subset (by simp) h)
     rw [count_injMap_of_not_mem (by simpa using hy), count_union,
       count_injMap_of_not_mem hns, count_injMap_of_not_mem hnt, add_zero]
 
-lemma injMap_id_of_eqOn {s : V} (hf : ∀ x ∈ domain s, f x = x) : injMap f s = s :=
+lemma injMap_id_of_eqOn (hf : ∀ x ∈ domain s, f x = x) : injMap f s = s :=
   mem_ext fun q ↦ by
     constructor
     · intro h
@@ -738,14 +762,16 @@ lemma injMap_id_of_eqOn {s : V} (hf : ∀ x ∈ domain s, f x = x) : injMap f s 
       have hdom : π₁ q ∈ domain s := mem_domain_iff.mpr ⟨π₂ q, by simpa using hq⟩
       exact mem_injMap_iff.mpr ⟨q, hq, by simp [hf (π₁ q) hdom]⟩
 
-lemma injMap_congr {g : V → V} [𝚺ᴬ₁-Function₁ g] {s : V}
+variable {g : V → V} [𝚺ᴬ₁-Function₁ g]
+
+lemma injMap_congr
     (hfg : ∀ x ∈ domain s, f x = g x) : injMap f s = injMap g s :=
   mem_ext fun q ↦ by
     simp only [mem_injMap_iff]
     constructor <;> rintro ⟨p, hp, rfl⟩ <;>
       exact ⟨p, hp, by simp [hfg (π₁ p) (mem_domain_iff.mpr ⟨π₂ p, by simpa using hp⟩)]⟩
 
-lemma injMap_comp {g : V → V} [𝚺ᴬ₁-Function₁ g] (s : V) :
+lemma injMap_comp (s : V) :
     injMap g (injMap f s) =
       have : 𝚺ᴬ₁-Function₁ (fun x ↦ g (f x)) := by definability
       injMap (fun x ↦ g (f x)) s :=

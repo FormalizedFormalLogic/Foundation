@@ -2,12 +2,13 @@ module
 
 public import Foundation.FirstOrder.Incompleteness.StandardProvability
 
-@[expose] public section
-
-open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 /-!
 # Witness comparisons of provability
 -/
+
+@[expose] public section
+
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 

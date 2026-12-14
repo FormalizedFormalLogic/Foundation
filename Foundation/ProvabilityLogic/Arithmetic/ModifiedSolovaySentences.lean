@@ -556,30 +556,30 @@ variable {T M σ θ} [𝗜𝚺₁ ⪯ T] [M.IsGL]
   (hθσ : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁], V ⊧/![] σ ↔ ∃ w, V ⊧/![w] θ.val)
 include hθσ
 
+variable {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {x : M.extendRoot.World}
+
 open Classical in
-lemma ModifiedSolovay.provable_disjunction {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-    {x : M.extendRoot.World} (h : T.ModifiedSolovay M σ θ V x) :
+lemma ModifiedSolovay.provable_disjunction (h : T.ModifiedSolovay M σ θ V x) :
     Provable T (⌜T.modifiedSolovay M σ θ x ⋎
       ⩖ y ∈ {y : M.extendRoot.World | x ≺ y}, T.modifiedSolovay M σ θ y⌝ : V) := by
   have h₁ : T.internalize V ⊢ ⌜H T M σ θ x 🡒 T.modifiedSolovay M σ θ x ⋎
       ⩖ y ∈ {y : M.extendRoot.World | x ≺ y}, T.modifiedSolovay M σ θ y⌝ :=
     internal_provable_of_outer_provable <| WeakerThan.pbl (𝓢 := 𝗜𝚺₁) <|
-      complete _ _ fun (V : Type) _ _ ↦ by simpa [models_iff] using! Reach.disjunction (hθσ V);
+      complete _ _ fun (V : Type) _ _ ↦ by simpa [models_iff] using! Reach.disjunction (hθσ V)
   have h₂ : T.internalize V ⊢ ⌜H T M σ θ x⌝ :=
     Bootstrapping.Arithmetic.sigma_one_provable_of_models T (H_sigma_one T M σ θ x)
-      (by simpa [models_iff] using! h.1);
-  exact tprovable_tquote_iff_provable_quote.mp ((by simpa using! h₁) ⨀ h₂);
+      (by simpa [models_iff] using! h.1)
+  exact tprovable_tquote_iff_provable_quote_sentence.mp ((by simpa using! h₁) ⨀ h₂)
 
 open Classical in
-lemma ModifiedSolovay.box_disjunction {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-    {x : M.extendRoot.World} (hx : x ≠ none) (hu : x ≠ some M.u)
+lemma ModifiedSolovay.box_disjunction (hx : x ≠ none) (hu : x ≠ some M.u)
     (h : T.ModifiedSolovay M σ θ V x) :
     Provable T (⌜⩖ y ∈ {y : M.extendRoot.World | x ≺ y}, T.modifiedSolovay M σ θ y⌝ : V) := by
-  have h₁ := tprovable_tquote_iff_provable_quote.mpr
-    (ModifiedSolovay.provable_disjunction hθσ h);
+  have h₁ := tprovable_tquote_iff_provable_quote_sentence.mpr
+    (ModifiedSolovay.provable_disjunction hθσ h)
   have h₂ : T.internalize V ⊢ ∼⌜T.modifiedSolovay M σ θ x⌝ := by
-    simpa using! tprovable_tquote_iff_provable_quote.mpr (Reach.provable hx hu h.1);
-  exact tprovable_tquote_iff_provable_quote.mp (of_A_of_N (by simpa using! h₁) h₂);
+    simpa using! tprovable_tquote_iff_provable_quote_sentence.mpr (Reach.provable hx hu h.1)
+  exact tprovable_tquote_iff_provable_quote_sentence.mp (of_A_of_N (by simpa using! h₁) h₂)
 
 omit hθσ in
 lemma provable_provable_sigma_imp :

@@ -4,10 +4,15 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Typed
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
 
-@[expose] public section
 /-!
 # Typed internal $\mathbf{LK}$ derivations and theory proofs
+
+These types package Foundation's arithmetic codes with their well-formedness proofs.
+The interface is specific to this formalization. In particular, `TProof` allows the open
+premises used by universal introduction.
 -/
+
+@[expose] public section
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open scoped FFL.FirstOrder.Arithmetic.IsMultiset
@@ -134,24 +139,26 @@ noncomputable def _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.Derivable.toTDe
     (Γ : Sequent V L) (h : Derivable L Γ.val) : TDerivation Γ :=
   ⟨Classical.choose h, Classical.choose_spec h⟩
 
-lemma TDerivation.toDerivable {Γ : Sequent V L} (d : TDerivation Γ) : Derivable L Γ.val :=
+variable {Γ : Sequent V L}
+
+lemma TDerivation.toDerivable (d : TDerivation Γ) : Derivable L Γ.val :=
   ⟨d.val, d.derivationOf⟩
 
 namespace TDerivation
 
-variable {Γ Δ : Sequent V L} {φ ψ : Formula V L}
+variable {Δ : Sequent V L} {φ ψ : Formula V L} {k : ℕ}
 
 protected noncomputable def cast (e : Γ = Δ) (d : TDerivation Γ) : TDerivation Δ := e ▸ d
 
 @[simp] lemma cast_val (e : Γ = Δ) (d : TDerivation Γ) : (d.cast e).val = d.val := by
   subst e; rfl
 
-noncomputable def identity {k : ℕ} (r : L.Rel k) (v : TermVec V L k) :
+noncomputable def identity (r : L.Rel k) (v : TermVec V L k) :
     TDerivation ({Semiformula.rel r v} + {Semiformula.nrel r v}) :=
   ⟨idRule ↑k ⌜r⌝ v.val, by simp [Semiformula.rel, Semiformula.nrel],
     Derivation.idRule (by simp) v.isSemitermVec⟩
 
-@[simp] lemma identity_val {k : ℕ} (r : L.Rel k) (v : TermVec V L k) :
+@[simp] lemma identity_val (r : L.Rel k) (v : TermVec V L k) :
     (identity r v).val = idRule ↑k ⌜r⌝ v.val := rfl
 
 noncomputable def cut (d₁ : TDerivation (Γ + {φ})) (d₂ : TDerivation (Δ + {∼φ})) :
@@ -196,24 +203,30 @@ noncomputable def and (dp : TDerivation (Γ + {φ})) (dq : TDerivation (Γ + {ψ
 @[simp] lemma and_val (dp : TDerivation (Γ + {φ})) (dq : TDerivation (Γ + {ψ})) :
     (and dp dq).val = andRule Γ.val φ.val ψ.val dp.val dq.val := rfl
 
-noncomputable def all {φ : Semiformula V L 1} (d : TDerivation (Γ.shift + {φ.free})) :
+section
+
+variable {φ : Semiformula V L 1}
+
+noncomputable def all (d : TDerivation (Γ.shift + {φ.free})) :
     TDerivation (Γ + {∀¹ φ}) :=
   ⟨allRule Γ.val φ.val d.val, by simp,
     Derivation.allRule Γ.val_formulaMultiset (by simp)
       (by simpa [Sequent.val_shift, Semiformula.free_val] using d.derivationOf)⟩
 
-@[simp] lemma all_val {φ : Semiformula V L 1} (d : TDerivation (Γ.shift + {φ.free})) :
+@[simp] lemma all_val (d : TDerivation (Γ.shift + {φ.free})) :
     (all d).val = allRule Γ.val φ.val d.val := rfl
 
-noncomputable def exs {φ : Semiformula V L 1} (t : Term V L)
+noncomputable def exs (t : Term V L)
     (d : TDerivation (Γ + {φ.subst ![t]})) : TDerivation (Γ + {∃¹ φ}) :=
   ⟨exsRule Γ.val φ.val t.val d.val, by simp,
     Derivation.exsRule Γ.val_formulaMultiset.1 (by simp) t.isSemiterm
       (by simpa [Semiformula.val_substs, substs1] using d.derivationOf)⟩
 
-@[simp] lemma exs_val {φ : Semiformula V L 1} (t : Term V L)
+@[simp] lemma exs_val (t : Term V L)
     (d : TDerivation (Γ + {φ.subst ![t]})) :
     (exs t d).val = exsRule Γ.val φ.val t.val d.val := rfl
+
+end
 
 noncomputable def eta (φ : Formula V L) : TDerivation ({φ} + {∼φ}) :=
   Derivable.toTDerivation _ (by simpa [Semiformula.val_neg] using Derivable.eta φ.isSemiformula)
@@ -265,7 +278,8 @@ noncomputable def orInv (d : TDerivation (Γ + {φ ⋎ ψ})) : TDerivation ((Γ 
   exact (cut h1 h2).contra fun χ hχ ↦ by
     simp only [Sequent.mem_add_iff, Sequent.mem_singleton_iff] at hχ ⊢; tauto
 
-noncomputable def specialize {φ : Semiformula V L 1} (d : TDerivation (Γ + {∀¹ φ})) (t : Term V L) :
+variable {φ : Semiformula V L 1} in
+noncomputable def specialize (d : TDerivation (Γ + {∀¹ φ})) (t : Term V L) :
     TDerivation (Γ + {φ.subst ![t]}) := by
   have h2 : TDerivation ({φ.subst ![t]} + {∼(∀¹ φ)}) := by
     rw [Semiformula.neg_all]
@@ -297,7 +311,7 @@ omit [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 
 structure TProof (T : InternalTheory V L) (φ : Formula V L) where
   val : V
-  proof : Proof T.theory val φ.val
+  proof : FormulaProof T.theory val φ.val
 
 attribute [simp] TProof.proof
 
@@ -310,20 +324,37 @@ instance : HasSubset (InternalTheory V L) :=
 
 variable {T U : InternalTheory V L}
 
-lemma TProvable.iff_provable {σ : Formula V L} : T ⊢ σ ↔ Provable T.theory σ.val :=
+section
+
+variable {σ : Formula V L}
+
+lemma TProvable.iff_provable : T ⊢ σ ↔ FormulaProvable T.theory σ.val :=
   ⟨fun ⟨b⟩ ↦ ⟨b.val, b.proof⟩, fun ⟨p, hp⟩ ↦ ⟨⟨p, hp⟩⟩⟩
 
-alias ⟨toProvable, _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.Provable.toTProvable⟩ :=
+alias ⟨toFormulaProvable,
+  _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.FormulaProvable.toTProvable⟩ :=
   TProvable.iff_provable
 
-lemma tprovable_iff_provable {T : Theory L} [T.Δ₁] {σ : Formula V L} :
-    T.internalize V ⊢ σ ↔ Provable T σ.val := TProvable.iff_provable
+variable {T : Theory L} [T.Δ₁] {φ : Proposition L}
 
-lemma tprovable_tquote_iff_provable_quote {T : Theory L} [T.Δ₁] {φ : Proposition L} :
-    T.internalize V ⊢ ⌜φ⌝ ↔ Provable T (⌜φ⌝ : V) := TProvable.iff_provable
+lemma tprovable_iff_provable :
+    T.internalize V ⊢ σ ↔ FormulaProvable T σ.val := TProvable.iff_provable
 
-lemma tprovable_tquote_iff_provable_quote_sentence {T : Theory L} [T.Δ₁] {σ : Sentence L} :
-    T.internalize V ⊢ ⌜σ⌝ ↔ Provable T (⌜σ⌝ : V) := TProvable.iff_provable
+lemma tprovable_tquote_iff_provable_quote :
+    T.internalize V ⊢ ⌜φ⌝ ↔ FormulaProvable T (⌜φ⌝ : V) := TProvable.iff_provable
+
+end
+
+section
+
+variable {T : Theory L} [T.Δ₁] {σ : Sentence L}
+
+lemma tprovable_tquote_iff_provable_quote_sentence :
+    T.internalize V ⊢ ⌜σ⌝ ↔ Provable T (⌜σ⌝ : V) :=
+  TProvable.iff_provable.trans
+    ⟨FormulaProvable.provable (Sentence.quote_isSentence σ), Provable.formulaProvable⟩
+
+end
 
 namespace TProof
 
@@ -338,7 +369,8 @@ noncomputable def derivation (b : T ⊢! φ) : TDerivation (b.axiomsSequent.neg 
       IsMultiset.union_comm b.proof.isAxiomMultiset.isFormulaMultiset.multisetNeg.1
         (IsMultiset.singleton_isMultiset φ.val)] using b.proof.derivationOf⟩
 
-noncomputable def mkOfAxioms {a : Sequent V L} (ha : IsAxiomMultiset T.theory a.val)
+variable {a : Sequent V L} in
+noncomputable def mkOfAxioms (ha : IsAxiomMultiset T.theory a.val)
     (d : TDerivation (a.neg + {φ})) : T ⊢! φ :=
   ⟨⟪a.val, d.val⟫, by simpa using ha, by
     simpa [Sequent.val_add, Sequent.val_neg, Sequent.val_singleton,
@@ -346,17 +378,17 @@ noncomputable def mkOfAxioms {a : Sequent V L} (ha : IsAxiomMultiset T.theory a.
         (IsMultiset.singleton_isMultiset φ.val)] using d.derivationOf⟩
 
 noncomputable def ofDerivation (d : TDerivation {φ}) : T ⊢! φ :=
-  ⟨⟪∅, d.val⟫, Proof.ofDerivation d.derivationOf⟩
+  ⟨⟪∅, d.val⟫, FormulaProof.ofDerivation d.derivationOf⟩
 
-noncomputable def byAxm {φ : Formula V L} (hs : IsSentence L φ.val) (h : φ ∈' T.theory) :
+noncomputable def byAxm (hs : IsSentence L φ.val) (h : φ ∈' T.theory) :
     T ⊢! φ :=
   mkOfAxioms (a := {φ}) (IsAxiomMultiset.singleton hs h)
     ((TDerivation.eta φ).cast (by simp [Sequent.add_comm]))
 
-def ofSubset (h : T ⊆ U) {φ : Formula V L} (b : T ⊢! φ) : U ⊢! φ :=
+def ofSubset (h : T ⊆ U) (b : T ⊢! φ) : U ⊢! φ :=
   ⟨b.val, b.proof.of_ss h⟩
 
-lemma of_subset (h : T ⊆ U) {φ : Formula V L} : T ⊢ φ → U ⊢ φ := Nonempty.map (ofSubset h)
+lemma of_subset (h : T ⊆ U) : T ⊢ φ → U ⊢ φ := Nonempty.map (ofSubset h)
 
 /-- Condition D2 -/
 noncomputable def modusPonens (d : T ⊢! φ 🡒 ψ) (b : T ⊢! φ) : T ⊢! ψ := by
@@ -365,26 +397,18 @@ noncomputable def modusPonens (d : T ⊢! φ 🡒 ψ) (b : T ⊢! φ) : T ⊢! �
   have h1 : TDerivation ((d.axiomsSequent.neg + {ψ}) + {φ 🡒 ψ}) :=
     d.derivation.contra fun χ hχ ↦ by
       simp only [Sequent.mem_add_iff, Sequent.mem_singleton_iff] at hχ ⊢
-      rcases hχ with hχ | hχ
-      · exact Or.inl (Or.inl hχ)
-      · exact Or.inr hχ
+      exact hχ.imp_left Or.inl
   have h2 : TDerivation ((b.axiomsSequent.neg + {ψ}) + {∼(φ 🡒 ψ)}) := by
     simp only [Semiformula.imp_def, LogicalConnective.DeMorgan.or, LogicalNeutral.DeMorgan.neg]
     exact TDerivation.and
       (b.derivation.contra fun χ hχ ↦ by
         simp only [Sequent.mem_add_iff, Sequent.mem_singleton_iff] at hχ ⊢
-        rcases hχ with hχ | hχ
-        · exact Or.inl (Or.inl hχ)
-        · exact Or.inr hχ)
+        exact hχ.imp_left Or.inl)
       (TDerivation.em ψ)
   have hc : TDerivation ((d.axiomsSequent + b.axiomsSequent).neg + {ψ}) :=
     (TDerivation.cut h1 h2).contra fun χ hχ ↦ by
       simp only [Sequent.neg_add, Sequent.mem_add_iff, Sequent.mem_singleton_iff] at hχ ⊢
-      rcases hχ with (hχ | hχ) | (hχ | hχ)
-      · exact Or.inl (Or.inl hχ)
-      · exact Or.inr hχ
-      · exact Or.inl (Or.inr hχ)
-      · exact Or.inr hχ
+      exact hχ.elim (Or.imp_left Or.inl) (Or.imp_left Or.inr)
   exact mkOfAxioms (a := d.axiomsSequent + b.axiomsSequent) ha hc
 
 instance : Entailment.ModusPonens T := ⟨fun ⟨d⟩ ⟨b⟩ ↦ ⟨modusPonens d b⟩⟩
@@ -484,54 +508,95 @@ noncomputable def exsIntro (φ : Semiformula V L 1) (t : Term V L) (b : T ⊢! �
 lemma ex_intro! (φ : Semiformula V L 1) (t : Term V L) (b : T ⊢ φ.subst ![t]) : T ⊢ ∃¹ φ :=
   Nonempty.map (exsIntro _ t) b
 
-noncomputable def specialize {φ : Semiformula V L 1} (b : T ⊢! ∀¹ φ) (t : Term V L) :
+section
+
+variable {φ : Semiformula V L 1}
+
+noncomputable def specialize (b : T ⊢! ∀¹ φ) (t : Term V L) :
     T ⊢! φ.subst ![t] :=
   mkOfAxioms (a := b.axiomsSequent) b.proof.isAxiomMultiset (TDerivation.specialize b.derivation t)
 
-noncomputable def specialize₂ {φ : Semiformula V L 2} (b : T ⊢! ∀¹ ∀¹ φ) (t u : Term V L) :
+lemma specialize! (b : T ⊢ ∀¹ φ) (t : Term V L) : T ⊢ φ.subst ![t] :=
+  Nonempty.map (specialize · t) b
+
+end
+
+section
+
+variable {φ : Semiformula V L 2}
+
+noncomputable def specialize₂ (b : T ⊢! ∀¹ ∀¹ φ) (t u : Term V L) :
     T ⊢! φ.subst ![t, u] := by
   have : T ⊢! ∀¹ Semiformula.subst (SemitermVec.q ![u]) φ := by simpa using specialize b u
   simpa [Semiformula.substs_substs] using specialize this t
 
-noncomputable def specialize₃ {φ : Semiformula V L 3} (b : T ⊢! ∀¹ ∀¹ ∀¹ φ) (t₁ t₂ t₃ : Term V L) :
+lemma specialize₂! (b : T ⊢ ∀¹ ∀¹ φ) (t u : Term V L) :
+    T ⊢ φ.subst ![t, u] := Nonempty.map (specialize₂ · t u) b
+
+end
+
+section
+
+variable {φ : Semiformula V L 3}
+
+noncomputable def specialize₃ (b : T ⊢! ∀¹ ∀¹ ∀¹ φ) (t₁ t₂ t₃ : Term V L) :
     T ⊢! φ.subst ![t₁, t₂, t₃] := by
   have : T ⊢! ∀¹ Semiformula.subst (SemitermVec.q ![t₂, t₃]) φ := by
     simpa using specialize₂ b t₂ t₃
   simpa [Semiformula.substs_substs] using specialize this t₁
 
-noncomputable def specialize₄ {φ : Semiformula V L 4} (b : T ⊢! ∀¹ ∀¹ ∀¹ ∀¹ φ)
+lemma specialize₃! (b : T ⊢ ∀¹ ∀¹ ∀¹ φ) (t₁ t₂ t₃ : Term V L) :
+    T ⊢ φ.subst ![t₁, t₂, t₃] := Nonempty.map (specialize₃ · t₁ t₂ t₃) b
+
+end
+
+section
+
+variable {φ : Semiformula V L 4}
+
+noncomputable def specialize₄ (b : T ⊢! ∀¹ ∀¹ ∀¹ ∀¹ φ)
     (t₁ t₂ t₃ t₄ : Term V L) : T ⊢! φ.subst ![t₁, t₂, t₃, t₄] := by
   have : T ⊢! ∀¹ Semiformula.subst (SemitermVec.q ![t₂, t₃, t₄]) φ := by
     simpa using specialize₃ b t₂ t₃ t₄
   simpa [Semiformula.substs_substs] using specialize this t₁
 
-lemma specialize! {φ : Semiformula V L 1} (b : T ⊢ ∀¹ φ) (t : Term V L) : T ⊢ φ.subst ![t] :=
-  Nonempty.map (specialize · t) b
-
-lemma specialize₂! {φ : Semiformula V L 2} (b : T ⊢ ∀¹ ∀¹ φ) (t u : Term V L) :
-    T ⊢ φ.subst ![t, u] := Nonempty.map (specialize₂ · t u) b
-
-lemma specialize₃! {φ : Semiformula V L 3} (b : T ⊢ ∀¹ ∀¹ ∀¹ φ) (t₁ t₂ t₃ : Term V L) :
-    T ⊢ φ.subst ![t₁, t₂, t₃] := Nonempty.map (specialize₃ · t₁ t₂ t₃) b
-
-lemma specialize₄! {φ : Semiformula V L 4} (b : T ⊢ ∀¹ ∀¹ ∀¹ ∀¹ φ) (t₁ t₂ t₃ t₄ : Term V L) :
+lemma specialize₄! (b : T ⊢ ∀¹ ∀¹ ∀¹ ∀¹ φ) (t₁ t₂ t₃ t₄ : Term V L) :
     T ⊢ φ.subst ![t₁, t₂, t₃, t₄] := Nonempty.map (specialize₄ · t₁ t₂ t₃ t₄) b
+
+end
 
 private lemma axiomsSequent_neg_shift (b : T ⊢! φ) :
     b.axiomsSequent.neg.shift = b.axiomsSequent.neg :=
   Sequent.ext' b.proof.isAxiomMultiset.isSentenceMultiset.multisetShift_multisetNeg
 
-noncomputable def shift {φ : Formula V L} (d : T ⊢! φ) : T ⊢! φ.shift :=
+noncomputable def shift (d : T ⊢! φ) : T ⊢! φ.shift :=
   mkOfAxioms (a := d.axiomsSequent) d.proof.isAxiomMultiset <|
     d.derivation.shift.cast (by simp [axiomsSequent_neg_shift])
 
-lemma shift! {φ : Formula V L} (d : T ⊢ φ) : T ⊢ φ.shift := Nonempty.map shift d
+lemma shift! (d : T ⊢ φ) : T ⊢ φ.shift := Nonempty.map shift d
 
-noncomputable def all {φ : Semiformula V L 1} (dp : T ⊢! φ.free) : T ⊢! ∀¹ φ :=
+section
+
+variable {φ : Semiformula V L 1}
+
+noncomputable def all (dp : T ⊢! φ.free) : T ⊢! ∀¹ φ :=
   mkOfAxioms (a := dp.axiomsSequent) dp.proof.isAxiomMultiset <|
     TDerivation.all (dp.derivation.cast (by simp [axiomsSequent_neg_shift]))
 
-noncomputable def all₂ {φ : Semiformula V L 2}
+lemma all! (dp : T ⊢ φ.free) : T ⊢ ∀¹ φ := Nonempty.map all dp
+
+noncomputable def specialize_shift (b : T ⊢! ∀¹ φ) (t : Term V L) :
+    T ⊢! φ.shift.subst ![t] := by
+  have : T ⊢! ∀¹ φ.shift := by simpa using shift b
+  exact specialize this t
+
+end
+
+section
+
+variable {φ : Semiformula V L 2}
+
+noncomputable def all₂
     (d : T ⊢! φ.shift.shift.subst ![Semiterm.fvar 0, Semiterm.fvar 1]) : T ⊢! ∀¹ ∀¹ φ := by
   apply all
   suffices T ⊢! ∀¹ Semiformula.subst ![Semiterm.bvar 0, Semiterm.fvar 0] φ.shift by
@@ -539,26 +604,25 @@ noncomputable def all₂ {φ : Semiformula V L 2}
   apply all
   simpa [Semiformula.free, SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
 
-lemma all₂! {φ : Semiformula V L 2}
+lemma all₂!
     (d : T ⊢ φ.shift.shift.subst ![Semiterm.fvar 0, Semiterm.fvar 1]) : T ⊢ ∀¹ ∀¹ φ :=
   Nonempty.map all₂ d
 
-lemma all! {φ : Semiformula V L 1} (dp : T ⊢ φ.free) : T ⊢ ∀¹ φ := Nonempty.map all dp
-
-noncomputable def specialize_shift {φ : Semiformula V L 1} (b : T ⊢! ∀¹ φ) (t : Term V L) :
-    T ⊢! φ.shift.subst ![t] := by
-  have : T ⊢! ∀¹ φ.shift := by simpa using shift b
-  exact specialize this t
-
-noncomputable def specialize₂_shift {φ : Semiformula V L 2} (b : T ⊢! ∀¹ ∀¹ φ) (t u : Term V L) :
+noncomputable def specialize₂_shift (b : T ⊢! ∀¹ ∀¹ φ) (t u : Term V L) :
     T ⊢! φ.shift.shift.subst ![t, u] := by
   have : T ⊢! ∀¹ ∀¹ φ.shift.shift := by simpa using shift (shift b)
   exact specialize₂ this t u
 
-lemma specialize₂_shift! {φ : Semiformula V L 2} (b : T ⊢ ∀¹ ∀¹ φ) (t u : Term V L) :
+lemma specialize₂_shift! (b : T ⊢ ∀¹ ∀¹ φ) (t u : Term V L) :
     T ⊢ φ.shift.shift.subst ![t, u] := Nonempty.map (specialize₂_shift · t u) b
 
-noncomputable def generalizeAux {C : Formula V L} {φ : Semiformula V L 1}
+end
+
+section
+
+variable {C : Formula V L} {Γ : List (Formula V L)} {φ ψ : Semiformula V L 1}
+
+noncomputable def generalizeAux
     (dp : T ⊢! C.shift 🡒 φ.free) : T ⊢! C 🡒 ∀¹ φ := by
   have d0 : TDerivation ((dp.axiomsSequent.neg + {∼C.shift}) + {φ.free}) :=
     TDerivation.orInv (by simpa [Semiformula.imp_def] using dp.derivation)
@@ -575,11 +639,11 @@ lemma conj_shift (Γ : List (Formula V L)) : (⋀Γ).shift = ⋀(Γ.map .shift) 
   case hsingle => simp [List.conj₂]
   case hcons φ ps hps ih => simp [hps, ih]
 
-lemma generalize! {Γ} {φ : Semiformula V L 1} (d : Γ.map .shift ⊢[T] φ.free) : Γ ⊢[T] ∀¹ φ := by
+lemma generalize! (d : Γ.map .shift ⊢[T] φ.free) : Γ ⊢[T] ∀¹ φ := by
   obtain ⟨b⟩ := Entailment.FiniteContext.provable_iff.mp d
   exact Entailment.FiniteContext.provable_iff.mpr ⟨generalizeAux (by simpa [conj_shift] using b)⟩
 
-noncomputable def specializeWithCtxAux {C : Formula V L} {φ : Semiformula V L 1}
+noncomputable def specializeWithCtxAux
     (d : T ⊢! C 🡒 ∀¹ φ) (t : Term V L) : T ⊢! C 🡒 φ.subst ![t] := by
   have d0 : TDerivation ((d.axiomsSequent.neg + {∼C}) + {∀¹ φ}) :=
     TDerivation.orInv (by simpa [Semiformula.imp_def] using d.derivation)
@@ -589,14 +653,14 @@ noncomputable def specializeWithCtxAux {C : Formula V L} {φ : Semiformula V L 1
   exact mkOfAxioms (a := d.axiomsSequent) d.proof.isAxiomMultiset
     (by simpa [Semiformula.imp_def] using d2)
 
-lemma specialize_with_ctx! {Γ} {φ : Semiformula V L 1} (d : Γ ⊢[T] ∀¹ φ) (t) :
+lemma specialize_with_ctx! (d : Γ ⊢[T] ∀¹ φ) (t) :
     Γ ⊢[T] φ.subst ![t] :=
   Nonempty.map (specializeWithCtxAux · t) d
 
 open Entailment.FiniteContext
 
 open Classical in
-theorem all_imp_all! {Γ} {φ ψ : Semiformula V L 1} (d : Γ.map .shift ⊢[T] φ.free 🡒 ψ.free) :
+theorem all_imp_all! (d : Γ.map .shift ⊢[T] φ.free 🡒 ψ.free) :
     Γ ⊢[T] ∀¹ φ 🡒 ∀¹ ψ := by
   apply deduct
   apply generalize!
@@ -609,7 +673,7 @@ theorem all_imp_all! {Γ} {φ ψ : Semiformula V L 1} (d : Γ.map .shift ⊢[T] 
   exact h ⨀ hφ
 
 open Classical in
-theorem exs_imp_exs! {Γ} {φ ψ : Semiformula V L 1} (d : Γ.map .shift ⊢[T] φ.free 🡒 ψ.free) :
+theorem exs_imp_exs! (d : Γ.map .shift ⊢[T] φ.free 🡒 ψ.free) :
     Γ ⊢[T] ∃¹ φ 🡒 ∃¹ ψ := by
   apply Entailment.C_of_CNN
   suffices Γ ⊢[T] ∀¹ ∼ψ 🡒 ∀¹ ∼φ by simpa
@@ -618,26 +682,28 @@ theorem exs_imp_exs! {Γ} {φ ψ : Semiformula V L 1} (d : Γ.map .shift ⊢[T] 
   simpa [Semiformula.free] using d
 
 open Classical in
-noncomputable def exs {φ : Semiformula V L 1} (t) (dp : T ⊢! φ.subst ![t]) : T ⊢! ∃¹ φ :=
+noncomputable def exs (t) (dp : T ⊢! φ.subst ![t]) : T ⊢! ∃¹ φ :=
   exsIntro φ t dp
 
 open Classical in
-lemma exs! {φ : Semiformula V L 1} (t) (dp : T ⊢ φ.subst ![t]) : T ⊢ ∃¹ φ := Nonempty.map (exs t) dp
+lemma exs! (t) (dp : T ⊢ φ.subst ![t]) : T ⊢ ∃¹ φ := Nonempty.map (exs t) dp
+
+end
 
 section iter
 
-variable (A : InternalTheory V ℒₒᵣ) {m : ℕ}
+variable (A : InternalTheory V ℒₒᵣ) {m : ℕ} {i z : V}
 
 open Bootstrapping.Arithmetic
 
 open _root_.FFL.FirstOrder.Entailment
 
 open Classical in
-lemma substItrDisj_right {i z : V}
+lemma substItrDisj_right
     (w : TermVec V ℒₒᵣ m) (φ : Semiformula V ℒₒᵣ (m + 1)) (hi : i < z) :
     A ⊢ φ.subst (𝕹 i :> w) 🡒 φ.substItrDisj w z := by
   have hmain : ∀ k, i < k →
-      Provable A.theory (imp ℒₒᵣ (φ.subst (𝕹 i :> w)).val (^⋁ substItr w.val φ.val k)) := by
+      FormulaProvable A.theory (imp ℒₒᵣ (φ.subst (𝕹 i :> w)).val (^⋁ substItr w.val φ.val k)) := by
     intro k
     induction k using ISigma1.sigma1_succ_induction
     · definability
@@ -649,23 +715,25 @@ lemma substItrDisj_right {i z : V}
         rcases eq_or_lt_of_le (lt_succ_iff_le.mp hk) with rfl | hlt
         · exact Entailment.or₁
         · exact Entailment.C_trans
-            (Provable.toTProvable (by simpa [Semiformula.imp_def, imp] using ih hlt))
+            (FormulaProvable.toTProvable (by simpa [Semiformula.imp_def, imp] using ih hlt))
             Entailment.or₂
       simpa [TProvable.iff_provable, Semiformula.imp_def, imp] using hstep
-  exact Provable.toTProvable (by simpa [Semiformula.imp_def, imp] using hmain z hi)
+  exact FormulaProvable.toTProvable (by simpa [Semiformula.imp_def, imp] using hmain z hi)
+
+variable {ψ : Formula V ℒₒᵣ} {w : TermVec V ℒₒᵣ m} {φ : Semiformula V ℒₒᵣ (m + 1)}
 
 open Classical in
-lemma substItrDisj_right_intro {ψ} {i z : V} {w : TermVec V ℒₒᵣ m} {φ : Semiformula V ℒₒᵣ (m + 1)}
+lemma substItrDisj_right_intro
     (hi : i < z) (h : A ⊢ ψ 🡒 φ.subst (𝕹 i :> w)) :
     A ⊢ ψ 🡒 φ.substItrDisj w z :=
   Entailment.C_trans h (substItrDisj_right A w φ hi)
 
 open Classical in
-lemma substItrConj_right_intro {ψ} {w : TermVec V ℒₒᵣ m} {φ : Semiformula V ℒₒᵣ (m + 1)} {z : V}
+lemma substItrConj_right_intro
     (h : ∀ i < z, A ⊢ ψ 🡒 φ.subst (𝕹 i :> w)) :
     A ⊢ ψ 🡒 φ.substItrConj w z := by
   have hmain : ∀ k, k ≤ z →
-      Provable A.theory (imp ℒₒᵣ ψ.val (^⋀ substItr w.val φ.val k)) := by
+      FormulaProvable A.theory (imp ℒₒᵣ ψ.val (^⋀ substItr w.val φ.val k)) := by
     intro k
     induction k using ISigma1.sigma1_succ_induction
     · definability
@@ -677,17 +745,17 @@ lemma substItrConj_right_intro {ψ} {w : TermVec V ℒₒᵣ m} {φ : Semiformul
       intro hk
       have hlt : k < z := succ_le_iff_lt.mp hk
       have h1 : A ⊢ ψ 🡒 φ.substItrConj w k :=
-        Provable.toTProvable
+        FormulaProvable.toTProvable
           (by simpa [Semiformula.imp_def, imp] using ih (le_trans le_self_add hk))
       have h2 : A ⊢ ψ 🡒 φ.subst (𝕹 k :> w) := h k hlt
       have h3 : A ⊢ ψ 🡒 φ.substItrConj w (k + 1) := by
         rw [Semiformula.substItrConj_succ]
         exact Entailment.CK_of_C_of_C h2 h1
       simpa [TProvable.iff_provable, Semiformula.imp_def, imp] using h3
-  exact Provable.toTProvable (by simpa [Semiformula.imp_def, imp] using hmain z (by rfl))
+  exact FormulaProvable.toTProvable (by simpa [Semiformula.imp_def, imp] using hmain z (by rfl))
 
 open Classical in
-lemma substItrDisj_left_intro {ψ} {w : TermVec V ℒₒᵣ m} {φ : Semiformula V ℒₒᵣ (m + 1)} {z : V}
+lemma substItrDisj_left_intro
     (h : ∀ i < z, A ⊢ φ.subst (𝕹 i :> w) 🡒 ψ) :
     A ⊢ φ.substItrDisj w z 🡒 ψ := by
   apply Entailment.C_of_CNN

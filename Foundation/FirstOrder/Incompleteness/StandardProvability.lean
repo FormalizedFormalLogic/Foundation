@@ -7,13 +7,14 @@ public import Foundation.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.FixedPoint
 public import Foundation.FirstOrder.Incompleteness.Definability
 
+/-!
+# Derivability conditions of standard provability predicate
+-/
+
 @[expose] public section
 
 open scoped FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Bounding
-/-!
-# Derivability conditions of standard provability predicate
--/
 
 namespace FFL.FirstOrder.Arithmetic
 

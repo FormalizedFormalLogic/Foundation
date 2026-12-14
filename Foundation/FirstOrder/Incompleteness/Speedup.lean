@@ -9,8 +9,8 @@ public import Mathlib.Data.Nat.Log
 /-!
 # Ehrenfeucht–Mycielski speedup theorem
 
-`Theory.minProof T σ` is the least Gödel code of a proof `T.Proof σ`, and `0` when `σ` is not
-`T`-provable.
+`Theory.minProof T σ` measures proof size by the least Gödel code of a `T.Proof σ`,
+with value `0` for unprovable sentences. This measure uses Foundation's coding of LK derivations.
 -/
 
 @[expose] public section
