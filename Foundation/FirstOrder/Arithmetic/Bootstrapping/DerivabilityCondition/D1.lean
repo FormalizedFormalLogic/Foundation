@@ -33,12 +33,12 @@ theorem internalize_provability : T ⊢ φ → Provable T (⌜φ⌝ : V) := fun 
 
 open Classical in
 theorem internal_provable_of_outer_provable : T ⊢ φ → T.internalize V ⊢ ⌜φ⌝ :=
-  fun h ↦ tprovable_tquote_iff_provable_quote_sentence.mpr (internalize_provability h)
+  fun h ↦ tprovable_quote_iff_provable.mpr (internalize_provability h)
 
 open Classical in
 @[simp] lemma Provable.complete :
     T.internalize ℕ ⊢ ⌜φ⌝ ↔ T ⊢ φ :=
-  ⟨fun h ↦ (tprovable_tquote_iff_provable_quote_sentence.mp h).sound,
+  ⟨fun h ↦ (tprovable_quote_iff_provable.mp h).sound,
     internal_provable_of_outer_provable⟩
 
 open Classical in
@@ -46,14 +46,6 @@ open Classical in
     Provable T (⌜φ⌝ : ℕ) ↔ T ⊢ φ := ⟨Provable.sound, internalize_provability⟩
 
 variable {n : ℕ}
-
-open Classical in
-lemma IsSentence.sound (h : IsSentence L n) : ∃ σ : Sentence L, ⌜σ⌝ = n := by
-  obtain ⟨φ, rfl⟩ := h.isFormula.sound
-  have hs := h.shift_eq
-  rw [← Semiformula.quote_shift, Semiformula.quote_inj_iff] at hs
-  exact ⟨φ.toEmpty (Semiformula.freeVariables_eq_empty_of_shift_eq hs),
-    by simp [Sentence.quote_def]⟩
 
 open Classical in
 lemma provable_iff_exists_sentence :

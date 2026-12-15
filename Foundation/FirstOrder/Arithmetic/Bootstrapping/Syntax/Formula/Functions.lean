@@ -385,6 +385,51 @@ lemma shift_neg {p : V} (hp : IsSemiformula L n p) : shift L (neg L p) = neg L (
 
 end shift
 
+/-! ### Sentence codes -/
+
+section sentence
+
+variable (L)
+
+/-- A formula code is closed when shifting its free variables fixes it. -/
+def IsSentence (p : V) : Prop := IsFormula L p ∧ shift L p = p
+
+noncomputable def isSentence : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
+  (.mkSigma “p. !(isSemiformula L).sigma 0 p ∧ !(shiftGraph L) p p”)
+  (.mkPi “p. !(isSemiformula L).pi 0 p ∧ ∀ q, !(shiftGraph L) q p → q = p”)
+
+variable {L}
+
+namespace IsSentence
+
+variable {p : V}
+
+instance defined : 𝚫ᴬ₁-Predicate[V] IsSentence L via isSentence L := .mk
+  ⟨fun v ↦ by simp [isSentence, eq_comm], fun v ↦ by simp [isSentence, IsSentence, eq_comm]⟩
+
+instance definable : 𝚫ᴬ₁-Predicate[V] IsSentence L := defined.to_definable
+
+instance definable' {Γ : Polarity} {m : ℕ} : Γᴬ_[m + 1]-Predicate[V] IsSentence L :=
+  .of_deltaOne definable
+
+lemma isFormula (h : IsSentence L p) : IsFormula L p := h.1
+
+lemma shift_eq (h : IsSentence L p) : shift L p = p := h.2
+
+@[simp] lemma neg_iff : IsSentence L (neg L p) ↔ IsSentence L p := by
+  constructor
+  · intro h
+    have hp : IsFormula L p := IsSemiformula.neg_iff.mp h.1
+    have hshift : neg L (shift L p) = neg L p := by
+      simpa [shift_neg hp] using h.2
+    exact ⟨hp, (neg_inj_iff hp.shift.isUFormula hp.isUFormula).mp hshift⟩
+  · intro h
+    exact ⟨by simp [h.1], by rw [shift_neg h.1, h.2]⟩
+
+end IsSentence
+
+end sentence
+
 /-! ### Substitution function -/
 
 section subst
@@ -1205,55 +1250,6 @@ lemma IsFormula.sigma1_structural_induction₂_ss {P : V → Prop} (hP : 𝚺ᴬ
           formulaComplexity_shift h₁.isUFormula]; simp [h₁.isUFormula])
       h₁.shift.shift.free1
     exact hexs _ h₁ this
-
-/-
-section fvfree
-
-variable (L)
-
-def Language.IsFVFree (n p : V) : Prop := IsSemiformula L n p ∧ shift L p = p
-
-section
-
-def _root_.FFL.FirstOrder.Arithmetic.LDef.isFVFreeDef (pL : LDef) : 𝚺ᴬ₁.Semisentence 2 :=
-  .mkSigma “n p | !(isSemiformula L).sigma n p ∧ !pshift LDef p p”
-
-lemma isFVFree_defined : 𝚺ᴬ₁-Relation L.IsFVFree via pL.isFVFreeDef := by
-  intro v; simp [LDef.isFVFreeDef, Bounding.HierarchySymbol.Semiformula.val_sigma,
-    (semiformula_defined L).df.iff, (shift_defined L).df.iff]
-  simp [Language.IsFVFree, eq_comm]
-
-end
-
-variable {L}
-
-@[simp] lemma Language.IsFVFree.verum (n : V) : L.IsFVFree n ^⊤[n] := by simp [Language.IsFVFree]
-
-@[simp] lemma Language.IsFVFree.falsum (n : V) : L.IsFVFree n ^⊥[n] := by simp [Language.IsFVFree]
-
-lemma Language.IsFVFree.and {n p q : V} (hp : L.IsFVFree n p) (hq : L.IsFVFree n q) :
-    L.IsFVFree n (p ^⋏[n] q) := by simp [Language.IsFVFree, hp.1, hq.1, hp.2, hq.2]
-
-lemma Language.IsFVFree.or {n p q : V} (hp : L.IsFVFree n p) (hq : L.IsFVFree n q) :
-    L.IsFVFree n (p ^⋎[n] q) := by simp [Language.IsFVFree, hp.1, hq.1, hp.2, hq.2]
-
-lemma Language.IsFVFree.all {n p : V} (hp : L.IsFVFree (n + 1) p) :
-    L.IsFVFree n (^∀¹[n] p) := by simp [Language.IsFVFree, hp.1, hp.2]
-
-lemma Language.IsFVFree.exs {n p : V} (hp : L.IsFVFree (n + 1) p) :
-    L.IsFVFree n (^∃¹[n] p) := by simp [Language.IsFVFree, hp.1, hp.2]
-
-@[simp] lemma Language.IsFVFree.neg_iff : L.IsFVFree n (neg L p) ↔ L.IsFVFree n p := by
-  constructor
-  · intro h
-    have hp : Semiformula L n p := IsSemiformula.neg_iff.mp h.1
-    have : shift L (neg L p) = neg L p := h.2
-    simp [shift_neg hp, neg_inj_iff hp.shift hp] at this
-    exact ⟨hp, this⟩
-  · intro h; exact ⟨by simp [h.1], by rw [shift_neg h.1, h.2]⟩
-
-end fvfree
--/
 
 namespace Arithmetic
 

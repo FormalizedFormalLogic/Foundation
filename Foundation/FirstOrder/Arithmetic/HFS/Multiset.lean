@@ -460,30 +460,17 @@ theorem induction (hP : Γᴬ_[1]-Predicate P)
   apply InductionOnHierarchy.order_induction_sigma Γ 1 hQ
   intro s ih hs
   rcases eq_empty_or_nonempty (domain s) with hdom | ⟨x, hx⟩
-  · have hs0 : s = ∅ := ext hs emptyset fun x ↦ by
-      have : x ∉ domain s := by simp [hdom]
-      simp [count, IsMapping.zget_prop_not (Or.inr this)]
-    exact hs0 ▸ hempty
+  · exact (domain_eq_empty_iff_eq_empty.mp hdom).symm ▸ hempty
   · have hstep := hcons x (eraseOne s x) (eraseOne_isMultiset hs)
       (ih _ (eraseOne_lt hs hx) (eraseOne_isMultiset hs))
     rwa [eraseOne_union_singleton hs hx] at hstep
-
-@[elab_as_elim]
-lemma induction_sigmaOne (hP : 𝚺ᴬ₁-Predicate P)
-    (hempty : P ∅) (hcons : ∀ x s, IsMultiset s → P s → P (s +ₘ ⦃x⦄ₘ)) :
-    ∀ s, IsMultiset s → P s :=
-  induction hP hempty hcons
-
-@[elab_as_elim]
-lemma induction_piOne (hP : 𝚷ᴬ₁-Predicate P)
-    (hempty : P ∅) (hcons : ∀ x s, IsMultiset s → P s → P (s +ₘ ⦃x⦄ₘ)) :
-    ∀ s, IsMultiset s → P s :=
-  induction hP hempty hcons
 
 end induction
 
 section injMap
 
+/-- Map the support and retain each multiplicity. Injectivity on the support preserves
+the multiset representation. -/
 noncomputable def injMap (f : V → V) [𝚺ᴬ₁-Function₁ f] (s : V) : V :=
   let g : V → V := fun p ↦ ⟪f (π₁ p), π₂ p⟫
   have : 𝚺ᴬ₁-Function₁ g := by definability
@@ -617,7 +604,7 @@ lemma injMap_comp (s : V) :
     · rintro ⟨r, hr, rfl⟩
       exact ⟨⟪f (π₁ r), π₂ r⟫, ⟨r, hr, rfl⟩, by simp⟩
 
-private lemma injMap_graph (u s : V) :
+lemma injMap_iff (u s : V) :
     u = injMap f s ↔
       (∀ q ∈ u, ∃ p ∈ s, q = ⟪f (π₁ p), π₂ p⟫) ∧ (∀ p ∈ s, ⟪f (π₁ p), π₂ p⟫ ∈ u) := by
   constructor
@@ -641,11 +628,7 @@ noncomputable def injMap.graph (δ : 𝚺ᴬ₁.Semisentence 2) : 𝚺ᴬ₁.Sem
 abbrev injMap.defined (f : V → V) [𝚺ᴬ₁-Function₁ f] (δ : 𝚺ᴬ₁.Semisentence 2)
     [𝚺ᴬ₁-Function₁ f via δ] :
     𝚺ᴬ₁-Function₁[V] (injMap f) via (injMap.graph δ) :=
-  .mk fun v ↦ by simp [injMap.graph, injMap_graph]
-
-abbrev injMap.definable (f : V → V) [𝚺ᴬ₁-Function₁ f] (δ : 𝚺ᴬ₁.Semisentence 2)
-    [𝚺ᴬ₁-Function₁ f via δ] :
-    𝚺ᴬ₁-Function₁[V] injMap f := (injMap.defined f δ).to_definable
+  .mk fun v ↦ by simp [injMap.graph, injMap_iff]
 
 end injMap
 

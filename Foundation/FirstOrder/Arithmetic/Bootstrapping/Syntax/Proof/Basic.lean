@@ -29,13 +29,6 @@ variable {L : Language} [L.Encodable] [L.LORDefinable]
 
 variable {T U : Theory L} [T.Δ₁] [U.Δ₁]
 
-lemma FirstOrder.Sentence.quote_isSentence (σ : Sentence L) :
-    FirstOrder.Arithmetic.Bootstrapping.IsSentence L (⌜σ⌝ : V) := by
-  constructor
-  · exact Sentence.quote_isSemiformula₀ σ
-  · rw [Sentence.quote_def, ← Semiformula.quote_shift]
-    simp
-
 namespace FirstOrder.Arithmetic.Bootstrapping
 
 /-! ### Axiom multisets -/
@@ -101,7 +94,7 @@ end IsAxiomMultiset
 variable (T)
 
 def FormulaProof (p φ : V) : Prop :=
-  IsAxiomMultiset T (π₁ p) ∧ DerivationOf L (π₂ p) (⦃φ⦄ₘ +ₘ multisetNeg L (π₁ p))
+  IsAxiomMultiset T (π₁ p) ∧ DerivationOf L (π₂ p) (multisetNeg L (π₁ p) +ₘ ⦃φ⦄ₘ)
 
 def FormulaProvable (φ : V) : Prop := ∃ p, FormulaProof T p φ
 
@@ -140,11 +133,7 @@ variable {T}
 
 section definability
 
-variable {a φ p : V} {P : V → Prop}
-
-private lemma multisetNeg_union_comm (ha : IsAxiomMultiset T a) :
-    multisetNeg L a +ₘ ⦃φ⦄ₘ = ⦃φ⦄ₘ +ₘ multisetNeg L a :=
-  IsMultiset.union_comm ha.isFormulaMultiset.multisetNeg.1 (IsMultiset.singleton_isMultiset φ)
+variable {p : V} {P : V → Prop}
 
 private lemma forall_le_pi₁_iff :
     (∀ a ≤ p, a = π₁ p → P a) ↔ P (π₁ p) :=
@@ -156,12 +145,7 @@ private lemma forall_le_pi₂_iff :
 
 instance FormulaProof.defined : 𝚫ᴬ₁-Relation[V] FormulaProof T via formulaProof T := .mk
   ⟨fun v ↦ by simp [formulaProof, forall_le_pi₁_iff, forall_le_pi₂_iff],
-   fun v ↦ by
-    suffices (IsAxiomMultiset T (π₁ (v 0)) ∧
-        DerivationOf L (π₂ (v 0)) (multisetNeg L (π₁ (v 0)) +ₘ ⦃v 1⦄ₘ)) ↔
-        FormulaProof T (v 0) (v 1) by
-      simpa [formulaProof] using this
-    exact and_congr_right fun hax ↦ by rw [multisetNeg_union_comm hax]⟩
+   fun v ↦ by simp [formulaProof, FormulaProof]⟩
 
 instance FormulaProof.definable : 𝚫ᴬ₁-Relation[V] FormulaProof T :=
   FormulaProof.defined.to_definable
@@ -202,14 +186,14 @@ namespace FormulaProof
 lemma isAxiomMultiset (h : FormulaProof T p φ) : IsAxiomMultiset T (π₁ p) := h.1
 
 lemma derivationOf (h : FormulaProof T p φ) :
-    DerivationOf L (π₂ p) (⦃φ⦄ₘ +ₘ multisetNeg L (π₁ p)) := h.2
+    DerivationOf L (π₂ p) (multisetNeg L (π₁ p) +ₘ ⦃φ⦄ₘ) := h.2
 
 lemma of_ss (h : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) (hp : FormulaProof T p φ) :
     FormulaProof U p φ :=
   ⟨hp.1.of_ss h, hp.2⟩
 
 lemma ofDerivation (hd : DerivationOf L d ⦃φ⦄ₘ) : FormulaProof T ⟪∅, d⟫ φ :=
-  ⟨by simp, by simpa [IsMultiset.union_empty (IsMultiset.singleton_isMultiset φ)] using hd⟩
+  ⟨by simp, by simpa using hd⟩
 
 end FormulaProof
 
@@ -226,15 +210,9 @@ lemma ofDerivation (hs : IsSentence L φ) (hd : DerivationOf L d ⦃φ⦄ₘ) : 
   ⟨hs, FormulaProof.ofDerivation hd⟩
 
 lemma unique (hφ : Proof T p φ) (hψ : Proof T p ψ) : φ = ψ := by
-  have heq : ⦃φ⦄ₘ +ₘ multisetNeg L (π₁ p) = ⦃ψ⦄ₘ +ₘ multisetNeg L (π₁ p) :=
-    hφ.2.derivationOf.1.symm.trans hψ.2.derivationOf.1
-  have hcount : IsMultiset.count (⦃φ⦄ₘ : V) φ + IsMultiset.count (multisetNeg L (π₁ p)) φ =
-      IsMultiset.count (⦃ψ⦄ₘ : V) φ + IsMultiset.count (multisetNeg L (π₁ p)) φ := by
-    simpa only [IsMultiset.count_union] using congrArg (IsMultiset.count · φ) heq
-  have h1 : (if φ = ψ then (1 : V) else 0) = 1 := by
-    simpa [IsMultiset.count_singleton] using (add_right_cancel hcount).symm
+  have h := congrArg (IsMultiset.count · φ) (hφ.2.derivationOf.1.symm.trans hψ.2.derivationOf.1)
   by_contra hne
-  simp [hne] at h1
+  simp [IsMultiset.count_singleton, hne] at h
 
 end Proof
 
@@ -254,8 +232,9 @@ lemma ofDerivable (hs : IsSentence L φ) (h : Derivable L ⦃φ⦄ₘ) : Provabl
   exact ⟨⟪∅, d⟫, Proof.ofDerivation hs hd⟩
 
 lemma byAxm (hs : IsSentence L φ) (hT : φ ∈ T.Δ₁Class) : Provable T φ := by
-  obtain ⟨d, hd⟩ := Derivable.eta hs.isFormula
-  exact ⟨⟪⦃φ⦄ₘ, d⟫, hs, by simpa using IsAxiomMultiset.singleton hs hT, by simpa using hd⟩
+  obtain ⟨d, hd⟩ := Derivable.eta hs.isFormula.neg
+  exact ⟨⟪⦃φ⦄ₘ, d⟫, hs, by simpa using IsAxiomMultiset.singleton hs hT, by
+    simpa [hs.isFormula.isUFormula.neg_neg] using hd⟩
 
 end Provable
 

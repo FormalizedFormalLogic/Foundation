@@ -32,10 +32,10 @@ theorem modus_ponens
     have h' : Rewriting.shift φ = φ ∧ Rewriting.shift ψ = ψ := by simpa using h
     exact ⟨Semiformula.quote_isSemiformula₀ ψ, by rw [← Semiformula.quote_shift, h'.2]⟩
   have h₁ : T.internalize V ⊢ ⌜φ⌝ 🡒 ⌜ψ⌝ := by
-    simpa using tprovable_tquote_iff_provable_quote.mpr hφψ.formulaProvable
+    simpa using tprovable_quote_iff_formulaProvable.mpr hφψ.formulaProvable
   have h₂ : T.internalize V ⊢ ⌜φ⌝ :=
-    tprovable_tquote_iff_provable_quote.mpr hφ.formulaProvable
-  exact FormulaProvable.provable hs (tprovable_tquote_iff_provable_quote.mp (h₁ ⨀ h₂))
+    tprovable_quote_iff_formulaProvable.mpr hφ.formulaProvable
+  exact FormulaProvable.provable hs (tprovable_quote_iff_formulaProvable.mp (h₁ ⨀ h₂))
 
 theorem modus_ponens_sentence
     (hστ : Provable T (⌜σ 🡒 τ⌝ : V)) (hσ : Provable T (⌜σ⌝ : V)) :

@@ -176,7 +176,7 @@ theorem sigma_one_provable_of_models (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 �
 /-- Hilbert–Bernays provability condition D3 -/
 theorem sigma_one_complete (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
     V↓[ℒₒᵣ] ⊧ σ → Provable T (⌜σ⌝ : V) := fun h ↦
-  tprovable_tquote_iff_provable_quote_sentence.mp (sigma_one_provable_of_models T hσ h)
+  tprovable_quote_iff_provable.mp (sigma_one_provable_of_models T hσ h)
 
 theorem provable_internalize :
     Provable T (⌜σ⌝ : V) → Provable T (⌜provabilityPred T σ⌝ : V) := by

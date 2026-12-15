@@ -270,71 +270,41 @@ lemma quote_sentenceMultiset_isAxiomMultiset (hA : ∀ σ ∈ A, σ ∈ T) :
     obtain ⟨σ, hσ, rfl⟩ := Multiset.mem_map.mp hφ
     exact Δ₁Class.mem_iff.mpr (hA σ hσ)
 
+variable {P : ℕ → Prop} in
+private lemma multiset_induction (h₀ : P ∅)
+    (step : ∀ x s, IsMultiset s → P s → P (s +ₘ ⦃x⦄ₘ)) (s : ℕ) (hs : IsMultiset s) : P s := by
+  induction s using Nat.strongRec with
+  | ind s ih =>
+    rcases eq_empty_or_nonempty (domain s) with h | ⟨x, hx⟩
+    · simpa [domain_eq_empty_iff_eq_empty.mp h] using h₀
+    · have he := IsMultiset.eraseOne_isMultiset (x := x) hs
+      simpa [IsMultiset.eraseOne_union_singleton hs hx] using
+        step x _ he (ih _ (IsMultiset.eraseOne_lt hs hx) he)
+
 lemma isFormulaMultiset_sound (hs : IsFormulaMultiset L s) :
     ∃ Γ : LK.Sequent L, ⌜Γ⌝ = s := by
-  have hdec : ∀ x : ℕ, ∃ φ : Proposition L, x ∈ domain s → ⌜φ⌝ = x := by
-    intro x
-    by_cases hx : x ∈ domain s
-    · simpa [hx] using (hs.2 x hx).sound
-    · simp [hx]
-  choose ps hps using hdec
-  let D : Finset ℕ := (domain s).bitIndices.toFinset
-  let Γ : LK.Sequent L := ∑ x ∈ D, Multiset.replicate (IsMultiset.count s x) (ps x)
-  have hD : ∀ x : ℕ, x ∈ D ↔ x ∈ domain s := fun x ↦ by
-    simp [D, mem_iff_mem_bitIndices, Nat.mem_bitIndices]
-  use Γ
-  apply IsMultiset.ext (LK.Sequent.quote_isMultiset Γ) hs.1
-  intro y
-  by_cases hy : y ∈ domain s
-  · have hpy : ⌜ps y⌝ = y := hps y hy
-    conv_lhs => rw [← hpy]
-    rw [LK.Sequent.count_quote]
-    have hcount : Γ.count (ps y) = IsMultiset.count s y := by
-      simp only [Γ, Multiset.count_sum', Multiset.count_replicate]
-      rw [Finset.sum_eq_single y]
-      · simp
-      · intro x hx hxy
-        have hne : ps x ≠ ps y := fun h ↦ hxy (by
-          rw [← hps x ((hD x).mp hx), h, hpy])
-        simp [hne]
-      · intro hyD; exact absurd ((hD y).mpr hy) hyD
-    simpa using hcount
-  · have hnot : ∀ φ ∈ Γ, y ≠ ⌜φ⌝ := by
-      intro φ hφ hyeq
-      obtain ⟨x, hxD, hφx⟩ := Multiset.mem_sum.mp hφ
-      have hx : x ∈ domain s := (hD x).mp hxD
-      have hφeq : φ = ps x := Multiset.eq_of_mem_replicate hφx
-      have hxy : y = x := by rw [hyeq, hφeq, hps x hx]
-      exact hy (hxy ▸ hx)
-    rw [LK.Sequent.count_quote_of_not_mem hnot]
-    simp [IsMultiset.count, IsMapping.zget_prop_not (Or.inr hy)]
+  have hm := hs.1
+  revert hs
+  apply multiset_induction (s := s) (hs := hm)
+  · intro _; exact ⟨0, by simp⟩
+  · intro x s h ih hs
+    obtain ⟨Γ, hΓ⟩ := ih (hs.of_union_left h)
+    obtain ⟨φ, rfl⟩ := hs.of_union_singleton_right.sound
+    exact ⟨Γ + ⦃φ⦄, by simp [hΓ]⟩
 
 lemma isAxiomMultiset_sound (ha : IsAxiomMultiset T a) :
     ∃ A : Multiset (Sentence L), (∀ σ ∈ A, σ ∈ T) ∧ ⌜A⌝ = a := by
-  obtain ⟨Γ, hΓ⟩ := isFormulaMultiset_sound ha.isFormulaMultiset
-  have hmem : ∀ φ ∈ Γ, ∃ σ ∈ T, (σ : Proposition L) = φ := by
-    intro φ hφ
-    have hx : (⌜φ⌝ : ℕ) ∈ domain a := by
-      rw [← hΓ]; exact LK.Sequent.quote_mem_domain_quote_iff.mpr hφ
-    obtain ⟨σ, hσT, hφσ⟩ := Δ₁Class.mem_iff_s.mp (ha.2 ⌜φ⌝ hx)
-    exact ⟨σ, hσT, hφσ.symm⟩
-  have hdec : ∀ φ : Proposition L, ∃ σ : Sentence L, φ ∈ Γ → σ ∈ T ∧ (σ : Proposition L) = φ := by
-    intro φ
-    by_cases hφ : φ ∈ Γ
-    · obtain ⟨σ, hσT, hφσ⟩ := hmem φ hφ; exact ⟨σ, fun _ ↦ ⟨hσT, hφσ⟩⟩
-    · exact ⟨⊤, fun h ↦ absurd h hφ⟩
-  choose f hf using hdec
-  let A : Multiset (Sentence L) := Γ.map f
-  use A
-  constructor
-  · intro σ hσ
-    obtain ⟨φ, hφ, rfl⟩ := Multiset.mem_map.mp hσ
-    exact (hf φ hφ).1
-  · have hemb : LK.Sequent.embed A = Γ := by
-      simp only [LK.Sequent.embed, A, Multiset.map_map]
-      conv_rhs => rw [← Multiset.map_id' Γ]
-      exact Multiset.map_congr rfl fun φ hφ ↦ (hf φ hφ).2
-    simpa [quote_sentenceMultiset_def, hemb] using hΓ
+  have hm := ha.isMultiset
+  revert ha
+  apply multiset_induction (s := a) (hs := hm)
+  · intro _; exact ⟨0, by simp, by simp⟩
+  · intro x a h ih ha
+    have hsub : ∀ y ∈ domain a, y ∈ domain (a +ₘ ⦃x⦄ₘ) := fun _ hy ↦ by simp [hy]
+    obtain ⟨A, hA, hq⟩ := ih ⟨⟨h, fun y hy ↦ ha.1.2 y (hsub y hy)⟩,
+      fun y hy ↦ ha.mem (hsub y hy)⟩
+    obtain ⟨σ, rfl⟩ := (ha.1.2 x (by simp)).sound
+    have hσ : σ ∈ T := Δ₁Class.mem_iff.mp (ha.mem (by simp))
+    exact ⟨A + ⦃σ⦄, Multiset.forall_mem_add.mpr ⟨hA, by simp [hσ]⟩, by simp [hq]⟩
 
 end sentenceMultiset
 
@@ -356,14 +326,14 @@ noncomputable def typedQuote {Γ : LK.Sequent L} :
         (d₂.typedQuote.cast (by simp))).cast (by simp)
   | contraction (Γ := Γ) (φ := φ) d =>
       (TDerivation.contraction (Γ := ⌜Γ⌝) (φ := ⌜φ⌝)
-        (d.typedQuote.cast (by simp [Bootstrapping.Sequent.add_assoc]))).cast
+        (d.typedQuote.cast (by simp [add_assoc]))).cast
         (by simp)
   | weakening (Γ := Γ) (φ := φ) d =>
       (TDerivation.weakening (Γ := ⌜Γ⌝) ⌜φ⌝ d.typedQuote).cast (by simp)
   | verum => TDerivation.verum.cast (by simp)
   | or (Γ := Γ) (φ := φ) (ψ := ψ) d =>
       (TDerivation.or (Γ := ⌜Γ⌝) (φ := ⌜φ⌝) (ψ := ⌜ψ⌝)
-        (d.typedQuote.cast (by simp [Bootstrapping.Sequent.add_assoc]))).cast
+        (d.typedQuote.cast (by simp [add_assoc]))).cast
         (by simp)
   | and (Γ := Γ) (φ := φ) (ψ := ψ) dp dq =>
       (TDerivation.and (Γ := ⌜Γ⌝) (φ := ⌜φ⌝) (ψ := ⌜ψ⌝)
@@ -498,9 +468,9 @@ lemma quote_proof_def (b : T.Proof σ) :
 
 private lemma quote_proofSequent (σ : Sentence L) (A : Multiset (Sentence L)) :
     (⌜((⦃σ⦄ + ∼A).map Rewriting.emb : LK.Sequent L)⌝ : V) =
-      ⦃(⌜σ⌝ : V)⦄ₘ +ₘ multisetNeg L (⌜A⌝ : V) := by
-  have h : (⦃σ⦄ + ∼A).map Rewriting.emb = ⦃(σ : Proposition L)⦄ + ∼LK.Sequent.embed A := by
-    simp [LK.Sequent.embed, Multiset.map_tilde_comm]
+      multisetNeg L (⌜A⌝ : V) +ₘ ⦃(⌜σ⌝ : V)⦄ₘ := by
+  have h : (⦃σ⦄ + ∼A).map Rewriting.emb = ∼LK.Sequent.embed A + ⦃(σ : Proposition L)⦄ := by
+    simp [LK.Sequent.embed, Multiset.map_tilde_comm, add_comm]
   rw [h, LK.Sequent.quote_add, LK.Sequent.quote_singleton, ← LK.Sequent.multisetNeg_quote]
   rfl
 

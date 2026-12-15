@@ -3,7 +3,7 @@ module
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Functions
 
 /-!
-# Shifted-above-$m$ term and formula operations and closed sentences
+# Shifted-above-$m$ term and formula operations
 
 The arithmetized threshold-shift constructions in this module are original to
 this formalization. They provide coding primitives for LK derivations.
@@ -551,49 +551,5 @@ lemma shift_inj (hp₁ : IsUFormula L p₁) (hp₂ : IsUFormula L p₂)
   shiftAt_inj (m := 0) hp₁ hp₂ (by rwa [shiftAt_zero hp₁, shiftAt_zero hp₂])
 
 end shiftAt
-
-/-! ### Closed sentences (`shift L p = p`) -/
-
-section sentence
-
-variable (L)
-
-def IsSentence (p : V) : Prop := IsFormula L p ∧ shift L p = p
-
-noncomputable def isSentence : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
-  (.mkSigma “p. !(isSemiformula L).sigma 0 p ∧ !(shiftGraph L) p p”)
-  (.mkPi “p. !(isSemiformula L).pi 0 p ∧ ∀ q, !(shiftGraph L) q p → q = p”)
-
-variable {L}
-
-namespace IsSentence
-
-variable {p : V}
-
-instance defined : 𝚫ᴬ₁-Predicate[V] IsSentence L via isSentence L := .mk
-  ⟨fun v ↦ by simp [isSentence, eq_comm], fun v ↦ by simp [isSentence, IsSentence, eq_comm]⟩
-
-instance definable : 𝚫ᴬ₁-Predicate[V] IsSentence L := defined.to_definable
-
-instance definable' {Γ : Polarity} {m : ℕ} : Γᴬ_[m + 1]-Predicate[V] IsSentence L :=
-  .of_deltaOne definable
-
-lemma isFormula (h : IsSentence L p) : IsFormula L p := h.1
-
-lemma shift_eq (h : IsSentence L p) : shift L p = p := h.2
-
-@[simp] lemma neg_iff : IsSentence L (neg L p) ↔ IsSentence L p := by
-  constructor
-  · intro h
-    have hp : IsFormula L p := IsSemiformula.neg_iff.mp h.1
-    have hshift : neg L (shift L p) = neg L p := by
-      simpa [shift_neg hp] using h.2
-    exact ⟨hp, (neg_inj_iff hp.shift.isUFormula hp.isUFormula).mp hshift⟩
-  · intro h
-    exact ⟨by simp [h.1], by rw [shift_neg h.1, h.2]⟩
-
-end IsSentence
-
-end sentence
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

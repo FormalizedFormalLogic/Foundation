@@ -466,8 +466,8 @@ lemma Solovay.box_disjunction [𝗜𝚺₁ ⪯ T] (ne : M.root ≠ i) :
     Bootstrapping.Arithmetic.sigma_one_provable_of_models T (θ_sigma1 T M i)
       (by simpa [models_iff] using! hS.1)
   have h₃ : T.internalize V ⊢ ∼⌜T.solovay M i⌝ := by
-    simpa using! tprovable_tquote_iff_provable_quote_sentence.mpr (Solovay.refute ne hS)
-  exact tprovable_tquote_iff_provable_quote_sentence.mp
+    simpa using! tprovable_quote_iff_provable.mpr (Solovay.refute ne hS)
+  exact tprovable_quote_iff_provable.mp
     (of_A_of_N ((by simpa using! h₁) ⨀ h₂) h₃)
 
 end model

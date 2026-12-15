@@ -569,17 +569,17 @@ lemma ModifiedSolovay.provable_disjunction (h : T.ModifiedSolovay M σ θ V x) :
   have h₂ : T.internalize V ⊢ ⌜H T M σ θ x⌝ :=
     Bootstrapping.Arithmetic.sigma_one_provable_of_models T (H_sigma_one T M σ θ x)
       (by simpa [models_iff] using! h.1)
-  exact tprovable_tquote_iff_provable_quote_sentence.mp ((by simpa using! h₁) ⨀ h₂)
+  exact tprovable_quote_iff_provable.mp ((by simpa using! h₁) ⨀ h₂)
 
 open Classical in
 lemma ModifiedSolovay.box_disjunction (hx : x ≠ none) (hu : x ≠ some M.u)
     (h : T.ModifiedSolovay M σ θ V x) :
     Provable T (⌜⩖ y ∈ {y : M.extendRoot.World | x ≺ y}, T.modifiedSolovay M σ θ y⌝ : V) := by
-  have h₁ := tprovable_tquote_iff_provable_quote_sentence.mpr
+  have h₁ := tprovable_quote_iff_provable.mpr
     (ModifiedSolovay.provable_disjunction hθσ h)
   have h₂ : T.internalize V ⊢ ∼⌜T.modifiedSolovay M σ θ x⌝ := by
-    simpa using! tprovable_tquote_iff_provable_quote_sentence.mpr (Reach.provable hx hu h.1)
-  exact tprovable_tquote_iff_provable_quote_sentence.mp (of_A_of_N (by simpa using! h₁) h₂)
+    simpa using! tprovable_quote_iff_provable.mpr (Reach.provable hx hu h.1)
+  exact tprovable_quote_iff_provable.mp (of_A_of_N (by simpa using! h₁) h₂)
 
 omit hθσ in
 lemma provable_provable_sigma_imp :

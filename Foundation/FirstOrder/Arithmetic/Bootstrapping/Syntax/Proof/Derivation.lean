@@ -180,26 +180,9 @@ instance multisetShift.definable : 𝚺ᴬ₁-Function₁[V] multisetShift L :=
 instance multisetShift.definable' (Γ k) : Γᴬ_[k + 1]-Function₁[V] multisetShift L :=
   multisetShift.definable.of_sigmaOne
 
-private lemma multisetShiftAt_graph (u m s : V) :
-    u = multisetShiftAt L m s ↔
-      (∀ q ∈ u, ∃ p ∈ s, q = ⟪shiftAt L m (π₁ p), π₂ p⟫) ∧
-      (∀ p ∈ s, ⟪shiftAt L m (π₁ p), π₂ p⟫ ∈ u) := by
-  constructor
-  · rintro rfl
-    exact ⟨fun q hq ↦ IsMultiset.mem_injMap_iff.mp hq,
-      fun p hp ↦ IsMultiset.mem_injMap_iff.mpr ⟨p, hp, rfl⟩⟩
-  · rintro ⟨h₁, h₂⟩
-    apply mem_ext
-    intro q
-    constructor
-    · intro hq; exact IsMultiset.mem_injMap_iff.mpr (h₁ q hq)
-    · intro hq
-      obtain ⟨p, hp, rfl⟩ := IsMultiset.mem_injMap_iff.mp hq
-      exact h₂ p hp
-
 instance multisetShiftAt.defined :
     𝚺ᴬ₁-Function₂[V] multisetShiftAt L via multisetShiftAtGraph L :=
-  .mk fun v ↦ by simp [multisetShiftAtGraph, multisetShiftAt_graph]
+  .mk fun v ↦ by simp [multisetShiftAtGraph, multisetShiftAt, IsMultiset.injMap_iff]
 
 instance multisetShiftAt.definable : 𝚺ᴬ₁-Function₂[V] multisetShiftAt L :=
   multisetShiftAt.defined.to_definable
@@ -224,20 +207,23 @@ instance multisetNeg.definable' (Γ k) : Γᴬ_[k + 1]-Function₁[V] multisetNe
 
 variable {m s t p : V}
 
+variable {f : V → V} in
+private lemma IsFormulaMultiset.injOn (hs : IsFormulaMultiset L s)
+    (hf : ∀ ⦃x y⦄, IsFormula L x → IsFormula L y → f x = f y → x = y) :
+    ∀ x ∈ domain s, ∀ y ∈ domain s, f x = f y → x = y :=
+  fun _ hx _ hy hxy ↦ hf (hs.mem hx) (hs.mem hy) hxy
+
 lemma multisetShift_union (hs : IsFormulaMultiset L s) (ht : IsFormulaMultiset L t) :
     multisetShift L (s +ₘ t) = multisetShift L s +ₘ multisetShift L t :=
-  IsMultiset.injMap_union hs.1 ht.1 fun x hx y hy hxy ↦ by
-    have hfx : IsFormula L x := by
-      rcases mem_cup_iff.mp hx with h | h <;> [exact hs.2 x h; exact ht.2 x h]
-    have hfy : IsFormula L y := by
-      rcases mem_cup_iff.mp hy with h | h <;> [exact hs.2 y h; exact ht.2 y h]
-    exact shift_inj hfx.isUFormula hfy.isUFormula hxy
+  IsMultiset.injMap_union hs.1 ht.1 <|
+    by simpa using (hs.union ht).injOn fun _ _ hx hy hxy ↦
+      shift_inj hx.isUFormula hy.isUFormula hxy
 
 lemma IsFormulaMultiset.multisetShift (hs : IsFormulaMultiset L s) :
     IsFormulaMultiset L (Bootstrapping.multisetShift L s) := by
   constructor
-  · exact IsMultiset.injMap_isMultiset hs.1 fun x hx y hy ↦
-      shift_inj (hs.2 x hx).isUFormula (hs.2 y hy).isUFormula
+  · exact IsMultiset.injMap_isMultiset hs.1 <|
+      hs.injOn fun _ _ hx hy hxy ↦ shift_inj hx.isUFormula hy.isUFormula hxy
   · intro q hq
     obtain ⟨p, hp, rfl⟩ := mem_hfsImage_iff.mp (by simpa [Bootstrapping.multisetShift] using hq)
     exact (hs.2 p hp).shift
@@ -251,12 +237,9 @@ lemma IsFormulaMultiset.multisetShift (hs : IsFormulaMultiset L s) :
 
 lemma multisetShiftAt_union (hs : IsFormulaMultiset L s) (ht : IsFormulaMultiset L t) :
     multisetShiftAt L m (s +ₘ t) = multisetShiftAt L m s +ₘ multisetShiftAt L m t :=
-  IsMultiset.injMap_union hs.1 ht.1 fun x hx y hy hxy ↦ by
-    have hfx : IsFormula L x := by
-      rcases mem_cup_iff.mp hx with h | h <;> [exact hs.2 x h; exact ht.2 x h]
-    have hfy : IsFormula L y := by
-      rcases mem_cup_iff.mp hy with h | h <;> [exact hs.2 y h; exact ht.2 y h]
-    exact shiftAt_inj hfx.isUFormula hfy.isUFormula hxy
+  IsMultiset.injMap_union hs.1 ht.1 <|
+    by simpa using (hs.union ht).injOn fun _ _ hx hy hxy ↦
+      shiftAt_inj hx.isUFormula hy.isUFormula hxy
 
 lemma multisetShiftAt_union_singleton (hs : IsFormulaMultiset L s)
     (hp : IsFormula L p) :
@@ -266,8 +249,8 @@ lemma multisetShiftAt_union_singleton (hs : IsFormulaMultiset L s)
 lemma IsFormulaMultiset.multisetShiftAt (hs : IsFormulaMultiset L s) :
     IsFormulaMultiset L (Bootstrapping.multisetShiftAt L m s) := by
   constructor
-  · exact IsMultiset.injMap_isMultiset hs.1 fun x hx y hy ↦
-      shiftAt_inj (hs.2 x hx).isUFormula (hs.2 y hy).isUFormula
+  · exact IsMultiset.injMap_isMultiset hs.1 <|
+      hs.injOn fun _ _ hx hy hxy ↦ shiftAt_inj hx.isUFormula hy.isUFormula hxy
   · intro q hq
     obtain ⟨p, hp, rfl⟩ :=
       mem_hfsImage_iff.mp (by simpa [Bootstrapping.multisetShiftAt] using hq)
@@ -292,18 +275,15 @@ lemma multisetShiftAt_succ_multisetShift (hs : IsFormulaMultiset L s) :
 
 lemma multisetNeg_union (hs : IsFormulaMultiset L s) (ht : IsFormulaMultiset L t) :
     multisetNeg L (s +ₘ t) = multisetNeg L s +ₘ multisetNeg L t :=
-  IsMultiset.injMap_union hs.1 ht.1 fun x hx y hy hxy ↦ by
-    have hfx : IsFormula L x := by
-      rcases mem_cup_iff.mp hx with h | h <;> [exact hs.2 x h; exact ht.2 x h]
-    have hfy : IsFormula L y := by
-      rcases mem_cup_iff.mp hy with h | h <;> [exact hs.2 y h; exact ht.2 y h]
-    exact (neg_inj_iff hfx.isUFormula hfy.isUFormula).mp hxy
+  IsMultiset.injMap_union hs.1 ht.1 <|
+    by simpa using (hs.union ht).injOn fun _ _ hx hy hxy ↦
+      (neg_inj_iff hx.isUFormula hy.isUFormula).mp hxy
 
 lemma IsFormulaMultiset.multisetNeg (hs : IsFormulaMultiset L s) :
     IsFormulaMultiset L (Bootstrapping.multisetNeg L s) := by
   constructor
-  · exact IsMultiset.injMap_isMultiset hs.1 fun x hx y hy h ↦
-      (neg_inj_iff (hs.2 x hx).isUFormula (hs.2 y hy).isUFormula).mp h
+  · exact IsMultiset.injMap_isMultiset hs.1 <|
+      hs.injOn fun _ _ hx hy hxy ↦ (neg_inj_iff hx.isUFormula hy.isUFormula).mp hxy
   · intro q hq
     obtain ⟨p, hp, rfl⟩ := mem_hfsImage_iff.mp (by simpa [Bootstrapping.multisetNeg] using hq)
     exact (hs.2 p hp).neg
@@ -409,7 +389,8 @@ instance idRule.defined : 𝚺ᴬ₀-Function₃ (idRule : V → V → V → V) 
       ^nrel (v 1) (v 2) (v 3) < s ∧ ⦃^rel (v 1) (v 2) (v 3)⦄ₘ ≤ s ∧
       v 0 = idRule (v 1) (v 2) (v 3)) ↔ v 0 = idRule (v 1) (v 2) (v 3) by
     simpa [idRuleGraph, idRule, s] using this
-  exact ⟨fun h ↦ h.2.2.2.2.2, fun h ↦ by rw [h]; exact ⟨by simp [idRule, s], hs, hp, hq, hsp, rfl⟩⟩
+  exact ⟨fun ⟨_, _, _, _, _, h⟩ ↦ h,
+    fun h ↦ by rw [h]; exact ⟨by simp [idRule, s], hs, hp, hq, hsp, rfl⟩⟩
 
 def cutRuleGraph : 𝚺ᴬ₀.Semisentence 6 := .mkSigma
   “y Γ Δ p d₁ d₂. ∃ y' < y, ∃ s < y, !multisetUnionDef s Γ Δ ∧ ∃ gd < y, !pairDef gd Γ Δ ∧
@@ -426,7 +407,7 @@ instance cutRule.defined : 𝚺ᴬ₀-Function₅ (cutRule : V → V → V → V
         ⟪v 1, v 2⟫ < v 0 ∧ v 0 = cutRule (v 1) (v 2) (v 3) (v 4) (v 5)) ↔
         v 0 = cutRule (v 1) (v 2) (v 3) (v 4) (v 5) by
       simpa [cutRuleGraph, cutRule] using this
-    exact ⟨fun h ↦ h.2.2.2, fun h ↦ by rw [h]; exact ⟨by simp [cutRule], hs, hgd, rfl⟩⟩
+    exact ⟨fun ⟨_, _, _, h⟩ ↦ h, fun h ↦ by rw [h]; exact ⟨by simp [cutRule], hs, hgd, rfl⟩⟩
 
 def contractionRuleGraph : 𝚺ᴬ₀.Semisentence 4 := .mkSigma
   “y Γ p d. ∃ y' < y, ∃ s < y, !multisetAddSingletonDef s Γ p ∧ !pair₅Def y' s 2 Γ p d ∧ y = y' + 1”
@@ -438,7 +419,7 @@ instance contractionRule.defined :
   suffices (⟪v 1 +ₘ ⦃v 2⦄ₘ, 2, v 1, v 2, v 3⟫ < v 0 ∧ v 1 +ₘ ⦃v 2⦄ₘ < v 0 ∧
       v 0 = contractionRule (v 1) (v 2) (v 3)) ↔ v 0 = contractionRule (v 1) (v 2) (v 3) by
     simpa [contractionRuleGraph, contractionRule] using this
-  exact ⟨fun h ↦ h.2.2, fun h ↦ by rw [h]; exact ⟨by simp [contractionRule], hs, rfl⟩⟩
+  exact ⟨fun ⟨_, _, h⟩ ↦ h, fun h ↦ by rw [h]; exact ⟨by simp [contractionRule], hs, rfl⟩⟩
 
 def wkRuleGraph : 𝚺ᴬ₀.Semisentence 4 := .mkSigma
   “y Γ p d. ∃ y' < y, ∃ s < y, !multisetAddSingletonDef s Γ p ∧ !pair₅Def y' s 3 Γ p d ∧ y = y' + 1”
@@ -448,7 +429,7 @@ instance wkRule.defined : 𝚺ᴬ₀-Function₃ (wkRule : V → V → V → V) 
   suffices (⟪v 1 +ₘ ⦃v 2⦄ₘ, 3, v 1, v 2, v 3⟫ < v 0 ∧ v 1 +ₘ ⦃v 2⦄ₘ < v 0 ∧
       v 0 = wkRule (v 1) (v 2) (v 3)) ↔ v 0 = wkRule (v 1) (v 2) (v 3) by
     simpa [wkRuleGraph, wkRule] using this
-  exact ⟨fun h ↦ h.2.2, fun h ↦ by rw [h]; exact ⟨by simp [wkRule], hs, rfl⟩⟩
+  exact ⟨fun ⟨_, _, h⟩ ↦ h, fun h ↦ by rw [h]; exact ⟨by simp [wkRule], hs, rfl⟩⟩
 
 def verumRuleGraph : 𝚺ᴬ₀.Semisentence 1 := .mkSigma
   “y. ∃ y' < y, ∃ s < y, ∃ vrm < s, !qqVerumDef vrm ∧ !multisetSingletonDef s vrm ∧
@@ -460,7 +441,7 @@ instance verumRule.defined : 𝚺ᴬ₀-Function₀ (verumRule : V) via verumRul
     lt_of_le_of_lt (le_pair_left _ 1) (lt_of_mem (IsMultiset.mem_singleton_iff.mpr rfl))
   suffices (⟪⦃^⊤⦄ₘ, 4, 0⟫ < v 0 ∧ ⦃^⊤⦄ₘ < v 0 ∧ ^⊤ < ⦃^⊤⦄ₘ ∧ v 0 = verumRule) ↔ v 0 = verumRule by
     simpa [verumRuleGraph, verumRule] using this
-  exact ⟨fun h ↦ h.2.2.2, fun h ↦ by rw [h]; exact ⟨by simp [verumRule], hs, hv, rfl⟩⟩
+  exact ⟨fun ⟨_, _, _, h⟩ ↦ h, fun h ↦ by rw [h]; exact ⟨by simp [verumRule], hs, hv, rfl⟩⟩
 
 def orRuleGraph : 𝚺ᴬ₀.Semisentence 5 := .mkSigma
   “y Γ p q d. ∃ y' < y, ∃ s < y, ∃ pq < s, !qqOrDef pq p q ∧ !multisetAddSingletonDef s Γ pq ∧
@@ -474,7 +455,7 @@ instance orRule.defined : 𝚺ᴬ₀-Function₄ (orRule : V → V → V → V �
         v 2 ^⋎ v 3 < v 1 +ₘ ⦃v 2 ^⋎ v 3⦄ₘ ∧ v 0 = orRule (v 1) (v 2) (v 3) (v 4)) ↔
         v 0 = orRule (v 1) (v 2) (v 3) (v 4) by
       simpa [orRuleGraph, orRule, numeral_eq_natCast] using this
-    exact ⟨fun h ↦ h.2.2.2,
+    exact ⟨fun ⟨_, _, _, h⟩ ↦ h,
       fun h ↦ by rw [h]; exact ⟨by simp [orRule], hs, lt_union_singleton _ _, rfl⟩⟩
 
 def andRuleGraph : 𝚺ᴬ₀.Semisentence 6 := .mkSigma
@@ -494,7 +475,7 @@ instance andRule.defined : 𝚺ᴬ₀-Function₅ (andRule : V → V → V → V
         v 0 = andRule (v 1) (v 2) (v 3) (v 4) (v 5)) ↔
         v 0 = andRule (v 1) (v 2) (v 3) (v 4) (v 5) by
       simpa [andRuleGraph, andRule, numeral_eq_natCast] using this
-    exact ⟨fun h ↦ h.2.2.2.2,
+    exact ⟨fun ⟨_, _, _, _, h⟩ ↦ h,
       fun h ↦ by rw [h]; exact ⟨by simp [andRule], hs, lt_union_singleton _ _, hpq, rfl⟩⟩
 
 def allRuleGraph : 𝚺ᴬ₀.Semisentence 4 := .mkSigma
@@ -509,7 +490,7 @@ instance allRule.defined : 𝚺ᴬ₀-Function₃ (allRule : V → V → V → V
         ^∀ v 2 < v 1 +ₘ ⦃^∀ v 2⦄ₘ ∧ v 0 = allRule (v 1) (v 2) (v 3)) ↔
         v 0 = allRule (v 1) (v 2) (v 3) by
       simpa [allRuleGraph, allRule, numeral_eq_natCast] using this
-    exact ⟨fun h ↦ h.2.2.2,
+    exact ⟨fun ⟨_, _, _, h⟩ ↦ h,
       fun h ↦ by rw [h]; exact ⟨by simp [allRule], hs, lt_union_singleton _ _, rfl⟩⟩
 
 def exsRuleGraph : 𝚺ᴬ₀.Semisentence 5 := .mkSigma
@@ -524,7 +505,7 @@ instance exsRule.defined : 𝚺ᴬ₀-Function₄ (exsRule : V → V → V → V
         ^∃ v 2 < v 1 +ₘ ⦃^∃ v 2⦄ₘ ∧ v 0 = exsRule (v 1) (v 2) (v 3) (v 4)) ↔
         v 0 = exsRule (v 1) (v 2) (v 3) (v 4) by
       simpa [exsRuleGraph, exsRule, numeral_eq_natCast] using this
-    exact ⟨fun h ↦ h.2.2.2,
+    exact ⟨fun ⟨_, _, _, h⟩ ↦ h,
       fun h ↦ by rw [h]; exact ⟨by simp [exsRule], hs, lt_union_singleton _ _, rfl⟩⟩
 
 instance (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
@@ -685,79 +666,28 @@ variable (L)
 
 def Phi (C : Set V) (d : V) : Prop :=
   IsFormulaMultiset L (fstIdx d) ∧
-  ( (∃ k r v, d = idRule k r v) ∨
-    (∃ Γ Δ p d₁ d₂, d = cutRule Γ Δ p d₁ d₂ ∧ IsMultiset Γ ∧ IsMultiset Δ ∧
-      (fstIdx d₁ = Γ +ₘ ⦃p⦄ₘ ∧ d₁ ∈ C) ∧ (fstIdx d₂ = Δ +ₘ ⦃neg L p⦄ₘ ∧ d₂ ∈ C)) ∨
-    (∃ Γ p d', d = contractionRule Γ p d' ∧ IsMultiset Γ ∧
-      fstIdx d' = (Γ +ₘ ⦃p⦄ₘ) +ₘ ⦃p⦄ₘ ∧ d' ∈ C) ∨
-    (∃ Γ p d', d = wkRule Γ p d' ∧ IsMultiset Γ ∧ fstIdx d' = Γ ∧ d' ∈ C) ∨
+  ( (∃ k < d, ∃ r < d, ∃ v < d, d = idRule k r v) ∨
+    (∃ Γ < d, ∃ Δ < d, ∃ p < d, ∃ d₁ < d, ∃ d₂ < d,
+      d = cutRule Γ Δ p d₁ d₂ ∧ IsMultiset Γ ∧ IsMultiset Δ ∧
+        (fstIdx d₁ = Γ +ₘ ⦃p⦄ₘ ∧ d₁ ∈ C) ∧ (fstIdx d₂ = Δ +ₘ ⦃neg L p⦄ₘ ∧ d₂ ∈ C)) ∨
+    (∃ Γ < d, ∃ p < d, ∃ d' < d,
+      d = contractionRule Γ p d' ∧ IsMultiset Γ ∧
+        fstIdx d' = (Γ +ₘ ⦃p⦄ₘ) +ₘ ⦃p⦄ₘ ∧ d' ∈ C) ∨
+    (∃ Γ < d, ∃ p < d, ∃ d' < d,
+      d = wkRule Γ p d' ∧ IsMultiset Γ ∧ fstIdx d' = Γ ∧ d' ∈ C) ∨
     (d = verumRule) ∨
-    (∃ Γ p q d', d = orRule Γ p q d' ∧ IsMultiset Γ ∧
-      fstIdx d' = (Γ +ₘ ⦃p⦄ₘ) +ₘ ⦃q⦄ₘ ∧ d' ∈ C) ∨
-    (∃ Γ p q dp dq, d = andRule Γ p q dp dq ∧ IsMultiset Γ ∧
-      (fstIdx dp = Γ +ₘ ⦃p⦄ₘ ∧ dp ∈ C) ∧ (fstIdx dq = Γ +ₘ ⦃q⦄ₘ ∧ dq ∈ C)) ∨
-    (∃ Γ p d', d = allRule Γ p d' ∧ IsMultiset Γ ∧
-      fstIdx d' = multisetShift L Γ +ₘ ⦃free L p⦄ₘ ∧ d' ∈ C) ∨
-    (∃ Γ p t d', d = exsRule Γ p t d' ∧ IsMultiset Γ ∧ IsTerm L t ∧
-      fstIdx d' = Γ +ₘ ⦃substs1 L t p⦄ₘ ∧ d' ∈ C) )
-
-private lemma phi_iff (C d : V) :
-    Phi L {x | x ∈ C} d ↔
-    IsFormulaMultiset L (fstIdx d) ∧
-    ( (∃ k < d, ∃ r < d, ∃ v < d, d = idRule k r v) ∨
-      (∃ Γ < d, ∃ Δ < d, ∃ p < d, ∃ d₁ < d, ∃ d₂ < d,
-        d = cutRule Γ Δ p d₁ d₂ ∧ IsMultiset Γ ∧ IsMultiset Δ ∧
-          (fstIdx d₁ = Γ +ₘ ⦃p⦄ₘ ∧ d₁ ∈ C) ∧ (fstIdx d₂ = Δ +ₘ ⦃neg L p⦄ₘ ∧ d₂ ∈ C)) ∨
-      (∃ Γ < d, ∃ p < d, ∃ d' < d,
-        d = contractionRule Γ p d' ∧ IsMultiset Γ ∧
-          fstIdx d' = (Γ +ₘ ⦃p⦄ₘ) +ₘ ⦃p⦄ₘ ∧ d' ∈ C) ∨
-      (∃ Γ < d, ∃ p < d, ∃ d' < d,
-        d = wkRule Γ p d' ∧ IsMultiset Γ ∧ fstIdx d' = Γ ∧ d' ∈ C) ∨
-      (d = verumRule) ∨
-      (∃ Γ < d, ∃ p < d, ∃ q < d, ∃ d' < d,
-        d = orRule Γ p q d' ∧ IsMultiset Γ ∧
-          fstIdx d' = (Γ +ₘ ⦃p⦄ₘ) +ₘ ⦃q⦄ₘ ∧ d' ∈ C) ∨
-      (∃ Γ < d, ∃ p < d, ∃ q < d, ∃ dp < d, ∃ dq < d,
-        d = andRule Γ p q dp dq ∧ IsMultiset Γ ∧
-          (fstIdx dp = Γ +ₘ ⦃p⦄ₘ ∧ dp ∈ C) ∧ (fstIdx dq = Γ +ₘ ⦃q⦄ₘ ∧ dq ∈ C)) ∨
-      (∃ Γ < d, ∃ p < d, ∃ d' < d,
-        d = allRule Γ p d' ∧ IsMultiset Γ ∧
-          fstIdx d' = multisetShift L Γ +ₘ ⦃free L p⦄ₘ ∧ d' ∈ C) ∨
-      (∃ Γ < d, ∃ p < d, ∃ t < d, ∃ d' < d,
-        d = exsRule Γ p t d' ∧ IsMultiset Γ ∧ IsTerm L t ∧
-          fstIdx d' = Γ +ₘ ⦃substs1 L t p⦄ₘ ∧ d' ∈ C) ) := by
-  constructor
-  · rintro ⟨hs, H⟩
-    constructor
-    · exact hs
-    rcases H with ⟨k, r, v, rfl⟩ | ⟨Γ, Δ, p, d₁, d₂, rfl, h⟩ | ⟨Γ, p, d', rfl, h⟩ |
-      ⟨Γ, p, d', rfl, h⟩ | rfl | ⟨Γ, p, q, d', rfl, h⟩ | ⟨Γ, p, q, dp, dq, rfl, h⟩ |
-      ⟨Γ, p, d', rfl, h⟩ | ⟨Γ, p, t, d', rfl, h⟩
-    · disj 1; exact ⟨k, by simp, r, by simp, v, by simp, rfl⟩
-    · disj 2; exact ⟨Γ, by simp, Δ, by simp, p, by simp, d₁, by simp, d₂, by simp, rfl, h⟩
-    · disj 3; exact ⟨Γ, by simp, p, by simp, d', by simp, rfl, h⟩
-    · disj 4; exact ⟨Γ, by simp, p, by simp, d', by simp, rfl, h⟩
-    · disj 5; rfl
-    · disj 6; exact ⟨Γ, by simp, p, by simp, q, by simp, d', by simp, rfl, h⟩
-    · disj 7; exact ⟨Γ, by simp, p, by simp, q, by simp, dp, by simp, dq, by simp, rfl, h⟩
-    · disj 8; exact ⟨Γ, by simp, p, by simp, d', by simp, rfl, h⟩
-    · disj 9; exact ⟨Γ, by simp, p, by simp, t, by simp, d', by simp, rfl, h⟩
-  · rintro ⟨hs, H⟩
-    constructor
-    · exact hs
-    rcases H with ⟨k, _, r, _, v, _, rfl⟩ | ⟨Γ, _, Δ, _, p, _, d₁, _, d₂, _, rfl, h⟩ |
-      ⟨Γ, _, p, _, d', _, rfl, h⟩ | ⟨Γ, _, p, _, d', _, rfl, h⟩ | rfl |
-      ⟨Γ, _, p, _, q, _, d', _, rfl, h⟩ | ⟨Γ, _, p, _, q, _, dp, _, dq, _, rfl, h⟩ |
-      ⟨Γ, _, p, _, d', _, rfl, h⟩ | ⟨Γ, _, p, _, t, _, d', _, rfl, h⟩
-    · disj 1; exact ⟨k, r, v, rfl⟩
-    · disj 2; exact ⟨Γ, Δ, p, d₁, d₂, rfl, h⟩
-    · disj 3; exact ⟨Γ, p, d', rfl, h⟩
-    · disj 4; exact ⟨Γ, p, d', rfl, h⟩
-    · disj 5; rfl
-    · disj 6; exact ⟨Γ, p, q, d', rfl, h⟩
-    · disj 7; exact ⟨Γ, p, q, dp, dq, rfl, h⟩
-    · disj 8; exact ⟨Γ, p, d', rfl, h⟩
-    · disj 9; exact ⟨Γ, p, t, d', rfl, h⟩
+    (∃ Γ < d, ∃ p < d, ∃ q < d, ∃ d' < d,
+      d = orRule Γ p q d' ∧ IsMultiset Γ ∧
+        fstIdx d' = (Γ +ₘ ⦃p⦄ₘ) +ₘ ⦃q⦄ₘ ∧ d' ∈ C) ∨
+    (∃ Γ < d, ∃ p < d, ∃ q < d, ∃ dp < d, ∃ dq < d,
+      d = andRule Γ p q dp dq ∧ IsMultiset Γ ∧
+        (fstIdx dp = Γ +ₘ ⦃p⦄ₘ ∧ dp ∈ C) ∧ (fstIdx dq = Γ +ₘ ⦃q⦄ₘ ∧ dq ∈ C)) ∨
+    (∃ Γ < d, ∃ p < d, ∃ d' < d,
+      d = allRule Γ p d' ∧ IsMultiset Γ ∧
+        fstIdx d' = multisetShift L Γ +ₘ ⦃free L p⦄ₘ ∧ d' ∈ C) ∨
+    (∃ Γ < d, ∃ p < d, ∃ t < d, ∃ d' < d,
+      d = exsRule Γ p t d' ∧ IsMultiset Γ ∧ IsTerm L t ∧
+        fstIdx d' = Γ +ₘ ⦃substs1 L t p⦄ₘ ∧ d' ∈ C) )
 
 noncomputable def blueprint : Fixpoint.Blueprint 0 := ⟨.mkDelta
   (.mkSigma “d C.
@@ -832,29 +762,17 @@ lemma Phi_definable :
     𝚫ᴬ₁.Defined (fun v : Fin 2 → V ↦ Phi L {x | x ∈ v 1} (v 0)) (blueprint L).core := .mk <| by
   constructor
   · intro v; simp [blueprint, forall_le_fstIdx_iff]
-  · intro v; simp [phi_iff, blueprint, eq_comm (b := fstIdx _)]
+  · intro v; simp [blueprint, Phi, eq_comm (b := fstIdx _)]
 
 variable {C C' : Set V} {d : V}
 
 lemma Phi.mono (hC : ∀ ⦃e⦄, e ∈ C → e < d → e ∈ C') (h : Phi L C d) :
     Phi L C' d := by
-  obtain ⟨hs, H⟩ := h
-  constructor
-  · exact hs
-  rcases H with h | ⟨Γ, Δ, p, d₁, d₂, rfl, hΓ, hΔ, ⟨h₁, hd₁⟩, ⟨h₂, hd₂⟩⟩ |
-    ⟨Γ, p, d', rfl, hΓ, h', hd'⟩ | ⟨Γ, p, d', rfl, hΓ, h', hd'⟩ | rfl |
-    ⟨Γ, p, q, d', rfl, hΓ, h', hd'⟩ |
-    ⟨Γ, p, q, dp, dq, rfl, hΓ, ⟨hp, hdp⟩, ⟨hq, hdq⟩⟩ |
-    ⟨Γ, p, d', rfl, hΓ, h', hd'⟩ | ⟨Γ, p, t, d', rfl, hΓ, ht, h', hd'⟩
-  · disj 1; exact h
-  · disj 2; exact ⟨Γ, Δ, p, d₁, d₂, rfl, hΓ, hΔ, ⟨h₁, hC hd₁ (by simp)⟩, ⟨h₂, hC hd₂ (by simp)⟩⟩
-  · disj 3; exact ⟨Γ, p, d', rfl, hΓ, h', hC hd' (by simp)⟩
-  · disj 4; exact ⟨Γ, p, d', rfl, hΓ, h', hC hd' (by simp)⟩
-  · disj 5; rfl
-  · disj 6; exact ⟨Γ, p, q, d', rfl, hΓ, h', hC hd' (by simp)⟩
-  · disj 7; exact ⟨Γ, p, q, dp, dq, rfl, hΓ, ⟨hp, hC hdp (by simp)⟩, ⟨hq, hC hdq (by simp)⟩⟩
-  · disj 8; exact ⟨Γ, p, d', rfl, hΓ, h', hC hd' (by simp)⟩
-  · disj 9; exact ⟨Γ, p, t, d', rfl, hΓ, ht, h', hC hd' (by simp)⟩
+  apply And.imp_right _ h
+  repeat' first | exact id | apply Or.imp | (apply Exists.imp; intro)
+  all_goals
+    simp only [and_imp]
+    grind
 
 def construction : Fixpoint.Construction V (blueprint L) where
   Φ := fun _ ↦ Phi L
@@ -936,8 +854,18 @@ lemma case_iff :
       (∃ Γ p d', d = allRule Γ p d' ∧ IsMultiset Γ ∧
         DerivationOf L d' (multisetShift L Γ +ₘ ⦃free L p⦄ₘ)) ∨
       (∃ Γ p t d', d = exsRule Γ p t d' ∧ IsMultiset Γ ∧ IsTerm L t ∧
-        DerivationOf L d' (Γ +ₘ ⦃substs1 L t p⦄ₘ)) ) :=
-  (construction L).case
+        DerivationOf L d' (Γ +ₘ ⦃substs1 L t p⦄ₘ)) ) := by
+  rw [(show Derivation L d ↔ Phi L {z | Derivation L z} d from (construction L).case)]
+  apply and_congr_right'
+  simp only [← exists_and_left, Set.mem_ofPred_eq, DerivationOf]
+  repeat' first | rfl | apply or_congr
+  all_goals
+    repeat' apply exists_congr; intro
+    constructor
+    · tauto
+    · intro h
+      first | rw [h.1] at * | rw [h] at *
+      simp_all
 
 alias ⟨case, _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.Derivation.mk⟩ := case_iff
 
@@ -1156,7 +1084,8 @@ lemma wkMany (hΔ : IsFormulaMultiset L Δ) (h : Derivable L Γ) :
     Derivable L (Γ +ₘ Δ) := by
   have hΓ : IsMultiset Γ := h.isFormulaMultiset.1
   have hmain : ∀ Δ, IsMultiset Δ → IsFormulaMultiset L Δ → Derivable L (Γ +ₘ Δ) := by
-    apply IsMultiset.induction_sigmaOne
+    apply IsMultiset.induction (Γ := 𝚺)
+      (P := fun Δ ↦ IsFormulaMultiset L Δ → Derivable L (Γ +ₘ Δ))
     · definability
     · intro _; simpa [IsMultiset.union_empty hΓ] using h
     · intro x s hs ih hxs
@@ -1230,7 +1159,8 @@ lemma contra (hΔ : IsFormulaMultiset L Δ) (hsub : domain Γ ⊆ domain Δ)
     (h : Derivable L Γ) : Derivable L Δ := by
   by_contra hnot
   have hmain : ∀ s, IsMultiset s → domain s ⊆ domain Δ → ¬Derivable L (s +ₘ Δ) := by
-    apply IsMultiset.induction_piOne
+    apply IsMultiset.induction (Γ := 𝚷)
+      (P := fun s ↦ domain s ⊆ domain Δ → ¬Derivable L (s +ₘ Δ))
     · definability
     · intro _ hd
       exact hnot (by simpa [IsMultiset.empty_union hΔ.1] using hd)
