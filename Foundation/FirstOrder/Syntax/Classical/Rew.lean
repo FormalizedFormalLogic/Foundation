@@ -30,6 +30,18 @@ namespace FFL
 
 namespace FirstOrder
 
+namespace Semiterm
+
+variable {L : Language} {ξ₁ ξ₂ : Type*} {n₁ n₂ : ℕ} {ω : Rew L ξ₁ n₁ ξ₂ n₂}
+
+lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂]
+    {t : Semiterm L ξ₁ n₁} {z : ξ₁} {x : ξ₂} (hz : t.FVar? z) (hx : (ω &z).FVar? x) :
+    (ω t).FVar? x := by
+  induction t <;> simp_all;
+  grind
+
+end Semiterm
+
 namespace Semiformula
 
 universe u u₁ u₂ u₃
@@ -351,6 +363,44 @@ lemma fvar?_rew [DecidableEq ξ₁] [DecidableEq ξ₂]
     · have : φ.FVar? z ∧ (ω &z).FVar? x := by simpa using hz
       right; exact ⟨z, this⟩
 
+section fvar
+
+variable {ω : Rew L ξ₁ n₁ ξ₂ n₂}
+
+lemma fvar?_rew_of_fvar? [DecidableEq ξ₁] [DecidableEq ξ₂]
+    {φ : Semiformula L ξ₁ n₁} {z : ξ₁} {x : ξ₂} (hz : φ.FVar? z) (hx : (ω &z).FVar? x) :
+    (ω ▹ φ).FVar? x := by
+  induction φ using rec' generalizing n₂ with
+  | hrel r v | hnrel r v =>
+    obtain ⟨i, hi⟩ := by simpa using hz
+    simpa using ⟨i, Semiterm.fvar?_rew_of_fvar? hi hx⟩
+  | hall φ ih | hexs φ ih => simpa using ih (by simpa using hz) (by simpa using hx)
+  | hand | hor | hverum | hfalsum => grind
+
+@[simp, grind .] lemma not_fvar?_shift_zero (φ : Semiproposition L n) :
+    ¬(shift φ).FVar? 0 := fun h ↦ by
+  simpa using fvar?_rew h
+
+@[simp, grind =] lemma fvar?_shift_succ (φ : Semiproposition L n) (x : ℕ) :
+    (shift φ).FVar? (x + 1) ↔ φ.FVar? x :=
+  ⟨fun h ↦ by simpa using fvar?_rew h, fun h ↦ fvar?_rew_of_fvar? h (by simp)⟩
+
+@[simp, grind =] lemma fvar?_free_succ (φ : Semiproposition L (n + 1)) (x : ℕ) :
+    (free φ).FVar? (x + 1) ↔ φ.FVar? x :=
+  ⟨fun h ↦ by simpa [Fin.exists_fin_succ'] using fvar?_rew h,
+    fun h ↦ fvar?_rew_of_fvar? h (by simp)⟩
+
+@[grind →] lemma fvar?_of_fvar?_subst [DecidableEq ξ] {φ : Semiformula L ξ 1}
+    {t : Semiterm L ξ n} {x : ξ} (h : (φ/[t]).FVar? x) : φ.FVar? x ∨ t.FVar? x := by
+  simpa [Fin.exists_fin_succ', or_comm] using fvar?_rew h
+
+@[simp, grind =] lemma fvar?_rewriteMap [DecidableEq ξ₁] [DecidableEq ξ₂] (f : ξ₁ → ξ₂)
+    (φ : Semiformula L ξ₁ n) (x : ξ₂) :
+    (Rew.rewriteMap f ▹ φ).FVar? x ↔ ∃ y, φ.FVar? y ∧ f y = x :=
+  ⟨fun h ↦ by simpa using fvar?_rew h, fun ⟨_, hy, e⟩ ↦ e ▸ fvar?_rew_of_fvar? hy (by simp)⟩
+
+end fvar
+
 @[simp] lemma freeVariables_emb [DecidableEq ξ] {ο : Type*} [IsEmpty ο] (φ : Semiformula L ο n) :
     (Rewriting.emb φ : Semiformula L ξ n).freeVariables = ∅ := by
   ext x
@@ -416,6 +466,43 @@ lemma rew_eq_self_of [DecidableEq ξ] {ω : Rew L ξ n ξ n} {φ : Semiformula L
   apply rew_eq_of_funEqOn
   · intro x; simpa using hb x
   · intro x hx; simp [hf x hx]
+
+section abstract
+
+lemma shift_rewriteMap_pred {φ : Semiproposition L n} (h : ¬φ.FVar? 0) :
+    shift (Rew.rewriteMap Nat.pred ▹ φ) = φ := by
+  rw [shift, ← TransitiveRewriting.comp_app];
+  refine rew_eq_self_of (by simp [Rew.comp_app]) fun y hy ↦ ?_;
+  have : y ≠ 0 := fun e ↦ h (e ▸ hy);
+  simp [Rew.comp_app];
+  omega
+
+/-- Replaces the free variable `&x` by the bound variable `#0`. -/
+def abstract (x : ℕ) (φ : Proposition L) : Semiproposition L 1 :=
+  Rew.bind ![] (fun y ↦ if y = x then #0 else &y) ▹ φ
+
+variable {x y : ℕ} {φ : Proposition L}
+
+@[simp] lemma abstract_subst : (φ.abstract x)/[&x] = φ := by
+  simp only [abstract, ← TransitiveRewriting.comp_app];
+  refine rew_eq_self_of (fun i ↦ i.elim0) fun y _ ↦ ?_;
+  by_cases e : y = x <;> simp [Rew.comp_app, e]
+
+@[simp, grind .] lemma not_fvar?_abstract : ¬(φ.abstract x).FVar? x := by
+  intro h;
+  rcases fvar?_rew h with ⟨i, -⟩ | ⟨z, -, hz⟩
+  · exact i.elim0
+  · by_cases e : z = x <;> simp_all
+
+@[grind →] lemma fvar?_of_fvar?_abstract (h : (φ.abstract x).FVar? y) : φ.FVar? y := by
+  rcases fvar?_rew h with ⟨i, -⟩ | ⟨z, hφ, hz⟩
+  · exact i.elim0
+  · by_cases e : z = x <;> simp_all
+
+@[simp, grind =] lemma abstract_neg : (∼φ).abstract x = ∼φ.abstract x := by
+  simp [abstract]
+
+end abstract
 
 @[simp] lemma ex_ne_subst (φ : Semiformula L ξ 1) (t) : φ/[t] ≠ ∃¹ φ :=
   ne_of_ne_complexity (by simp)
