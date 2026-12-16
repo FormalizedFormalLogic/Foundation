@@ -140,19 +140,19 @@ lemma termShiftVec_eq_self_iff (hv : IsUTermVec L k v) :
 variable {n : V}
 
 variable (L) in
-def _root_.FFL.FirstOrder.Language.IsClosedSemiterm (n t : V) : Prop :=
-  IsSemiterm L n t ∧ termFreeVariables L t = ∅
+structure _root_.FFL.FirstOrder.Language.IsClosedSemiterm (n t : V) : Prop where
+  isSemiterm : IsSemiterm L n t
+  termFreeVariables_eq : termFreeVariables L t = ∅
 
 variable (L) in
 abbrev _root_.FFL.FirstOrder.Language.IsClosedTerm (t : V) : Prop := L.IsClosedSemiterm 0 t
 
-@[grind →]
-lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.isSemiterm (h : L.IsClosedSemiterm n t) :
-    IsSemiterm L n t := h.1
+lemma isClosedSemiterm_iff :
+    L.IsClosedSemiterm n t ↔ IsSemiterm L n t ∧ termFreeVariables L t = ∅ :=
+  ⟨fun h ↦ ⟨h.isSemiterm, h.termFreeVariables_eq⟩, fun ⟨ht, h⟩ ↦ ⟨ht, h⟩⟩
 
-@[grind →]
-lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.termFreeVariables_eq
-    (h : L.IsClosedSemiterm n t) : termFreeVariables L t = ∅ := h.2
+attribute [grind →]
+  Language.IsClosedSemiterm.isSemiterm Language.IsClosedSemiterm.termFreeVariables_eq
 
 @[grind →]
 lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.termShift_eq (h : L.IsClosedSemiterm n t) :
@@ -166,7 +166,7 @@ lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.of_termShift_eq
 @[simp, grind =]
 lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.bvar_iff {z : V} :
     L.IsClosedSemiterm n ^#z ↔ z < n := by
-  simp [Language.IsClosedSemiterm]
+  simp [isClosedSemiterm_iff]
 
 @[simp, grind .]
 lemma _root_.FFL.FirstOrder.Language.IsClosedSemiterm.not_fvar (x : V) :
@@ -330,10 +330,16 @@ section sentence
 
 variable (L) {n : V}
 
-def _root_.FFL.FirstOrder.Language.IsSemisentence (n p : V) : Prop :=
-  IsSemiformula L n p ∧ freeVariables L p = ∅
+structure _root_.FFL.FirstOrder.Language.IsSemisentence (n p : V) : Prop where
+  isSemiformula : IsSemiformula L n p
+  freeVariables_eq : freeVariables L p = ∅
 
 abbrev _root_.FFL.FirstOrder.Language.IsSentence (p : V) : Prop := L.IsSemisentence 0 p
+
+variable {L} in
+lemma isSemisentence_iff {n p : V} :
+    L.IsSemisentence n p ↔ IsSemiformula L n p ∧ freeVariables L p = ∅ :=
+  ⟨fun h ↦ ⟨h.isSemiformula, h.freeVariables_eq⟩, fun ⟨hp, h⟩ ↦ ⟨hp, h⟩⟩
 
 noncomputable def isSemisentence : 𝚫ᴬ₁.Semisentence 2 := .mkDelta
   (.mkSigma “n p. !(isSemiformula L).sigma n p ∧ !(freeVariablesGraph L) 0 p”)
@@ -347,7 +353,7 @@ instance _root_.FFL.FirstOrder.Language.IsSemisentence.defined :
       freeVariables.defined.iff, eq_comm]
   · intro v
     simp [isSemisentence, Bounding.HierarchySymbol.Semiformula.val_sigma, IsSemiformula.defined.iff,
-      freeVariables.defined.iff, Language.IsSemisentence, emptyset_def, eq_comm]
+      freeVariables.defined.iff, isSemisentence_iff, emptyset_def, eq_comm]
 
 instance _root_.FFL.FirstOrder.Language.IsSemisentence.definable :
     𝚫ᴬ₁-Relation (L.IsSemisentence (V := V)) :=
@@ -374,13 +380,7 @@ instance _root_.FFL.FirstOrder.Language.IsSentence.defined :
 lemma isSentence_sigma_iff (p : V) : V ⊧/![p] (isSentence L).sigma.val ↔ L.IsSentence p := by
   simp [isSentence, Bounding.HierarchySymbol.Semiformula.val_sigma]
 
-@[grind →]
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.isSemiformula
-    (h : L.IsSemisentence n p) : IsSemiformula L n p := h.1
-
-@[grind →]
-lemma _root_.FFL.FirstOrder.Language.IsSemisentence.freeVariables_eq
-    (h : L.IsSemisentence n p) : freeVariables L p = ∅ := h.2
+attribute [grind →] Language.IsSemisentence.isSemiformula Language.IsSemisentence.freeVariables_eq
 
 @[grind →]
 lemma _root_.FFL.FirstOrder.Language.IsSemisentence.shift_eq (h : L.IsSemisentence n p) :
@@ -415,11 +415,11 @@ lemma _root_.FFL.FirstOrder.Language.IsSentence.quote (σ : Sentence L) :
 
 @[simp, grind .]
 lemma _root_.FFL.FirstOrder.Language.IsSemisentence.verum (n : V) : L.IsSemisentence n ^⊤ := by
-  simp [Language.IsSemisentence]
+  simp [isSemisentence_iff]
 
 @[simp, grind .]
 lemma _root_.FFL.FirstOrder.Language.IsSemisentence.falsum (n : V) : L.IsSemisentence n ^⊥ := by
-  simp [Language.IsSemisentence]
+  simp [isSemisentence_iff]
 
 @[simp, grind =]
 lemma _root_.FFL.FirstOrder.Language.IsSemisentence.and_iff :
@@ -454,7 +454,7 @@ lemma _root_.FFL.FirstOrder.Language.IsSemisentence.or_iff :
 @[simp, grind =]
 lemma _root_.FFL.FirstOrder.Language.IsSemisentence.all_iff :
     L.IsSemisentence n (^∀ p) ↔ L.IsSemisentence (n + 1) p := by
-  simp only [Language.IsSemisentence, IsSemiformula.all]
+  simp only [isSemisentence_iff, IsSemiformula.all]
   apply and_congr_right
   intro hp
   rw [freeVariables_all hp.isUFormula]
@@ -462,7 +462,7 @@ lemma _root_.FFL.FirstOrder.Language.IsSemisentence.all_iff :
 @[simp, grind =]
 lemma _root_.FFL.FirstOrder.Language.IsSemisentence.exs_iff :
     L.IsSemisentence n (^∃ p) ↔ L.IsSemisentence (n + 1) p := by
-  simp only [Language.IsSemisentence, IsSemiformula.exs]
+  simp only [isSemisentence_iff, IsSemiformula.exs]
   apply and_congr_right
   intro hp
   rw [freeVariables_exs hp.isUFormula]
