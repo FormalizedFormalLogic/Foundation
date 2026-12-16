@@ -216,10 +216,12 @@ public import Foundation.Propositional.Logic.Basic
 public import Foundation.ProvabilityLogic.A.Basic
 public import Foundation.ProvabilityLogic.A.Gentzen.Basic
 public import Foundation.ProvabilityLogic.A.Gentzen.Kripke
+public import Foundation.ProvabilityLogic.Arithmetic.CodedKripkeModel
 public import Foundation.ProvabilityLogic.Arithmetic.Interpret
 public import Foundation.ProvabilityLogic.Arithmetic.ModifiedSolovaySentences
 public import Foundation.ProvabilityLogic.Arithmetic.SolovaySentences
 public import Foundation.ProvabilityLogic.Arithmetic.StrongInterpret
+public import Foundation.ProvabilityLogic.Arithmetic.UniformSolovaySentences
 public import Foundation.ProvabilityLogic.Classification.AD
 public import Foundation.ProvabilityLogic.Classification.DS
 public import Foundation.ProvabilityLogic.Classification.General
@@ -240,6 +242,7 @@ public import Foundation.ProvabilityLogic.GL.Gentzen.Basic
 public import Foundation.ProvabilityLogic.GL.Gentzen.Kripke
 public import Foundation.ProvabilityLogic.GL.Gentzen.Maehara
 public import Foundation.ProvabilityLogic.GL.Letterless
+public import Foundation.ProvabilityLogic.GL.UniformArithmetic
 public import Foundation.ProvabilityLogic.GLAlpha.Basic
 public import Foundation.ProvabilityLogic.GLBeta.Basic
 public import Foundation.ProvabilityLogic.GLPlusBoxBot.Arithmetic
