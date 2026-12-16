@@ -242,7 +242,7 @@ public import Foundation.ProvabilityLogic.GL.Gentzen.Basic
 public import Foundation.ProvabilityLogic.GL.Gentzen.Kripke
 public import Foundation.ProvabilityLogic.GL.Gentzen.Maehara
 public import Foundation.ProvabilityLogic.GL.Letterless
-public import Foundation.ProvabilityLogic.GL.UniformArithmetic
+public import Foundation.ProvabilityLogic.GL.Uniform
 public import Foundation.ProvabilityLogic.GLAlpha.Basic
 public import Foundation.ProvabilityLogic.GLBeta.Basic
 public import Foundation.ProvabilityLogic.GLPlusBoxBot.Arithmetic
