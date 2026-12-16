@@ -622,7 +622,7 @@ lemma typed_quote_rew_subst {j k : ℕ} (φ : ArithmeticSemisentence k)
     (w : Fin k → ArithmeticSemiterm Empty j) :
     (⌜Rew.subst w ▹ φ⌝ : Semiformula V ℒₒᵣ j) =
       (⌜φ⌝ : Semiformula V ℒₒᵣ k).subst fun i ↦ ⌜(Rew.emb (w i) : SyntacticSemiterm ℒₒᵣ j)⌝ := by
-  simp [Sentence.typed_quote_def, Rewriting.emb_subst_eq_subst_emb]
+  simp [Sentence.typed_quote_def, Rewriting.emb_subst_eq_subst_emb];
 
 end FirstOrder.Arithmetic.Bootstrapping
 
