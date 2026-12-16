@@ -45,18 +45,18 @@ open Classical in
 /-- - [Bek90, §4] -/
 def World.charFormulaUnder [Fintype M.World] [M.IsGL] (P : Finset α) (x : M.World) : Formula α :=
   x.valuationConj P ⋏
-  (Finset.univ.image fun y : { y // x ≺ y } ↦ ◇y.1.charFormulaUnder P).conj ⋏
-  □(Finset.univ.image fun y : { y // x ≺ y } ↦ y.1.charFormulaUnder P).disj
+  (Finset.univ.image fun y : { y // x ≺ y } ↦ ◇y.val.charFormulaUnder P).conj ⋏
+  □(Finset.univ.image fun y : { y // x ≺ y } ↦ y.val.charFormulaUnder P).disj
 termination_by x.rank
-decreasing_by all_goals exact rank_lt_of_rel y.2
+decreasing_by all_goals exact rank_lt_of_rel y.property
 
 variable [Fintype M.World] [M.IsGL]
 
 open Classical in
 lemma World.charFormulaUnder_def : x.charFormulaUnder P =
     x.valuationConj P ⋏
-    (Finset.univ.image fun y : { y // x ≺ y } ↦ ◇y.1.charFormulaUnder P).conj ⋏
-    □(Finset.univ.image fun y : { y // x ≺ y } ↦ y.1.charFormulaUnder P).disj := by
+    (Finset.univ.image fun y : { y // x ≺ y } ↦ ◇y.val.charFormulaUnder P).conj ⋏
+    □(Finset.univ.image fun y : { y // x ≺ y } ↦ y.val.charFormulaUnder P).disj := by
   rw [World.charFormulaUnder];
 
 @[grind .]
@@ -68,9 +68,9 @@ lemma World.atoms_charFormulaUnder : (x.charFormulaUnder P).atoms ⊆ P := by
     and_intros;
     · exact atoms_valuationConj;
     · exact (FormulaFinset.atoms_conj_subset _).trans <| Finset.biUnion_subset.mpr <|
-        Finset.forall_mem_image.mpr fun y _ ↦ Formula.atoms_dia.trans_subset <| ih y y.2;
+        Finset.forall_mem_image.mpr fun y _ ↦ Formula.atoms_dia.trans_subset <| ih y y.property;
     · exact (FormulaFinset.atoms_disj_subset _).trans <| Finset.biUnion_subset.mpr <|
-        Finset.forall_mem_image.mpr fun y _ ↦ ih y y.2;
+        Finset.forall_mem_image.mpr fun y _ ↦ ih y y.property;
 
 lemma World.forces_charFormulaUnder_iff : w ⊩ x.charFormulaUnder P ↔
     (∀ a ∈ P, (M x a ↔ N w a)) ∧

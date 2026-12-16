@@ -37,7 +37,7 @@ structure Subset (S T : Sequent α) : Prop where
 instance : HasSubset (Sequent α) := ⟨Subset⟩
 
 @[simp] lemma subset_iff : S ⊆ T ↔ S.ant ⊆ T.ant ∧ S.suc ⊆ T.suc :=
-  ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+  ⟨fun h ↦ ⟨h.ant, h.suc⟩, fun h ↦ ⟨h.1, h.2⟩⟩
 
 structure Saturated (S : Sequent α) : Prop where
   impL : ∀ {A B}, A 🡒 B ∈ S.ant → A ∈ S.suc ∨ B ∈ S.ant
@@ -101,21 +101,21 @@ noncomputable def saturate (S₀ : Sequent α) (h₀ : ¬D S₀) (l : List (Form
 
 variable {hD} {S : { S // ¬D S }} {x C A B : Formula α}
 
-lemma subset_saturateStep : S.1 ⊆ (saturateStep hD x S).1 := by
+lemma subset_saturateStep : S.val ⊆ (saturateStep hD x S).val := by
   obtain ⟨S, hS⟩ := S;
   cases x <;> simp only [saturateStep] <;> (try split_ifs) <;> simp [Finset.subset_insert];
 
 lemma saturateStep_new :
-    (C ∈ (saturateStep hD x S).1.ant → C ∈ S.1.ant ∨ C.complexity < x.complexity) ∧
-    (C ∈ (saturateStep hD x S).1.suc → C ∈ S.1.suc ∨ C.complexity < x.complexity) := by
+    (C ∈ (saturateStep hD x S).val.ant → C ∈ S.val.ant ∨ C.complexity < x.complexity) ∧
+    (C ∈ (saturateStep hD x S).val.suc → C ∈ S.val.suc ∨ C.complexity < x.complexity) := by
   obtain ⟨S, hS⟩ := S;
   cases x <;> simp only [saturateStep] <;> (try split_ifs) <;> (try simp) <;> grind;
 
 lemma saturateStep_imp :
-    (A 🡒 B ∈ (saturateStep hD (A 🡒 B) S).1.ant →
-      A ∈ (saturateStep hD (A 🡒 B) S).1.suc ∨ B ∈ (saturateStep hD (A 🡒 B) S).1.ant) ∧
-    (A 🡒 B ∈ (saturateStep hD (A 🡒 B) S).1.suc →
-      A ∈ (saturateStep hD (A 🡒 B) S).1.ant ∧ B ∈ (saturateStep hD (A 🡒 B) S).1.suc) := by
+    (A 🡒 B ∈ (saturateStep hD (A 🡒 B) S).val.ant →
+      A ∈ (saturateStep hD (A 🡒 B) S).val.suc ∨ B ∈ (saturateStep hD (A 🡒 B) S).val.ant) ∧
+    (A 🡒 B ∈ (saturateStep hD (A 🡒 B) S).val.suc →
+      A ∈ (saturateStep hD (A 🡒 B) S).val.ant ∧ B ∈ (saturateStep hD (A 🡒 B) S).val.suc) := by
   obtain ⟨S, hS⟩ := S;
   have h₁ : A ≠ A 🡒 B := fun h ↦ by simpa using congrArg Formula.complexity h;
   have h₂ : B ≠ A 🡒 B := fun h ↦ by simpa using congrArg Formula.complexity h;
@@ -125,7 +125,7 @@ lemma saturateStep_imp :
   split_ifs <;> simp_all;
 
 lemma saturateStep_box (hbox : ∀ {Γ Δ A}, D (insert A Γ ⟹ Δ) → D (insert (□A) Γ ⟹ Δ)) :
-    □A ∈ (saturateStep hD (□A) S).1.ant → A ∈ (saturateStep hD (□A) S).1.ant := by
+    □A ∈ (saturateStep hD (□A) S).val.ant → A ∈ (saturateStep hD (□A) S).val.ant := by
   obtain ⟨S, hS⟩ := S;
   simp only [saturateStep];
   split_ifs with h;
@@ -142,15 +142,15 @@ variable {P Q : FormulaFinset α} (hP : ∀ {A B}, A 🡒 B ∈ P → A ∈ Q �
   (hQ : ∀ {A B}, A 🡒 B ∈ Q → A ∈ P ∧ B ∈ Q) (hPbox : ∀ {A}, □A ∈ P → A ∈ P)
 include hP hQ hPbox
 
-lemma saturateStep_subset (h : S.1.ant ⊆ P ∧ S.1.suc ⊆ Q) :
-    (saturateStep hD x S).1.ant ⊆ P ∧ (saturateStep hD x S).1.suc ⊆ Q := by
+lemma saturateStep_subset (h : S.val.ant ⊆ P ∧ S.val.suc ⊆ Q) :
+    (saturateStep hD x S).val.ant ⊆ P ∧ (saturateStep hD x S).val.suc ⊆ Q := by
   obtain ⟨S, hS⟩ := S;
   cases x <;> simp only [saturateStep] <;> (try split_ifs) <;> grind [Finset.insert_subset_iff];
 
 variable {S₀ : Sequent α} {h₀ : ¬D S₀} {l : List (Formula α)}
 
 lemma saturate_subset (h : S₀.ant ⊆ P ∧ S₀.suc ⊆ Q) :
-    (saturate hD S₀ h₀ l).1.ant ⊆ P ∧ (saturate hD S₀ h₀ l).1.suc ⊆ Q := by
+    (saturate hD S₀ h₀ l).val.ant ⊆ P ∧ (saturate hD S₀ h₀ l).val.suc ⊆ Q := by
   induction l with
   | nil => exact h;
   | cons x l ih => exact saturateStep_subset (hD := hD) hP hQ hPbox ih;
@@ -159,7 +159,7 @@ end
 
 variable {S₀ : Sequent α} {h₀ : ¬D S₀} {l : List (Formula α)}
 
-lemma subset_saturate : S₀ ⊆ (saturate hD S₀ h₀ l).1 := by
+lemma subset_saturate : S₀ ⊆ (saturate hD S₀ h₀ l).val := by
   induction l with
   | nil => exact ⟨subset_refl _, subset_refl _⟩;
   | cons x l ih =>
@@ -167,23 +167,23 @@ lemma subset_saturate : S₀ ⊆ (saturate hD S₀ h₀ l).1 := by
     exact ⟨ih.ant.trans h.ant, ih.suc.trans h.suc⟩;
 
 lemma saturate_saturated (hl : l.Pairwise (·.complexity ≤ ·.complexity)) :
-    (∀ {A B}, A 🡒 B ∈ l → A 🡒 B ∈ (saturate hD S₀ h₀ l).1.ant →
-      A ∈ (saturate hD S₀ h₀ l).1.suc ∨ B ∈ (saturate hD S₀ h₀ l).1.ant) ∧
-    (∀ {A B}, A 🡒 B ∈ l → A 🡒 B ∈ (saturate hD S₀ h₀ l).1.suc →
-      A ∈ (saturate hD S₀ h₀ l).1.ant ∧ B ∈ (saturate hD S₀ h₀ l).1.suc) ∧
+    (∀ {A B}, A 🡒 B ∈ l → A 🡒 B ∈ (saturate hD S₀ h₀ l).val.ant →
+      A ∈ (saturate hD S₀ h₀ l).val.suc ∨ B ∈ (saturate hD S₀ h₀ l).val.ant) ∧
+    (∀ {A B}, A 🡒 B ∈ l → A 🡒 B ∈ (saturate hD S₀ h₀ l).val.suc →
+      A ∈ (saturate hD S₀ h₀ l).val.ant ∧ B ∈ (saturate hD S₀ h₀ l).val.suc) ∧
     ((∀ {Γ Δ A}, D (insert A Γ ⟹ Δ) → D (insert (□A) Γ ⟹ Δ)) →
-      ∀ {A}, □A ∈ l → □A ∈ (saturate hD S₀ h₀ l).1.ant → A ∈ (saturate hD S₀ h₀ l).1.ant) := by
+      ∀ {A}, □A ∈ l → □A ∈ (saturate hD S₀ h₀ l).val.ant → A ∈ (saturate hD S₀ h₀ l).val.ant) := by
   induction l with
   | nil => simp;
   | cons x l ih =>
     obtain ⟨hx, hl⟩ := List.pairwise_cons.mp hl;
     obtain ⟨ih₁, ih₂, ih₃⟩ := ih hl;
-    have hsub : (saturate hD S₀ h₀ l).1 ⊆ (saturate hD S₀ h₀ (x :: l)).1 :=
+    have hsub : (saturate hD S₀ h₀ l).val ⊆ (saturate hD S₀ h₀ (x :: l)).val :=
       subset_saturateStep (hD := hD);
     have hnew := fun {C} ↦ saturateStep_new (hD := hD) (x := x) (S := saturate hD S₀ h₀ l) (C := C);
     have old : ∀ {C}, C ∈ l →
-        (C ∈ (saturate hD S₀ h₀ (x :: l)).1.ant → C ∈ (saturate hD S₀ h₀ l).1.ant) ∧
-        (C ∈ (saturate hD S₀ h₀ (x :: l)).1.suc → C ∈ (saturate hD S₀ h₀ l).1.suc) := by
+        (C ∈ (saturate hD S₀ h₀ (x :: l)).val.ant → C ∈ (saturate hD S₀ h₀ l).val.ant) ∧
+        (C ∈ (saturate hD S₀ h₀ (x :: l)).val.suc → C ∈ (saturate hD S₀ h₀ l).val.suc) := by
       intro C hC;
       have := hx C hC;
       exact ⟨fun h ↦ (hnew.1 h).resolve_right (by omega),
@@ -219,10 +219,10 @@ theorem exists_saturated_within (hD : IsImpClosed D) {P Q : FormulaFinset α}
   have : IsTrans _ (fun A B : Formula α ↦ A.complexity ≤ B.complexity) := ⟨fun _ _ _ ↦ le_trans⟩;
   obtain ⟨h₁, h₂, h₃⟩ :=
     saturate_saturated (hD := hD) (h₀ := h₀) (List.pairwise_insertionSort _ (P ∪ Q).toList);
-  use (saturate hD S₀ h₀ l).1;
+  use (saturate hD S₀ h₀ l).val;
   and_intros;
   · exact subset_saturate;
-  · exact (saturate hD S₀ h₀ l).2;
+  · exact (saturate hD S₀ h₀ l).property;
   · exact ⟨fun h ↦ h₁ (hl (Finset.mem_union_left _ (hsP h))) h,
       fun h ↦ h₂ (hl (Finset.mem_union_right _ (hsQ h))) h⟩;
   · exact hsP;
