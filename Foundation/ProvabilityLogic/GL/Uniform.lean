@@ -5,10 +5,6 @@ public import Foundation.ProvabilityLogic.GL.Arithmetic
 
 /-!
 # Uniform arithmetical completeness of `𝐆𝐋`
-
-## References
-
-- [Sol76]
 -/
 
 @[expose] public section
