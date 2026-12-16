@@ -115,6 +115,28 @@ theorem exists_isReflexiveOf_of_card_lt_rank {X : FormulaFinset α} (h : X.card 
     by_contra hiB;
     exact hib (Finset.mem_biUnion.mpr ⟨B, hB, by simp [hi, hiB]⟩);
 
+section
+
+variable {M : Model κ α} [Finite M.World] [M.IsGL]
+
+lemma exists_injective_lt_of_rel :
+    ∃ e : M.World → ℕ, Function.Injective e ∧ ∀ ⦃x y : M.World⦄, x ≺ y → e y < e x := by
+  have : Fintype M.World := Fintype.ofFinite _;
+  use fun x ↦ x.rank * Fintype.card M.World + Fintype.equivFin M.World x;
+  constructor
+  · intro x y h;
+    have : (Fintype.equivFin M.World x : ℕ) = Fintype.equivFin M.World y := by
+      simpa [Nat.mod_eq_of_lt] using congrArg (· % Fintype.card M.World) h;
+    exact (Fintype.equivFin M.World).injective (Fin.ext this);
+  · intro x y h;
+    have h₁ : (y.rank + 1) * Fintype.card M.World ≤ x.rank * Fintype.card M.World :=
+      Nat.mul_le_mul_right _ (rank_lt_of_rel h);
+    have h₂ := (Fintype.equivFin M.World y).isLt;
+    rw [Nat.add_mul, one_mul] at h₁;
+    omega;
+
+end
+
 end Model
 
 namespace RootedModel
