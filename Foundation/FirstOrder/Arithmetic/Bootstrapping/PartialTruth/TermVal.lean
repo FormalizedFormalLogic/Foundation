@@ -140,12 +140,11 @@ lemma termVal_termBShift (ht : IsUTerm ℒₒᵣ t) (x e : V) :
     termVal (x ∷ e) (termBShift ℒₒᵣ t) = termVal e t := by
   induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
-  | bvar z => simp
-  | fvar x => simp
   | func k f v hf hv ih =>
     rw [termBShift_func hf hv];
     exact termVal_func_congr hf hv.isSemitermVec.termBShiftVec.isUTerm hv fun i hi ↦ by
       rw [nth_termBShiftVec hv hi, ih i hi];
+  | _ => simp_all
 
 lemma termVal_quote {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) (v : Fin k → V) :
     termVal (matrixToVec v) ⌜t⌝ = t.valb v := by
