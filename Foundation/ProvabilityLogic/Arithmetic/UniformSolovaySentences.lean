@@ -7,10 +7,6 @@ public import Foundation.ProvabilityLogic.Arithmetic.SolovaySentences
 # Solovay sentences on the coded Kripke model
 
 A Solovay function walking on the coded Kripke model, and the sentences saying where it ends.
-
-## References
-
-- [Sol76]
 -/
 
 @[expose] public section
