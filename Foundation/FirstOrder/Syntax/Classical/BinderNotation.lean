@@ -687,6 +687,8 @@ meta def unexpandIff : Unexpander
   | `($_ $t:term                   “ $ψ:first_order_formula”) => `(“ (!$t ↔ $ψ) ”)
   | _                                                         => throw ()
 
+-- The unexpander is a single pattern table that does not split naturally.
+set_option linter.longDeclaration false in
 @[app_unexpander Semiformula.Operator.operator]
 meta def unexpandOpArith : Unexpander
   | `($_ op(=) ![‘ $t:first_order_term ’,  ‘ $u:first_order_term ’]) =>

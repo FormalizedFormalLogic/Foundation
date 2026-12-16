@@ -441,7 +441,7 @@ variable {T M σ θ V} {x y z : M.extendRoot.World}
   simp [moveAux];
 
 @[simp] lemma val_H : V ⊧/![] (H T M σ θ x) ↔ Reach T M σ θ V x := by
-  suffices (∃ ε : EChain M x, V ⊧/![] (chain T M σ θ ε.1)) ↔ Reach T M σ θ V x by
+  suffices (∃ ε : EChain M x, V ⊧/![] (chain T M σ θ ε.val)) ↔ Reach T M σ θ V x by
     simpa [HAux] using this;
   constructor;
   · rintro ⟨⟨ε, hε⟩, hc⟩;
@@ -515,11 +515,11 @@ lemma Reach.disjunction (hθσ : V ⊧/![] σ ↔ ∃ w, V ⊧/![w] θ.val) (h :
     obtain ⟨z, hz, hzp⟩ : ∃ z ∈ next M x, Payable T M σ θ V z := by
       simpa [Theory.ModifiedSolovay, h] using hx;
     obtain ⟨⟨y, hy⟩, hy₁, hy₂⟩ := exists_cheapest (ι := {z // z ∈ next M x})
-      (fun z ↦ Toll T M σ θ V z.1)
+      (fun z ↦ Toll T M σ θ V z.val)
       (fun z ↦ FFL.FirstOrder.Bounding.HierarchySymbol.Defined.to_definable
-        (.mkSigma ((tollSigma T M θ z.1).val/[#0, ⌜T.modifiedSolovay M σ θ z.1⌝]))
+        (.mkSigma ((tollSigma T M θ z.val).val/[#0, ⌜T.modifiedSolovay M σ θ z.val⌝]))
         (.mk fun v ↦ by simp))
-      (fun z ↦ ord M z.1) ⟨⟨z, hz⟩, (payable_iff_exists_toll hθσ).mp hzp⟩;
+      (fun z ↦ ord M z.val) ⟨⟨z, hz⟩, (payable_iff_exists_toll hθσ).mp hzp⟩;
     have hs : Move T M σ θ V x y := ⟨hy, fun z hz ↦ hy₁ ⟨z, hz⟩, fun z hz ↦ hy₂ ⟨z, hz⟩⟩;
     rcases ih y (rel_of_mem_next hy) (h.tail hs) with hy' | ⟨w, hyw, hw⟩;
     · exact ⟨y, rel_of_mem_next hy, hy'⟩;

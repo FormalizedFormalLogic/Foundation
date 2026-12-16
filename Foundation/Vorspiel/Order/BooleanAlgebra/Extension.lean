@@ -84,7 +84,7 @@ lemma self_mem_closure_insert : a ∈ closure (insert a (A : Set α)) :=
 
 lemma exists_insertRepPair (u : (closure (insert a (A : Set α)) : BooleanSubalgebra α)) :
     ∃ p : A × A, (u : α) = ((p.1 : α) ⊓ a) ⊔ ((p.2 : α) ⊓ aᶜ) := by
-  obtain ⟨y, hy, z, hz, hu⟩ := mem_closure_insert.mp u.2
+  obtain ⟨y, hy, z, hz, hu⟩ := mem_closure_insert.mp u.property
   exact ⟨(⟨y, hy⟩, ⟨z, hz⟩), hu⟩
 
 /-- A choice of normal-form representative pair, used to define `IsCompanion.extend`. -/
@@ -252,7 +252,8 @@ def IsCompanion.mapRep (_h : IsCompanion e a b)
     (u : (closure (insert a (A : Set α)) : BooleanSubalgebra α)) :
     (closure (insert b (B : Set β)) : BooleanSubalgebra β) :=
   ⟨((e (insertRepPair u).1 : β) ⊓ b) ⊔ ((e (insertRepPair u).2 : β) ⊓ bᶜ),
-    mem_closure_insert.mpr ⟨_, (e (insertRepPair u).1).2, _, (e (insertRepPair u).2).2, rfl⟩⟩
+    mem_closure_insert.mpr
+      ⟨_, (e (insertRepPair u).1).property, _, (e (insertRepPair u).2).property, rfl⟩⟩
 
 @[simp] lemma IsCompanion.val_mapRep (h : IsCompanion e a b) : (h.mapRep u : β) =
     ((e (insertRepPair u).1 : β) ⊓ b) ⊔ ((e (insertRepPair u).2 : β) ⊓ bᶜ) := rfl
@@ -301,8 +302,8 @@ lemma IsCompanion.extend_spec (h : IsCompanion e a b)
   ⟨(insertRepPair x).1, (insertRepPair x).2, insertRepPair_spec x, h.val_mapRep⟩
 
 lemma IsCompanion.extend_coe (h : IsCompanion e a b) (x : A) :
-    (h.extend ⟨x, le_closure_insert x.2⟩ : β) = e x := by
-  change (h.mapRep ⟨x, le_closure_insert x.2⟩ : β) = e x
+    (h.extend ⟨x, le_closure_insert x.property⟩ : β) = e x := by
+  change (h.mapRep ⟨x, le_closure_insert x.property⟩ : β) = e x
   rw [h.mapRep_eq (y := x) (z := x) (BooleanAlgebra.eq_insertRep_self ..)]
   exact (BooleanAlgebra.eq_insertRep_self ..).symm
 
@@ -317,13 +318,13 @@ def botOrderIso [Nontrivial α] [Nontrivial β] :
     (⊥ : BooleanSubalgebra α) ≃o (⊥ : BooleanSubalgebra β) where
   toFun x := if (x : α) = ⊥ then ⊥ else ⊤
   invFun v := if (v : β) = ⊥ then ⊥ else ⊤
-  left_inv x := Subtype.ext <| by rcases mem_bot.mp x.2 with hx | hx <;> simp [hx]
-  right_inv v := Subtype.ext <| by rcases mem_bot.mp v.2 with hv | hv <;> simp [hv]
+  left_inv x := Subtype.ext <| by rcases mem_bot.mp x.property with hx | hx <;> simp [hx]
+  right_inv v := Subtype.ext <| by rcases mem_bot.mp v.property with hv | hv <;> simp [hv]
   map_rel_iff' {x y} := by
     have hβ : ∀ u v : (⊥ : BooleanSubalgebra β), u ≤ v ↔ (u : β) ≤ (v : β) := fun _ _ => Iff.rfl
     have hα : ∀ u v : (⊥ : BooleanSubalgebra α), u ≤ v ↔ (u : α) ≤ (v : α) := fun _ _ => Iff.rfl
     have hcases : ∀ u : (⊥ : BooleanSubalgebra α), u = ⊥ ∨ u = ⊤ := fun u =>
-      (mem_bot.mp u.2).imp Subtype.ext Subtype.ext
+      (mem_bot.mp u.property).imp Subtype.ext Subtype.ext
     have hα' : (⊤ : (⊥ : BooleanSubalgebra α)) ≠ ⊥ := fun hc => by
       simpa using congrArg Subtype.val hc
     rw [hβ, hα]

@@ -347,7 +347,7 @@ omit [L.Encodable] [L.LORDefinable] in
 lemma fvar?_fvSup_pred (φ : Semiproposition L n) (h : 0 < φ.fvSup) : φ.FVar? (φ.fvSup - 1) := by
   by_cases he : φ.freeVariables = ∅
   · simp [fvSup, he] at h
-  · obtain ⟨k, hk⟩ := Finset.max_of_nonempty (Finset.nonempty_iff_ne_empty.mpr he)
+  · obtain ⟨k, hk⟩ := Finset.max_of_nonempty (Finset.ne_empty_iff_nonempty.mp he)
     rw [show φ.fvSup = k + 1 from by simp [fvSup, hk]]
     simpa using Finset.mem_of_max hk
 
