@@ -59,7 +59,7 @@ lemma sup_atomsBelow_eq [Fintype γ] (w : γ) :
   apply le_antisymm (Finset.sup_le fun p hp => (hmem p).mp hp |>.2)
   by_contra hlt
   have hd : w \ (atomsBelow w).sup id ≠ ⊥ := fun h => hlt (sdiff_eq_bot_iff.mp h)
-  obtain hd0 | ⟨p, hp, hple⟩ := (isAtomic_iff γ).mp Finite.to_isAtomic
+  obtain hd0 | ⟨p, hp, hple⟩ := (isAtomic_iff γ).mp inferInstance
     (w \ (atomsBelow w).sup id)
   · exact hd hd0
   · have hpw : p ≤ w := hple.trans sdiff_le
