@@ -131,7 +131,7 @@ lemma exists_injective_lt_of_rel :
   · intro x y h;
     have h₁ : (y.rank + 1) * Fintype.card M.World ≤ x.rank * Fintype.card M.World :=
       Nat.mul_le_mul_right _ (rank_lt_of_rel h);
-    have h₂ := (Fintype.equivFin M.World y).2;
+    have h₂ := (Fintype.equivFin M.World y).isLt;
     rw [Nat.add_mul, one_mul] at h₁;
     omega;
 

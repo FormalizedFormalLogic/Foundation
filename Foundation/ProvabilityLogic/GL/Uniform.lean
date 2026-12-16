@@ -31,7 +31,7 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
   let r : ℕ := (({p | p.1 ≺ p.2} : Finset (M.World × M.World)).image
     fun p ↦ ⟪e p.1, e p.2⟫).arithmetize;
   let v : ℕ := (({p | p.1 ⊩ #p.2} : Finset (M.World × A.atoms)).image
-    fun p ↦ ⟪e p.1, Encodable.encode p.2.1⟫).arithmetize;
+    fun p ↦ ⟪e p.1, Encodable.encode p.2.val⟫).arithmetize;
   have hr {i j : ℕ} : ⟪i, j⟫ ∈ r ↔ ∃ y z, y ≺ z ∧ e y = i ∧ e z = j := by simp [r];
   have hs : IsFrame r := by
     constructor;
