@@ -41,7 +41,7 @@ namespace unravelling.World
 variable {M} (x : unravelling.World M)
 
 /-- The last point of the chain. -/
-def tip : M.World := x.1.head fun h ↦ by simpa [h] using x.2.1
+def tip : M.World := x.val.head fun h ↦ by simpa [h] using x.property.1
 
 end unravelling.World
 
@@ -49,21 +49,22 @@ instance : Nonempty (unravelling.World M) := ⟨⟨[M.root], List.suffix_refl _,
 
 /-- The unravelling of `M`: chains from the root, ordered by proper extension. -/
 def unravelling : RootedModel (unravelling.World M) α where
-  Rel' x y := x.1 <:+ y.1 ∧ x.1.length < y.1.length
+  Rel' x y := x.val <:+ y.val ∧ x.val.length < y.val.length
   Val' x p := M x.tip p
   root := ⟨[M.root], List.suffix_refl _, by simp⟩
   root_rel x hx :=
-    ⟨x.2.1, x.2.1.length_le.lt_of_ne fun h ↦ hx <| Subtype.ext (x.2.1.eq_of_length h).symm⟩
+    ⟨x.property.1,
+      x.property.1.length_le.lt_of_ne fun h ↦ hx <| Subtype.ext (x.property.1.eq_of_length h).symm⟩
 
 namespace unravelling
 
 variable {M}
 
 @[simp, grind =]
-lemma rel_iff {x y : M.unravelling.World} : x ≺ y ↔ x.1 <:+ y.1 ∧ x.1.length < y.1.length :=
+lemma rel_iff {x y : M.unravelling.World} : x ≺ y ↔ x.val <:+ y.val ∧ x.val.length < y.val.length :=
   Iff.rfl
 
-@[simp] lemma root_val : M.unravelling.root.1 = [M.root] := rfl
+@[simp] lemma root_val : M.unravelling.root.val = [M.root] := rfl
 
 instance : IsTrans _ M.unravelling.Rel where
   trans _ _ _ h₁ h₂ := ⟨h₁.1.trans h₂.1, h₁.2.trans h₂.2⟩
@@ -81,8 +82,8 @@ instance [M.IsFiniteGL] : M.unravelling.IsFiniteGL where
     have : Std.Irrefl (flip M.Rel) := ⟨Std.Irrefl.irrefl (r := M.Rel)⟩;
     have : Std.Antisymm (flip M.Rel) :=
       ⟨fun _ _ h h' ↦ absurd (IsTrans.trans (r := M.Rel) _ _ _ h h') (Std.Irrefl.irrefl _)⟩;
-    exact Finite.of_injective (fun x : M.unravelling.World ↦ {a | a ∈ x.1}) fun x y h ↦
-      Subtype.ext <| x.2.2.eq_of_mem_iff y.2.2 <| Set.ext_iff.mp h;
+    exact Finite.of_injective (fun x : M.unravelling.World ↦ {a | a ∈ x.val}) fun x y h ↦
+      Subtype.ext <| x.property.2.eq_of_mem_iff y.property.2 <| Set.ext_iff.mp h;
 
 def tipMap [IsTrans _ M.Rel] : M.unravelling.toModel →ₚ M.toModel where
   toFun x := x.tip

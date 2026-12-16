@@ -549,7 +549,7 @@ open Entailment
 variable [L.DecidableEq] {T : Theory L} {φ : Sentence L}
 
 lemma compact_add_right (h : T ∪ U ⊢ φ) :
-    ∃ s : { s : Finset (Sentence L) // ↑s ⊆ U }, T ⊢ s.1.conj 🡒 φ := by
+    ∃ s : { s : Finset (Sentence L) // ↑s ⊆ U }, T ⊢ s.val.conj 🡒 φ := by
   obtain ⟨𝓕, h𝓕, hfin, hφ⟩ := Compact.finite_provable h;
   clear h;
   induction 𝓕, (Set.adjunctiveSet_finite_iff 𝓕).mp hfin using Set.Finite.induction_on
@@ -563,7 +563,7 @@ lemma compact_add_right (h : T ∪ U ⊢ φ) :
         C_trans CinsertFConjKFConj <| CK_iff_CC.mpr <| C_swap hsφ⟩;
 
 lemma compact_add_left (h : T ∪ U ⊢ φ) :
-    ∃ s : { s : Finset (Sentence L) // ↑s ⊆ T }, U ⊢ s.1.conj 🡒 φ :=
+    ∃ s : { s : Finset (Sentence L) // ↑s ⊆ T }, U ⊢ s.val.conj 🡒 φ :=
   compact_add_right <| Set.union_comm T U ▸ h
 
 end compact

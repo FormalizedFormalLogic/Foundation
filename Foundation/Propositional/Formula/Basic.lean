@@ -476,7 +476,7 @@ instance : Coe (ZeroSubstitution α) (Substitution α) := ⟨Subtype.val⟩
 @[grind .]
 lemma Formula.letterless_zeroSubst {s : ZeroSubstitution α} : (φ⟦s⟧).Letterless := by
   induction φ;
-  case hatom => exact s.2;
+  case hatom => exact s.property;
   all_goals · simp_all [Formula.Letterless];
 
 class SubstitutionClosed (S : Set (Formula α)) where
