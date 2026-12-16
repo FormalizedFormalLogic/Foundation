@@ -131,13 +131,12 @@ lemma termSubstVec_cons {k t ts : V} (ht : IsUTerm L t) (hts : IsUTermVec L k ts
 @[simp] lemma substs_nil {t : V} (ht : IsSemiterm L 0 t) : termSubst L 0 t = t := by
   induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
-  | bvar z hz => simp at hz
-  | fvar x => simp
   | func k f v hf hv ih =>
     simp only [hf, hv.isUTerm, termSubst_func, qqFunc_inj, true_and]
     apply nth_ext' k (by simp [hv.isUTerm]) (by simp [hv.lh])
     intro i hi
     simp [nth_termSubstVec hv.isUTerm hi, ih i hi]
+  | _ => simp_all
 
 lemma termSubst_termSubst {l n w v t : V} (hv : IsSemitermVec L l n v) (ht : IsSemiterm L l t) :
     termSubst L w (termSubst L v t) = termSubst L (termSubstVec L l w v) t := by
@@ -145,7 +144,6 @@ lemma termSubst_termSubst {l n w v t : V} (hv : IsSemitermVec L l n v) (ht : IsS
   | definable => definability
   | bvar z hz =>
     rw [termSubst_bvar z, termSubst_bvar z, nth_termSubstVec hv.isUTerm hz]
-  | fvar x => simp
   | func k f ts hf hts ih =>
     rw [termSubst_func hf hts.isUTerm,
       termSubst_func hf (hv.termSubstVec hts).isUTerm,
@@ -156,19 +154,19 @@ lemma termSubst_termSubst {l n w v t : V} (hv : IsSemitermVec L l n v) (ht : IsS
     intro i hi
     rw [nth_termSubstVec (hv.termSubstVec hts).isUTerm hi,
       nth_termSubstVec hts.isUTerm hi, nth_termSubstVec hts.isUTerm hi, ih i hi]
+  | _ => simp_all
 
 lemma termSubst_eq_self {n w t : V} (ht : IsSemiterm L n t) (H : ∀ i < n, w.[i] = ^#i) :
     termSubst L w t = t := by
   induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
-  | bvar z hz => simp [hz, H]
-  | fvar x => simp
   | func k f v hf hv ih =>
     rw [termSubst_func hf hv.isUTerm]
     simp only [qqFunc_inj, true_and]
     apply nth_ext' k (by rw [len_termSubstVec hv.isUTerm]) (by simp [hv.lh])
     intro i hi
     rw [nth_termSubstVec hv.isUTerm hi, ih i hi]
+  | _ => simp_all
 
 end termSubst
 
@@ -262,18 +260,15 @@ lemma termShiftVec_cons {k t ts : V} (ht : IsUTerm L t) (hts : IsUTermVec L k ts
 @[simp] lemma IsUTerm.termShift {t} (ht : IsUTerm L t) : IsUTerm L (termShift L t : V) := by
   induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
-  | bvar z => simp
-  | fvar x => simp
   | func k f v hkf hv ih =>
     simp only [hkf, hv, termShift_func, func_iff, true_and]
     exact ⟨by simp [hv], by intro i hi; rw [nth_termShiftVec hv hi]; exact ih i hi⟩
+  | _ => simp_all
 
 @[simp] lemma IsSemiterm.termShift {t : V} (ht : IsSemiterm L n t) :
     IsSemiterm L n (termShift L t) := by
   induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
-  | bvar z hz => simp [hz]
-  | fvar x => simp
   | func k f v hkf hv ih =>
     simp only [hkf, hv.isUTerm, termShift_func, func, true_and]
     refine IsSemitermVec.iff.mpr ⟨?_, ?_⟩
@@ -281,6 +276,7 @@ lemma termShiftVec_cons {k t ts : V} (ht : IsUTerm L t) (hts : IsUTermVec L k ts
     · intro i hi
       rw [nth_termShiftVec hv.isUTerm hi]
       exact ih i hi
+  | _ => simp_all
 
 @[simp] lemma IsUTermVec.termShiftVec {k v : V} (hv : IsUTermVec L k v) :
     IsUTermVec L k (termShiftVec L k v) :=
@@ -296,8 +292,6 @@ lemma termShiftVec_cons {k t ts : V} (ht : IsUTerm L t) (hts : IsUTermVec L k ts
     termBV L (Bootstrapping.termShift L t) = termBV L t := by
   induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
-  | bvar => simp
-  | fvar => simp
   | func k f v hf hv ih =>
     rw [termShift_func hf hv,
       termBV_func hf hv.termShiftVec,
@@ -306,6 +300,7 @@ lemma termShiftVec_cons {k t ts : V} (ht : IsUTerm L t) (hts : IsUTermVec L k ts
     apply nth_ext' k (by simp [*]) (by simp [*])
     intro i hi
     simp [*]
+  | _ => simp_all
 
 @[simp] lemma IsUTermVec.termBVVectermShiftVec {k v : V} (hv : IsUTermVec L k v) :
     termBVVec L k (Bootstrapping.termShiftVec L k v) = termBVVec L k v := by
@@ -406,8 +401,6 @@ lemma termBShiftVec_cons {k t ts : V} (ht : IsUTerm L t) (hts : IsUTermVec L k t
     IsSemiterm L (n + 1) (termBShift L t) := by
   induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
-  | bvar z hz => simp [hz]
-  | fvar x => simp
   | func k f v hkf hv ih =>
     simp only [hkf, hv.isUTerm, termBShift_func, func, true_and]
     refine IsSemitermVec.iff.mpr ⟨?_, ?_⟩
@@ -415,6 +408,7 @@ lemma termBShiftVec_cons {k t ts : V} (ht : IsUTerm L t) (hts : IsUTermVec L k t
     · intro i hi
       rw [nth_termBShiftVec hv.isUTerm hi]
       exact ih i hi
+  | _ => simp_all
 
 @[simp] lemma IsSemitermVec.termBShiftVec {k n v : V} (hv : IsSemitermVec L k n v) :
     IsSemitermVec L k (n + 1) (termBShiftVec L k v) :=
@@ -426,8 +420,6 @@ lemma termBShift_termShift {n t : V} (ht : IsSemiterm L n t) :
     termBShift L (termShift L t) = termShift L (termBShift L t) := by
   induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
-  | bvar z hz => simp
-  | fvar x => simp
   | func k f v hkf hv ih =>
     rw [termShift_func hkf hv.isUTerm,
       termBShift_func hkf hv.termShiftVec.isUTerm,
@@ -440,6 +432,7 @@ lemma termBShift_termShift {n t : V} (ht : IsSemiterm L n t) :
     intro i hi
     rw [nth_termBShiftVec hv.termShiftVec.isUTerm hi, nth_termShiftVec hv.isUTerm hi,
       nth_termShiftVec hv.termBShiftVec.isUTerm hi, nth_termBShiftVec hv.isUTerm hi, ih i hi]
+  | _ => simp_all
 
 lemma le_termBShift {t : V} (ht : IsUTerm L t) : t ≤ termBShift L t := by
   induction ht using IsUTerm.induction 𝚺 with
@@ -448,7 +441,6 @@ lemma le_termBShift {t : V} (ht : IsUTerm L t) : t ≤ termBShift L t := by
     rw [termBShift_bvar]
     simp only [qqBvar]
     exact add_le_add (pair_le_pair_right (0 : V) le_self_add) (le_refl 1)
-  | fvar x => simp
   | func k f v hf hv ih =>
     rw [termBShift_func hf hv]
     have hvle : v ≤ termBShiftVec L k v := by
@@ -461,6 +453,7 @@ lemma le_termBShift {t : V} (ht : IsUTerm L t) : t ≤ termBShift L t := by
     simp only [qqFunc]
     exact add_le_add
       (pair_le_pair_right 2 (pair_le_pair_right k (pair_le_pair_right f hvle))) (le_refl 1)
+  | _ => simp_all
 
 lemma IsUTerm.termBShift {t : V} (ht : IsUTerm L t) : IsUTerm L (termBShift L t) :=
   (ht.isSemiterm.termBShift).isUTerm
@@ -474,8 +467,6 @@ lemma termBV_termBShift_le {t : V} (ht : IsUTerm L t) (m : V) :
     termBV L (termBShift L t) ≤ m + 1 ↔ termBV L t ≤ m := by
   induction ht using IsUTerm.induction 𝚺 with
   | definable => definability
-  | bvar z => simp only [termBShift_bvar, termBV_bvar]; exact add_le_add_iff_right 1
-  | fvar x => simp only [termBShift_fvar, termBV_fvar]; exact iff_of_true zero_le zero_le
   | func k f v hf hv ih =>
     rw [termBShift_func hf hv, termBV_func hf hv.termBShiftVec, termBV_func hf hv,
       listMaxss_le_iff, listMaxss_le_iff]
@@ -490,6 +481,7 @@ lemma termBV_termBShift_le {t : V} (ht : IsUTerm L t) (m : V) :
       rw [nth_termBVVec hv.termBShiftVec hi, nth_termBShiftVec hv hi, ih i hi]
       have := H i (by rw [len_termBVVec hv]; exact hi)
       rwa [nth_termBVVec hv hi] at this
+  | _ => simp_all
 
 end termBShift
 
@@ -590,8 +582,6 @@ lemma substs_cons_bShift {n u t w : V} (ht : IsSemiterm L n t) :
     termSubst L (u ∷ w) (termBShift L t) = termSubst L w t := by
   induction ht using IsSemiterm.induction 𝚺 with
   | definable => definability
-  | bvar z hz => simp
-  | fvar x => simp
   | func k f v hf hv ih =>
     rw [termBShift_func hf hv.isUTerm,
       termSubst_func hf hv.termBShiftVec.isUTerm,
@@ -605,6 +595,7 @@ lemma substs_cons_bShift {n u t w : V} (ht : IsSemiterm L n t) :
       nth_termSubstVec hv.isUTerm hi,
       nth_termBShiftVec hv.isUTerm hi,
       ih i hi]
+  | _ => simp_all
 
 lemma termShift_termSubsts {n m w t : V} (ht : IsSemiterm L n t) (hw : IsSemitermVec L n m w) :
     termShift L (termSubst L w t) = termSubst L (termShiftVec L n w) (termShift L t) := by
