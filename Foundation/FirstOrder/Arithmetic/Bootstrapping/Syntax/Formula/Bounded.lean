@@ -270,21 +270,18 @@ lemma IsBounded.neg {p : V} (hp : IsUFormula ℒₒᵣ p) (h : IsBounded p) :
     IsBounded (Bootstrapping.neg ℒₒᵣ p) := by
   induction h using IsBounded.induction 𝚺 with
   | definable => definability
-  | verum | falsum | rel | nrel => simp_all
-  | and | or => simp_all
   | ball t q ht _ ih =>
     have hq : IsUFormula ℒₒᵣ q := by simp_all [qqBall]
     simpa [neg_qqBall ht.termBShift hq] using IsBounded.bex ht (ih hq)
   | bex t q ht _ ih =>
     have hq : IsUFormula ℒₒᵣ q := by simp_all [qqBex]
     simpa [neg_qqBex ht.termBShift hq] using IsBounded.ball ht (ih hq)
+  | _ => simp_all
 
 lemma IsBounded.shift {p : V} (hp : IsUFormula ℒₒᵣ p) (h : IsBounded p) :
     IsBounded (Bootstrapping.shift ℒₒᵣ p) := by
   induction h using IsBounded.induction 𝚺 with
   | definable => definability
-  | verum | falsum | rel | nrel => simp_all
-  | and | or => simp_all
   | ball t q ht _ ih =>
     have hq : IsUFormula ℒₒᵣ q := by simp_all [qqBall]
     simpa [shift_qqBall ht.termBShift hq, ← termBShift_termShift ht.isSemiterm]
@@ -293,6 +290,7 @@ lemma IsBounded.shift {p : V} (hp : IsUFormula ℒₒᵣ p) (h : IsBounded p) :
     have hq : IsUFormula ℒₒᵣ q := by simp_all [qqBex]
     simpa [shift_qqBex ht.termBShift hq, ← termBShift_termShift ht.isSemiterm]
       using IsBounded.bex ht.termShift (ih hq)
+  | _ => simp_all
 
 end isBounded
 
@@ -378,12 +376,6 @@ private lemma isBounded_of_bounded {ψ : ArithmeticSemiproposition n}
 private lemma bounded_of_isBounded (ψ : ArithmeticSemiproposition n) :
     IsBounded (⌜ψ⌝ : ℕ) → ℬ[<, ℒₒᵣ].Closure ψ := by
   induction ψ using Semiformula.rec' with
-  | hverum => simp;
-  | hfalsum => simp;
-  | hrel => simp;
-  | hnrel => simp;
-  | hand φ ψ ihφ ihψ => simp +contextual [Semiformula.quote_and, ihφ, ihψ];
-  | hor φ ψ ihφ ihψ => simp +contextual [Semiformula.quote_or, ihφ, ihψ];
   | hall φ ih =>
     intro h;
     rw [Semiformula.quote_all] at h;
@@ -398,6 +390,7 @@ private lemma bounded_of_isBounded (ψ : ArithmeticSemiproposition n) :
     obtain ⟨s, ψ, rfl⟩ := exists_bex_of_quote_eq ht hφ;
     exact .bexs rfl (Rew.positive_iff.mpr ⟨s, rfl⟩)
       (Bounding.Closure.and_iff.mp (ih (by simp [hφ, hq, Arithmetic.qqLT]))).2;
+  | _ => simp_all
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
