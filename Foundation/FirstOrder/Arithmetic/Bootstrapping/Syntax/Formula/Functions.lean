@@ -103,42 +103,21 @@ lemma IsUFormula.neg {p : V} : IsUFormula L p → IsUFormula L (neg L p) := by
   intro h
   induction h using IsUFormula.ISigma1.sigma1_succ_induction with
   | definable => definability
-  | rel k r v hr hv => simp [hr, hv]
-  | nrel k r v hr hv => simp [hr, hv]
-  | verum => simp
-  | falsum => simp
-  | and p q hp hq ihp ihq => simp [hp, hq, ihp, ihq]
-  | or p q hp hq ihp ihq => simp [hp, hq, ihp, ihq]
-  | all p hp ihp => simp [hp, ihp]
-  | exs p hp ihp => simp [hp, ihp]
+  | _ => simp_all
 
 @[simp] lemma IsUFormula.bv_neg {p : V} :
     IsUFormula L p → bv L (Bootstrapping.neg L p) = bv L p := by
   intro h
   induction h using IsUFormula.ISigma1.sigma1_succ_induction with
   | definable => definability
-  | rel k R v hR hv => simp [*]
-  | nrel k R v hR hv => simp [*]
-  | verum => simp
-  | falsum => simp
-  | and p q hp hq ihp ihq => simp [hp, hq, hp.neg, hq.neg, ihp, ihq]
-  | or p q hp hq ihp ihq => simp [hp, hq, hp.neg, hq.neg, ihp, ihq]
-  | all p hp ihp => simp [hp, hp.neg, ihp]
-  | exs p hp ihp => simp [hp, hp.neg, ihp]
+  | _ => simp_all [IsUFormula.neg]
 
 @[simp] lemma IsUFormula.neg_neg {p : V} :
     IsUFormula L p → Bootstrapping.neg L (Bootstrapping.neg L p) = p := by
   intro h
   induction h using IsUFormula.ISigma1.sigma1_succ_induction with
   | definable => definability
-  | rel k r v hr hv => simp [hr, hv]
-  | nrel k r v hr hv => simp [hr, hv]
-  | verum => simp
-  | falsum => simp
-  | and p q hp hq ihp ihq => simp [hp, hq, hp.neg, hq.neg, ihp, ihq]
-  | or p q hp hq ihp ihq => simp [hp, hq, hp.neg, hq.neg, ihp, ihq]
-  | all p hp ihp => simp [hp, hp.neg, ihp]
-  | exs p hp ihp => simp [hp, hp.neg, ihp]
+  | _ => simp_all [IsUFormula.neg]
 
 @[simp] lemma IsUFormula.neg_iff {p : V} :
     IsUFormula L (Bootstrapping.neg L p) ↔ IsUFormula L p := by
@@ -325,27 +304,13 @@ lemma IsUFormula.shift {p : V} : IsUFormula L p → IsUFormula L (shift L p) := 
   intro h
   induction h using IsUFormula.ISigma1.sigma1_succ_induction with
   | definable => definability
-  | rel k r v hr hv => simp [hr, hv]
-  | nrel k r v hr hv => simp [hr, hv]
-  | verum => simp
-  | falsum => simp
-  | and p q hp hq ihp ihq => simp [hp, hq, ihp, ihq]
-  | or p q hp hq ihp ihq => simp [hp, hq, ihp, ihq]
-  | all p hp ihp => simp [hp, ihp]
-  | exs p hp ihp => simp [hp, ihp]
+  | _ => simp_all
 
 lemma IsUFormula.bv_shift {p : V} : IsUFormula L p → bv L (Bootstrapping.shift L p) = bv L p := by
   intro h
   induction h using IsUFormula.ISigma1.sigma1_succ_induction with
   | definable => definability
-  | rel k r v hr hv => simp [hr, hv]
-  | nrel k r v hr hv => simp [hr, hv]
-  | verum => simp
-  | falsum => simp
-  | and p q hp hq ihp ihq => simp [hp, hq, ihp, ihq, hp.shift, hq.shift]
-  | or p q hp hq ihp ihq => simp [hp, hq, ihp, ihq, hp.shift, hq.shift]
-  | all p hp ihp => simp [hp, ihp, hp.shift]
-  | exs p hp ihp => simp [hp, ihp, hp.shift]
+  | _ => simp_all [IsUFormula.shift]
 
 lemma IsSemiformula.shift {p : V} : IsSemiformula L n p → IsSemiformula L n (shift L p) := by
   intro h
@@ -612,8 +577,6 @@ lemma substs_neg {p} (hp : IsSemiformula L n p) :
     intro m w hw
     rw [neg_nrel hR hv.isUTerm, substs_rel hR hv.isUTerm, substs_nrel hR hv.isUTerm,
         neg_nrel hR (hw.termSubstVec hv).isUTerm]
-  | verum => intros; simp [*]
-  | falsum => intros; simp [*]
   | and n p q hp hq ihp ihq =>
     intro m w hw
     rw [neg_and hp.isUFormula hq.isUFormula,
@@ -636,6 +599,7 @@ lemma substs_neg {p} (hp : IsSemiformula L n p) :
     intro m w hw
     rw [neg_ex hp.isUFormula, substs_all hp.neg.isUFormula,
       substs_ex hp.isUFormula, neg_ex (hp.subst hw.qVec).isUFormula, ih hw.qVec]
+  | _ => simp_all
 
 lemma shift_substs {p} (hp : IsSemiformula L n p) :
     IsSemitermVec L n m w → shift L (subst L w p) = subst L (termShiftVec L n w) (shift L p) := by
@@ -674,8 +638,6 @@ lemma shift_substs {p} (hp : IsSemiformula L n p) :
       nth_termSubstVec hv.termShiftVec.isUTerm hi,
       nth_termShiftVec hv.isUTerm hi,
       termShift_termSubsts (hv.nth hi) hw]
-  | verum n => intro w hw; simp
-  | falsum n => intro w hw; simp
   | and n p q hp hq ihp ihq =>
     intro m w hw
     rw [substs_and hp.isUFormula hq.isUFormula,
@@ -706,6 +668,7 @@ lemma shift_substs {p} (hp : IsSemiformula L n p) :
       substs_ex hp.shift.isUFormula,
       ih hw.qVec,
       termShift_qVec hw]
+  | _ => simp_all
 
 lemma substs_substs {p} (hp : IsSemiformula L l p) :
     IsSemitermVec L n m w → IsSemitermVec L l n v → subst L w (subst L v p) =
@@ -739,8 +702,6 @@ lemma substs_substs {p} (hp : IsSemiformula L l p) :
       nth_termSubstVec hts.isUTerm hi,
       nth_termSubstVec hts.isUTerm hi,
       termSubst_termSubst hv (hts.nth hi)]
-  | verum => intros; simp
-  | falsum => intros; simp
   | and l p q hp hq ihp ihq =>
     intro m w n v hw hv
     rw [substs_and hp.isUFormula hq.isUFormula,
@@ -767,6 +728,7 @@ lemma substs_substs {p} (hp : IsSemiformula L l p) :
       substs_ex hp.isUFormula,
       ih hw.qVec hv.qVec,
       termSubstVec_qVec_qVec hv hw]
+  | _ => simp_all
 
 lemma subst_eq_self {n w : V} (hp : IsSemiformula L n p) (hw : IsSemitermVec L n n w)
     (H : ∀ i < n, w.[i] = ^#i) :
@@ -786,8 +748,6 @@ lemma subst_eq_self {n w : V} (hp : IsSemiformula L n p) (hw : IsSemitermVec L n
     apply nth_ext' k (by simp [*, hv.isUTerm]) (by simp [hv.lh])
     intro i hi
     rw [nth_termSubstVec hv.isUTerm hi, termSubst_eq_self (hv.nth hi) H]
-  | verum n => intro w _ _; simp
-  | falsum n => intro w _ _; simp
   | and n p q hp hq ihp ihq =>
     intro w hw H
     simp [*, hp.isUFormula, hq.isUFormula, ihp hw H, ihq hw H]
@@ -816,6 +776,7 @@ lemma subst_eq_self {n w : V} (hp : IsSemiformula L n p) (hw : IsSemitermVec L n
         rw [nth_termBShiftVec (by simpa [hw.lh] using hw.isUTerm) (by simp [hw.lh, hi])]
         simp [H i hi]
     simp [*, hp.isUFormula, ih hw.qVec H]
+  | _ => simp_all
 
 lemma subst_eq_self₁ (hp : IsSemiformula L 1 p) :
     subst L (^#0 ∷ 0) p = p := subst_eq_self hp (by simp) (by simp)
@@ -993,29 +954,16 @@ lemma formulaComplexity_not_uformula {x : V} (h : ¬IsUFormula L x) :
   intro h
   induction h using IsUFormula.ISigma1.sigma1_succ_induction with
   | definable => definability
-  | rel k r v hr hv => simp [hr, hv]
-  | nrel k r v hr hv => simp [hr, hv]
-  | verum => simp
-  | falsum => simp
-  | and p q hp hq ihp ihq => simp [hp, hq, ihp, ihq]
-  | or p q hp hq ihp ihq => simp [hp, hq, ihp, ihq]
-  | all p hp ihp => simp [hp, ihp]
-  | exs p hp ihp => simp [hp, ihp]
+  | _ => simp_all
 
 @[simp] lemma formulaComplexity_shift {p : V} :
     IsUFormula L p → formulaComplexity L (shift L p) = formulaComplexity L p := by
   intro h
   induction h using IsUFormula.ISigma1.sigma1_succ_induction with
   | definable => definability
-  | rel k r v hr hv => simp [hr, hv]
-  | nrel k r v hr hv => simp [hr, hv]
-  | verum => simp
-  | falsum => simp
   | and p q hp hq ihp ihq =>
     simp [hp, hq, ihp, ihq]
-  | or p q hp hq ihp ihq => simp [hp, hq, ihp, ihq]
-  | all p hp ihp => simp [hp, ihp]
-  | exs p hp ihp => simp [hp, ihp]
+  | _ => simp_all
 
 lemma fomulaComplexity_substs {n p : V} (hp : IsSemiformula L n p) {m w : V} :
     IsSemitermVec L n m w → formulaComplexity L (subst L w p) = formulaComplexity L p := by
