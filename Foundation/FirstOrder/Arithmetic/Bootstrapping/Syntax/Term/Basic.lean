@@ -924,12 +924,7 @@ lemma IsSemiterm.induction (Γ : Polarity) {motive : (t : V) → IsSemiterm L n 
   revert ht
   induction hu using IsUTerm.induction Γ with
   | definable => definability
-  | bvar z => intro h; exact bvar z (by simpa using h)
-  | fvar x => intro _; exact fvar x
-  | func k f v hf _ ih =>
-    intro h
-    have hv : IsSemitermVec L k n v := by simp_all
-    exact func k f v hf hv (fun i hi ↦ ih i hi (hv.nth hi))
+  | _ => simp_all
 
 @[simp] lemma IsSemitermVec.nil (k : V) : IsSemitermVec L 0 k 0 := ⟨by simp, by simp⟩
 
