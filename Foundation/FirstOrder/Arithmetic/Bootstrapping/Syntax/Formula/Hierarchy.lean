@@ -528,10 +528,6 @@ private lemma hierarchy_of_isHierarchy (ψ : ArithmeticSemiproposition n) :
   | zero => exact fun h ↦ .bounded _ _ _ ((isBounded_quote_iff_s ψ).mp h);
   | succ s ihs =>
     induction ψ using Semiformula.rec' with
-    | hverum => simp;
-    | hfalsum => simp;
-    | hrel => simp;
-    | hnrel => simp;
     | hand φ ψ ihφ ihψ =>
       intro h;
       rw [Semiformula.quote_and] at h;
@@ -558,6 +554,7 @@ private lemma hierarchy_of_isHierarchy (ψ : ArithmeticSemiproposition n) :
       · obtain ⟨u, χ, rfl⟩ := exists_bex_of_quote_eq ht e;
         exact Bounding.Hierarchy.arithmetic_bexs (Rew.positive_iff.mpr ⟨u, rfl⟩)
           (Bounding.Hierarchy.and_iff.mp (ih hφ)).2;
+    | _ => simp_all
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
