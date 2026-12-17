@@ -440,8 +440,43 @@ def graphDelta [L.Eq] (φ : 𝚺-[ℬ, m].Semiformula ξ (k + 1)) : 𝚫-[ℬ, m
 @[simp] lemma graphDelta_val [L.Eq] (φ : 𝚺-[ℬ, m].Semiformula ξ (k + 1)) : φ.graphDelta.val =
   φ.val := by cases m <;> simp [graphDelta]
 
+section on
+
+universe u
+
+def OnType (V : Type u) : ℕ → Type u
+  | 0 => V → Prop
+  | k + 1 => V → OnType V k
+
+def curryOn {V : Type u} : (k : ℕ) → ((Fin (k + 1) → V) → Prop) → OnType V k
+  | 0, P => fun x ↦ P ![x]
+  | k + 1, P => fun x ↦ curryOn k fun v ↦ P (x :> v)
+
+/-- The relation on `V` defined by `φ`, written `φ¿` or `φ¿[V]`. -/
+def on (V : Type u) [Tarski.Structure L V] (φ : Γ.Semisentence (k + 1)) : OnType V k :=
+  curryOn k fun v ↦ V ⊧/v φ.val
+
+variable {V : Type u} [Tarski.Structure L V]
+
+@[simp] lemma on_iff₁ (φ : Γ.Semisentence 1) (x : V) : on V φ x ↔ V ⊧/![x] φ.val := Iff.rfl
+
+@[simp] lemma on_iff₂ (φ : Γ.Semisentence 2) (x y : V) :
+    on V φ x y ↔ V ⊧/![x, y] φ.val := Iff.rfl
+
+@[simp] lemma on_iff₃ (φ : Γ.Semisentence 3) (x y z : V) :
+    on V φ x y z ↔ V ⊧/![x, y, z] φ.val := Iff.rfl
+
+@[simp] lemma on_iff₄ (φ : Γ.Semisentence 4) (x y z w : V) :
+    on V φ x y z w ↔ V ⊧/![x, y, z, w] φ.val := Iff.rfl
+
+end on
+
 end Semiformula
 
 end HierarchySymbol
 
 end FFL.FirstOrder.Bounding
+
+notation:max φ:max "¿[" V "]" => FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula.on V φ
+
+notation:max φ:max "¿" => FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula.on _ φ
