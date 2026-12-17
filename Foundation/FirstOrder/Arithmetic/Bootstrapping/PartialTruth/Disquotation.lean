@@ -297,6 +297,31 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 def Codes {m : ℕ} (v : Fin m → V) (ev : V) : Prop :=
   ∀ i : Fin m, nthDef¿ (v i) ev (i.val : V)
 
+section
+
+variable {Γ : HierarchySymbol ℬ[<, ℒₒᵣ]}
+
+private lemma natCast_on₁ {φ : Γ.Semisentence 1} {a : ℕ} (h : φ¿ a)
+    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ.val := by simp) : φ¿ (a : V) := by
+  simpa [Empty.eq_elim] using
+    Bounding.sigma_one_upward (natCastEmbedding V) hφ ![a] Empty.elim (by simpa using h)
+
+private lemma natCast_on₂ {φ : Γ.Semisentence 2} {a b : ℕ} (h : φ¿ a b)
+    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ.val := by simp) : φ¿ (a : V) (b : V) := by
+  simpa [Empty.eq_elim] using
+    Bounding.sigma_one_upward (natCastEmbedding V) hφ ![a, b] Empty.elim (by simpa using h)
+
+private lemma natCast_on₃ {φ : Γ.Semisentence 3} {a b c : ℕ} (h : φ¿ a b c)
+    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ.val := by simp) : φ¿ (a : V) (b : V) (c : V) := by
+  simpa [Empty.eq_elim] using
+    Bounding.sigma_one_upward (natCastEmbedding V) hφ ![a, b, c] Empty.elim (by simpa using h)
+
+end
+
+private lemma termBShift_quote_cast {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) :
+    (termBShiftGraph ℒₒᵣ)¿ ((termBShift ℒₒᵣ (⌜t⌝ : ℕ) : ℕ) : V) ((⌜t⌝ : ℕ) : V) :=
+  natCast_on₂ (by simp)
+
 private lemma uTerm_quote_cast {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) :
     (isUTerm ℒₒᵣ)¿ ((⌜t⌝ : ℕ) : V) := by
   simpa using deltaOne_upward_absolute V (isUTerm ℒₒᵣ) ![⌜t⌝] (by simp)
@@ -309,10 +334,6 @@ private lemma bounded_quote_cast {k : ℕ} {φ : ArithmeticSemisentence k}
     (h : ℬ[<, ℒₒᵣ].Closure φ) : isBounded¿ ((⌜φ⌝ : ℕ) : V) := by
   simpa using deltaOne_upward_absolute V isBounded ![⌜φ⌝]
     (by simpa using (isBounded_quote_iff (V := ℕ) φ).mpr h)
-
-private lemma termBShift_quote_cast {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) :
-    (termBShiftGraph ℒₒᵣ)¿ ((termBShift ℒₒᵣ (⌜t⌝ : ℕ) : ℕ) : V) ((⌜t⌝ : ℕ) : V) := by
-  simpa using sigmaOne_upward_absolute V (termBShiftGraph ℒₒᵣ) ![_, ⌜t⌝] (by simp)
 
 variable [V↓[ℒₒᵣ] ⊧* tarski]
 
@@ -348,8 +369,7 @@ private lemma termVal_quote_cast {k : ℕ} {v : Fin k → V} {ev : V} (hev : Cod
     (t : ClosedSemiterm ℒₒᵣ k) : termValGraph¿ (t.valb v) ev ((⌜t⌝ : ℕ) : V) := by
   induction t with
   | bvar i =>
-    exact (read_termValBvar (z := ((i : ℕ) : V)) <| by
-      simpa using sigmaZero_upward_absolute V qqBvarDef ![_, i.val] (by simp)).mpr (hev i);
+    exact (read_termValBvar (z := ((i : ℕ) : V)) <| natCast_on₂ <| by simp).mpr (hev i);
   | fvar x => exact x.elim;
   | func f w ih =>
     cases f with
@@ -363,65 +383,54 @@ private lemma termVal_quote_cast {k : ℕ} {v : Fin k → V} {ev : V} (hev : Cod
       exact read_termValOne.mpr rfl;
     | add =>
       exact (read_termValAdd (uTerm_quote_cast (w 0)) (uTerm_quote_cast (w 1)) (ih 0) (ih 1)
-        (by simpa using sigmaOne_upward_absolute V Arithmetic.qqAddGraph ![_, ⌜w 0⌝, ⌜w 1⌝]
-              ((Arithmetic.qqAdd_defined.df _).mpr rfl))).mpr rfl;
+        (natCast_on₃ (by simp; rfl))).mpr rfl;
     | mul =>
       exact (read_termValMul (uTerm_quote_cast (w 0)) (uTerm_quote_cast (w 1)) (ih 0) (ih 1)
-        (by simpa using sigmaOne_upward_absolute V Arithmetic.qqMulGraph ![_, ⌜w 0⌝, ⌜w 1⌝]
-              ((Arithmetic.qqMul_defined.df _).mpr rfl))).mpr rfl;
+        (natCast_on₃ (by simp; rfl))).mpr rfl;
 
 private lemma boundedSatisfied_quote_reading {k : ℕ} {φ : ArithmeticSemisentence k}
     (hφ : ℬ[<, ℒₒᵣ].Closure φ) (v : Fin k → V) (ev : V) (hev : Codes v ev) :
     boundedSatisfied¿ ev ((⌜φ⌝ : ℕ) : V) ↔ V ⊧/v φ := by
   induction hφ using Bounding.Closure.arithmetic_induction generalizing ev with
   | verum =>
-    exact iff_of_true (read_boundedSatisfiedVerum <| by
-      simpa using sigmaZero_upward_absolute V qqVerumDef ![_] (by simp [Sentence.quote_verum]))
+    exact iff_of_true (read_boundedSatisfiedVerum <| natCast_on₁ <| by simp [Sentence.quote_verum])
       (by simp);
   | falsum =>
-    exact iff_of_false (read_boundedSatisfiedFalsum <| by
-      simpa using sigmaZero_upward_absolute V qqFalsumDef ![_] (by simp [Sentence.quote_falsum]))
-      (by simp);
+    exact iff_of_false
+      (read_boundedSatisfiedFalsum <| natCast_on₁ <| by simp [Sentence.quote_falsum]) (by simp);
   | eq _ t u =>
     exact (read_boundedSatisfiedEq (uTerm_quote_cast t) (uTerm_quote_cast u)
       (termVal_quote_cast hev t) (termVal_quote_cast hev u)
-      (by simpa using sigmaOne_upward_absolute V qqEQDef ![_, ⌜t⌝, ⌜u⌝] (by simp))).trans
-        (by simp);
+      (natCast_on₃ (by simp))).trans (by simp);
   | neq _ t u =>
     exact (read_boundedSatisfiedNeq (uTerm_quote_cast t) (uTerm_quote_cast u)
       (termVal_quote_cast hev t) (termVal_quote_cast hev u)
-      (by simpa using sigmaOne_upward_absolute V qqNEQDef ![_, ⌜t⌝, ⌜u⌝] (by simp))).trans
-        (by simp);
+      (natCast_on₃ (by simp))).trans (by simp);
   | lt _ t u =>
     exact (read_boundedSatisfiedLt (uTerm_quote_cast t) (uTerm_quote_cast u)
       (termVal_quote_cast hev t) (termVal_quote_cast hev u)
-      (by simpa using sigmaOne_upward_absolute V qqLTDef ![_, ⌜t⌝, ⌜u⌝] (by simp))).trans
-        (by simp);
+      (natCast_on₃ (by simp))).trans (by simp);
   | nlt _ t u =>
     exact (read_boundedSatisfiedNlt (uTerm_quote_cast t) (uTerm_quote_cast u)
       (termVal_quote_cast hev t) (termVal_quote_cast hev u)
-      (by simpa using sigmaOne_upward_absolute V qqNLTDef ![_, ⌜t⌝, ⌜u⌝] (by simp))).trans
-        (by simp);
+      (natCast_on₃ (by simp))).trans (by simp);
   | and _ φ ψ _ _ ihφ ihψ =>
-    simpa using (read_boundedSatisfiedAnd
-      (by simpa using sigmaZero_upward_absolute V qqAndDef ![_, ⌜φ⌝, ⌜ψ⌝] (by simp))).trans
+    simpa using (read_boundedSatisfiedAnd (natCast_on₃ (by simp))).trans
       (and_congr (ihφ v ev hev) (ihψ v ev hev));
   | or _ φ ψ hφ hψ ihφ ihψ =>
     simpa using (read_boundedSatisfiedOr (bounded_quote_cast hφ) (uFormula_quote_cast φ)
       (bounded_quote_cast hψ) (uFormula_quote_cast ψ)
-      (by simpa using sigmaZero_upward_absolute V qqOrDef ![_, ⌜φ⌝, ⌜ψ⌝] (by simp))).trans
+      (natCast_on₃ (by simp))).trans
       (or_congr (ihφ v ev hev) (ihψ v ev hev));
   | ball _ t φ hφ ih =>
     exact (read_boundedSatisfiedBall (uTerm_quote_cast t) (bounded_quote_cast hφ)
       (uFormula_quote_cast φ) (termBShift_quote_cast t)
-      (by simpa using sigmaOne_upward_absolute V qqBallDef ![_, _, ⌜φ⌝]
-            (by simpa using quote_ball_sentence (V := ℕ) t φ))
+      (natCast_on₃ (by simpa using quote_ball_sentence (V := ℕ) t φ))
       (termVal_quote_cast hev t)).trans
       ((forall₂_congr fun _ _ ↦ forall_adjoin_iff hev ih).trans (by simp [Function.comp_def]));
   | bex _ t φ hφ ih =>
     exact (read_boundedSatisfiedBex (uTerm_quote_cast t) (termBShift_quote_cast t)
-      (by simpa using sigmaOne_upward_absolute V qqBexDef ![_, _, ⌜φ⌝]
-            (by simpa using quote_bex_sentence (V := ℕ) t φ))
+      (natCast_on₃ (by simpa using quote_bex_sentence (V := ℕ) t φ))
       (termVal_quote_cast hev t)).trans
       ((exists_congr fun _ ↦ and_congr_right fun _ ↦ exists_adjoin_iff hev ih).trans
         (by simp [Function.comp_def]));
