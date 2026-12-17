@@ -52,7 +52,7 @@ lemma provabilityLogic_TA_weakerThan_S
   have h₁ : ⊥ ∈ T.provabilityLogicRelativeTo 𝗧𝗔 (α := α) :=
     (provabilityLogic_eq_GLBeta hS).symm.subset <|
       Logic.GLBeta.mem_iff.mpr <| by simp [h];
-  simpa [standardInterpret, interpret] using Arithmetic.TA.provable_iff.mp <| h₁ ⟨fun _ ↦ ⊥⟩;
+  simpa [standardInterpret] using Arithmetic.TA.provable_iff.mp <| h₁ ⟨fun _ ↦ ⊥⟩;
 
 /-- - [AB05, Corollary 41(ii)] -/
 theorem D_weakerThan_provabilityLogic_TA [T.SoundOnHierarchy 𝚺 1] :
@@ -60,8 +60,8 @@ theorem D_weakerThan_provabilityLogic_TA [T.SoundOnHierarchy 𝚺 1] :
   have h := Arithmetic.soundOnHierarchy_iff_models_reflection.mp ‹T.SoundOnHierarchy 𝚺 1›;
   apply sumQuasiNormal_weakerThan_provabilityLogic;
   rintro _ (rfl | ⟨B, C, rfl⟩) f <;> apply Arithmetic.TA.provable_iff.mpr;
-  · simpa [standardInterpret, interpret] using h ⊥ (by simp);
-  · exact h _ <| by simp [interpret, Arithmetic.standardProvability_def];
+  · simpa [standardInterpret] using h ⊥ (by simp);
+  · exact h _ <| by simp [Arithmetic.standardProvability_def];
 
 /-- - [AB05, Corollary 41(ii)] -/
 theorem soundOnHierarchy_of_axiomD_mem_provabilityLogic_TA
@@ -81,13 +81,13 @@ theorem provabilityLogic_TA_eq_GLBeta_iff :
   · intro hn;
     have h : ∼alpha n ∈ T.provabilityLogicRelativeTo 𝗧𝗔 (α := α) := fun f ↦
       Arithmetic.TA.provable_iff.mpr <| by
-        simp [standardInterpret, interpret, models_alpha_iff f, hn];
+        simp [standardInterpret, models_alpha_iff f, hn];
     have hS : ¬T.provabilityLogicRelativeTo 𝗧𝗔 ⪯ 𝐒 :=
       fun hS ↦ unprovable_bot <| hS.wk h ⨀ Logic.S.provable_alpha;
     exact (provabilityLogic_eq_GLBeta hS).trans <| by
       congr 1; exact trace_provabilityLogic_TA_eq_compl_singleton_iff.mpr hn;
 
-lemma provabilityLogic_TA_equiv_GLBeta_iff :
+theorem provabilityLogic_TA_equiv_GLBeta_iff :
     T.provabilityLogicRelativeTo 𝗧𝗔 (α := α) ≊ 𝐆𝐋β {n}ᶜ (by simp) ↔ T.height = n :=
   Logic.equiv_iff.trans provabilityLogic_TA_eq_GLBeta_iff
 
@@ -106,7 +106,7 @@ theorem provabilityLogic_TA_eq_S_iff :
       Arithmetic.models_standardProvability_iff.mpr <| by_axm hφ;
   · exact fun _ ↦ Logic.S.eq_provabilityLogicRelativeTo_TA.symm;
 
-lemma provabilityLogic_TA_equiv_S_iff :
+theorem provabilityLogic_TA_equiv_S_iff :
     T.provabilityLogicRelativeTo 𝗧𝗔 (α := α) ≊ 𝐒 ↔ ℕ↓[ℒₒᵣ] ⊧* T :=
   Logic.equiv_iff.trans provabilityLogic_TA_eq_S_iff
 
@@ -133,7 +133,7 @@ theorem provabilityLogic_TA_eq_D_iff :
     · exact h;
     · exact absurd (provabilityLogic_TA_eq_S_iff.mp h) hs;
 
-lemma provabilityLogic_TA_equiv_D_iff :
+theorem provabilityLogic_TA_equiv_D_iff :
     T.provabilityLogicRelativeTo 𝗧𝗔 (α := α) ≊ 𝐃 ↔
       T.SoundOnHierarchy 𝚺 1 ∧ ¬ℕ↓[ℒₒᵣ] ⊧* T :=
   Logic.equiv_iff.trans provabilityLogic_TA_eq_D_iff
@@ -159,7 +159,7 @@ theorem provabilityLogic_TA_eq_A_iff :
     · have := provabilityLogic_TA_eq_S_iff.mp h;
       exact (hs₁ inferInstance).elim;
 
-lemma provabilityLogic_TA_equiv_A_iff :
+theorem provabilityLogic_TA_equiv_A_iff :
     T.provabilityLogicRelativeTo 𝗧𝗔 (α := α) ≊ 𝐀 ↔
       ¬T.SoundOnHierarchy 𝚺 1 ∧ T.height = ⊤ :=
   Logic.equiv_iff.trans provabilityLogic_TA_eq_A_iff
@@ -186,20 +186,49 @@ theorem provabilityLogic_TA_classification : [
   · by_cases hs : ℕ↓[ℒₒᵣ] ⊧* T;
     · disj 1; exact ⟨hs, Logic.S.eq_provabilityLogicRelativeTo_TA.symm⟩;
     by_cases hs₁ : T.SoundOnHierarchy 𝚺 1;
-    · disj 2; exact ⟨hs₁, hs, provabilityLogic_TA_eq_D_iff.mpr ⟨hs₁, hs⟩⟩;
+    · disj 2; exact ⟨hs₁, hs, provabilityLogic_TA_eq_D_iff (T := T) |>.mpr ⟨hs₁, hs⟩⟩;
     by_cases h : T.height = ⊤;
     · disj 3; exact ⟨hs₁, h, provabilityLogic_TA_eq_A_iff.mpr ⟨hs₁, h⟩⟩;
     · obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp h;
       disj 4; exact ⟨n, hn.symm, provabilityLogic_TA_eq_GLBeta_iff.mpr hn.symm⟩;
   all_goals simp +contextual [h₁, h₂];
 
-lemma provabilityLogic_TA_classification_equiv : [
+theorem provabilityLogic_TA_classification_equiv : [
     ℕ↓[ℒₒᵣ] ⊧* T ∧ T.provabilityLogicRelativeTo 𝗧𝗔 (α := α) ≊ 𝐒,
     T.SoundOnHierarchy 𝚺 1 ∧ ¬ℕ↓[ℒₒᵣ] ⊧* T ∧ T.provabilityLogicRelativeTo 𝗧𝗔 (α := α) ≊ 𝐃,
     ¬T.SoundOnHierarchy 𝚺 1 ∧ T.height = ⊤ ∧ T.provabilityLogicRelativeTo 𝗧𝗔 (α := α) ≊ 𝐀,
     ∃ n : ℕ, T.height = n ∧ T.provabilityLogicRelativeTo 𝗧𝗔 (α := α) ≊ 𝐆𝐋β {n}ᶜ (by simp)
   ].OAOO := by
   simpa only [Logic.equiv_iff] using provabilityLogic_TA_classification
+
+/-! ### No uniform arithmetical completeness -/
+
+omit [𝗜𝚺₁ ⪯ T] in
+/-- `PL(T, 𝗧𝗔)` admits no uniform arithmetical completeness. -/
+theorem provabilityLogic_TA_not_uniform_arithmetical_completeness (f : Realization α ℒₒᵣ) :
+    ∃ A : Formula α, ¬(ℕ↓[ℒₒᵣ] ⊧ f T A ↔ A ∈ T.provabilityLogicRelativeTo 𝗧𝗔) := by
+  obtain ⟨a⟩ := ‹Nonempty α›;
+  by_cases h : ℕ↓[ℒₒᵣ] ⊧ f T #a;
+  · use #a;
+    intro H;
+    simpa [standardInterpret] using Arithmetic.TA.provable_iff.mp <| H.mp h ⟨fun _ ↦ ⊥⟩;
+  · use ∼#a;
+    intro H;
+    replace h : ℕ↓[ℒₒᵣ] ⊧ f T (∼#a) := by
+      simpa [standardInterpret, Semantics.Imp.models_imply] using h;
+    simpa [standardInterpret] using Arithmetic.TA.provable_iff.mp <| H.mp h ⟨fun _ ↦ ⊤⟩;
+
+theorem Logic.S.not_uniform_arithmetical_completeness [ℕ↓[ℒₒᵣ] ⊧* T]
+    (f : Realization α ℒₒᵣ) : ∃ A : Formula α, ¬(ℕ↓[ℒₒᵣ] ⊧ f T A ↔ 𝐒 ⊢ A) := by
+  simpa [Logic.S.eq_provabilityLogicRelativeTo_TA (T := T), Logic.provable_iff_mem] using
+    provabilityLogic_TA_not_uniform_arithmetical_completeness f
+
+theorem Logic.D.not_uniform_arithmetical_completeness [T.SoundOnHierarchy 𝚺 1]
+    (hT : ¬ℕ↓[ℒₒᵣ] ⊧* T) (f : Realization α ℒₒᵣ) :
+    ∃ A : Formula α, ¬(ℕ↓[ℒₒᵣ] ⊧ f T A ↔ 𝐃 ⊢ A) := by
+  have h := provabilityLogic_TA_eq_D_iff (T := T) (α := α) |>.mpr ⟨inferInstance, hT⟩;
+  simpa [h, Logic.provable_iff_mem] using
+    provabilityLogic_TA_not_uniform_arithmetical_completeness (T := T) f
 
 end FFL.ProvabilityLogic
 

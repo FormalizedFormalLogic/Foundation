@@ -520,6 +520,48 @@ lemma IsMapping.get_uniq {m : V} (h : IsMapping m) {x y : V} (hx : x ∈ domain 
     (hy : ⟪x, y⟫ ∈ m) : y = h.get hx :=
     (h x hx).unique hy (by simp)
 
+namespace IsMapping
+
+open Classical in
+noncomputable def zget (m x : V) : V :=
+  if h : IsMapping m ∧ x ∈ domain m then IsMapping.get h.1 h.2 else 0
+
+protected lemma zget_mem {m x : V} (h : IsMapping m) (hx : x ∈ domain m) : ⟪x, zget m x⟫ ∈ m :=
+  by simp [zget, h, hx]
+
+lemma zget_eq_of_mem {m x y : V} (h : IsMapping m) (hi : ⟪x, y⟫ ∈ m) : zget m x = y :=
+  (h x (mem_domain_of_pair_mem hi)).unique (h.zget_mem (mem_domain_of_pair_mem hi)) hi
+
+lemma zget_prop_not {m x : V} (h : ¬IsMapping m ∨ x ∉ domain m) : zget m x = 0 :=
+  by simp [zget, not_and_or.mpr h]
+
+def _root_.FFL.FirstOrder.Arithmetic.zgetDef : 𝚺ᴬ₀.Semisentence 3 := .mkSigma
+  “y m x. ∃ d <⁺ 2 * m, !domainDef d m ∧
+    (!isMappingDef m ∧ x ∈ d → x ∼[m] y) ∧ (¬(!isMappingDef m ∧ x ∈ d) → y = 0)”
+
+private lemma zget_graph {y m x : V} :
+    (∃ d ≤ 2 * m, d = domain m ∧
+      (IsMapping m ∧ x ∈ d → ⟪x, y⟫ ∈ m) ∧ (¬(IsMapping m ∧ x ∈ d) → y = 0)) ↔
+      y = zget m x := by
+  constructor
+  · rintro ⟨_, _, rfl, hp, hn⟩
+    by_cases hm : IsMapping m ∧ x ∈ domain m
+    · exact (hm.1 x hm.2).unique (hp hm) (hm.1.zget_mem hm.2)
+    · simpa [zget_prop_not (not_and_or.mp hm)] using hn hm
+  · rintro rfl
+    exact ⟨domain m, by simp, rfl, fun h ↦ h.1.zget_mem h.2,
+      fun h ↦ zget_prop_not (not_and_or.mp h)⟩
+
+instance zget_defined : 𝚺ᴬ₀-Function₂ (zget : V → V → V) via zgetDef := .mk fun v ↦ by
+  simpa [zgetDef, -not_and, not_and_or] using zget_graph (V := V)
+
+instance zget_definable : 𝚺ᴬ₀-Function₂ (zget : V → V → V) := zget_defined.to_definable
+
+instance zget_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
+    ℌ-Function₂ (zget : V → V → V) := zget_definable.of_zero
+
+end IsMapping
+
 @[simp] lemma IsMapping.empty : IsMapping (∅ : V) := by intro x; simp
 
 lemma IsMapping.union_of_disjoint_domain {m₁ m₂ : V}

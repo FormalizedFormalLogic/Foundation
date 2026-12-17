@@ -88,7 +88,7 @@ lemma subst_lt (t₁ t₂ u₁ u₂ : Term V ℒₒᵣ) :
     T.internalize V ⊢ (t₁ ≐ t₂) 🡒 (u₁ ≐ u₂) 🡒 (t₁ <' u₁) 🡒 (t₂ <' u₂) := by
   have : T ⊢ “∀ x₁ x₂ y₁ y₂, x₁ = x₂ → y₁ = y₂ → x₁ < y₁ → x₂ < y₂” :=
     complete.{0} T _ fun (M : Type) _ _ ↦ by
-    simpa [models_iff] using fun a b c e h ↦ e ▸ h
+    simp [models_iff]
   have := by simpa using internal_provable_of_outer_provable this (V := V)
   simpa using TProof.specialize₄! this u₂ u₁ t₂ t₁
 
@@ -96,7 +96,7 @@ lemma subst_ne (t₁ t₂ u₁ u₂ : Term V ℒₒᵣ) :
     T.internalize V ⊢ (t₁ ≐ t₂) 🡒 (u₁ ≐ u₂) 🡒 (t₁ ≉ u₁) 🡒 (t₂ ≉ u₂) := by
   have : T ⊢ “∀ x₁ x₂ y₁ y₂, x₁ = x₂ → y₁ = y₂ → x₁ ≠ y₁ → x₂ ≠ y₂” :=
     complete.{0} T _ fun (M : Type) _ _ ↦ by
-    simpa [models_iff] using fun a b c e h ↦ e ▸ h
+    simp [models_iff]
   have := by simpa using internal_provable_of_outer_provable this (V := V)
   simpa using TProof.specialize₄! this u₂ u₁ t₂ t₁
 
@@ -104,7 +104,7 @@ lemma subst_nlt (t₁ t₂ u₁ u₂ : Term V ℒₒᵣ) :
     T.internalize V ⊢ (t₁ ≐ t₂) 🡒 (u₁ ≐ u₂) 🡒 (t₁ ≮' u₁) 🡒 (t₂ ≮' u₂) := by
   have : T ⊢ “∀ x₁ x₂ y₁ y₂, x₁ = x₂ → y₁ = y₂ → x₁ ≮ y₁ → x₂ ≮ y₂” :=
     complete.{0} T _ fun (M : Type) _ _ ↦ by
-    simpa [models_iff] using fun a b c e h ↦ e ▸ h
+    simp [models_iff]
   have := by simpa using internal_provable_of_outer_provable this (V := V)
   simpa using TProof.specialize₄! this u₂ u₁ t₂ t₁
 
@@ -112,7 +112,7 @@ lemma subst_add_eq_add (t₁ t₂ u₁ u₂ : Term V ℒₒᵣ) :
     T.internalize V ⊢ (t₁ ≐ t₂) 🡒 (u₁ ≐ u₂) 🡒 (t₁ + u₁ ≐ t₂ + u₂) := by
   have : T ⊢ “∀ x₁ x₂ y₁ y₂, x₁ = x₂ → y₁ = y₂ → x₁ + y₁ = x₂ + y₂” :=
     complete.{0} T _ fun (M : Type) _ _ ↦ by
-    simpa [models_iff] using fun a b c e ↦ by simp [e]
+    simp [models_iff]
   have := by simpa using internal_provable_of_outer_provable this (V := V)
   simpa using TProof.specialize₄! this u₂ u₁ t₂ t₁
 
@@ -120,7 +120,7 @@ lemma subst_mul_eq_mul (t₁ t₂ u₁ u₂ : Term V ℒₒᵣ) :
     T.internalize V ⊢ (t₁ ≐ t₂) 🡒 (u₁ ≐ u₂) 🡒 (t₁ * u₁ ≐ t₂ * u₂) := by
   have : T ⊢ “∀ x₁ x₂ y₁ y₂, x₁ = x₂ → y₁ = y₂ → x₁ * y₁ = x₂ * y₂” :=
     complete.{0} T _ fun (M : Type) _ _ ↦ by
-    simpa [models_iff] using fun a b c e ↦ by simp [e]
+    simp [models_iff]
   have := by simpa using internal_provable_of_outer_provable this (V := V)
   simpa using TProof.specialize₄! this u₂ u₁ t₂ t₁
 

@@ -347,7 +347,7 @@ omit [L.Encodable] [L.LORDefinable] in
 lemma fvar?_fvSup_pred (φ : Semiproposition L n) (h : 0 < φ.fvSup) : φ.FVar? (φ.fvSup - 1) := by
   by_cases he : φ.freeVariables = ∅
   · simp [fvSup, he] at h
-  · obtain ⟨k, hk⟩ := Finset.max_of_nonempty (Finset.nonempty_iff_ne_empty.mpr he)
+  · obtain ⟨k, hk⟩ := Finset.max_of_nonempty (Finset.ne_empty_iff_nonempty.mp he)
     rw [show φ.fvSup = k + 1 from by simp [fvSup, hk]]
     simpa using Finset.mem_of_max hk
 
@@ -617,6 +617,12 @@ lemma subst_fvarVec_quote' {m : ℕ} (β : ArithmeticSemiproposition m) :
   change ((⌜β⌝ : Bootstrapping.Semiformula V ℒₒᵣ m).subst _).val
     = (⌜β ⇜ (fun i : Fin m ↦ (&↑i : SyntacticTerm ℒₒᵣ))⌝ : Bootstrapping.Semiformula V ℒₒᵣ 0).val
   simp [FirstOrder.Semiformula.typed_quote_substs, Semiterm.typed_quote_fvar]
+
+lemma typed_quote_rew_subst {j k : ℕ} (φ : ArithmeticSemisentence k)
+    (w : Fin k → ArithmeticSemiterm Empty j) :
+    (⌜Rew.subst w ▹ φ⌝ : Semiformula V ℒₒᵣ j) =
+      (⌜φ⌝ : Semiformula V ℒₒᵣ k).subst fun i ↦ ⌜(Rew.emb (w i) : SyntacticSemiterm ℒₒᵣ j)⌝ := by
+  simp [Sentence.typed_quote_def, Rewriting.emb_subst_eq_subst_emb];
 
 end FirstOrder.Arithmetic.Bootstrapping
 

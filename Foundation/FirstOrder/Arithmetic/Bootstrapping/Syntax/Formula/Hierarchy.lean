@@ -200,12 +200,12 @@ noncomputable def pred :
     (Γ : Polarity) → (n : ℕ) → {P : V → Prop // 𝚫ᴬ₁-Predicate P via isHierarchy Γ n}
   | _, 0 => ⟨IsBounded, IsBounded.defined⟩
   | Γ, n + 1 =>
-    ⟨(construction Γ (pred Γ.alt n).2).Fixpoint ![],
-      (construction Γ (pred Γ.alt n).2).fixpoint_definedΔ₁⟩
+    ⟨(construction Γ (pred Γ.alt n).property).Fixpoint ![],
+      (construction Γ (pred Γ.alt n).property).fixpoint_definedΔ₁⟩
 
 end IsHierarchyF
 
-def IsHierarchy (Γ : Polarity) (n : ℕ) (p : V) : Prop := (IsHierarchyF.pred Γ n).1 p
+def IsHierarchy (Γ : Polarity) (n : ℕ) (p : V) : Prop := (IsHierarchyF.pred Γ n).val p
 
 abbrev IsSigma (n : ℕ) (p : V) : Prop := IsHierarchy 𝚺 n p
 
@@ -217,7 +217,7 @@ noncomputable abbrev isPi (n : ℕ) : 𝚫ᴬ₁.Semisentence 1 := isHierarchy �
 
 instance IsHierarchy.defined (Γ : Polarity) (n : ℕ) :
     𝚫ᴬ₁-Predicate (IsHierarchy (V := V) Γ n) via isHierarchy Γ n :=
-  (IsHierarchyF.pred Γ n).2
+  (IsHierarchyF.pred Γ n).property
 
 instance IsHierarchy.definable (Γ : Polarity) (n : ℕ) :
     𝚫ᴬ₁-Predicate (IsHierarchy (V := V) Γ n) :=
@@ -237,7 +237,7 @@ lemma IsHierarchy.succ_iff :
     (∃ u q, (∃ t, IsUTerm ℒₒᵣ t ∧ u = termBShift ℒₒᵣ t) ∧ IsHierarchy Γ (n + 1) q
       ∧ p = qqBex u q) ∨
     (∃ q, IsHierarchy Γ (n + 1) q ∧ p = qqQuant Γ q) :=
-  (IsHierarchyF.construction Γ (IsHierarchyF.pred Γ.alt n).2).case
+  (IsHierarchyF.construction Γ (IsHierarchyF.pred Γ.alt n).property).case
 
 alias ⟨IsHierarchy.succ_case, IsHierarchy.succ_mk⟩ := IsHierarchy.succ_iff
 
@@ -319,7 +319,7 @@ lemma IsHierarchy.succ_induction (Γ' : Polarity)
       motive q hq → motive (qqBex (termBShift ℒₒᵣ t) q) (.bex ht hq))
     (quant : ∀ q (hq : IsHierarchy Γ (n + 1) q), motive q hq → motive (qqQuant Γ q) (.quant hq))
     {p : V} (hp : IsHierarchy Γ (n + 1) p) : motive p hp :=
-  (IsHierarchyF.construction Γ (IsHierarchyF.pred Γ.alt n).2).induction
+  (IsHierarchyF.construction Γ (IsHierarchyF.pred Γ.alt n).property).induction
     (P := fun p ↦ ∀ h, motive p h) (v := ![]) definable (by
     rintro C hC x (hx | ⟨p, q, hp, hq, rfl⟩ | ⟨p, q, hp, hq, rfl⟩ | ⟨u, q, ⟨t, ht, rfl⟩, hq, rfl⟩
       | ⟨u, q, ⟨t, ht, rfl⟩, hq, rfl⟩ | ⟨q, hq, rfl⟩) _

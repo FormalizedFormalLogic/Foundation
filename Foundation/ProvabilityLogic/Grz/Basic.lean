@@ -60,20 +60,12 @@ lemma of_gentzen [DecidableEq α] {S : Sequent α} (h : ⊢ᴳ[𝐆𝐫𝐳] S) 
     𝐆𝐫𝐳 ⊢ S.ant.conj 🡒 S.suc.disj := by
   induction h with
   | axm A => simp;
-  | botL => simp only [Finset.conj_singleton]; exact efq;
+  | botL => simp;
   | wkL _ hΓ ih => exact C_trans (CFConjFConj_of_subset hΓ) ih;
   | wkR _ hΔ ih =>
     exact C_trans ih <| left_Fdisj_intro _ fun B hB ↦ right_Fdisj_intro _ (hΔ hB);
-  | @impL Γ Δ A B _ _ ih₁ ih₂ =>
-    have h₁ : 𝐆𝐫𝐳 ⊢ (insert (A 🡒 B) Γ).conj 🡒 (A 🡒 B) ⋏ Γ.conj := CinsertFConjKFConj;
-    have h₂ : 𝐆𝐫𝐳 ⊢ (insert A Δ).disj 🡒 A ⋎ Δ.disj := CinsertFDisjAFDisj;
-    have h₃ : 𝐆𝐫𝐳 ⊢ B ⋏ Γ.conj 🡒 (insert B Γ).conj := CKFConjinsertFConj;
-    cl_prover [ih₁, ih₂, h₁, h₂, h₃];
-  | @impR Γ Δ A B _ ih =>
-    have h₁ : 𝐆𝐫𝐳 ⊢ A ⋏ Γ.conj 🡒 (insert A Γ).conj := CKFConjinsertFConj;
-    have h₂ : 𝐆𝐫𝐳 ⊢ (insert B Δ).disj 🡒 B ⋎ Δ.disj := CinsertFDisjAFDisj;
-    have h₃ : 𝐆𝐫𝐳 ⊢ (A 🡒 B) ⋎ Δ.disj 🡒 (insert (A 🡒 B) Δ).disj := CAFDisjinsertFDisj;
-    cl_prover [ih, h₁, h₂, h₃];
+  | impL _ _ ih₁ ih₂ => exact conj_imp_disj_impL ih₁ ih₂;
+  | impR _ ih => exact conj_imp_disj_impR ih;
   | @boxT Γ Δ A _ ih =>
     have h₁ : 𝐆𝐫𝐳 ⊢ (insert (□A) Γ).conj 🡒 □A ⋏ Γ.conj := CinsertFConjKFConj;
     have h₂ : 𝐆𝐫𝐳 ⊢ A ⋏ Γ.conj 🡒 (insert A Γ).conj := CKFConjinsertFConj;

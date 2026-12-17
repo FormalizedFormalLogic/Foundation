@@ -134,7 +134,7 @@ scoped notation:55 x:56 " ⊮ " A:56 => ¬Forces _ x A
   change ((_ → False) → _) ↔ _; tauto;
 @[grind =] lemma forces_neg : x ⊩ ∼A ↔ x ⊮ A := Iff.rfl
 @[grind =] lemma forces_iff : x ⊩ A 🡘 B ↔ (x ⊩ A ↔ x ⊩ B) := by
-  simp only [LogicalConnective.iff, forces_and]; grind;
+  grind [LogicalConnective.iff];
 @[grind =] lemma forces_box : x ⊩ □A ↔ ∀ y, x ≺ y → y ⊩ A := Iff.rfl
 @[grind =] lemma forces_boxdot : x ⊩ ⊡A ↔ x ⊩ A ∧ ∀ y, x ≺ y → y ⊩ A := forces_and
 @[grind =] lemma forces_dia : x ⊩ ◇A ↔ ∃ y, x ≺ y ∧ y ⊩ A := by
@@ -160,9 +160,6 @@ lemma forces_boxItr_bot_of_le (hmn : m ≤ n) (h : x ⊩ □^[m]⊥) : x ⊩ □
   | succ m ih =>
     obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one.mpr (show 0 < n by omega);
     exact forces_boxItr_succ.mpr fun y R ↦ ih (by omega) (forces_boxItr_succ.mp h y R);
-
-lemma not_forces_boxItr_bot_of_le (hmn : m ≤ n) (h : x ⊮ □^[n]⊥) : x ⊮ □^[m]⊥ :=
-  fun h' ↦ h (forces_boxItr_bot_of_le hmn h')
 
 lemma exists_depth_of_forces_boxItr_bot (h : x ⊩ □^[n]⊥) :
     ∃ m, x ⊮ □^[m]⊥ ∧ x ⊩ □^[m + 1]⊥ := by
@@ -232,9 +229,7 @@ lemma forces_congr {N : Model κ α} (hR : M.Rel' = N.Rel') (hV : ∀ x a, M x a
   | falsum => rfl;
   | imp A B ihA ihB => exact imp_congr ihA ihB;
   | box A ih =>
-    change (∀ y, M.Rel' x y → _) ↔ (∀ y, N.Rel' x y → _);
-    rw [hR];
-    exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ ih;
+    exact forall_congr' fun y ↦ imp_congr (iff_of_eq (congr_fun₂ hR x y)) ih;
 
 lemma forces_congr_of_atoms [DecidableEq α] {N : Model κ α} (hR : M.Rel' = N.Rel') {A : Formula α}
     (hV : ∀ x, ∀ a ∈ A.atoms, M x a ↔ N x a) {x : M.World} : x ⊩[M] A ↔ x ⊩[N] A := by
@@ -245,9 +240,7 @@ lemma forces_congr_of_atoms [DecidableEq α] {N : Model κ α} (hR : M.Rel' = N.
     exact imp_congr (ihA fun x a ha ↦ hV x a (by simp [ha]))
       (ihB fun x a ha ↦ hV x a (by simp [ha]));
   | box A ih =>
-    change (∀ y, M.Rel' x y → _) ↔ (∀ y, N.Rel' x y → _);
-    rw [hR];
-    exact forall_congr' fun y ↦ imp_congr_right fun _ ↦ ih hV;
+    exact forall_congr' fun y ↦ imp_congr (iff_of_eq (congr_fun₂ hR x y)) (ih hV);
 
 end Model
 
@@ -267,8 +260,7 @@ lemma forces_subst_single_congr (h : ∀ y, (y = x ∨ x ≺ y) → (y ⊩ B ↔
   | box A ih =>
     exact forall_congr' fun y ↦ imp_congr_right fun Rxy ↦ ih fun z hz ↦ h z <| .inr <| by
       rcases hz with rfl | hz;
-      · exact Rxy;
-      · exact IsTrans.trans _ _ _ Rxy hz;
+      exacts [Rxy, IsTrans.trans _ _ _ Rxy hz]
 
 lemma forces_subst_single_congr_of_modalizedIn (hA : A.ModalizedIn p)
     (h : ∀ y, x ≺ y → (y ⊩ B ↔ y ⊩ C)) : x ⊩ A⟦p ↦ B⟧ ↔ x ⊩ A⟦p ↦ C⟧ := by
@@ -279,8 +271,7 @@ lemma forces_subst_single_congr_of_modalizedIn (hA : A.ModalizedIn p)
   | box A =>
     exact forall_congr' fun y ↦ imp_congr_right fun Rxy ↦ forces_subst_single_congr fun z hz ↦ by
       rcases hz with rfl | hz;
-      · exact h z Rxy;
-      · exact h z (IsTrans.trans _ _ _ Rxy hz);
+      exacts [h z Rxy, h z (IsTrans.trans _ _ _ Rxy hz)]
 
 end Model.World
 
