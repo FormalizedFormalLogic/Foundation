@@ -12,7 +12,7 @@ axiomatizable.
 
 ## References
 
-- [Hor11]
+- [Vis14]
 -/
 
 noncomputable section

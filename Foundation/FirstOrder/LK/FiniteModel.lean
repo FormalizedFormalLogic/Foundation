@@ -2,7 +2,6 @@ module
 
 public import Foundation.FirstOrder.LK.Eq
 public import Foundation.FirstOrder.Tarski.Model
-public import Foundation.FirstOrder.LK.Axiomatizability
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Filter.Finite
 
@@ -15,7 +14,9 @@ not finitely axiomatizable.
 
 ## References
 
-- [Hor11]
+- [Lin97]
+- [HP98]
+- [Vis14]
 -/
 
 @[expose] public section
@@ -27,6 +28,27 @@ open _root_.FFL.Entailment
 universe u
 
 variable {L : Language} {T : Theory L}
+
+/-- Finitely many theorems of `T` follow from finitely many axioms of `T`. -/
+lemma exists_finite_subset_weakerThan {U : Theory L} (hU : U.Finite) (h : U ⪯ T) :
+    ∃ F ⊆ T, F.Finite ∧ U ⪯ F := by
+  have (σ : U) : ∃ F : Theory L, F ⊆ T ∧ F.Finite ∧ F ⊢ σ.val := by
+    obtain ⟨F, hF, hfin, hσ⟩ := Compact.finite_provable (h.pbl <| by_axm σ.prop)
+    use F, hF, by simpa using hfin
+  choose F hF hfin hσ using this
+  have := hU.to_subtype
+  use ⋃ σ, F σ, Set.iUnion_subset hF, Set.finite_iUnion hfin
+  exact WeakerThan.ofAxm! fun {σ} hσU ↦
+    Axiomatized.weakening (Set.subset_iUnion F ⟨σ, hσU⟩) (hσ ⟨σ, hσU⟩)
+
+lemma finiteAxiomatizable_iff_exists_finite_subset :
+    FiniteAxiomatizable T ↔ ∃ F : Theory L, F ⊆ T ∧ F.Finite ∧ T ≊ F := by
+  constructor
+  · rintro ⟨U, hU, hUT⟩
+    obtain ⟨F, hFT, hF, hUF⟩ := exists_finite_subset_weakerThan hU hUT.le
+    exact ⟨F, hFT, hF, Equiv.antisymm_iff.mpr ⟨hUT.symm.le.trans hUF, WeakerThan.ofSubset hFT⟩⟩
+  · rintro ⟨F, -, hF, hTF⟩
+    exact ⟨F, hF, hTF.symm⟩
 
 def HasFiniteModel (T : Theory L) : Prop :=
   ∃ (V : Type u) (_ : Nonempty V) (_ : Finite V) (_ : Tarski.Structure L V), V↓[L] ⊧* T

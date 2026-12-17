@@ -1,6 +1,7 @@
 module
 
 public import Foundation.FirstOrder.Incompleteness.Second
+public import Foundation.FirstOrder.LK.FiniteModel
 
 /-!
 # Reflexive theories
@@ -40,7 +41,7 @@ variable {T : ArithmeticTheory}
 theorem not_finiteAxiomatizable_of_reflexive [𝗜𝚺₁ ⪯ T] [Consistent T] (h : T.Reflexive) :
     ¬FiniteAxiomatizable T := by
   by_contra hfa
-  obtain ⟨F, hFT, hfin, hequiv⟩ := finiteAxiomatizable_iff_exists_finite_subset.mp hfa
+  obtain ⟨F, hFT, hfin, hequiv⟩ := Theory.finiteAxiomatizable_iff_exists_finite_subset.mp hfa
   let : F.Δ₁ := Theory.Δ₁.ofFinite F hfin
   have : 𝗜𝚺₁ ⪯ F := WeakerThan.trans inferInstance hequiv.le
   have : Consistent F := Consistent.of_le inferInstance hequiv.symm.le
