@@ -40,8 +40,8 @@ theorem modus_ponens
 theorem modus_ponens_sentence
     (hστ : Provable T (⌜σ 🡒 τ⌝ : V)) (hσ : Provable T (⌜σ⌝ : V)) :
     Provable T (⌜τ⌝ : V) := by
-  simpa [Sentence.quote_def] using!
-    modus_ponens T (φ := σ) (ψ := τ) (V := V) (by simpa [Sentence.quote_def] using hστ)
-      (by simpa [Sentence.quote_def] using hσ)
+  have h : T.internalize V ⊢ ⌜σ⌝ 🡒 ⌜τ⌝ := by
+    simpa using! tprovable_quote_iff_provable.mpr hστ
+  exact tprovable_quote_iff_provable.mp (h ⨀ tprovable_quote_iff_provable.mpr hσ)
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

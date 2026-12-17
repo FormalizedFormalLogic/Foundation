@@ -258,6 +258,13 @@ section union
 
 variable {s t u x : V}
 
+variable {P : V → Prop} in
+lemma forall_mem_domain_union (hs : ∀ x ∈ domain s, P x) (ht : ∀ x ∈ domain t, P x) :
+    ∀ x ∈ domain (s +ₘ t), P x := by
+  intro x hx
+  have h : x ∈ domain s ∨ x ∈ domain t := by simpa using hx
+  exact h.elim (hs x) (ht x)
+
 lemma union_right_comm (hs : IsMultiset s) (ht : IsMultiset t) (hu : IsMultiset u) :
     (s +ₘ t) +ₘ u = (s +ₘ u) +ₘ t := by
   rw [union_assoc hs ht hu, union_comm ht hu, ← union_assoc hs hu ht]
@@ -281,6 +288,12 @@ scoped notation "⦃" x "⦄ₘ" => IsMultiset.singleton x
 
 @[simp] lemma domain_singleton (x : V) : domain (⦃x⦄ₘ : V) = {x} := by
   simp [singleton]
+
+variable {P : V → Prop} in
+lemma forall_mem_domain_singleton (h : P x) : ∀ y ∈ domain (⦃x⦄ₘ : V), P y := by
+  intro y hy
+  obtain rfl : y = x := by simpa using hy
+  exact h
 
 @[simp] lemma singleton_isMultiset (x : V) : IsMultiset (⦃x⦄ₘ : V) := by
   constructor

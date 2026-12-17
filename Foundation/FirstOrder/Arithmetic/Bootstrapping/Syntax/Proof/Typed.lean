@@ -263,13 +263,10 @@ noncomputable def andRule (φ ψ : Formula V L) (h : φ ⋏ ψ ∈ Γ := by simp
   (and dp dq).ofMem h
 
 noncomputable def orInv (d : TDerivation (Γ + {φ ⋎ ψ})) : TDerivation ((Γ + {φ}) + {ψ}) := by
-  have h1 : TDerivation (((Γ + {φ}) + {ψ}) + {φ ⋎ ψ}) :=
-    d.contra fun χ hχ ↦ by simp only [Sequent.mem_add_iff, Sequent.mem_singleton_iff] at hχ ⊢; tauto
-  have h2 : TDerivation (((Γ + {φ}) + {ψ}) + {∼(φ ⋎ ψ)}) := by
-    simp only [LogicalConnective.DeMorgan.or]
+  have h : TDerivation ((({φ} : Sequent V L) + {ψ}) + {∼(φ ⋎ ψ)}) := by
+    rw [LogicalConnective.DeMorgan.or]
     exact and (em φ) (em ψ)
-  exact (cut h1 h2).contra fun χ hχ ↦ by
-    simp only [Sequent.mem_add_iff, Sequent.mem_singleton_iff] at hχ ⊢; tauto
+  exact (cut d h).cast (add_assoc _ _ _).symm
 
 variable {φ : Semiformula V L 1} in
 noncomputable def specialize (d : TDerivation (Γ + {∀¹ φ})) (t : Term V L) :
@@ -381,21 +378,13 @@ lemma of_subset (h : T ⊆ U) : T ⊢ φ → U ⊢ φ := Nonempty.map (ofSubset 
 noncomputable def modusPonens (d : T ⊢! φ 🡒 ψ) (b : T ⊢! φ) : T ⊢! ψ := by
   have ha : IsAxiomMultiset T.theory (d.axiomsSequent + b.axiomsSequent).val :=
     d.proof.isAxiomMultiset.union b.proof.isAxiomMultiset
-  have h1 : TDerivation ((d.axiomsSequent.neg + {ψ}) + {φ 🡒 ψ}) :=
-    d.derivation.contra fun χ hχ ↦ by
-      simp only [Sequent.mem_add_iff, Sequent.mem_singleton_iff] at hχ ⊢
-      exact hχ.imp_left Or.inl
-  have h2 : TDerivation ((b.axiomsSequent.neg + {ψ}) + {∼(φ 🡒 ψ)}) := by
-    simp only [Semiformula.imp_def, LogicalConnective.DeMorgan.or, LogicalNeutral.DeMorgan.neg]
-    exact TDerivation.and
-      (b.derivation.contra fun χ hχ ↦ by
-        simp only [Sequent.mem_add_iff, Sequent.mem_singleton_iff] at hχ ⊢
-        exact hχ.imp_left Or.inl)
-      (TDerivation.em ψ)
+  have h : TDerivation ((d.axiomsSequent.neg + {∼φ}) + {ψ}) :=
+    TDerivation.orInv (by simpa [Semiformula.imp_def] using d.derivation)
+  have h' : TDerivation ((d.axiomsSequent.neg + {ψ}) + {∼φ}) := h.cast (by abel)
   have hc : TDerivation ((d.axiomsSequent + b.axiomsSequent).neg + {ψ}) :=
-    (TDerivation.cut h1 h2).contra fun χ hχ ↦ by
-      simp only [Sequent.neg_add, Sequent.mem_add_iff, Sequent.mem_singleton_iff] at hχ ⊢
-      exact hχ.elim (Or.imp_left Or.inl) (Or.imp_left Or.inr)
+    (TDerivation.cut b.derivation h').cast (by
+      rw [Sequent.neg_add]
+      abel)
   exact mkOfAxioms (a := d.axiomsSequent + b.axiomsSequent) ha hc
 
 instance : Entailment.ModusPonens T := ⟨fun ⟨d⟩ ⟨b⟩ ↦ ⟨modusPonens d b⟩⟩

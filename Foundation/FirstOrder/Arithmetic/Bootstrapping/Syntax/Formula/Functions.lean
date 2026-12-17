@@ -391,9 +391,11 @@ section sentence
 
 variable (L)
 
-/-- A formula code is closed when shifting its free variables fixes it. -/
+/-- A formula code is closed when shifting its free variables fixes it.
+This criterion uses Foundation's coding of free variables by natural numbers. -/
 def IsSentence (p : V) : Prop := IsFormula L p ∧ shift L p = p
 
+/-- The Δ₁ definition of closedness uses the graph of Foundation's shift function. -/
 noncomputable def isSentence : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
   (.mkSigma “p. !(isSemiformula L).sigma 0 p ∧ !(shiftGraph L) p p”)
   (.mkPi “p. !(isSemiformula L).pi 0 p ∧ ∀ q, !(shiftGraph L) q p → q = p”)

@@ -49,7 +49,7 @@ variable {T}
 namespace IsAxiomMultiset
 
 instance defined : 𝚫ᴬ₁-Predicate[V] IsAxiomMultiset T via isAxiomMultiset T := .mk
-  ⟨fun v ↦ by simp [isAxiomMultiset, forall_le_domain_iff],
+  ⟨fun v ↦ by simp [isAxiomMultiset, forall_le_eq_iff],
    fun v ↦ by simp [isAxiomMultiset, IsAxiomMultiset]⟩
 
 instance definable : 𝚫ᴬ₁-Predicate[V] IsAxiomMultiset T := defined.to_definable
@@ -73,15 +73,11 @@ lemma mem (h : IsAxiomMultiset T a) (hp : p ∈ domain a) : p ∈ T.Δ₁Class :
 
 lemma singleton (hs : IsSentence L p) (hT : p ∈ T.Δ₁Class) :
     IsAxiomMultiset T (⦃p⦄ₘ : V) :=
-  ⟨IsSentenceMultiset.singleton_iff.mpr hs, fun q hq ↦ by
-    simpa [show q = p by simpa using hq] using hT⟩
+  ⟨IsSentenceMultiset.singleton_iff.mpr hs, IsMultiset.forall_mem_domain_singleton hT⟩
 
 lemma union (ha : IsAxiomMultiset T a) (hb : IsAxiomMultiset T b) :
     IsAxiomMultiset T (a +ₘ b) :=
-  ⟨ha.1.union hb.1, fun p hp ↦ by
-    rcases (by simpa using hp : p ∈ domain a ∨ p ∈ domain b) with h | h
-    · exact ha.2 p h
-    · exact hb.2 p h⟩
+  ⟨ha.1.union hb.1, IsMultiset.forall_mem_domain_union ha.2 hb.2⟩
 
 lemma of_ss (h : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) (ha : IsAxiomMultiset T a) :
     IsAxiomMultiset U a :=
@@ -133,18 +129,8 @@ variable {T}
 
 section definability
 
-variable {p : V} {P : V → Prop}
-
-private lemma forall_le_pi₁_iff :
-    (∀ a ≤ p, a = π₁ p → P a) ↔ P (π₁ p) :=
-  ⟨fun H ↦ H (π₁ p) (by simp) rfl, fun h _ _ ha ↦ ha ▸ h⟩
-
-private lemma forall_le_pi₂_iff :
-    (∀ d ≤ p, d = π₂ p → P d) ↔ P (π₂ p) :=
-  ⟨fun H ↦ H (π₂ p) (by simp) rfl, fun h _ _ hd ↦ hd ▸ h⟩
-
 instance FormulaProof.defined : 𝚫ᴬ₁-Relation[V] FormulaProof T via formulaProof T := .mk
-  ⟨fun v ↦ by simp [formulaProof, forall_le_pi₁_iff, forall_le_pi₂_iff],
+  ⟨fun v ↦ by simp [formulaProof, forall_le_eq_iff],
    fun v ↦ by simp [formulaProof, FormulaProof]⟩
 
 instance FormulaProof.definable : 𝚫ᴬ₁-Relation[V] FormulaProof T :=
