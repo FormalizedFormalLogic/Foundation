@@ -105,6 +105,7 @@ public import Foundation.FirstOrder.Incompleteness.Reflection.Local
 public import Foundation.FirstOrder.Incompleteness.Reflection.SigmaReflection
 public import Foundation.FirstOrder.Incompleteness.Reflection.Unboundedness
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
+public import Foundation.FirstOrder.Incompleteness.Reflexive
 public import Foundation.FirstOrder.Incompleteness.RestrictedProvability
 public import Foundation.FirstOrder.Incompleteness.RosserProvability
 public import Foundation.FirstOrder.Incompleteness.Second
