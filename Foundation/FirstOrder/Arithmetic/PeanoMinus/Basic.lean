@@ -73,8 +73,14 @@ open FirstOrder Arithmetic Language
 lemma finiteAxiomatizable : Entailment.FiniteAxiomatizable 𝗣𝗔⁻ := .of_finite finite
 
 lemma equiv_singleton_finiteConj :
-    𝗣𝗔⁻ ≊ ({finite.toFinset.conj} : ArithmeticTheory) :=
-  (⟨finite, .refl _⟩ : FiniteAxiomatizableBy 𝗣𝗔⁻ 𝗣𝗔⁻).equiv_singleton
+    𝗣𝗔⁻ ≊ ({finite.toFinset.conj} : ArithmeticTheory) := by
+  have hConj : 𝗣𝗔⁻ ⊢ finite.toFinset.conj :=
+    Entailment.FConj_iff_forall_provable.mpr fun {σ} hσ ↦ Entailment.by_axm (by simp_all)
+  exact Entailment.Equiv.antisymm_iff.mpr
+    ⟨Entailment.WeakerThan.ofAxm! fun {σ} hσ ↦
+        Entailment.mdp (Entailment.left_Fconj_intro (by simp_all)) (Entailment.by_axm rfl),
+      Entailment.WeakerThan.ofAxm! fun {σ} hσ ↦ by
+        rcases hσ with rfl; exact hConj⟩
 
 set_option linter.flexible false in
 @[simp] instance models_PeanoMinus : ℕ↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := ⟨by

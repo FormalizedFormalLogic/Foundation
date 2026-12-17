@@ -15,6 +15,7 @@ Like $\mathsf{R}_0$, it is not finitely axiomatizable.
 - [JS83]
 - [Sve08]
 - [Hor11]
+- [Vis14]
 -/
 
 @[expose] public section
