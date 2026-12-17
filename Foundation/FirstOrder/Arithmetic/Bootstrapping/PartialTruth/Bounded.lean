@@ -357,24 +357,15 @@ end BoundedSatisfied
 theorem boundedSatisfied_quote_iff {k : ℕ} {φ : ArithmeticSemisentence k}
     (hφ : ℬ[<, ℒₒᵣ].Closure φ) (v : Fin k → V) :
     BoundedSatisfied (matrixToVec v) (⌜φ⌝ : V) ↔ V ⊧/v φ := by
-  revert hφ v;
-  apply Bounding.Closure.arithmetic_induction (ξ := Empty)
-    (P := fun k φ ↦ ∀ v : Fin k → V, BoundedSatisfied (matrixToVec v) (⌜φ⌝ : V) ↔ V ⊧/v φ);
-  · intro n v; simp [Sentence.quote_verum];
-  · intro n v; simp [Sentence.quote_falsum];
-  · intro n t u v; simp [termVal_quote, Semiformula.eval_rel];
-  · intro n t u v; simp [termVal_quote, Semiformula.eval_nrel];
-  · intro n t u v; simp [termVal_quote, Semiformula.eval_rel];
-  · intro n t u v; simp [termVal_quote, Semiformula.eval_nrel];
-  · intro n φ ψ hφ hψ ihφ ihψ v; simp [ihφ v, ihψ v];
-  · intro n φ ψ hφ hψ ihφ ihψ v; simp [isBounded_quote_iff, hφ, hψ, ihφ v, ihψ v];
-  · intro n t φ hφ ihφ v;
+  induction hφ using Bounding.Closure.arithmetic_induction with
+  | ball _ t φ hφ ihφ =>
     rw [quote_ball_sentence, BoundedSatisfied.ball_iff (by simp) ((isBounded_quote_iff φ).mpr hφ)
       (by simp), termVal_quote];
     simp [← ihφ, Function.comp_def];
-  · intro n t φ hφ ihφ v;
+  | bex _ t φ hφ ihφ =>
     rw [quote_bex_sentence, BoundedSatisfied.bex_iff (by simp), termVal_quote];
     simp [← ihφ, Function.comp_def];
+  | _ => simp_all [Sentence.quote_verum, Sentence.quote_falsum, termVal_quote, isBounded_quote_iff];
 
 /-! ## The truth predicate -/
 

@@ -393,51 +393,47 @@ private lemma termVal_quote_cast {k : ℕ} {v : Fin k → V} {ev : V} (hev : Cod
 
 include hV in
 private lemma boundedSatisfied_quote_reading {k : ℕ} {φ : ArithmeticSemisentence k}
-    (hφ : ℬ[<, ℒₒᵣ].Closure φ) :
-    ∀ (v : Fin k → V) (ev : V), Codes v ev →
-      (Reading.BoundedSatisfied ev ((⌜φ⌝ : ℕ) : V) ↔ V ⊧/v φ) := by
-  revert hφ;
-  apply Bounding.Closure.arithmetic_induction (ξ := Empty)
-    (P := fun k φ ↦ ∀ (v : Fin k → V) (ev : V), Codes v ev →
-      (Reading.BoundedSatisfied ev ((⌜φ⌝ : ℕ) : V) ↔ V ⊧/v φ));
-  · intro m v ev _;
+    (hφ : ℬ[<, ℒₒᵣ].Closure φ) (v : Fin k → V) (ev : V) (hev : Codes v ev) :
+    Reading.BoundedSatisfied ev ((⌜φ⌝ : ℕ) : V) ↔ V ⊧/v φ := by
+  induction hφ using Bounding.Closure.arithmetic_induction generalizing ev with
+  | verum =>
     exact iff_of_true (read_boundedSatisfiedVerum hV _ ev <| by
       simpa using sigmaZero_upward_absolute V qqVerumDef ![_]
         (by simp [Sentence.quote_verum])) (by simp);
-  · intro m v ev _;
+  | falsum =>
     exact iff_of_false (read_boundedSatisfiedFalsum hV _ ev <| by
       simpa using sigmaZero_upward_absolute V qqFalsumDef ![_]
         (by simp [Sentence.quote_falsum])) (by simp);
-  · intro m t u v ev hev;
+  | eq _ t u =>
     exact (read_boundedSatisfiedEq hV _ _ _ ev _ _ (uTerm_quote_cast t) (uTerm_quote_cast u)
       (by simpa using sigmaOne_upward_absolute V qqEQDef ![_, ⌜t⌝, ⌜u⌝] (by simp))
       (termVal_quote_cast hV hev t) (termVal_quote_cast hV hev u)).trans
       (by simp);
-  · intro m t u v ev hev;
+  | neq _ t u =>
     exact (read_boundedSatisfiedNeq hV _ _ _ ev _ _ (uTerm_quote_cast t) (uTerm_quote_cast u)
       (by simpa using sigmaOne_upward_absolute V qqNEQDef ![_, ⌜t⌝, ⌜u⌝] (by simp))
       (termVal_quote_cast hV hev t) (termVal_quote_cast hV hev u)).trans
       (by simp);
-  · intro m t u v ev hev;
+  | lt _ t u =>
     exact (read_boundedSatisfiedLt hV _ _ _ ev _ _ (uTerm_quote_cast t) (uTerm_quote_cast u)
       (by simpa using sigmaOne_upward_absolute V qqLTDef ![_, ⌜t⌝, ⌜u⌝] (by simp))
       (termVal_quote_cast hV hev t) (termVal_quote_cast hV hev u)).trans
       (by simp);
-  · intro m t u v ev hev;
+  | nlt _ t u =>
     exact (read_boundedSatisfiedNlt hV _ _ _ ev _ _ (uTerm_quote_cast t) (uTerm_quote_cast u)
       (by simpa using sigmaOne_upward_absolute V qqNLTDef ![_, ⌜t⌝, ⌜u⌝] (by simp))
       (termVal_quote_cast hV hev t) (termVal_quote_cast hV hev u)).trans
       (by simp);
-  · intro m φ ψ _ _ ihφ ihψ v ev hev;
+  | and _ φ ψ _ _ ihφ ihψ =>
     exact (read_boundedSatisfiedAnd hV ((⌜φ⌝ : ℕ) : V) ((⌜ψ⌝ : ℕ) : V) _ ev
       (by simpa using sigmaZero_upward_absolute V qqAndDef ![_, ⌜φ⌝, ⌜ψ⌝] (by simp))).trans
       (by simp [ihφ v ev hev, ihψ v ev hev]);
-  · intro m φ ψ hφ hψ ihφ ihψ v ev hev;
+  | or _ φ ψ hφ hψ ihφ ihψ =>
     exact (read_boundedSatisfiedOr hV _ _ _ ev (bounded_quote_cast hφ) (uFormula_quote_cast φ)
       (bounded_quote_cast hψ) (uFormula_quote_cast ψ)
       (by simpa using sigmaZero_upward_absolute V qqOrDef ![_, ⌜φ⌝, ⌜ψ⌝] (by simp))).trans
       (by simp [ihφ v ev hev, ihψ v ev hev]);
-  · intro m t φ hφ ihφ v ev hev;
+  | ball m t φ hφ ihφ =>
     have hq : V ⊧/![((⌜(∀¹[“#0 < !!(Rew.bShift t)”] φ : ArithmeticSemisentence m)⌝ : ℕ) : V),
         ((termBShift ℒₒᵣ (⌜t⌝ : ℕ) : ℕ) : V), ((⌜φ⌝ : ℕ) : V)] qqBallDef.val := by
       simpa using sigmaOne_upward_absolute V qqBallDef ![_, _, ⌜φ⌝]
@@ -447,7 +443,7 @@ private lemma boundedSatisfied_quote_reading {k : ℕ} {φ : ArithmeticSemisente
     simp only [Semiformula.eval_ball, Semiformula.Operator.lt_def, Semiformula.eval_rel];
     exact forall_congr' fun x ↦ imp_congr (by simp [Function.comp_def])
       (forall_adjoin_iff hV hev (ihφ (x :> v)));
-  · intro m t φ hφ ihφ v ev hev;
+  | bex m t φ hφ ihφ =>
     have hq : V ⊧/![((⌜(∃¹[“#0 < !!(Rew.bShift t)”] φ : ArithmeticSemisentence m)⌝ : ℕ) : V),
         ((termBShift ℒₒᵣ (⌜t⌝ : ℕ) : ℕ) : V), ((⌜φ⌝ : ℕ) : V)] qqBexDef.val := by
       simpa using sigmaOne_upward_absolute V qqBexDef ![_, _, ⌜φ⌝]
