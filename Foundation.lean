@@ -125,6 +125,7 @@ public import Foundation.FirstOrder.LK.Completeness.CountableSublanguage
 public import Foundation.FirstOrder.LK.Completeness.CounterModel
 public import Foundation.FirstOrder.LK.CutFree
 public import Foundation.FirstOrder.LK.Eq
+public import Foundation.FirstOrder.LK.FiniteModel
 public import Foundation.FirstOrder.LK.ForcingInterpretation
 public import Foundation.FirstOrder.LK.Hauptsatz
 public import Foundation.FirstOrder.LK.Interpretation

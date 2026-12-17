@@ -373,6 +373,15 @@ variable [AdjunctiveSet F S] [AdjunctiveSet F T] [Axiomatized S]
 
 def FiniteAxiomatizable (𝓢 : S) : Prop := ∃ 𝓕 : S, AdjunctiveSet.Finite 𝓕 ∧ 𝓕 ≊ 𝓢
 
+omit [Axiomatized S] in
+lemma FiniteAxiomatizable.of_finite {𝓢 : S} (h : AdjunctiveSet.Finite 𝓢) :
+    FiniteAxiomatizable 𝓢 := ⟨𝓢, h, .refl 𝓢⟩
+
+omit [Axiomatized S] in
+lemma FiniteAxiomatizable.of_equiv {𝓢 𝓣 : S} (h : 𝓢 ≊ 𝓣) :
+    FiniteAxiomatizable 𝓢 → FiniteAxiomatizable 𝓣 :=
+  fun ⟨𝓕, h𝓕, e⟩ ↦ ⟨𝓕, h𝓕, e.trans h⟩
+
 lemma Consistent.of_subset {𝓢 𝓣 : S} (h𝓢 : Consistent 𝓢) (h : 𝓣 ⊆ 𝓢) : Consistent 𝓣 :=
   h𝓢.of_le (Axiomatized.le_of_subset h)
 
