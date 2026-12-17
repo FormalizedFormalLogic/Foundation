@@ -187,7 +187,7 @@ lemma exists_finset_of_spectrum_subset (hXA : X.spectrum ⊆ spectrum A)
     by_contra! hc;
     exact hn.2 (hXA (LetterlessFormulaSet.mem_spectrum.mpr hc));
   choose f hfX hf using hC;
-  use Y₀ ∪ hfin.toFinset.attach.image fun n ↦ f n.1 (hfin.mem_toFinset.mp n.2);
+  use Y₀ ∪ hfin.toFinset.attach.image fun n ↦ f n.val (hfin.mem_toFinset.mp n.property);
   and_intros;
   · intro C hC;
     rcases Finset.mem_union.mp hC with hC | hC;

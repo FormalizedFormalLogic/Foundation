@@ -59,13 +59,15 @@ theorem provable_sigma1_reflection_of_mem_of_not_A
   let M := StrongReflexiveCountermodel.ofReflexive N hN Rv hv;
   have : Fintype M.World := Fintype.ofFinite _;
   have : M.IsGL := inferInstanceAs (N.graft _ (Fin 1)).IsGL;
-  let S := standardModifiedSolovaySentences T M hσ;
-  have hf : 𝗜𝚺₁ ⊢ S.realization T (∼□^[M.height]⊥ ⋏ A) 🡒 T.standardProvability.refl σ := by
-    have h := S.reflection;
+  obtain ⟨θ, hθ⟩ := Arithmetic.ISigma1.exists_matrix_provable_of_sentence hσ;
+  have hf : 𝗜𝚺₁ ⊢ T.modifiedSolovayRealization M σ θ T (∼□^[M.height]⊥ ⋏ A) 🡒
+      T.standardProvability.refl σ := by
+    have h := Arithmetic.Bootstrapping.ModifiedSolovaySentences.reflection T (M := M) hθ;
     simp only [Provability.conItr, standardInterpret, interpret, interpret_boxItr] at h ⊢;
     cl_prover [h];
   exact WeakerThan.pbl hf ⨀ provabilityLogic_mdp (provabilityLogic_mdp (provabilityLogic_of_GL and₃)
-    ((A_weakerThan_provabilityLogic hT).wk Logic.A.neg_boxItr_bot)) hAL S.realization;
+    ((A_weakerThan_provabilityLogic hT).wk Logic.A.neg_boxItr_bot)) hAL
+    (T.modifiedSolovayRealization M σ θ);
 
 lemma provable_localReflectionOn_sigma1_of_mem_of_not_A
     (hT : (T.provabilityLogicRelativeTo U (α := α)).trace = .univ)

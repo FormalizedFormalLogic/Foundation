@@ -141,7 +141,7 @@ instance : Finite (SaturatedSequent BS) :=
     (β := (closure BS).powerset × BS.subfmls.powerset)
     (fun S ↦ (⟨S.ant, Finset.mem_powerset.mpr S.ant_subset⟩,
               ⟨S.suc, Finset.mem_powerset.mpr S.suc_subset⟩))
-    (fun _ _ h ↦ ext (congrArg (·.1.1) h) (congrArg (·.2.1) h))
+    (fun _ _ h ↦ ext (congrArg (·.1.val) h) (congrArg (·.2.val) h))
 
 lemma lindenbaum {S₀ : Sequent α} (h₀ : ⊬ᴳ[𝐆𝐫𝐳] S₀) (hant : S₀.ant ⊆ closure BS)
     (hsuc : S₀.suc ⊆ BS.subfmls) : ∃ S : SaturatedSequent BS, S₀ ⊆ S.toSequent := by

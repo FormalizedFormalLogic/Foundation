@@ -32,10 +32,11 @@ structure PartialIso where
 namespace PartialIso
 
 instance : Preorder (PartialIso α β) where
-  le f g := ∃ hA : f.domSubalg ≤ g.domSubalg, ∀ x : f.domSubalg, (g.iso ⟨x, hA x.2⟩ : β) = f.iso x
+  le f g :=
+    ∃ hA : f.domSubalg ≤ g.domSubalg, ∀ x : f.domSubalg, (g.iso ⟨x, hA x.property⟩ : β) = f.iso x
   le_refl _ := ⟨le_refl _, fun _ ↦ rfl⟩
   le_trans _ _ _ := fun ⟨hfg, hfg'⟩ ⟨hgh, hgh'⟩ ↦
-    ⟨hfg.trans hgh, fun x ↦ (hgh' ⟨x, hfg x.2⟩).trans (hfg' x)⟩
+    ⟨hfg.trans hgh, fun x ↦ (hgh' ⟨x, hfg x.property⟩).trans (hfg' x)⟩
 
 noncomputable instance [Nontrivial α] [Nontrivial β] : Inhabited (PartialIso α β) :=
   ⟨⟨⊥, ⊥, coe_bot_finite, coe_bot_finite, botOrderIso⟩⟩
@@ -49,19 +50,19 @@ variable {f g : PartialIso α β}
 
 lemma le_def :
     f ≤ g ↔ ∃ hA : f.domSubalg ≤ g.domSubalg,
-      ∀ x : f.domSubalg, (g.iso ⟨x, hA x.2⟩ : β) = f.iso x := Iff.rfl
+      ∀ x : f.domSubalg, (g.iso ⟨x, hA x.property⟩ : β) = f.iso x := Iff.rfl
 
 lemma cod_le_of_le (hfg : f ≤ g) : f.codSubalg ≤ g.codSubalg := by
   obtain ⟨hA, hval⟩ := hfg
   intro v hv
-  have h : (g.iso ⟨f.iso.symm ⟨v, hv⟩, hA (f.iso.symm ⟨v, hv⟩).2⟩ : β) = v := by
+  have h : (g.iso ⟨f.iso.symm ⟨v, hv⟩, hA (f.iso.symm ⟨v, hv⟩).property⟩ : β) = v := by
     rw [hval, OrderIso.apply_symm_apply]
-  exact h ▸ (g.iso _).2
+  exact h ▸ (g.iso _).property
 
 lemma symm_agree_of_le (hfg : f ≤ g) (v : f.codSubalg) :
-    (g.iso.symm ⟨v, cod_le_of_le hfg v.2⟩ : α) = f.iso.symm v := by
+    (g.iso.symm ⟨v, cod_le_of_le hfg v.property⟩ : α) = f.iso.symm v := by
   obtain ⟨hA, hval⟩ := id hfg
-  have h : g.iso ⟨f.iso.symm v, hA (f.iso.symm v).2⟩ = ⟨v, cod_le_of_le hfg v.2⟩ :=
+  have h : g.iso ⟨f.iso.symm v, hA (f.iso.symm v).property⟩ = ⟨v, cod_le_of_le hfg v.property⟩ :=
     Subtype.ext (by rw [hval, OrderIso.apply_symm_apply])
   rw [← h, OrderIso.symm_apply_apply]
 
@@ -133,7 +134,7 @@ theorem iso_of_countable_atomless
     intro a
     obtain ⟨f, hfI, haf, hfa⟩ := hFspec a
     obtain ⟨g, hgI, hb, hgb⟩ := hGspec (F a)
-    have hbf : F a ∈ f.codSubalg := hfa ▸ (f.iso ⟨a, haf⟩).2
+    have hbf : F a ∈ f.codSubalg := hfa ▸ (f.iso ⟨a, haf⟩).property
     have h : (f.iso.symm ⟨F a, hbf⟩ : α) = G (F a) := by
       rw [symm_eval_eq_of_mem_of_mem hfI hgI hbf hb, hgb]
     rw [← h, show (⟨F a, hbf⟩ : f.codSubalg) = f.iso ⟨a, haf⟩ from Subtype.ext hfa.symm,
@@ -142,7 +143,7 @@ theorem iso_of_countable_atomless
     intro b
     obtain ⟨g, hgI, hbg, hgb⟩ := hGspec b
     obtain ⟨f, hfI, ha, hfa⟩ := hFspec (G b)
-    have hag : G b ∈ g.domSubalg := hgb ▸ (g.iso.symm ⟨b, hbg⟩).2
+    have hag : G b ∈ g.domSubalg := hgb ▸ (g.iso.symm ⟨b, hbg⟩).property
     rw [← hfa, eval_eq_of_mem_of_mem hfI hgI ha hag,
       show (⟨G b, hag⟩ : g.domSubalg) = g.iso.symm ⟨b, hbg⟩ from Subtype.ext hgb.symm,
       OrderIso.apply_symm_apply]
