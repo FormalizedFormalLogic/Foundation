@@ -91,29 +91,29 @@ lemma models_peanoMinus : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
   Semantics.ModelsSet.of_subset' (peanoMinus_subset_finiteAxiomatization (n := n))
 
 include n in
-lemma models_tarski : ∀ σ ∈ tarski, V↓[ℒₒᵣ] ⊧ σ := fun _ hσ ↦
-  Semantics.ModelsSet.models _ (tarski_mem_finiteAxiomatization (n := n) hσ)
+lemma models_tarski : V↓[ℒₒᵣ] ⊧* tarski :=
+  Semantics.ModelsSet.of_subset' fun _ ↦ tarski_mem_finiteAxiomatization (n := n)
 
 private lemma exists_assignment_eval_indFormula (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) ℕ 1)
     (f : ℕ → V) :
     ∃ g : ℕ → V, ∀ x : V, (indFormula n).Eval ![x] g ↔ φ.val.Eval ![x] f := by
   have := models_peanoMinus (n := n) (V := V);
-  have hV := models_tarski (n := n) (V := V);
+  have := models_tarski (n := n) (V := V);
   set ψ := φ.rew (φ.val.paramSubst ![#0]);
-  obtain ⟨e₀, he₀⟩ := exists_codes hV (fun i : Fin φ.val.fvSup ↦ f i);
+  obtain ⟨e₀, he₀⟩ := exists_codes (fun i : Fin φ.val.fvSup ↦ f i);
   use ((⌜ψ.matrix.val⌝ : ℕ) : V) :>ₙ fun _ ↦ e₀;
   intro x;
   have hψ : V ⊧/(x :> fun i : Fin φ.val.fvSup ↦ f i) ψ.val ↔ φ.val.Eval ![x] f :=
     (φ.val_rew _).symm ▸ Semiformula.eval_toSemisentence_one φ.val x f;
   have H {ev : V} (hadj : Adjoin ev x e₀) :=
-    (prenexSatisfied_quote_reading hV (Γ := 𝚺) ψ.matrix.bounded _ ev
-      (codes_cons hV he₀ hadj)).trans hψ;
+    (prenexSatisfied_quote_reading (Γ := 𝚺) ψ.matrix.bounded _ ev
+      (codes_cons he₀ hadj)).trans hψ;
   apply (eval_indFormula x _).trans;
   constructor;
   · rintro ⟨ev, hadj, hsat⟩;
     exact (H hadj).mp hsat;
   · intro h;
-    obtain ⟨ev, hadj⟩ := read_adjoinTotal hV x e₀;
+    obtain ⟨ev, hadj⟩ := read_adjoinTotal x e₀;
     exact ⟨ev, hadj, (H hadj).mpr h⟩;
 
 lemma models_ISigma : V↓[ℒₒᵣ] ⊧* 𝗜𝚺 (n + 1) := by
