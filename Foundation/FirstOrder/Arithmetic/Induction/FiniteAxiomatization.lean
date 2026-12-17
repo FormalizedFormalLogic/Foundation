@@ -20,6 +20,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open Bootstrapping
 open _root_.FFL.Entailment
+open Bounding.HierarchySymbol.Semiformula (on_iff₂ on_iff₃)
 
 namespace ISigma
 
@@ -63,8 +64,9 @@ variable {V : Type*} [ORingStructure V]
 @[simp]
 lemma eval_indFormula (x : V) (g : ℕ → V) :
     (indFormula n).Eval ![x] g ↔
-      ∃ ev, Reading.Adjoin ev x (g 1) ∧ Reading.PrenexSatisfied 𝚺 (n + 1) ev (g 0) := by
-  simp [indFormula, Reading.Adjoin, Reading.PrenexSatisfied]
+      ∃ ev, adjoinDef¿ ev x (g 1) ∧ (prenexSatisfied 𝚺 n)¿ ev (g 0) := by
+  simp only [on_iff₂, on_iff₃];
+  simp [indFormula];
 
 private lemma models_succInd_iff (φ : ArithmeticSemiformula ℕ 1) :
     V↓[ℒₒᵣ] ⊧ .univCl (succInd φ) ↔ ∀ f : ℕ → V, φ.Eval ![0] f →
@@ -81,8 +83,6 @@ theorem provable_finiteAxiomatization (n : ℕ) : 𝗜𝚺 (n + 1) ⊢* finiteAx
       (by_axm (Set.mem_union_right _ (mem_InductionScheme_of_mem hierarchy_indFormula)));
 
 section models
-
-open Reading
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* finiteAxiomatization n]
 
@@ -105,7 +105,7 @@ private lemma exists_assignment_eval_indFormula (φ : ℬ[<, ℒₒᵣ].Prenex �
   intro x;
   have hψ : V ⊧/(x :> fun i : Fin φ.val.fvSup ↦ f i) ψ.val ↔ φ.val.Eval ![x] f :=
     (φ.val_rew _).symm ▸ Semiformula.eval_toSemisentence_one φ.val x f;
-  have H {ev : V} (hadj : Adjoin ev x e₀) :=
+  have H {ev : V} (hadj : adjoinDef¿ ev x e₀) :=
     (prenexSatisfied_quote_reading (Γ := 𝚺) ψ.matrix.bounded _ ev
       (codes_cons he₀ hadj)).trans hψ;
   apply (eval_indFormula x _).trans;
