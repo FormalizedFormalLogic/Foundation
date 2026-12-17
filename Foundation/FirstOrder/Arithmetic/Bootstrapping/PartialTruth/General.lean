@@ -91,37 +91,31 @@ instance PrenexSatisfied.pi_definable (s : ℕ) :
 def PartialTrue (Γ : Polarity) (s : ℕ) (x : V) : Prop :=
   ∃ θ ≤ x, x = qqToPrenex Γ s θ ∧ PrenexSatisfied Γ s 0 θ
 
-noncomputable def partialTrue' (Γ : Polarity) (s : ℕ) : Γᴬ_[s + 1].Semisentence 1 :=
+noncomputable def partialTrue (Γ : Polarity) (s : ℕ) : Γᴬ_[s + 1].Semisentence 1 :=
   .mkPolarity
     “x. ∃ θ <⁺ x, !(qqToPrenexDef Γ (s + 1)) x θ ∧ !(prenexSatisfied Γ s).val 0 θ” Γ
     (by simp)
 
-private lemma eval_partialTrue' {Γ : Polarity} {s : ℕ} (v : Fin 1 → V) :
-    V ⊧/v (partialTrue' Γ s).val ↔ PartialTrue Γ (s + 1) (v 0) := by
-  simp only [partialTrue', HierarchySymbol.Semiformula.val_mkPolarity];
+private lemma eval_partialTrue {Γ : Polarity} {s : ℕ} (v : Fin 1 → V) :
+    V ⊧/v (partialTrue Γ s).val ↔ PartialTrue Γ (s + 1) (v 0) := by
+  simp only [partialTrue, HierarchySymbol.Semiformula.val_mkPolarity];
   cases Γ <;> simp [PartialTrue, (PrenexSatisfied.sigma_defined s).df,
     (PrenexSatisfied.pi_defined s).df]
 
-noncomputable def partialTrue (Γ : Polarity) : (s : ℕ) → [NeZero s] → Γᴬ_[s].Semisentence 1
-  | 0, h => absurd rfl h.out
-  | s + 1, _ => partialTrue' Γ s
+instance PartialTrue.sigma_defined (s : ℕ) :
+    𝚺ᴬ_[s + 1]-Predicate (PartialTrue 𝚺 (s + 1) : V → Prop) via partialTrue 𝚺 s :=
+  .mk eval_partialTrue
 
-instance PartialTrue.sigma_defined : (s : ℕ) → [NeZero s] →
-    𝚺ᴬ_[s]-Predicate (PartialTrue 𝚺 s : V → Prop) via partialTrue 𝚺 s
-  | 0, h => absurd rfl h.out
-  | _ + 1, _ => .mk fun v ↦ eval_partialTrue' v
+instance PartialTrue.pi_defined (s : ℕ) :
+    𝚷ᴬ_[s + 1]-Predicate (PartialTrue 𝚷 (s + 1) : V → Prop) via partialTrue 𝚷 s :=
+  .mk eval_partialTrue
 
-instance PartialTrue.pi_defined : (s : ℕ) → [NeZero s] →
-    𝚷ᴬ_[s]-Predicate (PartialTrue 𝚷 s : V → Prop) via partialTrue 𝚷 s
-  | 0, h => absurd rfl h.out
-  | _ + 1, _ => .mk fun v ↦ eval_partialTrue' v
-
-instance PartialTrue.sigma_definable (s : ℕ) [NeZero s] :
-    𝚺ᴬ_[s]-Predicate (PartialTrue 𝚺 s : V → Prop) :=
+instance PartialTrue.sigma_definable (s : ℕ) :
+    𝚺ᴬ_[s + 1]-Predicate (PartialTrue 𝚺 (s + 1) : V → Prop) :=
   (PartialTrue.sigma_defined s).to_definable
 
-instance PartialTrue.pi_definable (s : ℕ) [NeZero s] :
-    𝚷ᴬ_[s]-Predicate (PartialTrue 𝚷 s : V → Prop) :=
+instance PartialTrue.pi_definable (s : ℕ) :
+    𝚷ᴬ_[s + 1]-Predicate (PartialTrue 𝚷 (s + 1) : V → Prop) :=
   (PartialTrue.pi_defined s).to_definable
 
 @[simp] lemma PartialTrue.zero_iff {Γ : Polarity} {x : V} :
@@ -161,29 +155,29 @@ theorem partialTrue_quote_iff {Γ : Polarity} {s : ℕ} (φ : ℬ[<, ℒₒᵣ].
   simpa [PartialTrue, Bounding.Prenex.val, quote_toPrenex, models_iff] using h
 
 theorem _root_.FFL.FirstOrder.Arithmetic.ISigma1.provable_partialTrue_iff {Γ : Polarity} {s : ℕ}
-    [NeZero s] (φ : ℬ[<, ℒₒᵣ].Prenex Γ s Empty 0) :
+    (φ : ℬ[<, ℒₒᵣ].Prenex Γ (s + 1) Empty 0) :
     𝗜𝚺₁ ⊢ (partialTrue Γ s).val/[⌜φ.val⌝] 🡘 φ.val :=
-  Arithmetic.complete.{0} _ _ fun _ _ _ ↦ by
+  Arithmetic.complete.{0} _ _ fun V _ _ ↦ by
     cases Γ <;> simpa [models_iff, (PartialTrue.sigma_defined s).df,
-      (PartialTrue.pi_defined s).df] using partialTrue_quote_iff φ
+      (PartialTrue.pi_defined s).df] using partialTrue_quote_iff (V := V) φ
 
 section prenex
 
-variable {Γ : Polarity} {s : ℕ} [NeZero s] {σ : ArithmeticSentence}
+variable {Γ : Polarity} {s : ℕ} {σ : ArithmeticSentence}
 
-theorem provable_partialTrue_iff_of_hierarchy (T : ArithmeticTheory) [𝗕𝚺s ⪯ T] [𝗜𝚺₁ ⪯ T]
-    (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s σ) : T ⊢ (partialTrue Γ s).val/[⌜h.prenex.val⌝] 🡘 σ := by
+theorem provable_partialTrue_iff_of_hierarchy (T : ArithmeticTheory) [𝗕𝚺(s + 1) ⪯ T] [𝗜𝚺₁ ⪯ T]
+    (h : ℬ[<, ℒₒᵣ].Hierarchy Γ (s + 1) σ) : T ⊢ (partialTrue Γ s).val/[⌜h.prenex.val⌝] 🡘 σ := by
   have h₁ : T ⊢ σ 🡘 h.prenex.val := h.provable_prenex T;
   have h₂ : T ⊢ (partialTrue Γ s).val/[⌜h.prenex.val⌝] 🡘 h.prenex.val :=
     Entailment.WeakerThan.pbl (ISigma1.provable_partialTrue_iff h.prenex);
   cl_prover [h₁, h₂]
 
 lemma _root_.FFL.FirstOrder.Arithmetic.Peano.provable_partialTrue_iff_of_hierarchy
-    (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s σ) : 𝗣𝗔 ⊢ (partialTrue Γ s).val/[⌜h.prenex.val⌝] 🡘 σ :=
+    (h : ℬ[<, ℒₒᵣ].Hierarchy Γ (s + 1) σ) : 𝗣𝗔 ⊢ (partialTrue Γ s).val/[⌜h.prenex.val⌝] 🡘 σ :=
   Bootstrapping.provable_partialTrue_iff_of_hierarchy 𝗣𝗔 h
 
 lemma _root_.FFL.FirstOrder.Arithmetic.ISigma1.provable_partialTrue_iff_of_hierarchy
-    (h : ℬ[<, ℒₒᵣ].Hierarchy Γ 1 σ) : 𝗜𝚺₁ ⊢ (partialTrue Γ 1).val/[⌜h.prenex.val⌝] 🡘 σ :=
+    (h : ℬ[<, ℒₒᵣ].Hierarchy Γ 1 σ) : 𝗜𝚺₁ ⊢ (partialTrue Γ 0).val/[⌜h.prenex.val⌝] 🡘 σ :=
   Bootstrapping.provable_partialTrue_iff_of_hierarchy 𝗜𝚺₁ h
 
 theorem provable_boundedTrue_iff_of_hierarchy (T : ArithmeticTheory) [𝗜𝚺₁ ⪯ T]
