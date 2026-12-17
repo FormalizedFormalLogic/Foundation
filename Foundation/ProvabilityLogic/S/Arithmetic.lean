@@ -69,20 +69,6 @@ theorem arithmetical_completeness (H : ∀ f : Realization α ℒₒᵣ, ℕ↓[
 theorem arithmetical_completeness_iff : 𝐒 ⊢ A ↔ ∀ f : Realization α ℒₒᵣ, ℕ↓[ℒₒᵣ] ⊧ f T A :=
   ⟨fun h f ↦ arithmetical_soundness h f, arithmetical_completeness⟩
 
-/-- `𝐒` admits no uniform arithmetical completeness. -/
-theorem not_uniform_arithmetical_completeness [Nonempty α] (f : Realization α ℒₒᵣ) :
-    ∃ A : Formula α, ¬(ℕ↓[ℒₒᵣ] ⊧ f T A ↔ 𝐒 ⊢ A) := by
-  obtain ⟨a⟩ := ‹Nonempty α›;
-  by_cases h : ℕ↓[ℒₒᵣ] ⊧ f T #a;
-  · use #a;
-    intro H;
-    simpa using arithmetical_soundness (𝔅 := T.standardProvability) (H.mp h) ⟨fun _ ↦ ⊥⟩;
-  · use ∼#a;
-    intro H;
-    replace h : ℕ↓[ℒₒᵣ] ⊧ f T (∼#a) := by
-      simpa [Formula.standardInterpret, Semantics.Imp.models_imply] using h;
-    simpa using arithmetical_soundness (𝔅 := T.standardProvability) (H.mp h) ⟨fun _ ↦ ⊤⟩;
-
 theorem eq_provabilityLogicRelativeTo_TA : 𝐒 = T.provabilityLogicRelativeTo 𝗧𝗔 (α := α) := by
   ext A;
   simpa [ArithmeticTheory.provabilityLogicRelativeTo, Arithmetic.TA.provable_iff,
