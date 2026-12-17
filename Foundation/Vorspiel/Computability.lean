@@ -39,15 +39,15 @@ lemma projection {f : ℕ →. ℕ} (hf : Nat.Partrec f)
           Code.evaln s cf (Nat.pair m n) = Option.some a
           ↔ ∃ x < n + 1, Code.evaln s cf (Nat.pair m x) = Option.some a by simpa [hC]
         constructor
-        · intro h; exact ⟨n, by simp, h⟩
+        · exact fun h ↦ ⟨n, by simp, h⟩
         · rintro ⟨x, hx, Hx⟩
           rcases eq_or_lt_of_le (le_of_lt_succ hx) with (rfl | hx)
           · exact Hx
-          · exfalso; simpa using ((ih _).mpr ⟨x, hx, Hx⟩).symm.trans hC
+          · simpa using ((ih _).mpr ⟨x, hx, Hx⟩).symm.trans hC
       case some i =>
         suffices i = a ↔ ∃ x < n + 1, Code.evaln s cf (Nat.pair m x) = Option.some a by simpa [hC]
         constructor
-        · rintro rfl;
+        · rintro rfl
           rcases (ih _).mp hC with ⟨x, hx, Hx⟩
           exact ⟨x, lt_trans hx (by simp), Hx⟩
         · rintro ⟨x, _, Hx⟩
@@ -55,22 +55,20 @@ lemma projection {f : ℕ →. ℕ} (hf : Nat.Partrec f)
           exact unif (Nat.Partrec.Code.evaln_sound Hy) (Nat.Partrec.Code.evaln_sound Hx)
   have mono : ∀ {a m n₁ n₂ : ℕ}, n₁ ≤ n₂ → a ∈ F m n₁ → a ∈ F m n₂ := by
     intro a m n₁ n₂ hn h₁
-    rcases hF.mp h₁ with ⟨x, hx, H⟩
-    apply hF.mpr ⟨x, lt_of_lt_of_le hx hn, Code.evaln_mono hn H⟩
-  have : Partrec (fun m ↦ rfindOpt (F m)) := Partrec.rfindOpt <| this.to_comp
-  exact ⟨_, this, by
-    intro a m
-    suffices (∃ n, F m n = .some a) ↔ ∃ z, a ∈ cf.eval (m.pair z) by
-      simpa [Nat.rfindOpt_mono mono]
-    constructor
-    · rintro ⟨n, H⟩
-      obtain ⟨x, _, H⟩ := hF.mp H
-      exact ⟨x, Code.evaln_sound H⟩
-    · rintro ⟨x, H⟩
-      obtain ⟨s, Hs⟩ := Code.evaln_complete.mp H
-      exact ⟨max s x + 1, (@hF m (max s x + 1) a).mpr
-        ⟨x, by simp [Nat.lt_succ_iff],
-          Code.evaln_mono (le_trans (Nat.le_max_left s x) (le_add_right (max s x) 1)) Hs⟩⟩⟩
+    obtain ⟨x, hx, H⟩ := hF.mp h₁
+    exact hF.mpr ⟨x, lt_of_lt_of_le hx hn, Code.evaln_mono hn H⟩
+  have : Partrec fun m ↦ rfindOpt (F m) := Partrec.rfindOpt this.to_comp
+  refine ⟨_, this, fun a m ↦ ?_⟩
+  suffices (∃ n, F m n = .some a) ↔ ∃ z, a ∈ cf.eval (m.pair z) by
+    simpa [Nat.rfindOpt_mono mono]
+  constructor
+  · rintro ⟨n, H⟩
+    obtain ⟨x, _, H⟩ := hF.mp H
+    exact ⟨x, Code.evaln_sound H⟩
+  · rintro ⟨x, H⟩
+    obtain ⟨s, Hs⟩ := Code.evaln_complete.mp H
+    have : x < max s x + 1 := by simp [Nat.lt_succ_iff]
+    exact ⟨max s x + 1, hF.mpr ⟨x, this, Code.evaln_mono (by omega) Hs⟩⟩
 
 end Nat.Partrec
 
@@ -88,18 +86,20 @@ lemma projection {f : α → β →. γ} (hf : Partrec₂ f)
         rintro a b₁ rfl rfl c₁ h₁ rfl a b₂ e rfl c₂ h₂ rfl
         rcases Encodable.encode_inj.mp e
         rw [unif h₁ h₂])
-  rcases this with ⟨g, hg, H⟩
+  obtain ⟨g, hg, H⟩ := this
   let g' : α →. γ := fun a ↦ (g (Encodable.encode a)).bind fun n ↦ Encodable.decode (α := γ) n
-  refine ⟨g', ((nat_iff.2 hg).comp Computable.encode).bind
-    (Computable.decode.ofOption.comp Computable.snd).to₂, ?_⟩
+  use g', ((nat_iff.2 hg).comp Computable.encode).bind
+    (Computable.decode.ofOption.comp Computable.snd).to₂
   have H : ∀ {c a : ℕ}, c ∈ g a ↔
       ∃ a' b, Encodable.encode a' = a ∧ ∃ c' ∈ f a' b, Encodable.encode c' = c := by
     have H : ∀ (a m : ℕ),
       a ∈ g m ↔ ∃ z a' b, (Encodable.encode a' = m ∧ Encodable.encode b = z) ∧
         ∃ a'' ∈ f a' b, Encodable.encode a'' = a := by
       simpa [Encodable.decode₂_eq_some] using H
-    intro c a; constructor
-    · intro h; rcases (H c a).mp h with ⟨b, a, b, ⟨rfl, rfl⟩, ⟨c, H, rfl⟩⟩
+    intro c a
+    constructor
+    · intro h
+      obtain ⟨b, a, b, ⟨rfl, rfl⟩, ⟨c, H, rfl⟩⟩ := (H c a).mp h
       exact ⟨a, b, rfl, c, H, rfl⟩
     · rintro ⟨a, b, rfl, c, hc, rfl⟩
       exact (H _ _).mpr ⟨Encodable.encode b, a, b, ⟨rfl, rfl⟩, c, hc, rfl⟩
@@ -108,7 +108,7 @@ lemma projection {f : α → β →. γ} (hf : Partrec₂ f)
     simpa [g']
   constructor
   · rintro ⟨c', h, hc⟩
-    rcases H.mp h with ⟨a, b, ae, c, habc, rfl⟩;
+    rcases H.mp h with ⟨a, b, ae, c, habc, rfl⟩
     rcases by simpa using hc
     rcases Encodable.encode_inj.mp ae
     exact ⟨b, habc⟩
@@ -172,13 +172,13 @@ lemma and : ComputablePred p → ComputablePred q → ComputablePred fun x ↦ p
   simp_rw [computable_iff_re_compl_re']
   rintro ⟨hp, hnp⟩
   rintro ⟨hq, hnq⟩
-  refine ⟨hp.and hq, (hnp.or hnq).of_eq <| by grind⟩
+  exact ⟨hp.and hq, (hnp.or hnq).of_eq <| by grind⟩
 
 lemma or : ComputablePred p → ComputablePred q → ComputablePred fun x ↦ p x ∨ q x := by
   simp_rw [computable_iff_re_compl_re']
   rintro ⟨hp, hnp⟩
   rintro ⟨hq, hnq⟩
-  refine ⟨hp.or hq, (hnp.and hnq).of_eq <| by grind⟩
+  exact ⟨hp.or hq, (hnp.and hnq).of_eq <| by grind⟩
 
 lemma of_graph_rePred {g : α → ℕ}
     (h : REPred fun p : α × ℕ ↦ p.2 = g p.1) :
@@ -192,8 +192,7 @@ lemma of_graph_rePred {g : α → ℕ}
     obtain ⟨-, ⟨rfl, -⟩, rfl⟩ := h₁
     obtain ⟨-, ⟨rfl, -⟩, rfl⟩ := h₂
     rfl)
-  refine hk.of_eq_tot fun a ↦ ?_
-  exact (Hk (g a) a).mpr ⟨g a, by simp [Part.mem_map_iff, Part.mem_assert_iff]⟩
+  exact hk.of_eq_tot fun a ↦ (Hk (g a) a).mpr ⟨g a, by simp⟩
 
 end ComputablePred
 
@@ -227,7 +226,7 @@ theorem Primrec.nat_natToList : Primrec Nat.natToList := by
       (Nat.casesOn l.length (some []) fun e ↦
         (l[e.unpair.2]?).map fun t ↦ e.unpair.1 :: t : Option (List ℕ)) := by primrec
   have main : Primrec₂ fun (_ : Unit) (n : ℕ) ↦ Nat.natToList n := by
-    refine Primrec.nat_strong_rec _ step ?_
+    apply Primrec.nat_strong_rec _ step
     rintro ⟨⟩ (_ | e)
     · simp [Nat.natToList]
     · have hlen : ((List.range (e + 1)).map Nat.natToList).length = e + 1 := by simp

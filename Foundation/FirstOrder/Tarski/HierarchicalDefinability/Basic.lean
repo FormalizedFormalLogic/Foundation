@@ -571,7 +571,7 @@ lemma DefinableRel.comp {P : V → V → Prop} {k} {f g : (Fin k → V) → V}
     (hP : Γ-[ℬ, m + 1].DefinableRel P)
     (hf : 𝚺-[ℬ, m + 1].DefinableFunction f) (hg : 𝚺-[ℬ, m + 1].DefinableFunction g) :
     Γ-[ℬ, m + 1].Definable fun v ↦ P (f v) (g v) :=
-  Definable.substitution (f := ![f, g]) hP (by simp [Fin.forall_fin_iff_zero_and_forall_succ, hf,
+  Definable.substitution (f := ![f, g]) hP (by simp [Fin.forall_fin_succ, hf,
     hg])
 
 lemma DefinableRel₃.comp {k} {P : V → V → V → Prop} {f₁ f₂ f₃ : (Fin k → V) → V}
@@ -579,7 +579,7 @@ lemma DefinableRel₃.comp {k} {P : V → V → V → Prop} {f₁ f₂ f₃ : (F
     (hf₁ : 𝚺-[ℬ, m + 1].DefinableFunction f₁) (hf₂ : 𝚺-[ℬ, m + 1].DefinableFunction f₂)
     (hf₃ : 𝚺-[ℬ, m + 1].DefinableFunction f₃) :
     Γ-[ℬ, m + 1].Definable (fun v ↦ P (f₁ v) (f₂ v) (f₃ v)) :=
-  Definable.substitution (f := ![f₁, f₂, f₃]) hP (by simp [Fin.forall_fin_iff_zero_and_forall_succ,
+  Definable.substitution (f := ![f₁, f₂, f₃]) hP (by simp [Fin.forall_fin_succ,
     hf₁, hf₂, hf₃])
 
 lemma DefinableRel₄.comp {k} {P : V → V → V → V → Prop} {f₁ f₂ f₃ f₄ : (Fin k → V) → V}
@@ -588,7 +588,7 @@ lemma DefinableRel₄.comp {k} {P : V → V → V → V → Prop} {f₁ f₂ f�
     (hf₃ : 𝚺-[ℬ, m + 1].DefinableFunction f₃) (hf₄ : 𝚺-[ℬ, m + 1].DefinableFunction f₄) :
     Γ-[ℬ, m + 1].Definable (fun v ↦ P (f₁ v) (f₂ v) (f₃ v) (f₄ v)) :=
   Definable.substitution (f := ![f₁, f₂, f₃,
-    f₄]) hP (by simp [Fin.forall_fin_iff_zero_and_forall_succ, hf₁, hf₂, hf₃, hf₄])
+    f₄]) hP (by simp [Fin.forall_fin_succ, hf₁, hf₂, hf₃, hf₄])
 
 lemma DefinableRel₅.comp {k} {P : V → V → V → V → V → Prop} {f₁ f₂ f₃ f₄ f₅ : (Fin k → V) → V}
     (hP : Γ-[ℬ, m + 1].DefinableRel₅ P)
@@ -597,7 +597,7 @@ lemma DefinableRel₅.comp {k} {P : V → V → V → V → V → Prop} {f₁ f�
     (hf₅ : 𝚺-[ℬ, m + 1].DefinableFunction f₅) :
     Γ-[ℬ, m + 1].Definable (fun v ↦ P (f₁ v) (f₂ v) (f₃ v) (f₄ v) (f₅ v)) :=
   Definable.substitution (f := ![f₁, f₂, f₃, f₄,
-    f₅]) hP (by simp [Fin.forall_fin_iff_zero_and_forall_succ, hf₁, hf₂, hf₃, hf₄, hf₅])
+    f₅]) hP (by simp [Fin.forall_fin_succ, hf₁, hf₂, hf₃, hf₄, hf₅])
 
 namespace Definable
 
@@ -750,7 +750,7 @@ lemma DefinableFunction₂.comp [L.Eq] [Tarski.Structure.Eq L V] {k} {F : V → 
     (hf₁ : 𝚺-[ℬ, m + 1].DefinableFunction f₁) (hf₂ : 𝚺-[ℬ, m + 1].DefinableFunction f₂) :
     Γ-[ℬ, m + 1].DefinableFunction (fun v ↦ F (f₁ v) (f₂ v)) :=
   DefinableFunction.substitution (f := ![f₁,
-    f₂]) hF (by simp [Fin.forall_fin_iff_zero_and_forall_succ, *])
+    f₂]) hF (by simp [Fin.forall_fin_succ, *])
 
 lemma DefinableFunction₃.comp [L.Eq] [Tarski.Structure.Eq L V] {k} {F : V → V → V → V}
     {f₁ f₂ f₃ : (Fin k → V) → V}
@@ -759,7 +759,7 @@ lemma DefinableFunction₃.comp [L.Eq] [Tarski.Structure.Eq L V] {k} {F : V → 
     (hf₃ : 𝚺-[ℬ, m + 1].DefinableFunction f₃) :
     Γ-[ℬ, m + 1].DefinableFunction (fun v ↦ F (f₁ v) (f₂ v) (f₃ v)) :=
   DefinableFunction.substitution (f := ![f₁, f₂,
-    f₃]) hF (by simp [Fin.forall_fin_iff_zero_and_forall_succ, *])
+    f₃]) hF (by simp [Fin.forall_fin_succ, *])
 
 lemma DefinableFunction₄.comp [L.Eq] [Tarski.Structure.Eq L V] {k} {F : V → V → V → V → V}
   {f₁ f₂ f₃ f₄ : (Fin k → V) → V}
@@ -768,7 +768,7 @@ lemma DefinableFunction₄.comp [L.Eq] [Tarski.Structure.Eq L V] {k} {F : V → 
     (hf₃ : 𝚺-[ℬ, m + 1].DefinableFunction f₃) (hf₄ : 𝚺-[ℬ, m + 1].DefinableFunction f₄) :
     Γ-[ℬ, m + 1].DefinableFunction (fun v ↦ F (f₁ v) (f₂ v) (f₃ v) (f₄ v)) :=
   DefinableFunction.substitution (f := ![f₁, f₂, f₃,
-    f₄]) hF (by simp [Fin.forall_fin_iff_zero_and_forall_succ, *])
+    f₄]) hF (by simp [Fin.forall_fin_succ, *])
 
 lemma DefinableFunction₅.comp [L.Eq] [Tarski.Structure.Eq L V] {k}
     {F : V → V → V → V → V → V} {f₁ f₂ f₃ f₄ f₅ : (Fin k → V) → V}
@@ -778,7 +778,7 @@ lemma DefinableFunction₅.comp [L.Eq] [Tarski.Structure.Eq L V] {k}
     (hf₅ : 𝚺-[ℬ, m + 1].DefinableFunction f₅) :
     Γ-[ℬ, m + 1].DefinableFunction (fun v ↦ F (f₁ v) (f₂ v) (f₃ v) (f₄ v) (f₅ v)) :=
   DefinableFunction.substitution (f := ![f₁, f₂, f₃, f₄,
-    f₅]) hF (by simp [Fin.forall_fin_iff_zero_and_forall_succ, *])
+    f₅]) hF (by simp [Fin.forall_fin_succ, *])
 
 namespace Definable
 

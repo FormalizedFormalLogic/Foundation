@@ -17,9 +17,8 @@ lemma choose_uniq {x : α} (h : ∃! x, p x) (hx : p x) : x = choose! h := h.uni
 @[simp] lemma choose!_eq_iff_right {x : α} (h : ∃! x, p x) : x = choose! h ↔ p x :=
   ⟨by rintro rfl; exact choose!_spec h, choose_uniq _⟩
 
-@[simp] lemma choose!_eq_iff_left {x : α} (h : ∃! x, p x) : choose! h = x ↔ p x := by
-  rw [eq_comm]
-  exact choose!_eq_iff_right h
+@[simp] lemma choose!_eq_iff_left {x : α} (h : ∃! x, p x) : choose! h = x ↔ p x :=
+  eq_comm.trans (choose!_eq_iff_right h)
 
 lemma exitsUnique_extend (h : ∀ x, p x → ∃! y, r x y) (default : α) (x : α) :
     ∃! y, (p x → r x y) ∧ (¬p x → y = default) := by

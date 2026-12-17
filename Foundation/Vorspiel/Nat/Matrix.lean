@@ -24,7 +24,7 @@ variable {n : ℕ}
       simp only [vecToNat, foldr_succ, natToVec, unpair_pair, Option.map_eq_some_iff]
       use vecTail v
       simpa using! ih (vecTail v)
-    exact funext (fun i ↦ i.cases (by simp) (by simp))
+    exact eq_vecCons v
 
 lemma lt_of_eq_natToVec {e : ℕ} {v : Fin n → ℕ}
     (h : e.natToVec n = some v) (i : Fin n) : v i < e := by
@@ -61,16 +61,13 @@ lemma natToVec_eq_some_iff {e k : ℕ} {v : Fin k → ℕ} :
     | succ e =>
       rw [natToVec, natToList, List.ofFn_succ]
       constructor
-      · rintro h
-        rw [Option.map_eq_some_iff] at h
-        obtain ⟨w, hw, rfl⟩ := h
-        rw [ih.mp hw]
-        simp
-      · rintro h
-        rw [List.cons.injEq] at h
-        obtain ⟨h0, hl⟩ := h
-        refine Option.map_eq_some_iff.mpr ⟨fun i ↦ v i.succ, ih.mpr hl, ?_⟩
-        exact funext fun i ↦ i.cases (by simp [h0]) (by simp)
+      · intro h
+        obtain ⟨w, hw, rfl⟩ := Option.map_eq_some_iff.mp h
+        simp [ih.mp hw]
+      · intro h
+        obtain ⟨h0, hl⟩ := List.cons_eq_cons.mp h
+        exact Option.map_eq_some_iff.mpr
+          ⟨fun i ↦ v i.succ, ih.mpr hl, funext <| Fin.cases (by simp [h0]) (by simp)⟩
 
 /-- `natToVec` succeeds exactly when the length-free decoding has the expected length. -/
 lemma natToVec_eq_none_of_length {e k : ℕ} (h : (natToList e).length ≠ k) :
@@ -82,8 +79,7 @@ lemma natToVec_eq_none_of_length {e k : ℕ} (h : (natToList e).length ≠ k) :
 lemma natToVec_isSome_of_length {e k : ℕ} (h : (natToList e).length = k) :
     ∃ v : Fin k → ℕ, e.natToVec k = some v := by
   subst h
-  refine ⟨fun i ↦ (natToList e).get i, natToVec_eq_some_iff.mpr ?_⟩
-  exact (List.ofFn_get _).symm
+  exact ⟨_, natToVec_eq_some_iff.mpr (List.ofFn_get _).symm⟩
 
 end Nat
 

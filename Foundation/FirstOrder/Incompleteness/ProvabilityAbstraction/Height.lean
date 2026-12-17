@@ -57,17 +57,14 @@ lemma height_lt_pos_of_boxBot (hSound : ∀ {σ}, T₀ ⊢ 𝔅 σ → T ⊢ σ)
   have e : n.pred.succ = n := Eq.symm <| (Nat.sub_eq_iff_eq_add pos).mp rfl
   have : T₀ ⊢ 𝔅 (𝔅^[n.pred] ⊥) := by rwa [←Function.iterate_succ_apply' (f := 𝔅), e];
   have : 𝔅.height ≤ n.pred := height_le_of_boxBot <| hSound this
-  have : 𝔅.height < n := by
-    rw [←e]
-    exact lt_of_le_of_lt this <| ENat.natCast_lt_natCast.mpr <| by simp
-  exact this
+  rw [←e]
+  exact lt_of_le_of_lt this <| ENat.natCast_lt_natCast.mpr <| by simp
 
 lemma height_le_iff_boxBot [T₀ ⪯ T] [𝔅.HBL] {n : ℕ} :
     𝔅.height ≤ n ↔ T ⊢ 𝔅^[n] ⊥ := by
   constructor
   · intro h
-    have : ∃ m ≤ n, T ⊢ (↑𝔅)^[m] ⊥ := ENat.exists_of_find_le _ n h
-    rcases this with ⟨m, hmn, hm⟩
+    obtain ⟨m, hmn, hm⟩ := ENat.exists_of_find_le _ n h
     exact boxBot_monotone hmn ⨀ hm
   · exact height_le_of_boxBot
 
@@ -75,9 +72,8 @@ lemma height_eq_top_of_sound_and_consistent [𝔅.Kreisel] [Entailment.Consisten
   height_eq_top_iff.mpr iIncon_unprovable_of_sigma1_sound
 
 @[grind =>]
-lemma height_eq_zero_of_inconsistent (h : Entailment.Inconsistent T) : 𝔅.height = 0 := by
-  suffices 𝔅.height ≤ 0 from le_bot_iff.mp this
-  exact height_le_of_boxBot (n := 0) (h ⊥)
+lemma height_eq_zero_of_inconsistent (h : Entailment.Inconsistent T) : 𝔅.height = 0 :=
+  le_bot_iff.mp <| height_le_of_boxBot (n := 0) (h ⊥)
 
 end Provability
 

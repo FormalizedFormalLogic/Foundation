@@ -68,10 +68,10 @@ example (hs : s) : p ∨ q ∨ r ∨ s := by disj 4; exact hs
 example (hp : p) : p ∨ q := by disj 1; exact hp
 
 example (hp : p) : p ∨ q := by
-  fail_if_success disj 0;
-  fail_if_success disj 3;
-  disj 1;
-  exact hp;
+  fail_if_success disj 0
+  fail_if_success disj 3
+  disj 1
+  exact hp
 
 example (hq : q) : p ∨ (q ∨ r) ∨ s := by disj 2; disj 1; exact hq
 

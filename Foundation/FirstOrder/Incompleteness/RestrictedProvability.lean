@@ -72,26 +72,14 @@ lemma def_restrictedGödel [𝗜𝚺₁ ⪯ U] :
       (∼(T.restrictedProvable fDef e).val)/[⌜T.restrictedGödel fDef e⌝] :=
   diagonal _
 
-private lemma def_restrictedGödel' [𝗜𝚺₁ ⪯ U] :
-    U ⊢ T.restrictedGödel' fDef e 🡘
-      (∼(T.restrictedProvable fDef e).val)/[⌜T.restrictedGödel fDef e⌝] := by
-  simp
-
 private lemma provable_E_restrictedGödel_restrictedGödel' [𝗜𝚺₁ ⪯ U] :
-    U ⊢ T.restrictedGödel fDef e 🡘 T.restrictedGödel' fDef e := by
-  apply Entailment.E_trans;
-  · exact def_restrictedGödel;
-  · exact Entailment.E_symm <| def_restrictedGödel';
-
-private lemma iff_provable_restrictedGödel_provable_restrictedGödel' [𝗜𝚺₁ ⪯ U] :
-    U ⊢ (T.restrictedGödel fDef e) ↔ U ⊢ (T.restrictedGödel' fDef e) := by
-  apply Entailment.iff_of_E provable_E_restrictedGödel_restrictedGödel';
+    U ⊢ T.restrictedGödel fDef e 🡘 T.restrictedGödel' fDef e :=
+  Entailment.E_trans def_restrictedGödel <| Entailment.E_symm <| by simp
 
 private lemma iff_true_restrictedGödel_true_restrictedGödel' :
-    ℕ↓[ℒₒᵣ] ⊧ (T.restrictedGödel fDef e) ↔ ℕ↓[ℒₒᵣ] ⊧ (T.restrictedGödel' fDef e) := by
-  apply Semantics.models_iff.mp;
-  apply models_of_provable (T := 𝗜𝚺₁) inferInstance;
-  apply provable_E_restrictedGödel_restrictedGödel';
+    ℕ↓[ℒₒᵣ] ⊧ (T.restrictedGödel fDef e) ↔ ℕ↓[ℒₒᵣ] ⊧ (T.restrictedGödel' fDef e) :=
+  Semantics.models_iff.mp <| models_of_provable (T := 𝗜𝚺₁) inferInstance <|
+    provable_E_restrictedGödel_restrictedGödel'
 
 lemma models_restrictedGödel (f : V → V) [𝚺ᴬ₁-Function₁[V] f via fDef] :
     V↓[ℒₒᵣ] ⊧ T.restrictedGödel fDef e ↔
@@ -101,57 +89,48 @@ lemma models_restrictedGödel (f : V → V) [𝚺ᴬ₁-Function₁[V] f via fDe
     models_of_provable (T := 𝗜𝚺₁) inferInstance <| def_restrictedGödel;
   simp [models_iff, Theory.RestrictedProvable]
 
-private lemma models_neg_restrictedGödel (f : V → V) [𝚺ᴬ₁-Function₁[V] f via fDef] :
-    ¬V↓[ℒₒᵣ] ⊧ T.restrictedGödel fDef e ↔
-      ∃ x : V, x < f (ORingStructure.numeral e) ∧
-        Arithmetic.Bootstrapping.Proof T x (⌜T.restrictedGödel fDef e⌝) := by
-  simpa using (models_restrictedGödel f).not;
-
 variable [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1]
 
 /- Gödel sentence by restricted provability is true. -/
 theorem true_restrictedGödel (f : ℕ → ℕ) [𝚺ᴬ₁-Function₁ f via fDef] :
     ℕ↓[ℒₒᵣ] ⊧ T.restrictedGödel fDef e := by
   by_contra hC;
-  obtain ⟨e, _, he⟩ := models_neg_restrictedGödel f (e := e) |>.mp hC;
-  apply hC;
-  apply iff_true_restrictedGödel_true_restrictedGödel'.mpr;
-  apply ArithmeticTheory.soundOnHierarchy T _ _ ?_ T.restrictedGödel'_sigmaOne;
-  apply iff_provable_restrictedGödel_provable_restrictedGödel'.mp;
-  apply Arithmetic.Bootstrapping.provable_of_standard_proof (T := T) (V := ℕ) (n := e);
-  simpa using he;
+  obtain ⟨d, _, hd⟩ : ∃ x : ℕ, x < f (ORingStructure.numeral e) ∧
+      Arithmetic.Bootstrapping.Proof T x (⌜T.restrictedGödel fDef e⌝) := by
+    simpa using (models_restrictedGödel f).not.mp hC
+  have : T ⊢ T.restrictedGödel fDef e :=
+    Bootstrapping.provable_of_standard_proof (T := T) (V := ℕ) (n := d) (by simpa using hd)
+  exact hC <| iff_true_restrictedGödel_true_restrictedGödel'.mpr <|
+    ArithmeticTheory.soundOnHierarchy T _ _
+      (Entailment.iff_of_E provable_E_restrictedGödel_restrictedGödel' |>.mp this)
+      T.restrictedGödel'_sigmaOne
 
 /- Gödel sentence by restricted provability is provable. -/
 theorem provable_restrictedGödel (f : ℕ → ℕ) [𝚺ᴬ₁-Function₁ f via fDef] :
-    T ⊢ T.restrictedGödel fDef e := by
-  apply iff_provable_restrictedGödel_provable_restrictedGödel'.mpr;
-  apply Arithmetic.sigma_one_completeness_iff T.restrictedGödel'_sigmaOne |>.mp;
-  apply iff_true_restrictedGödel_true_restrictedGödel'.mp <| true_restrictedGödel f;
+    T ⊢ T.restrictedGödel fDef e :=
+  Entailment.iff_of_E provable_E_restrictedGödel_restrictedGödel' |>.mpr <|
+    Arithmetic.sigma_one_completeness_iff T.restrictedGödel'_sigmaOne |>.mp <|
+      iff_true_restrictedGödel_true_restrictedGödel'.mp <| true_restrictedGödel f
 
 /-- Lower bound of a Gödel number of proof of restricted Gödel sentence is `f e`. -/
 theorem lower_bound_gödelNumber_proof_restrictedGödel (f : ℕ → ℕ)
     [𝚺ᴬ₁-Function₁ f via fDef] :
-    ∀ b : T.Proof (T.restrictedGödel fDef e), f (ORingStructure.numeral e) ≤ ⌜b⌝ := by
-  intro b;
-  exact Nat.le_of_not_lt
-    <| (imp_not_comm.mp <| (models_restrictedGödel f).mp (true_restrictedGödel f) ⌜b⌝)
-    <| proof_of_quote_proof b;
+    ∀ b : T.Proof (T.restrictedGödel fDef e), f (ORingStructure.numeral e) ≤ ⌜b⌝ := fun b ↦
+  Nat.le_of_not_lt <|
+    (imp_not_comm.mp <| (models_restrictedGödel f).mp (true_restrictedGödel f) ⌜b⌝) <|
+      proof_of_quote_proof b
 
 end Arithmetic
 
 namespace Arithmetic
 
-private lemma iterExp_le_succ (x y : ℕ) : iterExp x y ≤ iterExp x (y + 1) := by
-  simp only [iterExp_succ]; exact (exponential_exp (iterExp x y)).lt.le
-
-private lemma iterExp_mono_right {x : ℕ} : Monotone (iterExp x) :=
-  monotone_nat_of_le_succ (iterExp_le_succ x)
-
 theorem two_pow_le_superexp {e : ℕ} (he : 1 ≤ e) : 2 ^ e ≤ Superexp.superexp e := by
   have h1 : iterExp e 1 = 2 ^ e :=
     (iterExp_succ e 0).trans (by rw [iterExp_zero]; exact exp_nat_eq_two_pow e)
+  have h2 : Monotone (iterExp e) := monotone_nat_of_le_succ fun y ↦ by
+    simpa only [iterExp_succ] using (exponential_exp (iterExp e y)).lt.le
   calc 2 ^ e = iterExp e 1 := h1.symm
-    _ ≤ iterExp e e := iterExp_mono_right he
+    _ ≤ iterExp e e := h2 he
     _ = Superexp.superexp e := (superexp_eq e).symm
 
 variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1]
@@ -169,10 +148,8 @@ of `10^9`" is provable and length of its proof is larger than the superexponenti
 example :
     letI e : ℕ := 10 ^ 9
     T ⊢ T.restrictedGödel superexpDef e ∧
-      ∀ b : T.Proof (T.restrictedGödel superexpDef e), Superexp.superexp e ≤ ⌜b⌝ := by
-  constructor;
-  · apply provable_restrictedGödel_superexp;
-  · apply lower_bound_gödelNumber_proof_restrictedGödel_superexp;
+      ∀ b : T.Proof (T.restrictedGödel superexpDef e), Superexp.superexp e ≤ ⌜b⌝ :=
+  ⟨provable_restrictedGödel_superexp, lower_bound_gödelNumber_proof_restrictedGödel_superexp⟩
 
 end Arithmetic
 

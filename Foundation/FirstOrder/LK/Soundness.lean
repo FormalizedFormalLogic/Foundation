@@ -43,7 +43,7 @@ lemma sound {M : Type*} [s : Tarski.Structure L M] [Nonempty M] (f : ℕ → M) 
       · exact ⟨φ ⋏ ψ, by simp, by simp [hp, hq]⟩
   | all (Γ := Γ) (φ := φ) d => by
     have : (∃ ψ ∈ Γ, Evalf f ψ) ∨ ∀ a : M, Eval ![a] f φ := by
-      simpa [Rewriting.shifts, Matrix.vecConsLast_vecEmpty, forall_or_left]
+      simpa [Rewriting.shifts, forall_or_left]
         using fun a : M ↦ sound (a :>ₙ f) d
     rcases this with (⟨ψ, hq, hhq⟩ | hp)
     · exact ⟨ψ, by simp [hq], hhq⟩

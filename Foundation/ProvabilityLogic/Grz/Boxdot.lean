@@ -53,8 +53,7 @@ lemma forces_irreflGen_boxdotTranslate [Std.Refl M.Rel] {x : M.World} :
       by_cases e : x = y;
       · exact e ▸ h₁;
       · exact h₂ y ⟨Rxy, e⟩;
-    · intro h;
-      exact ⟨h x (Std.Refl.refl x), fun y Rxy ↦ h y Rxy.1⟩;
+    · exact fun h ↦ ⟨h x (Std.Refl.refl x), fun y Rxy ↦ h y Rxy.1⟩;
 
 end Kripke.Model
 

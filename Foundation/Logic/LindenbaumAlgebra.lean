@@ -120,7 +120,7 @@ instance [DecidableEq F] : GeneralizedHeytingAlgebra (LindenbaumAlgebra 𝓢) wh
       | _ ψ => induction χ using Quotient.ind with
         | _ χ =>
           simp only [inf_def, le_def]
-          exact right_K_intro
+          exact CK_of_C_of_C
   le_sup_left φ ψ := by
     induction φ using Quotient.ind with
     | _ φ => induction ψ using Quotient.ind with

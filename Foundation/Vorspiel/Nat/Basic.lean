@@ -38,23 +38,18 @@ lemma rec_eq {α : Sort*} (a : α) (f₁ f₂ : ℕ → α → α) (n : ℕ) (H 
     simpa [this] using H n (Nat.lt_add_one n) (n.rec a f₂)
 
 lemma least_number (P : ℕ → Prop) (hP : ∃ x, P x) : ∃ x, P x ∧ ∀ z < x, ¬P z := by
-  rcases hP with ⟨n, hn⟩
-  induction n using Nat.strongRec with
-  | ind n ih =>
-  by_cases H : ∃ m < n, P m
-  · rcases H with ⟨m, hm, hPm⟩
-    exact ih m hm hPm
-  · exact ⟨n, hn, by simpa using H⟩
+  classical
+  exact ⟨Nat.find hP, Nat.find_spec hP, fun _ ↦ Nat.find_min hP⟩
 
 def toFin (n : ℕ) : ℕ → Option (Fin n) := fun x => if hx : x < n then some ⟨x, hx⟩ else none
 
 
 @[grind =>]
-lemma zero_lt_of_not_zero {n : ℕ} (hn : n ≠ 0) : 0 < n := by omega;
+lemma zero_lt_of_not_zero {n : ℕ} (hn : n ≠ 0) : 0 < n := Nat.pos_of_ne_zero hn
 
 
-lemma one_le_of_bodd {n : ℕ} (h : n.bodd = true) : 1 ≤ n :=
-  by induction n <;> simp at h ⊢
+lemma one_le_of_bodd {n : ℕ} (h : n.bodd = true) : 1 ≤ n := by
+  induction n <;> simp at h ⊢
 
 lemma pair_le_pair_of_le {a₁ a₂ b₁ b₂ : ℕ} (ha : a₁ ≤ a₂) (hb : b₁ ≤ b₂) :
     a₁.pair b₁ ≤ a₂.pair b₂ := by

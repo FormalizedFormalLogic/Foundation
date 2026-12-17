@@ -36,8 +36,11 @@ theorem CIP (h : 𝐆𝐋 ⊢ A 🡒 B) :
     ∃ C, 𝐆𝐋 ⊢ A 🡒 C ∧ 𝐆𝐋 ⊢ C 🡒 B ∧ C.atoms ⊆ A.atoms ∩ B.atoms := by
   obtain ⟨C, hC⟩ := Gentzen.exists_interpolant (Γ₁ := {A}) (Γ₂ := ∅) (Δ₁ := ∅) (Δ₂ := {B})
     (imp_iff_provable_gentzen.mp h) (by simp) (by simp);
-  exact ⟨C, imp_iff_provable_gentzen.mpr (by simpa using hC.left),
-    imp_iff_provable_gentzen.mpr (by simpa using hC.right), by simpa using hC.atoms⟩;
+  use C;
+  and_intros;
+  · exact imp_iff_provable_gentzen.mpr (by simpa using hC.left);
+  · exact imp_iff_provable_gentzen.mpr (by simpa using hC.right);
+  · simpa using hC.atoms;
 
 end Logic.GL
 

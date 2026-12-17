@@ -63,83 +63,14 @@ namespace PeanoMinus
 open FirstOrder Arithmetic Language
 
 @[simp] lemma finite : Set.Finite 𝗣𝗔⁻ := by
-  have : 𝗣𝗔⁻ =
-    𝗘𝗤 ℒₒᵣ ∪
-    { Axiom.addZero,
-      Axiom.addAssoc,
-      Axiom.addComm,
-      Axiom.addEqOfLt,
-      Axiom.zeroLe,
-      Axiom.zeroLtOne,
-      Axiom.oneLeOfZeroLt,
-      Axiom.addLtAdd,
-      Axiom.mulZero,
-      Axiom.mulOne,
-      Axiom.mulAssoc,
-      Axiom.mulComm,
-      Axiom.mulLtMul,
-      Axiom.distr,
-      Axiom.ltIrrefl,
-      Axiom.ltTrans,
-      Axiom.ltTri } := by
-    ext φ; constructor
-    · rintro ⟨⟩
-      case equal => left; assumption
-      case addZero => tauto
-      case addAssoc => tauto
-      case addComm => tauto
-      case addEqOfLt => tauto
-      case zeroLe => tauto
-      case zeroLtOne => tauto
-      case oneLeOfZeroLt => tauto
-      case addLtAdd => tauto
-      case mulZero => tauto
-      case mulOne => tauto
-      case mulAssoc => tauto
-      case mulComm => tauto
-      case mulLtMul => tauto
-      case distr => tauto
-      case ltIrrefl => tauto
-      case ltTrans => tauto
-      case ltTri => tauto
-    · rintro (h | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-        rfl | rfl | rfl | rfl)
-      · exact IsPeanoMinusAxiom.equal _ h
-      · exact IsPeanoMinusAxiom.addZero
-      · exact IsPeanoMinusAxiom.addAssoc
-      · exact IsPeanoMinusAxiom.addComm
-      · exact IsPeanoMinusAxiom.addEqOfLt
-      · exact IsPeanoMinusAxiom.zeroLe
-      · exact IsPeanoMinusAxiom.zeroLtOne
-      · exact IsPeanoMinusAxiom.oneLeOfZeroLt
-      · exact IsPeanoMinusAxiom.addLtAdd
-      · exact IsPeanoMinusAxiom.mulZero
-      · exact IsPeanoMinusAxiom.mulOne
-      · exact IsPeanoMinusAxiom.mulAssoc
-      · exact IsPeanoMinusAxiom.mulComm
-      · exact IsPeanoMinusAxiom.mulLtMul
-      · exact IsPeanoMinusAxiom.distr
-      · exact IsPeanoMinusAxiom.ltIrrefl
-      · exact IsPeanoMinusAxiom.ltTrans
-      · exact IsPeanoMinusAxiom.ltTri
-  rw [this]; simp only [Set.finite_union, FirstOrder.Theory.Eq.finite, true_and]
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.finite_singleton
+  apply ((Theory.Eq.finite (L := ℒₒᵣ)).union <| Set.toFinite
+    {Axiom.addZero, Axiom.addAssoc, Axiom.addComm, Axiom.addEqOfLt, Axiom.zeroLe,
+      Axiom.zeroLtOne, Axiom.oneLeOfZeroLt, Axiom.addLtAdd, Axiom.mulZero, Axiom.mulOne,
+      Axiom.mulAssoc, Axiom.mulComm, Axiom.mulLtMul, Axiom.distr, Axiom.ltIrrefl, Axiom.ltTrans,
+      Axiom.ltTri}).subset
+  rintro σ ⟨⟩ <;> first | exact .inl ‹_› | exact .inr (by tauto)
+
+lemma finiteAxiomatizable : Entailment.FiniteAxiomatizable 𝗣𝗔⁻ := .of_finite finite
 
 lemma equiv_singleton_finiteConj :
     𝗣𝗔⁻ ≊ ({finite.toFinset.conj} : ArithmeticTheory) := by
@@ -400,19 +331,19 @@ instance models_RobinsonQ_of_models_PeanoMinus : M↓[ℒₒᵣ] ⊧* 𝗤 := mo
     · right; apply eq_succ_of_pos h;
     · left; simpa using h;
   case ltDef h =>
-    suffices ∀ a b : M, a < b ↔ ∃ x, a + (x + 1) = b by simpa [models_iff];
+    suffices ∀ a b : M, a < b ↔ ∃ x, x + (a + 1) = b by simpa [models_iff];
     intro a b;
     apply Iff.trans lt_iff_exists_add;
     constructor;
     · rintro ⟨a, ha₁, ha₂⟩;
       obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := eq_succ_of_pos ha₁;
       use b;
-      tauto;
+      rw [ha₂, add_left_comm];
     · rintro ⟨a, ha⟩;
       use (a + 1);
       constructor;
       · simp;
-      · apply ha.symm;
+      · rw [← ha, add_left_comm];
   all_goals simp [models_iff];
 
 instance : 𝗤 ⪯ 𝗣𝗔⁻ := weakerThan_of_models.{0} _ _ fun _ _ _ ↦ inferInstance
@@ -536,7 +467,7 @@ scoped instance : CovariantClass M M (Function.swap (· * ·)) (· ≤ ·) :=
   ⟨by intro; exact mul_le_mul_right⟩
 
 @[simp] lemma one_lt_mul_self_iff {a : M} : 1 < a * a ↔ 1 < a :=
-  ⟨(fun h ↦ by push Not at h ⊢; exact mul_le_one' h h).mtr, fun h ↦ one_lt_mul'' h h⟩
+  ⟨(fun h ↦ by push Not at h ⊢; exact mul_le_one h h).mtr, fun h ↦ one_lt_mul'' h h⟩
 
 @[simp] lemma opos_lt_sq_pos_iff {a : M} : 0 < a^2 ↔ 0 < a := by simp [sq, pos_iff_ne_zero]
 
@@ -641,5 +572,9 @@ instance : 𝗥₀ ⪱ 𝗣𝗔⁻ :=
 
 instance (M : Type*) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : M↓[ℒₒᵣ] ⊧* 𝗥₀ :=
   models_of_subtheory (U := 𝗣𝗔⁻) inferInstance
+
+instance : 𝗤 ⪱ 𝗣𝗔⁻ :=
+  Entailment.StrictlyWeakerThan.of_unprovable_provable RobinsonQ.unprovable_neSucc
+    <| complete.{0} _ _ fun _ _ _ ↦ by simp [models_iff]
 
 end FFL.FirstOrder.Arithmetic

@@ -17,9 +17,11 @@ open FirstOrder FirstOrder.Arithmetic
 
 variable {α : Type*} {n : ℕ}
 
+-- Hygiene is turned off so that the notations refer to the section variable `α`.
 set_option hygiene false in
 local notation "PL(" T ")" => ArithmeticTheory.provabilityLogic T (α := α)
 
+-- Hygiene is turned off so that the notations refer to the section variable `α`.
 set_option hygiene false in
 local notation "PL(" T ", " U ")" => ArithmeticTheory.provabilityLogicRelativeTo T U (α := α)
 

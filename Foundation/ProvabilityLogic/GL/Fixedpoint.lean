@@ -60,7 +60,6 @@ theorem exists_fixpoint (hpq : p ≠ q) (hA : A.ModalizedIn p) (hq : q ∉ A.ato
   have hD' : D.atoms ⊆ A.atoms.erase p := by
     have := hD.atoms;
     have := atoms_subst_single (A := A) (p := p) (B := #q);
-    simp [Finset.subset_iff] at *;
     grind;
   have h₁ : ⊢ᴳ[𝐆𝐋] {A⟦p ↦ D⟧, □(A⟦p ↦ D⟧ 🡘 D)} ⟹ {D} := by
     simpa [subst_single_of_not_mem (show p ∉ D.atoms by grind)]
@@ -78,9 +77,7 @@ theorem exists_fixpoint (hpq : p ≠ q) (hA : A.ModalizedIn p) (hq : q ∉ A.ato
     have h₃ : x ⊩ □(A⟦p ↦ D⟧ 🡘 D) := ih;
     have h₄ := Gentzen.sound M h₁ x;
     have h₅ := Gentzen.sound M h₂ x;
-    simp only [ForcesSequent, Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq,
-      exists_eq_left] at h₄ h₅;
-    exact forces_iff.mpr ⟨fun h ↦ h₄ ⟨h, h₃⟩, fun h ↦ h₅ ⟨h, h₃⟩⟩;
+    grind [ForcesSequent];
 
 /-- - [SV82, Lemma 4.3, Theorem 4.4] -/
 theorem fixpoint_theorem (hpq : p ≠ q) (hA : A.ModalizedIn p) (hq : q ∉ A.atoms) :

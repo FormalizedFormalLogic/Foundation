@@ -25,7 +25,7 @@ namespace Logic.GLPlusBoxBot
 
 section
 
-variable {α : Type*} {L : Language} [L.ReferenceableBy L] [L.DecidableEq]
+variable {α : Type*} {L : Language} [L.ReferenceableBy L]
          {T U : Theory L} [Diagonalization T] [T ⪯ U]
          {𝔅 : Provability T U} [𝔅.HBL] {f : Realization α L} {A : Formula α}
 
@@ -62,7 +62,7 @@ theorem eq_provabilityLogic : GLPlusBoxBot T.height = T.provabilityLogic (α := 
   ext A;
   exact arithmetical_completeness_iff;
 
-lemma equiv_provabilityLogic : GLPlusBoxBot T.height ≊ T.provabilityLogic (α := α) :=
+theorem equiv_provabilityLogic : GLPlusBoxBot T.height ≊ T.provabilityLogic (α := α) :=
   equiv_iff.mpr eq_provabilityLogic
 
 end Logic.GLPlusBoxBot

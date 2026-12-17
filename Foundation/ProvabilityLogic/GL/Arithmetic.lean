@@ -22,7 +22,7 @@ namespace Logic.GL
 
 section
 
-variable {α : Type*} {L : Language} [L.ReferenceableBy L] [L.DecidableEq]
+variable {α : Type*} {L : Language} [L.ReferenceableBy L]
          {T U : Theory L} [Diagonalization T] [T ⪯ U]
          {𝔅 : Provability T U} [𝔅.HBL] {f : Realization α L} {A : Formula α}
 
@@ -78,7 +78,7 @@ theorem eq_provabilityLogic [T.SoundOnHierarchy 𝚺 1] : 𝐆𝐋 = T.provabili
   ext A;
   exact arithmetical_completeness_iff;
 
-lemma equiv_provabilityLogic [T.SoundOnHierarchy 𝚺 1] : 𝐆𝐋 ≊ T.provabilityLogic (α := α) :=
+theorem equiv_provabilityLogic [T.SoundOnHierarchy 𝚺 1] : 𝐆𝐋 ≊ T.provabilityLogic (α := α) :=
   equiv_iff.mpr eq_provabilityLogic
 
 end Logic.GL
