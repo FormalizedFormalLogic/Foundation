@@ -6,7 +6,7 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Disquo
 # Finite axiomatizability of `𝗜𝚺 n`
 
 `𝗣𝗔⁻` together with the finite theory `tarski` and a single instance of the $\Sigma_{n + 1}$
-induction scheme stated with the partial satisfaction `prenexSatisfied 𝚺 (n + 1)` is a finite
+induction scheme stated with the partial satisfaction `prenexSatisfied 𝚺 n` is a finite
 theory equivalent to `𝗜𝚺 (n + 1)`; hence `𝗜𝚺 n` is finitely axiomatizable for `n ≥ 1`.
 
 ## References
@@ -26,11 +26,11 @@ namespace ISigma
 variable {n : ℕ}
 
 noncomputable def indFormula (n : ℕ) : ArithmeticSemiformula ℕ 1 :=
-  “x. ∃ ev, !adjoinDef.val ev x &1 ∧ !(prenexSatisfied' 𝚺 n).val ev &0”
+  “x. ∃ ev, !adjoinDef.val ev x &1 ∧ !(prenexSatisfied 𝚺 n).val ev &0”
 
 @[simp]
 lemma hierarchy_indFormula : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1) (indFormula n) := by
-  simp [indFormula, (prenexSatisfied' 𝚺 n).sigma_prop]
+  simp [indFormula, (prenexSatisfied 𝚺 n).sigma_prop]
 
 noncomputable def indSentence (n : ℕ) : ArithmeticSentence := .univCl (succInd (indFormula n))
 

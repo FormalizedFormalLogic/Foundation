@@ -14,8 +14,7 @@ with `Γ`. `PartialTrue Γ s` is the partial truth predicate for the codes of su
 
 ## References
 
-- [HP98, 0.30, 1.64, 1.66, Lemma I.1.68, Theorem I.1.70, Definition I.1.74, Theorem I.1.75,
-  Corollary I.1.76]
+- [HP98]
 -/
 
 @[expose] public section
@@ -54,56 +53,37 @@ lemma not_prenexSatisfied_of_not_isBounded (h : ¬IsBounded p) : ¬PrenexSatisfi
 
 end
 
-noncomputable def prenexSatisfied' :
+noncomputable def prenexSatisfied :
     (Γ : Polarity) → (s : ℕ) → Γᴬ_[s + 1].Semisentence 2
   | 𝚺, 0 => .mkSigma “e p. ∃ x e', !adjoinDef e' x e ∧ !boundedSatisfied.sigma e' p”
   | 𝚷, 0 => .mkPi “e p. ∀ x e', !adjoinDef e' x e → !boundedSatisfied.pi e' p”
   | 𝚺, s + 1 => .mkSigma
-      “e p. ∃ x e', !adjoinDef e' x e ∧ !(prenexSatisfied' 𝚷 s).val e' p”
-      (by simpa using (prenexSatisfied' 𝚷 s).polarity_prop.accum 𝚺)
+      “e p. ∃ x e', !adjoinDef e' x e ∧ !(prenexSatisfied 𝚷 s).val e' p”
+      (by simpa using (prenexSatisfied 𝚷 s).polarity_prop.accum 𝚺)
   | 𝚷, s + 1 => .mkPi
-      “e p. ∀ x e', !adjoinDef e' x e → !(prenexSatisfied' 𝚺 s).val e' p”
-      (by simpa using (prenexSatisfied' 𝚺 s).polarity_prop.accum 𝚷)
-
-noncomputable def prenexSatisfied (Γ : Polarity) :
-    (s : ℕ) → [NeZero s] → Γᴬ_[s].Semisentence 2
-  | 0, h => absurd rfl h.out
-  | s + 1, _ => prenexSatisfied' Γ s
+      “e p. ∀ x e', !adjoinDef e' x e → !(prenexSatisfied 𝚺 s).val e' p”
+      (by simpa using (prenexSatisfied 𝚺 s).polarity_prop.accum 𝚷)
 
 mutual
 
-instance PrenexSatisfied.sigma_defined' : (s : ℕ) →
-    𝚺ᴬ_[s + 1]-Relation (PrenexSatisfied 𝚺 (s + 1) : V → V → Prop)
-      via prenexSatisfied' 𝚺 s
-  | 0 => .mk fun v ↦ by simp [prenexSatisfied']
-  | s + 1 => .mk fun v ↦ by simp [prenexSatisfied', (pi_defined' s).df]
+instance PrenexSatisfied.sigma_defined : (s : ℕ) →
+    𝚺ᴬ_[s + 1]-Relation (PrenexSatisfied 𝚺 (s + 1) : V → V → Prop) via prenexSatisfied 𝚺 s
+  | 0 => .mk fun v ↦ by simp [prenexSatisfied]
+  | s + 1 => .mk fun v ↦ by simp [prenexSatisfied, (pi_defined s).df]
 
-instance PrenexSatisfied.pi_defined' : (s : ℕ) →
-    𝚷ᴬ_[s + 1]-Relation (PrenexSatisfied 𝚷 (s + 1) : V → V → Prop)
-      via prenexSatisfied' 𝚷 s
-  | 0 => .mk fun v ↦ by simp [prenexSatisfied']
-  | s + 1 => .mk fun v ↦ by simp [prenexSatisfied', (sigma_defined' s).df]
+instance PrenexSatisfied.pi_defined : (s : ℕ) →
+    𝚷ᴬ_[s + 1]-Relation (PrenexSatisfied 𝚷 (s + 1) : V → V → Prop) via prenexSatisfied 𝚷 s
+  | 0 => .mk fun v ↦ by simp [prenexSatisfied]
+  | s + 1 => .mk fun v ↦ by simp [prenexSatisfied, (sigma_defined s).df]
 
 end
 
-instance PrenexSatisfied.sigma_defined : (s : ℕ) → [NeZero s] →
-    𝚺ᴬ_[s]-Relation (PrenexSatisfied 𝚺 s : V → V → Prop)
-      via prenexSatisfied 𝚺 s
-  | 0, h => absurd rfl h.out
-  | s + 1, _ => sigma_defined' s
-
-instance PrenexSatisfied.pi_defined : (s : ℕ) → [NeZero s] →
-    𝚷ᴬ_[s]-Relation (PrenexSatisfied 𝚷 s : V → V → Prop)
-      via prenexSatisfied 𝚷 s
-  | 0, h => absurd rfl h.out
-  | s + 1, _ => pi_defined' s
-
-instance PrenexSatisfied.sigma_definable (s : ℕ) [NeZero s] :
-    𝚺ᴬ_[s]-Relation (PrenexSatisfied 𝚺 s : V → V → Prop) :=
+instance PrenexSatisfied.sigma_definable (s : ℕ) :
+    𝚺ᴬ_[s + 1]-Relation (PrenexSatisfied 𝚺 (s + 1) : V → V → Prop) :=
   (sigma_defined s).to_definable
 
-instance PrenexSatisfied.pi_definable (s : ℕ) [NeZero s] :
-    𝚷ᴬ_[s]-Relation (PrenexSatisfied 𝚷 s : V → V → Prop) :=
+instance PrenexSatisfied.pi_definable (s : ℕ) :
+    𝚷ᴬ_[s + 1]-Relation (PrenexSatisfied 𝚷 (s + 1) : V → V → Prop) :=
   (pi_defined s).to_definable
 
 /-! ## Partial truth -/
@@ -113,14 +93,14 @@ def PartialTrue (Γ : Polarity) (s : ℕ) (x : V) : Prop :=
 
 noncomputable def partialTrue' (Γ : Polarity) (s : ℕ) : Γᴬ_[s + 1].Semisentence 1 :=
   .mkPolarity
-    “x. ∃ θ <⁺ x, !(qqToPrenexDef Γ (s + 1)) x θ ∧ !(prenexSatisfied' Γ s).val 0 θ” Γ
+    “x. ∃ θ <⁺ x, !(qqToPrenexDef Γ (s + 1)) x θ ∧ !(prenexSatisfied Γ s).val 0 θ” Γ
     (by simp)
 
 private lemma eval_partialTrue' {Γ : Polarity} {s : ℕ} (v : Fin 1 → V) :
     V ⊧/v (partialTrue' Γ s).val ↔ PartialTrue Γ (s + 1) (v 0) := by
   simp only [partialTrue', HierarchySymbol.Semiformula.val_mkPolarity];
-  cases Γ <;> simp [PartialTrue, (PrenexSatisfied.sigma_defined' s).df,
-    (PrenexSatisfied.pi_defined' s).df]
+  cases Γ <;> simp [PartialTrue, (PrenexSatisfied.sigma_defined s).df,
+    (PrenexSatisfied.pi_defined s).df]
 
 noncomputable def partialTrue (Γ : Polarity) : (s : ℕ) → [NeZero s] → Γᴬ_[s].Semisentence 1
   | 0, h => absurd rfl h.out

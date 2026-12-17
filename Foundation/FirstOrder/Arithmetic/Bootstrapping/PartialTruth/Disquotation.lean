@@ -161,7 +161,7 @@ def BoundedSatisfied (e z : V) : Prop := V ⊧/![e, z] boundedSatisfied.val
 
 def PrenexSatisfied : Polarity → ℕ → V → V → Prop
   | _, 0 => BoundedSatisfied
-  | Γ, s + 1 => fun e z ↦ V ⊧/![e, z] (prenexSatisfied' Γ s).val
+  | Γ, s + 1 => fun e z ↦ V ⊧/![e, z] (prenexSatisfied Γ s).val
 
 def Bounded (z : V) : Prop := V ⊧/![z] isBounded.val
 
@@ -181,7 +181,7 @@ lemma read_prenexSatisfied_sigma_succ {V : Type*} [ORingStructure V] (s : ℕ) (
     Reading.PrenexSatisfied 𝚺 (s + 1) e p ↔
       ∃ x e', Reading.Adjoin e' x e ∧ Reading.PrenexSatisfied 𝚷 s e' p := by
   cases s <;> simp [Reading.PrenexSatisfied, Reading.BoundedSatisfied, Reading.Adjoin,
-    prenexSatisfied', HierarchySymbol.Semiformula.val_sigma];
+    prenexSatisfied, HierarchySymbol.Semiformula.val_sigma];
 
 section readings
 
@@ -286,7 +286,7 @@ lemma read_prenexSatisfied_pi_succ (s : ℕ) (e p : V) :
     Reading.PrenexSatisfied 𝚷 (s + 1) e p ↔
       ∀ x e', Adjoin e' x e → Reading.PrenexSatisfied 𝚺 s e' p := by
   have h := models_of_mem hV Tarski.boundedSatisfiedProper;
-  cases s <;> simp_all [Tarski.boundedSatisfiedProper, prenexSatisfied',
+  cases s <;> simp_all [Tarski.boundedSatisfiedProper, prenexSatisfied,
     HierarchySymbol.Semiformula.val_sigma];
 
 end readings
