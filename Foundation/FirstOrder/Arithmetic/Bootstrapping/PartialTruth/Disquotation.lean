@@ -331,13 +331,11 @@ include hev h
 
 private lemma forall_adjoin_iff : (∀ e', Adjoin e' x ev → P e') ↔ R (x :> v) := by
   obtain ⟨e', hadj⟩ := read_adjoinTotal x ev;
-  exact ⟨fun H ↦ (h _ e' (codes_cons hev hadj)).mp (H e' hadj),
-    fun hR e'' hadj' ↦ (h _ e'' (codes_cons hev hadj')).mpr hR⟩
+  grind [codes_cons];
 
 private lemma exists_adjoin_iff : (∃ e', Adjoin e' x ev ∧ P e') ↔ R (x :> v) := by
   obtain ⟨e', hadj⟩ := read_adjoinTotal x ev;
-  exact ⟨fun ⟨e'', hadj', hP⟩ ↦ (h _ e'' (codes_cons hev hadj')).mp hP,
-    fun hR ↦ ⟨e', hadj, (h _ e' (codes_cons hev hadj)).mpr hR⟩⟩
+  grind [codes_cons];
 
 end
 
