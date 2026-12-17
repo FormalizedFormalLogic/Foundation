@@ -1,14 +1,12 @@
 module
 
-public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Shift
-public import Foundation.FirstOrder.Arithmetic.HFS.Multiset
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Sequent
 
 /-!
 # Arithmetic coding of LK derivations
 
-This module gives the project-specific arithmetization of the multiset one-sided calculus in
-`Foundation.FirstOrder.LK.Basic`. The coding and its bounded definability arguments are original
-to this formalization.
+The fixed point recognizes derivation trees in the multiset calculus of
+`Foundation.FirstOrder.LK.Basic` using Foundation’s rule codes.
 -/
 
 @[expose] public section
@@ -16,7 +14,7 @@ to this formalization.
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 open scoped FFL.FirstOrder.Arithmetic.IsMultiset
 
-namespace FFL
+namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
 open FirstOrder Arithmetic
 
@@ -24,306 +22,9 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-namespace FirstOrder.Arithmetic.Bootstrapping
+/-! ### LK inference rules -/
 
-/-! ### Formula multisets and multiset operations -/
-
-section formulaMultiset
-
-variable (L)
-
-def IsFormulaMultiset (s : V) : Prop := IsMultiset s ∧ ∀ p ∈ domain s, IsFormula L p
-
-noncomputable def isFormulaMultiset : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
-  (.mkSigma “s. !isMultisetDef s ∧ ∃ d <⁺ 2 * s, !domainDef d s ∧
-    ∀ p ∈' d, !(isSemiformula L).sigma 0 p”)
-  (.mkPi “s. !isMultisetDef s ∧ ∀ d <⁺ 2 * s, !domainDef d s →
-    ∀ p ∈' d, !(isSemiformula L).pi 0 p”)
-
-def IsSentenceMultiset (s : V) : Prop := IsMultiset s ∧ ∀ p ∈ domain s, IsSentence L p
-
-noncomputable def isSentenceMultiset : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
-  (.mkSigma “s. !isMultisetDef s ∧ ∃ d <⁺ 2 * s, !domainDef d s ∧
-    ∀ p ∈' d, !(isSentence L).sigma p”)
-  (.mkPi “s. !isMultisetDef s ∧ ∀ d <⁺ 2 * s, !domainDef d s →
-    ∀ p ∈' d, !(isSentence L).pi p”)
-
-variable {L}
-
-variable {α : Type*} [LE α] {a b : α} {P : α → Prop} in
-lemma forall_le_eq_iff (h : a ≤ b) : (∀ x ≤ b, x = a → P x) ↔ P a :=
-  ⟨fun H ↦ H a h rfl, fun ha _ _ hx ↦ hx ▸ ha⟩
-
-namespace IsFormulaMultiset
-
-instance defined : 𝚫ᴬ₁-Predicate[V] IsFormulaMultiset L via isFormulaMultiset L := .mk
-  ⟨fun v ↦ by simp [isFormulaMultiset, forall_le_eq_iff],
-   fun v ↦ by simp [isFormulaMultiset, IsFormulaMultiset]⟩
-
-instance definable : 𝚫ᴬ₁-Predicate[V] IsFormulaMultiset L := defined.to_definable
-
-instance definable' {Γ : Polarity} {m : ℕ} : Γᴬ_[m + 1]-Predicate[V] IsFormulaMultiset L :=
-  .of_deltaOne definable
-
-variable {s t p : V}
-
-lemma isMultiset (h : IsFormulaMultiset L s) : IsMultiset s := h.1
-
-lemma mem (h : IsFormulaMultiset L s) (hp : p ∈ domain s) : IsFormula L p := h.2 p hp
-
-@[simp] lemma empty : IsFormulaMultiset L (∅ : V) := ⟨IsMultiset.emptyset, fun _ hp ↦ by simp at hp⟩
-
-@[simp] lemma singleton_iff : IsFormulaMultiset L (⦃p⦄ₘ : V) ↔ IsFormula L p :=
-  ⟨fun h ↦ h.2 p (by simp), fun h ↦
-    ⟨IsMultiset.singleton_isMultiset p, IsMultiset.forall_mem_domain_singleton h⟩⟩
-
-lemma singleton (hp : IsFormula L p) : IsFormulaMultiset L (⦃p⦄ₘ : V) :=
-  singleton_iff.mpr hp
-
-lemma union (hs : IsFormulaMultiset L s) (ht : IsFormulaMultiset L t) :
-    IsFormulaMultiset L (s +ₘ t) :=
-  ⟨IsMultiset.union_isMultiset hs.1 ht.1, IsMultiset.forall_mem_domain_union hs.2 ht.2⟩
-
-lemma of_union_left (hs : IsMultiset s) (h : IsFormulaMultiset L (s +ₘ t)) :
-    IsFormulaMultiset L s :=
-  ⟨hs, fun p hp ↦ h.2 p (by simp [hp])⟩
-
-lemma of_union_right (ht : IsMultiset t) (h : IsFormulaMultiset L (s +ₘ t)) :
-    IsFormulaMultiset L t :=
-  ⟨ht, fun p hp ↦ h.2 p (by simp [hp])⟩
-
-lemma of_union_singleton_right (h : IsFormulaMultiset L (s +ₘ ⦃p⦄ₘ)) :
-    IsFormula L p :=
-  singleton_iff.mp (h.of_union_right (IsMultiset.singleton_isMultiset p))
-
-lemma union_iff (hs : IsMultiset s) (ht : IsMultiset t) :
-    IsFormulaMultiset L (s +ₘ t) ↔ IsFormulaMultiset L s ∧ IsFormulaMultiset L t :=
-  ⟨fun h ↦ ⟨h.of_union_left hs, h.of_union_right ht⟩, fun ⟨h₁, h₂⟩ ↦ h₁.union h₂⟩
-
-end IsFormulaMultiset
-
-namespace IsSentenceMultiset
-
-instance defined : 𝚫ᴬ₁-Predicate[V] IsSentenceMultiset L via isSentenceMultiset L := .mk
-  ⟨fun v ↦ by simp [isSentenceMultiset, forall_le_eq_iff],
-   fun v ↦ by simp [isSentenceMultiset, IsSentenceMultiset]⟩
-
-instance definable : 𝚫ᴬ₁-Predicate[V] IsSentenceMultiset L := defined.to_definable
-
-instance definable' {Γ : Polarity} {m : ℕ} : Γᴬ_[m + 1]-Predicate[V] IsSentenceMultiset L :=
-  .of_deltaOne definable
-
-variable {s t p : V}
-
-lemma isFormulaMultiset (h : IsSentenceMultiset L s) : IsFormulaMultiset L s :=
-  ⟨h.1, fun p hp ↦ (h.2 p hp).isFormula⟩
-
-@[simp] lemma empty : IsSentenceMultiset L (∅ : V) :=
-  ⟨IsMultiset.emptyset, fun _ hp ↦ by simp at hp⟩
-
-@[simp] lemma singleton_iff : IsSentenceMultiset L (⦃p⦄ₘ : V) ↔ IsSentence L p :=
-  ⟨fun h ↦ h.2 p (by simp), fun h ↦
-    ⟨IsMultiset.singleton_isMultiset p, IsMultiset.forall_mem_domain_singleton h⟩⟩
-
-lemma union (hs : IsSentenceMultiset L s) (ht : IsSentenceMultiset L t) :
-    IsSentenceMultiset L (s +ₘ t) :=
-  ⟨IsMultiset.union_isMultiset hs.1 ht.1, IsMultiset.forall_mem_domain_union hs.2 ht.2⟩
-
-end IsSentenceMultiset
-
-instance shiftAt_apply.definable (m : V) : 𝚺ᴬ₁-Function₁ (shiftAt L m) := by definability
-
-variable (L)
-
-noncomputable def multisetShift (s : V) : V := IsMultiset.injMap (shift L) s
-
-noncomputable def multisetShiftGraph : 𝚺ᴬ₁.Semisentence 2 :=
-  IsMultiset.injMap.graph (shiftGraph L)
-
-noncomputable def multisetShiftAt (m s : V) : V := IsMultiset.injMap (shiftAt L m) s
-
-noncomputable def multisetShiftAtGraph : 𝚺ᴬ₁.Semisentence 3 := .mkSigma
-  “u m s. (∀ q ∈' u, ∃ p ∈' s, ∃ x <⁺ p, !pi₁Def x p ∧ ∃ c <⁺ p, !pi₂Def c p ∧
-      ∃ y, !(shiftAtGraph L) y m x ∧ !pairDef q y c) ∧
-    (∀ p ∈' s, ∃ x <⁺ p, !pi₁Def x p ∧ ∃ c <⁺ p, !pi₂Def c p ∧
-      ∃ y, !(shiftAtGraph L) y m x ∧ ∃ q ∈' u, !pairDef q y c)”
-
-noncomputable def multisetNeg (s : V) : V := IsMultiset.injMap (neg L) s
-
-noncomputable def multisetNegGraph : 𝚺ᴬ₁.Semisentence 2 :=
-  IsMultiset.injMap.graph (negGraph L)
-
-variable {L}
-
-section multisetMaps
-
-instance multisetShift.defined :
-    𝚺ᴬ₁-Function₁[V] multisetShift L via multisetShiftGraph L :=
-  IsMultiset.injMap.defined (shift L) (shiftGraph L)
-
-instance multisetShift.definable : 𝚺ᴬ₁-Function₁[V] multisetShift L :=
-  multisetShift.defined.to_definable
-
-instance multisetShift.definable' (Γ k) : Γᴬ_[k + 1]-Function₁[V] multisetShift L :=
-  multisetShift.definable.of_sigmaOne
-
-instance multisetShiftAt.defined :
-    𝚺ᴬ₁-Function₂[V] multisetShiftAt L via multisetShiftAtGraph L :=
-  .mk fun v ↦ by simp [multisetShiftAtGraph, multisetShiftAt, IsMultiset.injMap_iff]
-
-instance multisetShiftAt.definable : 𝚺ᴬ₁-Function₂[V] multisetShiftAt L :=
-  multisetShiftAt.defined.to_definable
-
-instance multisetShiftAt.definable' (Γ k) : Γᴬ_[k + 1]-Function₂[V] multisetShiftAt L :=
-  multisetShiftAt.definable.of_sigmaOne
-
-instance multisetNeg.defined :
-    𝚺ᴬ₁-Function₁[V] multisetNeg L via multisetNegGraph L :=
-  IsMultiset.injMap.defined (neg L) (negGraph L)
-
-instance multisetNeg.definable : 𝚺ᴬ₁-Function₁[V] multisetNeg L :=
-  multisetNeg.defined.to_definable
-
-instance multisetNeg.definable' (Γ k) : Γᴬ_[k + 1]-Function₁[V] multisetNeg L :=
-  multisetNeg.definable.of_sigmaOne
-
-@[simp] lemma multisetShift_empty : multisetShift L (∅ : V) = ∅ := IsMultiset.injMap_empty
-
-@[simp] lemma multisetShift_singleton (p : V) :
-    multisetShift L (⦃p⦄ₘ : V) = ⦃shift L p⦄ₘ := IsMultiset.injMap_singleton p
-
-variable {m s t p : V}
-
-variable {f : V → V} in
-private lemma IsFormulaMultiset.injOn (hs : IsFormulaMultiset L s)
-    (hf : ∀ ⦃x y⦄, IsFormula L x → IsFormula L y → f x = f y → x = y) :
-    ∀ x ∈ domain s, ∀ y ∈ domain s, f x = f y → x = y :=
-  fun _ hx _ hy hxy ↦ hf (hs.mem hx) (hs.mem hy) hxy
-
-variable {f : V → V} [𝚺ᴬ₁-Function₁ f] in
-private lemma IsFormulaMultiset.injMap (hs : IsFormulaMultiset L s)
-    (hmap : ∀ ⦃x⦄, IsFormula L x → IsFormula L (f x))
-    (hinj : ∀ ⦃x y⦄, IsFormula L x → IsFormula L y → f x = f y → x = y) :
-    IsFormulaMultiset L (IsMultiset.injMap f s) := by
-  constructor
-  · exact IsMultiset.injMap_isMultiset hs.1 (hs.injOn hinj)
-  intro q hq
-  rw [IsMultiset.domain_injMap] at hq
-  obtain ⟨p, hp, rfl⟩ := mem_hfsImage_iff.mp hq
-  exact hmap (hs.mem hp)
-
-lemma multisetShift_union (hs : IsFormulaMultiset L s) (ht : IsFormulaMultiset L t) :
-    multisetShift L (s +ₘ t) = multisetShift L s +ₘ multisetShift L t :=
-  IsMultiset.injMap_union hs.1 ht.1 <|
-    by simpa using (hs.union ht).injOn fun _ _ hx hy hxy ↦
-      shift_inj hx.isUFormula hy.isUFormula hxy
-
-lemma IsFormulaMultiset.multisetShift (hs : IsFormulaMultiset L s) :
-    IsFormulaMultiset L (Bootstrapping.multisetShift L s) :=
-  hs.injMap (f := shift L) (fun _ h ↦ h.shift)
-    (fun _ _ hx hy hxy ↦ shift_inj hx.isUFormula hy.isUFormula hxy)
-
-@[simp] lemma multisetShiftAt_empty (m : V) : multisetShiftAt L m (∅ : V) = ∅ :=
-  IsMultiset.injMap_empty
-
-@[simp] lemma multisetShiftAt_singleton (m p : V) :
-    multisetShiftAt L m (⦃p⦄ₘ : V) = ⦃shiftAt L m p⦄ₘ :=
-  IsMultiset.injMap_singleton p
-
-lemma multisetShiftAt_union (hs : IsFormulaMultiset L s) (ht : IsFormulaMultiset L t) :
-    multisetShiftAt L m (s +ₘ t) = multisetShiftAt L m s +ₘ multisetShiftAt L m t :=
-  IsMultiset.injMap_union hs.1 ht.1 <|
-    by simpa using (hs.union ht).injOn fun _ _ hx hy hxy ↦
-      shiftAt_inj hx.isUFormula hy.isUFormula hxy
-
-lemma multisetShiftAt_union_singleton (hs : IsFormulaMultiset L s)
-    (hp : IsFormula L p) :
-    multisetShiftAt L m (s +ₘ ⦃p⦄ₘ) = multisetShiftAt L m s +ₘ ⦃shiftAt L m p⦄ₘ := by
-  simpa using multisetShiftAt_union hs (IsFormulaMultiset.singleton hp)
-
-lemma IsFormulaMultiset.multisetShiftAt (hs : IsFormulaMultiset L s) :
-    IsFormulaMultiset L (Bootstrapping.multisetShiftAt L m s) :=
-  hs.injMap (f := shiftAt L m) (fun _ h ↦ h.shiftAt)
-    (fun _ _ hx hy hxy ↦ shiftAt_inj hx.isUFormula hy.isUFormula hxy)
-
-lemma multisetShiftAt_zero (hs : IsFormulaMultiset L s) :
-    multisetShiftAt L 0 s = multisetShift L s :=
-  IsMultiset.injMap_congr fun x hx ↦ shiftAt_zero (hs.2 x hx).isUFormula
-
-lemma multisetShiftAt_succ_multisetShift (hs : IsFormulaMultiset L s) :
-    multisetShiftAt L (m + 1) (multisetShift L s) = multisetShift L (multisetShiftAt L m s) := by
-  have : 𝚺ᴬ₁-Function₁ (fun x ↦ shiftAt L (m + 1) (shift L x)) := by definability
-  have : 𝚺ᴬ₁-Function₁ (fun x ↦ shift L (shiftAt L m x)) := by definability
-  simp only [multisetShiftAt, multisetShift]
-  rw [IsMultiset.injMap_comp, IsMultiset.injMap_comp]
-  exact IsMultiset.injMap_congr fun x hx ↦ shiftAt_succ_shift (hs.2 x hx).isUFormula
-
-@[simp] lemma multisetNeg_empty : multisetNeg L (∅ : V) = ∅ := IsMultiset.injMap_empty
-
-@[simp] lemma multisetNeg_singleton (p : V) :
-    multisetNeg L (⦃p⦄ₘ : V) = ⦃neg L p⦄ₘ := IsMultiset.injMap_singleton p
-
-lemma multisetNeg_union (hs : IsFormulaMultiset L s) (ht : IsFormulaMultiset L t) :
-    multisetNeg L (s +ₘ t) = multisetNeg L s +ₘ multisetNeg L t :=
-  IsMultiset.injMap_union hs.1 ht.1 <|
-    by simpa using (hs.union ht).injOn fun _ _ hx hy hxy ↦
-      (neg_inj_iff hx.isUFormula hy.isUFormula).mp hxy
-
-lemma IsFormulaMultiset.multisetNeg (hs : IsFormulaMultiset L s) :
-    IsFormulaMultiset L (Bootstrapping.multisetNeg L s) :=
-  hs.injMap (f := neg L) (fun _ h ↦ h.neg)
-    (fun _ _ hx hy hxy ↦ (neg_inj_iff hx.isUFormula hy.isUFormula).mp hxy)
-
-lemma IsSentenceMultiset.multisetNeg (hs : IsSentenceMultiset L s) :
-    IsSentenceMultiset L (Bootstrapping.multisetNeg L s) := by
-  constructor
-  · exact hs.isFormulaMultiset.multisetNeg.1
-  · intro q hq
-    obtain ⟨p, hp, rfl⟩ := mem_hfsImage_iff.mp (by simpa [Bootstrapping.multisetNeg] using hq)
-    exact IsSentence.neg_iff.mpr (hs.2 p hp)
-
-lemma IsSentenceMultiset.multisetShift_eq (hs : IsSentenceMultiset L s) :
-    multisetShift L s = s :=
-  IsMultiset.injMap_id_of_eqOn fun x hx ↦ (hs.2 x hx).shift_eq
-
-lemma IsSentenceMultiset.multisetShift_multisetNeg (hs : IsSentenceMultiset L s) :
-    multisetShift L (Bootstrapping.multisetNeg L s) = Bootstrapping.multisetNeg L s :=
-  hs.multisetNeg.multisetShift_eq
-
-end multisetMaps
-
-end formulaMultiset
-
-/-! ### $\mathbf{LK}$ derivation constructors -/
-
-section constructors
-
-private lemma singleton_le_union_singleton (s x : V) : (⦃x⦄ₘ : V) ≤ s +ₘ ⦃x⦄ₘ := by
-  have hmem : ⟪x, IsMultiset.count s x + 1⟫ ∈ s +ₘ ⦃x⦄ₘ :=
-    IsMultiset.pair_mem_union_iff.mpr
-      ⟨mem_cup_iff.mpr (Or.inr (by simp)), by simp [IsMultiset.count_singleton_self]⟩
-  have hle : (⟪x, 1⟫ : V) ≤ ⟪x, IsMultiset.count s x + 1⟫ :=
-    pair_le_pair_right x (by simp)
-  exact le_trans (by simpa [IsMultiset.singleton, singleton_def] using exp_monotone_le.mpr hle)
-    (exp_le_of_mem hmem)
-
-private lemma lt_union_singleton (s x : V) : x < s +ₘ ⦃x⦄ₘ :=
-  lt_of_lt_of_le
-    (lt_of_le_of_lt (le_pair_left x 1) (lt_of_mem (IsMultiset.mem_singleton_iff.mpr rfl)))
-    (singleton_le_union_singleton s x)
-
-def _root_.FFL.FirstOrder.Arithmetic.multisetAddSingletonDef : 𝚺ᴬ₀.Semisentence 3 := .mkSigma
-  “u s x. ∃ sx <⁺ u, !multisetSingletonDef sx x ∧ !multisetUnionDef u s sx”
-
-variable {u s x : V} in
-private lemma addSingleton_graph :
-    (∃ sx ≤ u, sx = ⦃x⦄ₘ ∧ u = s +ₘ sx) ↔ u = s +ₘ ⦃x⦄ₘ :=
-  ⟨by rintro ⟨_, _, rfl, rfl⟩; rfl,
-   by rintro rfl; exact ⟨⦃x⦄ₘ, singleton_le_union_singleton s x, rfl, rfl⟩⟩
-
-instance multisetAddSingleton_defined :
-    𝚺ᴬ₀-Function₂ (fun s x : V ↦ s +ₘ ⦃x⦄ₘ) via multisetAddSingletonDef :=
-  .mk fun v ↦ by simpa [multisetAddSingletonDef] using addSingleton_graph (V := V) (u := v 0)
+open FFL.FirstOrder.Arithmetic.IsMultiset (lt_union_singleton singleton_le_union_singleton)
 
 noncomputable def idRule (k r v : V) : V :=
   ⟪⦃^rel k r v⦄ₘ +ₘ ⦃^nrel k r v⦄ₘ, 0, k, r, v⟫ + 1
@@ -521,73 +222,47 @@ instance (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
 instance (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
     ℌ-Function₄ (orRule : V → V → V → V → V) := .of_zero orRule.defined.to_definable
 
-@[simp] lemma k_lt_idRule (k r v : V) : k < idRule k r v :=
-  first_lt_rule
-@[simp] lemma r_lt_idRule (k r v : V) : r < idRule k r v :=
-  second_lt_rule
-@[simp] lemma v_lt_idRule (k r v : V) : v < idRule k r v :=
-  third_lt_rule
+@[simp] lemma k_lt_idRule (k r v : V) : k < idRule k r v := first_lt_rule
+@[simp] lemma r_lt_idRule (k r v : V) : r < idRule k r v := second_lt_rule
+@[simp] lemma v_lt_idRule (k r v : V) : v < idRule k r v := third_lt_rule
 
 @[simp] lemma Γ_lt_cutRule (Γ Δ p d₁ d₂ : V) : Γ < cutRule Γ Δ p d₁ d₂ :=
   lt_of_le_of_lt (le_pair_left _ _) first_lt_rule
 @[simp] lemma Δ_lt_cutRule (Γ Δ p d₁ d₂ : V) : Δ < cutRule Γ Δ p d₁ d₂ :=
   lt_of_le_of_lt (le_pair_right _ _) first_lt_rule
-@[simp] lemma p_lt_cutRule (Γ Δ p d₁ d₂ : V) : p < cutRule Γ Δ p d₁ d₂ :=
-  second_lt_rule
-@[simp] lemma d₁_lt_cutRule (Γ Δ p d₁ d₂ : V) : d₁ < cutRule Γ Δ p d₁ d₂ :=
-  third_lt_rule₄
-@[simp] lemma d₂_lt_cutRule (Γ Δ p d₁ d₂ : V) : d₂ < cutRule Γ Δ p d₁ d₂ :=
-  fourth_lt_rule
+@[simp] lemma p_lt_cutRule (Γ Δ p d₁ d₂ : V) : p < cutRule Γ Δ p d₁ d₂ := second_lt_rule
+@[simp] lemma d₁_lt_cutRule (Γ Δ p d₁ d₂ : V) : d₁ < cutRule Γ Δ p d₁ d₂ := third_lt_rule₄
+@[simp] lemma d₂_lt_cutRule (Γ Δ p d₁ d₂ : V) : d₂ < cutRule Γ Δ p d₁ d₂ := fourth_lt_rule
 
-@[simp] lemma Γ_lt_contractionRule (Γ p d : V) : Γ < contractionRule Γ p d :=
-  first_lt_rule
-@[simp] lemma p_lt_contractionRule (Γ p d : V) : p < contractionRule Γ p d :=
-  second_lt_rule
-@[simp] lemma d_lt_contractionRule (Γ p d : V) : d < contractionRule Γ p d :=
-  third_lt_rule
+@[simp] lemma Γ_lt_contractionRule (Γ p d : V) : Γ < contractionRule Γ p d := first_lt_rule
+@[simp] lemma p_lt_contractionRule (Γ p d : V) : p < contractionRule Γ p d := second_lt_rule
+@[simp] lemma d_lt_contractionRule (Γ p d : V) : d < contractionRule Γ p d := third_lt_rule
 
-@[simp] lemma Γ_lt_wkRule (Γ p d : V) : Γ < wkRule Γ p d :=
-  first_lt_rule
-@[simp] lemma p_lt_wkRule (Γ p d : V) : p < wkRule Γ p d :=
-  second_lt_rule
-@[simp] lemma d_lt_wkRule (Γ p d : V) : d < wkRule Γ p d :=
-  third_lt_rule
+@[simp] lemma Γ_lt_wkRule (Γ p d : V) : Γ < wkRule Γ p d := first_lt_rule
+@[simp] lemma p_lt_wkRule (Γ p d : V) : p < wkRule Γ p d := second_lt_rule
+@[simp] lemma d_lt_wkRule (Γ p d : V) : d < wkRule Γ p d := third_lt_rule
 
-@[simp] lemma Γ_lt_orRule (Γ p q d : V) : Γ < orRule Γ p q d :=
-  first_lt_rule
-@[simp] lemma p_lt_orRule (Γ p q d : V) : p < orRule Γ p q d :=
-  second_lt_rule
-@[simp] lemma q_lt_orRule (Γ p q d : V) : q < orRule Γ p q d :=
-  third_lt_rule₄
-@[simp] lemma d_lt_orRule (Γ p q d : V) : d < orRule Γ p q d :=
-  fourth_lt_rule
+@[simp] lemma Γ_lt_orRule (Γ p q d : V) : Γ < orRule Γ p q d := first_lt_rule
+@[simp] lemma p_lt_orRule (Γ p q d : V) : p < orRule Γ p q d := second_lt_rule
+@[simp] lemma q_lt_orRule (Γ p q d : V) : q < orRule Γ p q d := third_lt_rule₄
+@[simp] lemma d_lt_orRule (Γ p q d : V) : d < orRule Γ p q d := fourth_lt_rule
 
-@[simp] lemma Γ_lt_andRule (Γ p q dp dq : V) : Γ < andRule Γ p q dp dq :=
-  first_lt_rule
+@[simp] lemma Γ_lt_andRule (Γ p q dp dq : V) : Γ < andRule Γ p q dp dq := first_lt_rule
 @[simp] lemma p_lt_andRule (Γ p q dp dq : V) : p < andRule Γ p q dp dq :=
   lt_of_le_of_lt (le_pair_left _ _) second_lt_rule
 @[simp] lemma q_lt_andRule (Γ p q dp dq : V) : q < andRule Γ p q dp dq :=
   lt_of_le_of_lt (le_pair_right _ _) second_lt_rule
-@[simp] lemma dp_lt_andRule (Γ p q dp dq : V) : dp < andRule Γ p q dp dq :=
-  third_lt_rule₄
-@[simp] lemma dq_lt_andRule (Γ p q dp dq : V) : dq < andRule Γ p q dp dq :=
-  fourth_lt_rule
+@[simp] lemma dp_lt_andRule (Γ p q dp dq : V) : dp < andRule Γ p q dp dq := third_lt_rule₄
+@[simp] lemma dq_lt_andRule (Γ p q dp dq : V) : dq < andRule Γ p q dp dq := fourth_lt_rule
 
-@[simp] lemma Γ_lt_allRule (Γ p d : V) : Γ < allRule Γ p d :=
-  first_lt_rule
-@[simp] lemma p_lt_allRule (Γ p d : V) : p < allRule Γ p d :=
-  second_lt_rule
-@[simp] lemma d_lt_allRule (Γ p d : V) : d < allRule Γ p d :=
-  third_lt_rule
+@[simp] lemma Γ_lt_allRule (Γ p d : V) : Γ < allRule Γ p d := first_lt_rule
+@[simp] lemma p_lt_allRule (Γ p d : V) : p < allRule Γ p d := second_lt_rule
+@[simp] lemma d_lt_allRule (Γ p d : V) : d < allRule Γ p d := third_lt_rule
 
-@[simp] lemma Γ_lt_exsRule (Γ p t d : V) : Γ < exsRule Γ p t d :=
-  first_lt_rule
-@[simp] lemma p_lt_exsRule (Γ p t d : V) : p < exsRule Γ p t d :=
-  second_lt_rule
-@[simp] lemma t_lt_exsRule (Γ p t d : V) : t < exsRule Γ p t d :=
-  third_lt_rule₄
-@[simp] lemma d_lt_exsRule (Γ p t d : V) : d < exsRule Γ p t d :=
-  fourth_lt_rule
+@[simp] lemma Γ_lt_exsRule (Γ p t d : V) : Γ < exsRule Γ p t d := first_lt_rule
+@[simp] lemma p_lt_exsRule (Γ p t d : V) : p < exsRule Γ p t d := second_lt_rule
+@[simp] lemma t_lt_exsRule (Γ p t d : V) : t < exsRule Γ p t d := third_lt_rule₄
+@[simp] lemma d_lt_exsRule (Γ p t d : V) : d < exsRule Γ p t d := fourth_lt_rule
 
 @[simp] lemma fstIdx_idRule (k r v : V) :
     fstIdx (idRule k r v) = ⦃^rel k r v⦄ₘ +ₘ ⦃^nrel k r v⦄ₘ := by simp [fstIdx, idRule]
@@ -610,9 +285,7 @@ instance (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
 
 end graphs
 
-end constructors
-
-/-! ### Fixpoint definition of $\mathbf{LK}$ derivations -/
+/-! ### Fixed point for LK derivations -/
 
 namespace Derivation
 
@@ -977,243 +650,4 @@ lemma exsRule (hΓ : IsMultiset Γ) (hp : IsSemiformula L 1 p) (ht : IsTerm L t)
 
 end Derivation
 
-/-! ### Derivable sequents and derived structural rules in $\mathsf{I}\Sigma_1$ -/
-
-namespace Derivable
-
-variable {s k r v Γ Δ p q t : V}
-
-lemma isFormulaMultiset (h : Derivable L s) : IsFormulaMultiset L s := by
-  obtain ⟨_, hd⟩ := h; exact hd.isFormulaMultiset
-
-lemma identity (hr : L.IsRel k r) (hv : IsTermVec L k v) :
-    Derivable L (⦃^rel k r v⦄ₘ +ₘ ⦃^nrel k r v⦄ₘ) :=
-  ⟨idRule k r v, by simp, Derivation.idRule hr hv⟩
-
-lemma cut (hΓ : IsMultiset Γ) (hΔ : IsMultiset Δ)
-    (h₁ : Derivable L (Γ +ₘ ⦃p⦄ₘ)) (h₂ : Derivable L (Δ +ₘ ⦃neg L p⦄ₘ)) :
-    Derivable L (Γ +ₘ Δ) := by
-  obtain ⟨d₁, hd₁⟩ := h₁; obtain ⟨d₂, hd₂⟩ := h₂
-  exact ⟨cutRule Γ Δ p d₁ d₂, by simp, Derivation.cutRule hΓ hΔ hd₁ hd₂⟩
-
-lemma contraction (hΓ : IsMultiset Γ)
-    (h : Derivable L ((Γ +ₘ ⦃p⦄ₘ) +ₘ ⦃p⦄ₘ)) :
-    Derivable L (Γ +ₘ ⦃p⦄ₘ) := by
-  obtain ⟨d, hd⟩ := h
-  exact ⟨contractionRule Γ p d, by simp, Derivation.contractionRule hΓ hd⟩
-
-lemma wk (hp : IsFormula L p) (h : Derivable L Γ) :
-    Derivable L (Γ +ₘ ⦃p⦄ₘ) := by
-  obtain ⟨d, hd⟩ := h
-  exact ⟨wkRule Γ p d, by simp, Derivation.wkRule hp hd⟩
-
-lemma verum : Derivable L (⦃^⊤⦄ₘ : V) :=
-  ⟨verumRule, by simp, Derivation.verumRule⟩
-
-lemma or (hΓ : IsMultiset Γ) (h : Derivable L ((Γ +ₘ ⦃p⦄ₘ) +ₘ ⦃q⦄ₘ)) :
-    Derivable L (Γ +ₘ ⦃p ^⋎ q⦄ₘ) := by
-  obtain ⟨d, hd⟩ := h
-  exact ⟨orRule Γ p q d, by simp, Derivation.orRule hΓ hd⟩
-
-lemma and (hΓ : IsMultiset Γ)
-    (hp : Derivable L (Γ +ₘ ⦃p⦄ₘ)) (hq : Derivable L (Γ +ₘ ⦃q⦄ₘ)) :
-    Derivable L (Γ +ₘ ⦃p ^⋏ q⦄ₘ) := by
-  obtain ⟨dp, hdp⟩ := hp; obtain ⟨dq, hdq⟩ := hq
-  exact ⟨andRule Γ p q dp dq, by simp, Derivation.andRule hΓ hdp hdq⟩
-
-lemma all (hΓ : IsFormulaMultiset L Γ) (hp : IsSemiformula L 1 p)
-    (h : Derivable L (multisetShift L Γ +ₘ ⦃free L p⦄ₘ)) :
-    Derivable L (Γ +ₘ ⦃^∀ p⦄ₘ) := by
-  obtain ⟨d, hd⟩ := h
-  exact ⟨allRule Γ p d, by simp, Derivation.allRule hΓ hp hd⟩
-
-lemma exs (hΓ : IsMultiset Γ) (hp : IsSemiformula L 1 p) (ht : IsTerm L t)
-    (h : Derivable L (Γ +ₘ ⦃substs1 L t p⦄ₘ)) :
-    Derivable L (Γ +ₘ ⦃^∃ p⦄ₘ) := by
-  obtain ⟨d, hd⟩ := h
-  exact ⟨exsRule Γ p t d, by simp, Derivation.exsRule hΓ hp ht hd⟩
-
-lemma wkMany (hΔ : IsFormulaMultiset L Δ) (h : Derivable L Γ) :
-    Derivable L (Γ +ₘ Δ) := by
-  have hΓ : IsMultiset Γ := h.isFormulaMultiset.1
-  have hmain : ∀ Δ, IsMultiset Δ → IsFormulaMultiset L Δ → Derivable L (Γ +ₘ Δ) := by
-    apply IsMultiset.induction (Γ := 𝚺)
-      (P := fun Δ ↦ IsFormulaMultiset L Δ → Derivable L (Γ +ₘ Δ))
-    · definability
-    · intro _; simpa [IsMultiset.union_empty hΓ] using h
-    · intro x s hs ih hxs
-      have hxs' := (IsFormulaMultiset.union_iff hs (IsMultiset.singleton_isMultiset x)).mp hxs
-      have hx : IsFormula L x := IsFormulaMultiset.singleton_iff.mp hxs'.2
-      have hstep := wk hx (ih hxs'.1)
-      rwa [IsMultiset.union_assoc hΓ hs (IsMultiset.singleton_isMultiset x)] at hstep
-  exact hmain Δ hΔ.1 hΔ
-
-lemma tensor (hΓ : IsFormulaMultiset L Γ) (hΔ : IsFormulaMultiset L Δ)
-    (hp : Derivable L (Γ +ₘ ⦃p⦄ₘ)) (hq : Derivable L (Δ +ₘ ⦃q⦄ₘ)) :
-    Derivable L ((Γ +ₘ Δ) +ₘ ⦃p ^⋏ q⦄ₘ) := by
-  have hp' : Derivable L ((Γ +ₘ Δ) +ₘ ⦃p⦄ₘ) := by
-    have := wkMany hΔ hp
-    rwa [IsMultiset.union_right_comm hΓ.1 (IsMultiset.singleton_isMultiset p) hΔ.1] at this
-  have hq' : Derivable L ((Γ +ₘ Δ) +ₘ ⦃q⦄ₘ) := by
-    have := wkMany hΓ hq
-    rw [IsMultiset.union_right_comm hΔ.1 (IsMultiset.singleton_isMultiset q) hΓ.1,
-      IsMultiset.union_comm hΔ.1 hΓ.1] at this
-    exact this
-  exact and (IsMultiset.union_isMultiset hΓ.1 hΔ.1) hp' hq'
-
-private lemma swap (h : Derivable L (⦃p⦄ₘ +ₘ ⦃q⦄ₘ)) : Derivable L (⦃q⦄ₘ +ₘ ⦃p⦄ₘ) := by
-  rwa [IsMultiset.union_comm (IsMultiset.singleton_isMultiset _)
-    (IsMultiset.singleton_isMultiset _)]
-
-variable {a b : V} in
-private lemma and_or (hp : IsFormula L p) (hq : IsFormula L q)
-    (h₁ : Derivable L (⦃p⦄ₘ +ₘ ⦃a⦄ₘ)) (h₂ : Derivable L (⦃q⦄ₘ +ₘ ⦃b⦄ₘ)) :
-    Derivable L (⦃a ^⋏ b⦄ₘ +ₘ ⦃p ^⋎ q⦄ₘ) := by
-  have h := tensor (IsFormulaMultiset.singleton hp) (IsFormulaMultiset.singleton hq) h₁ h₂
-  apply or (IsMultiset.singleton_isMultiset _)
-  rwa [IsMultiset.union_comm (IsMultiset.union_isMultiset (IsMultiset.singleton_isMultiset _)
-    (IsMultiset.singleton_isMultiset _)) (IsMultiset.singleton_isMultiset _),
-    ← IsMultiset.union_assoc (IsMultiset.singleton_isMultiset _)
-      (IsMultiset.singleton_isMultiset _) (IsMultiset.singleton_isMultiset _)] at h
-
-private lemma exs_all (hp : IsSemiformula L 1 p) (hq : IsSemiformula L 1 q)
-    (h : Derivable L (⦃free L p⦄ₘ +ₘ ⦃free L q⦄ₘ)) :
-    Derivable L (⦃^∃ q⦄ₘ +ₘ ⦃^∀ p⦄ₘ) := by
-  apply all (IsFormulaMultiset.singleton (by simp [hq])) hp
-  rw [multisetShift_singleton, shift_exs hq.isUFormula]
-  exact swap (exs (t := ^&0) (IsMultiset.singleton_isMultiset _) hq.shift (by simp) h)
-
-private lemma neg_free (hp : IsSemiformula L 1 p) : neg L (free L p) = free L (neg L p) := by
-  simp only [free, substs1]
-  rw [← substs_neg (m := 0) hp.shift (by simp), shift_neg hp]
-
-lemma eta (hp : IsFormula L p) : Derivable L (⦃p⦄ₘ +ₘ ⦃neg L p⦄ₘ) := by
-  apply IsFormula.sigma1_structural_induction (P := fun p ↦ Derivable L (⦃p⦄ₘ +ₘ ⦃neg L p⦄ₘ))
-    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · definability
-  · intro k r v hr hv
-    simpa [neg_rel hr hv.isUTerm] using identity hr hv
-  · intro k r v hr hv
-    simpa [neg_nrel hr hv.isUTerm] using swap (identity hr hv)
-  · simpa using wk (L := L) (p := ^⊥) (V := V) (by simp) verum
-  · simpa using swap (wk (L := L) (p := ^⊥) (V := V) (by simp) verum)
-  · intro p q hp hq ihp ihq
-    simpa [neg_and hp.isUFormula hq.isUFormula] using and_or hp.neg hq.neg (swap ihp) (swap ihq)
-  · intro p q hp hq ihp ihq
-    simpa [neg_or hp.isUFormula hq.isUFormula] using swap (and_or hp hq ihp ihq)
-  · intro p hp ih
-    rw [neg_free hp] at ih
-    simpa [neg_all hp.isUFormula] using swap (exs_all hp hp.neg ih)
-  · intro p hp ih
-    rw [neg_free hp] at ih
-    simpa [neg_ex hp.isUFormula] using exs_all hp.neg hp (swap ih)
-
-lemma contra (hΔ : IsFormulaMultiset L Δ) (hsub : domain Γ ⊆ domain Δ)
-    (h : Derivable L Γ) : Derivable L Δ := by
-  by_contra hnot
-  have hmain : ∀ s, IsMultiset s → domain s ⊆ domain Δ → ¬Derivable L (s +ₘ Δ) := by
-    apply IsMultiset.induction (Γ := 𝚷)
-      (P := fun s ↦ domain s ⊆ domain Δ → ¬Derivable L (s +ₘ Δ))
-    · definability
-    · intro _ hd
-      exact hnot (by simpa [IsMultiset.empty_union hΔ.1] using hd)
-    · intro x s hs ih hsub hd
-      have hx : x ∈ domain Δ := hsub (by simp)
-      have hr : IsMultiset (IsMultiset.eraseOne Δ x) := IsMultiset.eraseOne_isMultiset hΔ.1
-      have he : s +ₘ Δ = (s +ₘ IsMultiset.eraseOne Δ x) +ₘ ⦃x⦄ₘ := by
-        rw [IsMultiset.union_assoc hs hr (IsMultiset.singleton_isMultiset x),
-          IsMultiset.eraseOne_union_singleton hΔ.1 hx]
-      apply ih (fun _ hy ↦ hsub (by simp [hy]))
-      rw [IsMultiset.union_right_comm hs (IsMultiset.singleton_isMultiset x) hΔ.1, he] at hd
-      rw [he]
-      exact contraction (IsMultiset.union_isMultiset hs hr) hd
-  exact hmain Γ h.isFormulaMultiset.1 hsub (wkMany hΔ h)
-
-section
-
-variable {m d : V}
-
-private lemma shiftAt_singleton (hΓ : IsFormulaMultiset L Γ) (hp : IsFormula L p)
-    (h : ∀ k ≤ m + 1, Derivable L (multisetShiftAt L k (Γ +ₘ ⦃p⦄ₘ))) :
-    Derivable L (multisetShiftAt L m Γ +ₘ ⦃shiftAt L m p⦄ₘ) := by
-  simpa [multisetShiftAt_union_singleton hΓ hp] using h m (by simp)
-
-private lemma shiftAt_pair (hΓ : IsFormulaMultiset L Γ) (hp : IsFormula L p) (hq : IsFormula L q)
-    (h : ∀ k ≤ m + 1, Derivable L (multisetShiftAt L k ((Γ +ₘ ⦃p⦄ₘ) +ₘ ⦃q⦄ₘ))) :
-    Derivable L ((multisetShiftAt L m Γ +ₘ ⦃shiftAt L m p⦄ₘ) +ₘ ⦃shiftAt L m q⦄ₘ) := by
-  simpa [multisetShiftAt_union_singleton hΓ hp] using
-    shiftAt_singleton (hΓ.union (IsFormulaMultiset.singleton hp)) hq h
-
-private lemma shiftAt_step (hd : Derivation L d)
-    (ih : ∀ e < d, Derivation L e → ∀ k ≤ m + 1, Derivable L (multisetShiftAt L k (fstIdx e))) :
-    Derivable L (multisetShiftAt L m (fstIdx d)) := by
-  apply hd.inductionStep (P := fun _ s ↦ Derivable L (multisetShiftAt L m s))
-    (Q := fun _ s ↦ ∀ k ≤ m + 1, Derivable L (multisetShiftAt L k s)) ih
-  · intro k r v hr hv
-    rw [multisetShiftAt_union_singleton (IsFormulaMultiset.singleton
-      (IsSemiformula.rel.mpr ⟨hr, hv⟩)) (IsSemiformula.nrel.mpr ⟨hr, hv⟩)]
-    simpa [hr, hv.isUTerm] using identity hr (hv.termShiftAtVec (m := m))
-  · intro Γ Δ p _ _ hΓ hΔ hp h₁ h₂
-    rw [multisetShiftAt_union hΓ hΔ]
-    exact cut hΓ.multisetShiftAt.1 hΔ.multisetShiftAt.1 (shiftAt_singleton hΓ hp h₁)
-      (by simpa [shiftAt_neg hp.isUFormula] using shiftAt_singleton hΔ hp.neg h₂)
-  · intro Γ p _ hΓ hp h
-    rw [multisetShiftAt_union_singleton hΓ hp]
-    exact contraction hΓ.multisetShiftAt.1 (shiftAt_pair hΓ hp hp h)
-  · intro Γ p _ hΓ hp h
-    rw [multisetShiftAt_union_singleton hΓ hp]
-    exact wk hp.shiftAt (h m (by simp))
-  · simpa using (verum (L := L) (V := V))
-  · intro Γ p q _ hΓ hp hq h
-    rw [multisetShiftAt_union_singleton hΓ (IsSemiformula.or.mpr ⟨hp, hq⟩),
-      shiftAt_or hp.isUFormula hq.isUFormula]
-    exact or hΓ.multisetShiftAt.1 (shiftAt_pair hΓ hp hq h)
-  · intro Γ p q _ _ hΓ hp hq h₁ h₂
-    rw [multisetShiftAt_union_singleton hΓ (IsSemiformula.and.mpr ⟨hp, hq⟩),
-      shiftAt_and hp.isUFormula hq.isUFormula]
-    exact and hΓ.multisetShiftAt.1 (shiftAt_singleton hΓ hp h₁) (shiftAt_singleton hΓ hq h₂)
-  · intro Γ p _ hΓ hp h
-    rw [multisetShiftAt_union_singleton hΓ (by simp [hp]), shiftAt_all hp.isUFormula]
-    apply all hΓ.multisetShiftAt hp.shiftAt
-    simpa [multisetShiftAt_union_singleton hΓ.multisetShift hp.free,
-      multisetShiftAt_succ_multisetShift hΓ, shiftAt_succ_free hp] using h (m + 1) le_rfl
-  · intro Γ p t _ hΓ hp ht h
-    rw [multisetShiftAt_union_singleton hΓ (by simp [hp]), shiftAt_exs hp.isUFormula]
-    apply exs hΓ.multisetShiftAt.1 hp.shiftAt ht.termShiftAt
-    simpa [shiftAt_substs1 hp ht] using shiftAt_singleton hΓ (hp.substs1 ht) h
-
-lemma shiftAt (h : Derivable L s) (m₀ : V) :
-    Derivable L (multisetShiftAt L m₀ s) := by
-  obtain ⟨d₀, rfl, hd₀⟩ := h
-  let M := m₀ + d₀
-  have hmain : ∀ d, ∀ m ≤ M, m + d ≤ M → Derivation L d →
-      Derivable L (multisetShiftAt L m (fstIdx d)) := by
-    intro d
-    apply InductionOnHierarchy.order_induction_sigma 𝚺 1
-      (P := fun e ↦ ∀ m ≤ M, m + e ≤ M → Derivation L e →
-        Derivable L (multisetShiftAt L m (fstIdx e))) ?_ ?_ d
-    · apply Bounding.HierarchySymbol.Definable.arithmetic_ball_le (by definability)
-      apply Bounding.HierarchySymbol.Definable.imp (by definability)
-      apply Bounding.HierarchySymbol.Definable.imp (by definability)
-      definability
-    intro d ih m _ hmd hd
-    apply shiftAt_step (m := m) hd
-    intro e he hd' k hk
-    have hke : k + e ≤ M := calc
-      k + e ≤ (m + 1) + e := add_le_add hk le_rfl
-      _ = m + (e + 1) := by rw [add_assoc, add_comm 1 e]
-      _ ≤ m + d := add_le_add le_rfl (succ_le_iff_lt.mpr he)
-      _ ≤ M := hmd
-    exact ih e he k (le_trans (by simp) hke) hke hd'
-  exact hmain d₀ m₀ (by simp [M]) le_rfl hd₀
-
-end
-
-lemma shift (h : Derivable L s) : Derivable L (multisetShift L s) := by
-  simpa [multisetShiftAt_zero h.isFormulaMultiset] using Derivable.shiftAt h 0
-
-end Derivable
-
-end FirstOrder.Arithmetic.Bootstrapping
-
-end FFL
+end FFL.FirstOrder.Arithmetic.Bootstrapping

@@ -27,6 +27,7 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Language
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Coding
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Derivation
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Sequent
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Shift
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Typed
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Basic

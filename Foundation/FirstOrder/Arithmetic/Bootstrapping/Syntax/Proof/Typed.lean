@@ -407,9 +407,8 @@ instance : Entailment.Minimal T where
   implyK {φ ψ} := ⟨ofDerivation <| by
     suffices TDerivation {∼φ ⋎ (∼ψ ⋎ φ)} by
       simpa [Axioms.ImplyK, Semiformula.imp_def] using this
-    apply TDerivation.orRule (∼φ) (∼ψ ⋎ φ)
-    apply TDerivation.orRule (∼ψ) φ
-    exact TDerivation.em φ⟩
+    exact TDerivation.orRule (∼φ) (∼ψ ⋎ φ)
+      (d := TDerivation.orRule (∼ψ) φ (d := TDerivation.em φ))⟩
   implyS {φ ψ r} := ⟨ofDerivation <| by
     suffices TDerivation {∼(∼φ ⋎ (∼ψ ⋎ r)) ⋎ (∼(∼φ ⋎ ψ) ⋎ (∼φ ⋎ r))} by
       simpa [Axioms.ImplyS, Semiformula.imp_def] using this
@@ -427,15 +426,13 @@ instance : Entailment.Minimal T where
   and₁ {φ ψ} := ⟨ofDerivation <| by
     suffices TDerivation {(∼φ ⋎ ∼ψ) ⋎ φ} by
       simpa [Axioms.AndElim₁, Semiformula.imp_def, LogicalConnective.DeMorgan.and] using this
-    apply TDerivation.orRule (∼φ ⋎ ∼ψ) φ
-    apply TDerivation.orRule (∼φ) (∼ψ)
-    exact TDerivation.em φ⟩
+    exact TDerivation.orRule (∼φ ⋎ ∼ψ) φ
+      (d := TDerivation.orRule (∼φ) (∼ψ) (d := TDerivation.em φ))⟩
   and₂ {φ ψ} := ⟨ofDerivation <| by
     suffices TDerivation {(∼φ ⋎ ∼ψ) ⋎ ψ} by
       simpa [Axioms.AndElim₂, Semiformula.imp_def, LogicalConnective.DeMorgan.and] using this
-    apply TDerivation.orRule (∼φ ⋎ ∼ψ) ψ
-    apply TDerivation.orRule (∼φ) (∼ψ)
-    exact TDerivation.em ψ⟩
+    exact TDerivation.orRule (∼φ ⋎ ∼ψ) ψ
+      (d := TDerivation.orRule (∼φ) (∼ψ) (d := TDerivation.em ψ))⟩
   and₃ {φ ψ} := ⟨ofDerivation <| by
     suffices TDerivation {∼φ ⋎ (∼ψ ⋎ (φ ⋏ ψ))} by
       simpa [Axioms.AndInst, Semiformula.imp_def] using this
@@ -447,15 +444,13 @@ instance : Entailment.Minimal T where
   or₁ {φ ψ} := ⟨ofDerivation <| by
     suffices TDerivation {∼φ ⋎ (φ ⋎ ψ)} by
       simpa [Axioms.OrInst₁, Semiformula.imp_def] using this
-    apply TDerivation.orRule (∼φ) (φ ⋎ ψ)
-    apply TDerivation.orRule φ ψ
-    exact TDerivation.em φ⟩
+    exact TDerivation.orRule (∼φ) (φ ⋎ ψ)
+      (d := TDerivation.orRule φ ψ (d := TDerivation.em φ))⟩
   or₂ {φ ψ} := ⟨ofDerivation <| by
     suffices TDerivation {∼ψ ⋎ (φ ⋎ ψ)} by
       simpa [Axioms.OrInst₂, Semiformula.imp_def] using this
-    apply TDerivation.orRule (∼ψ) (φ ⋎ ψ)
-    apply TDerivation.orRule φ ψ
-    exact TDerivation.em ψ⟩
+    exact TDerivation.orRule (∼ψ) (φ ⋎ ψ)
+      (d := TDerivation.orRule φ ψ (d := TDerivation.em ψ))⟩
   or₃ {φ ψ r} := ⟨ofDerivation <| by
     suffices TDerivation {(φ ⋏ ∼r) ⋎ ((ψ ⋏ ∼r) ⋎ ((∼φ ⋏ ∼ψ) ⋎ r))} by
       simpa [Axioms.OrElim, Semiformula.imp_def] using this
@@ -474,8 +469,7 @@ instance : Entailment.Cl T where
   dne {φ} := ⟨ofDerivation <| by
     suffices TDerivation {∼φ ⋎ φ} by
       simpa [Axioms.DNE, Semiformula.imp_def] using this
-    apply TDerivation.orRule (∼φ) φ
-    exact TDerivation.em φ⟩
+    exact TDerivation.orRule (∼φ) φ (d := TDerivation.em φ)⟩
 
 section
 
@@ -684,10 +678,10 @@ lemma substItrDisj_right
         rcases eq_or_lt_of_le (lt_succ_iff_le.mp hk) with rfl | hlt
         · exact Entailment.or₁
         · exact Entailment.C_trans
-            (FormulaProvable.toTProvable (by simpa [Semiformula.imp_def, imp] using ih hlt))
+            (FormulaProvable.toTProvable (by simpa using ih hlt))
             Entailment.or₂
-      simpa [TProvable.iff_formulaProvable, Semiformula.imp_def, imp] using hstep
-  exact FormulaProvable.toTProvable (by simpa [Semiformula.imp_def, imp] using hmain z hi)
+      simpa [TProvable.iff_formulaProvable] using hstep
+  exact FormulaProvable.toTProvable (by simpa using hmain z hi)
 
 variable {ψ : Formula V ℒₒᵣ} {w : TermVec V ℒₒᵣ m} {φ : Semiformula V ℒₒᵣ (m + 1)}
 
@@ -715,13 +709,13 @@ lemma substItrConj_right_intro
       have hlt : k < z := succ_le_iff_lt.mp hk
       have h1 : A ⊢ ψ 🡒 φ.substItrConj w k :=
         FormulaProvable.toTProvable
-          (by simpa [Semiformula.imp_def, imp] using ih (le_trans le_self_add hk))
+          (by simpa using ih (le_trans le_self_add hk))
       have h2 : A ⊢ ψ 🡒 φ.subst (𝕹 k :> w) := h k hlt
       have h3 : A ⊢ ψ 🡒 φ.substItrConj w (k + 1) := by
         rw [Semiformula.substItrConj_succ]
         exact Entailment.CK_of_C_of_C h2 h1
-      simpa [TProvable.iff_formulaProvable, Semiformula.imp_def, imp] using h3
-  exact FormulaProvable.toTProvable (by simpa [Semiformula.imp_def, imp] using hmain z (by rfl))
+      simpa [TProvable.iff_formulaProvable] using h3
+  exact FormulaProvable.toTProvable (by simpa using hmain z (by rfl))
 
 open Classical in
 lemma substItrDisj_left_intro

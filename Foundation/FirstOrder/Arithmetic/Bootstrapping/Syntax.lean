@@ -12,6 +12,7 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Type
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Coding
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Shift
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Sequent
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Derivation
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Typed

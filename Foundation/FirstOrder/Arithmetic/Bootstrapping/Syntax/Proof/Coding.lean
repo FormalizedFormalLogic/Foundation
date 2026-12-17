@@ -595,11 +595,11 @@ theorem proof_iff_exists_quote :
     Proof T p (⌜σ⌝ : ℕ) ↔ ∃ b : T.Proof σ, ⌜b⌝ = p := by
   constructor
   · intro h
-    obtain ⟨A, hA, hAq⟩ := isAxiomMultiset_sound h.2.isAxiomMultiset
-    have hd : Realizes L (π₂ p) (fstIdx (π₂ p)) := h.2.derivationOf.2.exists_quote
+    obtain ⟨A, hA, hAq⟩ := isAxiomMultiset_sound h.isAxiomMultiset
+    have hd : Realizes L (π₂ p) (fstIdx (π₂ p)) := h.derivationOf.2.exists_quote
     obtain ⟨e, he⟩ := hd.atQuote ((⦃σ⦄ + ∼A).map Rewriting.emb) (by
-      rw [quote_proofSequent, hAq, h.2.derivationOf.1])
-    refine ⟨⟨A, hA, e⟩, ?_⟩
+      rw [quote_proofSequent, hAq, h.derivationOf.1])
+    use ⟨A, hA, e⟩
     change ⟪(⌜A⌝ : ℕ), (⌜e⌝ : ℕ)⟫ = p
     rw [hAq, he, pair_unpair]
   · rintro ⟨b, rfl⟩

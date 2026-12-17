@@ -352,6 +352,33 @@ lemma singleton_absolute (x : ℕ) : ((⦃x⦄ₘ : ℕ) : V) = ⦃(x : V)⦄ₘ
 
 end singleton
 
+lemma singleton_le_union_singleton (s x : V) : (⦃x⦄ₘ : V) ≤ s +ₘ ⦃x⦄ₘ := by
+  have hmem : ⟪x, IsMultiset.count s x + 1⟫ ∈ s +ₘ ⦃x⦄ₘ :=
+    IsMultiset.pair_mem_union_iff.mpr
+      ⟨mem_cup_iff.mpr (Or.inr (by simp)), by simp [IsMultiset.count_singleton_self]⟩
+  have hle : (⟪x, 1⟫ : V) ≤ ⟪x, IsMultiset.count s x + 1⟫ :=
+    pair_le_pair_right x (by simp)
+  exact le_trans (by simpa [IsMultiset.singleton, singleton_def] using exp_monotone_le.mpr hle)
+    (exp_le_of_mem hmem)
+
+lemma lt_union_singleton (s x : V) : x < s +ₘ ⦃x⦄ₘ :=
+  lt_of_lt_of_le
+    (lt_of_le_of_lt (le_pair_left x 1) (lt_of_mem (IsMultiset.mem_singleton_iff.mpr rfl)))
+    (singleton_le_union_singleton s x)
+
+def _root_.FFL.FirstOrder.Arithmetic.multisetAddSingletonDef : 𝚺ᴬ₀.Semisentence 3 := .mkSigma
+  “u s x. ∃ sx <⁺ u, !multisetSingletonDef sx x ∧ !multisetUnionDef u s sx”
+
+variable {u s x : V} in
+private lemma addSingleton_graph :
+    (∃ sx ≤ u, sx = ⦃x⦄ₘ ∧ u = s +ₘ sx) ↔ u = s +ₘ ⦃x⦄ₘ :=
+  ⟨by rintro ⟨_, _, rfl, rfl⟩; rfl,
+   by rintro rfl; exact ⟨⦃x⦄ₘ, singleton_le_union_singleton s x, rfl, rfl⟩⟩
+
+instance multisetAddSingleton_defined :
+    𝚺ᴬ₀-Function₂ (fun s x : V ↦ s +ₘ ⦃x⦄ₘ) via multisetAddSingletonDef :=
+  .mk fun v ↦ by simpa [multisetAddSingletonDef] using addSingleton_graph (V := V) (u := v 0)
+
 section induction
 
 variable {s x y p : V}
