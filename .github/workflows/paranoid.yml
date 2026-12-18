@@ -36,4 +36,4 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - run: just kernel-check-paranoid
+      - run: lake check --paranoid

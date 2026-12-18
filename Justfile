@@ -19,10 +19,6 @@ build:
 kernel-check:
     lake check
 
-# Like `kernel-check`, also replaying through every external checker bundled with Lean.
-kernel-check-paranoid:
-    lake check --paranoid
-
 mk-all:
     lake exe mk_all --module --lib Foundation
 
