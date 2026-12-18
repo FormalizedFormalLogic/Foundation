@@ -47,6 +47,7 @@ universe u
 variable {α : Type u} {A : Formula α}
          {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] [ℕ↓[ℒₒᵣ] ⊧* T]
 
+open Arithmetic.Bootstrapping.SolovaySentences in
 /-- - [Sol76]
 - [AB05, Theorem 3]
 -/
@@ -56,14 +57,11 @@ theorem arithmetical_completeness (H : ∀ f : Realization α ℒₒᵣ, ℕ↓[
   contrapose! H;
   obtain ⟨κ, _, M, _, h₁, h₂⟩ := exists_countermodel H;
   have : Fintype M.World := Fintype.ofFinite _;
-  let S := standardSolovaySentences T M.extendRoot;
-  use S.realization;
-  have h₃ : ℕ↓[ℒₒᵣ] ⊧ S.σ none 🡒 ∼S.realization T A :=
-    models_of_provable inferInstance <|
-      (Provability.SolovaySentences.rfl_mainlemma h₂ Formula.mem_subfmls_self).2 h₁;
-  have h₄ : ℕ↓[ℒₒᵣ] ⊧ S.σ none :=
-    models_iff.mpr <| Arithmetic.Bootstrapping.SolovaySentences.val_solovay.mpr <|
-      Arithmetic.Bootstrapping.SolovaySentences.solovay_root_sound (M := M.extendRoot);
+  use T.solovayRealization M.extendRoot;
+  have h₃ : ℕ↓[ℒₒᵣ] ⊧ T.solovay M.extendRoot none 🡒 ∼T.solovayRealization M.extendRoot T A :=
+    models_of_provable inferInstance <| (rfl_mainlemma T h₂ Formula.mem_subfmls_self).2 h₁;
+  have h₄ : ℕ↓[ℒₒᵣ] ⊧ T.solovay M.extendRoot none :=
+    models_iff.mpr <| val_solovay.mpr <| solovay_root_sound T (M := M.extendRoot);
   simp only [Semantics.Imp.models_imply, Semantics.Not.models_not] at h₃;
   exact h₃ h₄;
 

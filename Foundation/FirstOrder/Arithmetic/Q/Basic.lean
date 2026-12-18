@@ -65,6 +65,15 @@ open ORingStructure
 instance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗤 :=
   Entailment.WeakerThan.ofSubset <| fun φ hp ↦ IsRobinsonQAxiom.equal φ hp
 
+lemma finite : Set.Finite 𝗤 := by
+  apply ((Theory.Eq.finite (L := ℒₒᵣ)).union <| Set.toFinite
+    {“∀ a, a + 1 ≠ 0”, “∀ a b, a + 1 = b + 1 → a = b”, “∀ a, a = 0 ∨ ∃ b, a = b + 1”,
+      “∀ a, a + 0 = a”, “∀ a b, a + (b + 1) = (a + b) + 1”, “∀ a, a * 0 = 0”,
+      “∀ a b, a * (b + 1) = a * b + a”, “∀ a b, a < b ↔ ∃ c, c + (a + 1) = b”}).subset
+  rintro σ ⟨⟩ <;> simp [*]
+
+lemma finiteAxiomatizable : Entailment.FiniteAxiomatizable 𝗤 := .of_finite finite
+
 end RobinsonQ
 
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗤]
