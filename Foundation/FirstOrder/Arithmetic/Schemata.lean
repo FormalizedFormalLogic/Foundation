@@ -180,16 +180,11 @@ lemma mem_IOpen_of_qfree {φ : ArithmeticSemiformula ℕ 1} (hp : φ.Open) :
     .univCl (succInd φ) ∈ InductionScheme ℒₒᵣ Semiformula.Open := by
   exact ⟨φ, hp, rfl⟩
 
-lemma IBroadSigma_subset_mono {s₁ s₂} (h : s₁ ≤ s₂) : 𝗜𝚺⁺ s₁ ⊆ 𝗜𝚺⁺ s₂ :=
+lemma InductionOnHierarchy_subset_mono (h : n ≤ m) : 𝗜𝗡𝗗⁺ Γ n ⊆ 𝗜𝗡𝗗⁺ Γ m :=
   Set.union_subset_union_right _ (InductionScheme_subset (fun H ↦ H.mono h))
 
-lemma IBroadSigma_weakerThan_of_le {s₁ s₂} (h : s₁ ≤ s₂) : 𝗜𝚺⁺ s₁ ⪯ 𝗜𝚺⁺ s₂ :=
-  Entailment.WeakerThan.ofSubset (IBroadSigma_subset_mono h)
-
-lemma IBroadSigma_weakerThan_of_le_trans {T : ArithmeticTheory} {s₁ s₂} (h : s₁ ≤ s₂)
-    (hT : 𝗜𝚺⁺s₂ ⪯ T) :
-    𝗜𝚺⁺ s₁ ⪯ T :=
-  Entailment.WeakerThan.trans (IBroadSigma_weakerThan_of_le h) hT
+lemma InductionOnHierarchy_weakerThan_of_le (h : n ≤ m) : 𝗜𝗡𝗗⁺ Γ n ⪯ 𝗜𝗡𝗗⁺ Γ m :=
+  Entailment.WeakerThan.ofSubset (InductionOnHierarchy_subset_mono h)
 
 lemma InductionOnPrenexHierarchy_subset_InductionOnHierarchy {Γ : Polarity} {s : ℕ} :
     𝗜𝗡𝗗 Γ s ⊆ 𝗜𝗡𝗗⁺ Γ s :=
@@ -203,15 +198,9 @@ lemma InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero (Γ Γ' : Pol
     (Set.union_subset_union_right _
       (InductionScheme_subset fun H ↦ Bounding.PrenexHierarchy.zero_iff.mpr H.of_zero))
 
-lemma ISigmaZero_eq_IBroadSigmaZero : 𝗜𝚺₀ = 𝗜𝚺⁺₀ :=
-  InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero 𝚺 𝚺
-
 lemma ISigmaZero_subset_IBroadSigma {s : ℕ} : 𝗜𝚺₀ ⊆ 𝗜𝚺⁺ s :=
   Set.union_subset_union_right _
     (InductionScheme_subset fun H ↦ (Bounding.PrenexHierarchy.zero_iff.mp H).of_zero)
-
-lemma IBroadSigmaZero_subset_ISigmaZero : 𝗜𝚺⁺₀ ⊆ 𝗜𝚺₀ :=
-  le_of_eq ISigmaZero_eq_IBroadSigmaZero.symm
 
 end
 
@@ -285,26 +274,20 @@ instance InductionOnPrenexHierarchy_weakerThan_InductionOnHierarchy (Γ : Polari
     𝗜𝗡𝗗 Γ s ⪯ 𝗜𝗡𝗗⁺ Γ s :=
   Entailment.WeakerThan.ofSubset InductionOnPrenexHierarchy_subset_InductionOnHierarchy
 
-instance : 𝗜𝚺⁺₀ ⪯ 𝗜𝚺⁺₁ := IBroadSigma_weakerThan_of_le (by decide)
+instance : 𝗜𝚺⁺₀ ⪯ 𝗜𝚺⁺₁ := InductionOnHierarchy_weakerThan_of_le (by decide)
 
 instance : 𝗜𝚺₀ ⪯ 𝗜𝚺⁺ s :=
   Entailment.WeakerThan.ofSubset ISigmaZero_subset_IBroadSigma
 
-instance : 𝗜𝚺₁ ⪯ 𝗜𝚺⁺₁ := InductionOnPrenexHierarchy_weakerThan_InductionOnHierarchy 𝚺 1
-
-instance : 𝗜𝚺s ⪯ 𝗣𝗔 :=
+instance : 𝗜𝗡𝗗 Γ n ⪯ 𝗣𝗔 :=
   Entailment.WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
     InductionScheme_subset (by intros; trivial)
 
-instance : 𝗜𝚺⁺s ⪯ 𝗣𝗔 :=
+instance : 𝗜𝗡𝗗⁺ Γ n ⪯ 𝗣𝗔 :=
   Entailment.WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
     InductionScheme_subset (by intros; trivial)
 
 instance : 𝗣𝗔⁻ ⪯ 𝗜𝗢𝗽𝗲𝗻 := inferInstance
-
-instance : 𝗜𝚺₁ ⪯ 𝗣𝗔 := inferInstance
-
-instance : 𝗜𝚺⁺₁ ⪯ 𝗣𝗔 := inferInstance
 
 instance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗣𝗔 :=
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗣𝗔⁻ := inferInstance
@@ -336,17 +319,6 @@ instance (Γ : Polarity) (s : ℕ) : 𝗘𝗤 ℒₒᵣ ⪯ 𝗕 Γ s :=
 instance CollectionOnPrenexHierarchy_weakerThan_CollectionOnHierarchy (Γ : Polarity) (s : ℕ) :
     𝗕 Γ s ⪯ 𝗕⁺ Γ s :=
   Entailment.WeakerThan.ofSubset CollectionOnPrenexHierarchy_subset_CollectionOnHierarchy
-
--- This is stated as a `lemma`, not an `instance`, since `s` does not occur in the conclusion
--- `𝗘𝗤 ℒₒᵣ ⪯ T`, so instance search cannot infer it.
-lemma eq_weakerThan_of_ISigma {T : ArithmeticTheory} {s : ℕ} [𝗜𝚺s ⪯ T] : 𝗘𝗤 ℒₒᵣ ⪯ T :=
-  Entailment.WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺 s) ‹𝗜𝚺 s ⪯ T›
-
--- This is stated as a `lemma`, not an `instance`, since `s` does not occur in the conclusion
--- `𝗘𝗤 ℒₒᵣ ⪯ T`, so instance search cannot infer it.
-lemma eq_weakerThan_of_IBroadSigma {T : ArithmeticTheory} {s : ℕ} [𝗜𝚺⁺s ⪯ T] : 𝗘𝗤 ℒₒᵣ ⪯ T :=
-  Entailment.WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺⁺₀)
-    (IBroadSigma_weakerThan_of_le_trans (by omega) ‹𝗜𝚺⁺ s ⪯ T›)
 
 -- This is stated as a `lemma`, not an `instance`, since `s` does not occur in the conclusion
 -- `𝗘𝗤 ℒₒᵣ ⪯ T`, so instance search cannot infer it.
@@ -499,16 +471,8 @@ lemma models_CollectionOnPrenexHierarchy_of_lt (hs : s < s') [h : V↓[ℒₒᵣ
 
 end
 
-lemma mod_ISigma_of_le {s₁ s₂} (h : s₁ ≤ s₂) [V↓[ℒₒᵣ] ⊧* 𝗜𝚺s₂] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺 s₁ :=
-  models_InductionOnPrenexHierarchy_of_le h
-
 instance [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺₀ :=
-  models_of_ss inferInstance IBroadSigmaZero_subset_ISigmaZero
-
--- This is stated as a `lemma`, not an `instance`: together with the bridge above, instance search
--- would cycle between `V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀` and `V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺₀`.
-lemma mod_ISigma_of_IBroadSigma {s} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺 s :=
-  models_of_ss inferInstance InductionOnPrenexHierarchy_subset_InductionOnHierarchy
+  models_of_ss inferInstance (InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero 𝚺 𝚺).ge
 
 namespace InductionOnHierarchy
 
@@ -680,23 +644,8 @@ instance [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ 𝚷 s] : V↓[ℒₒᵣ] ⊧* �
   · exact models_alt 𝚷 s
   · infer_instance
 
-lemma mod_IBroadSigma_of_le {s₁ s₂} (h : s₁ ≤ s₂) [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s₂] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ s₁ :=
-  models_of_ss inferInstance (IBroadSigma_subset_mono h)
-
 instance [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺₁] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
   models_of_ss inferInstance (ISigmaZero_subset_IBroadSigma (s := 1))
-
-instance [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s] : V↓[ℒₒᵣ] ⊧* 𝗜𝚷⁺s := inferInstance
-
-instance [V↓[ℒₒᵣ] ⊧* 𝗜𝚷⁺s] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s := inferInstance
-
-lemma models_IBroadSigma_iff_models_IBroadPi {s} : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ s ↔ V↓[ℒₒᵣ] ⊧* 𝗜𝚷⁺ s :=
-  ⟨fun _ ↦ inferInstance, fun _ ↦ inferInstance⟩
-
-instance [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s] : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ s :=
-  match Γ with
-  | 𝚺 => inferInstance
-  | 𝚷 => inferInstance
 
 end InductionOnHierarchy
 
@@ -752,26 +701,18 @@ instance [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻] : V↓[ℒₒᵣ] ⊧* 𝗣
 instance [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻 :=
   models_IOpen_of_models_InductionOnPrenexHierarchy (Γ := 𝚺) (s := 0)
 
-instance [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := mod_ISigma_of_le (show 0 ≤ 1 from by simp)
-
-abbrev mod_IBroadSigma_of_le {s₁ s₂} (h : s₁ ≤ s₂) [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s₂] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ s₁ :=
-  models_of_ss inferInstance (IBroadSigma_subset_mono h)
-
-abbrev mod_BSigma_of_le {s₁ s₂} (h : s₁ ≤ s₂) [V↓[ℒₒᵣ] ⊧* 𝗕𝚺s₂] : V↓[ℒₒᵣ] ⊧* 𝗕𝚺s₁ :=
-  models_CollectionOnPrenexHierarchy_of_le h
+instance [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
+  models_InductionOnPrenexHierarchy_of_le (show 0 ≤ 1 by simp)
 
 -- This is stated as a `lemma`, not an `instance`, since `s` does not occur in the conclusion
 -- `V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻`, so instance search cannot infer it.
 lemma mod_paMinus_of_ISigma {s} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺s] : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := mod_ISigma_of_le (Nat.zero_le s)
-  inferInstance
+  models_of_ss (U := 𝗜𝚺 s) inferInstance Set.subset_union_left
 
 -- This is stated as a `lemma`, not an `instance`, since `s` does not occur in the conclusion
 -- `V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻`, so instance search cannot infer it.
 lemma mod_paMinus_of_IBroadSigma {s} [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s] : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺₀ := mod_IBroadSigma_of_le (Nat.zero_le s)
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_of_ss inferInstance (ISigmaZero_subset_IBroadSigma (s := 0))
-  inferInstance
+  models_of_ss (U := 𝗜𝚺⁺ s) inferInstance Set.subset_union_left
 
 instance [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺 s :=
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔 := inferInstance
@@ -789,12 +730,8 @@ section
 
 variable {Γ Γ' : Polarity} {s s' : ℕ}
 
-lemma ISigma_weakerThan_of_le {s₁ s₂} (h : s₁ ≤ s₂) : 𝗜𝚺 s₁ ⪯ 𝗜𝚺 s₂ :=
-  weakerThan_of_models.{0} _ _ fun _ _ _ ↦ mod_ISigma_of_le h
-
-lemma ISigma_weakerThan_of_le_trans {T : ArithmeticTheory} {s₁ s₂} (h : s₁ ≤ s₂) (hT : 𝗜𝚺s₂ ⪯ T) :
-    𝗜𝚺 s₁ ⪯ T :=
-  Entailment.WeakerThan.trans (ISigma_weakerThan_of_le h) hT
+lemma InductionOnPrenexHierarchy_weakerThan_of_le (h : s ≤ s') : 𝗜𝗡𝗗 Γ s ⪯ 𝗜𝗡𝗗 Γ s' :=
+  weakerThan_of_models.{0} _ _ fun _ _ _ ↦ models_InductionOnPrenexHierarchy_of_le h
 
 lemma InductionOnPrenexHierarchy_weakerThan_of_lt (h : s < s') : 𝗜𝗡𝗗 Γ s ⪯ 𝗜𝗡𝗗 Γ' s' :=
   weakerThan_of_models.{0} _ _ fun _ _ _ ↦ models_InductionOnPrenexHierarchy_of_lt (Γ' := Γ') h
@@ -814,27 +751,18 @@ lemma CollectionOnPrenexHierarchy_zero_eq (Γ Γ' : Polarity) : 𝗕 Γ 0 = 𝗕
       Bounding.PrenexHierarchy.zero_iff_bounded.trans Bounding.PrenexHierarchy.zero_iff_bounded.symm
   simp [CollectionOnPrenexHierarchy, this]
 
-lemma BSigmaZero_eq_BPiZero : 𝗕𝚺 0 = 𝗕𝚷 0 :=
-  CollectionOnPrenexHierarchy_zero_eq 𝚺 𝚷
-
-lemma CollectionOnPrenexHierarchy_weakerThan_BSigma_succ (Γ : Polarity) (s : ℕ) :
-    𝗕 Γ s ⪯ 𝗕𝚺 (s + 1) :=
-  CollectionOnPrenexHierarchy_weakerThan_of_lt (Nat.lt_succ_self s)
-
 instance : 𝗜𝗢𝗽𝗲𝗻 ⪯ 𝗜𝗡𝗗 Γ s :=
   weakerThan_of_models.{0} _ _ fun _ _ _ ↦
     models_IOpen_of_models_InductionOnPrenexHierarchy (Γ := Γ) (s := s)
 
 instance : 𝗜𝗢𝗽𝗲𝗻 ⪯ 𝗜𝚺₀ := inferInstance
 
-instance : 𝗜𝚺₀ ⪯ 𝗜𝚺₁ := ISigma_weakerThan_of_le (by decide)
+instance : 𝗜𝚺₀ ⪯ 𝗜𝚺₁ := InductionOnPrenexHierarchy_weakerThan_of_le (by decide)
 
 instance : 𝗜𝚺⁺₀ ⪯ 𝗜𝚺 s :=
-  (Entailment.WeakerThan.ofSubset IBroadSigmaZero_subset_ISigmaZero).trans
-    (ISigma_weakerThan_of_le (Nat.zero_le s))
-
-instance ISigmaZero_equiv_IBroadSigmaZero : 𝗜𝚺₀ ≊ 𝗜𝚺⁺₀ :=
-  Entailment.Equiv.antisymm ⟨inferInstance, inferInstance⟩
+  (Entailment.WeakerThan.ofSubset
+    (InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero 𝚺 𝚺).ge).trans
+    (InductionOnPrenexHierarchy_weakerThan_of_le (Nat.zero_le s))
 
 end
 

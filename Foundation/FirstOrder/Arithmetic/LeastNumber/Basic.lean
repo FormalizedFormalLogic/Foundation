@@ -100,10 +100,8 @@ lemma models_alt : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ.alt s := by
 
 end LeastNumberOnHierarchy
 
-variable (s : ℕ)
-
-lemma models_LeastNumberOnHierarchy_of_IBroadSigma (Γ : Polarity) (s : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s] :
-    V↓[ℒₒᵣ] ⊧* 𝗟⁺ Γ s := by
+instance models_LeastNumberOnHierarchy_of_IBroadSigma (Γ : Polarity) (s : ℕ)
+    [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s] : V↓[ℒₒᵣ] ⊧* 𝗟⁺ Γ s := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory ‹V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ s›;
   suffices V↓[ℒₒᵣ] ⊧* LeastNumberScheme (ℬ[<, ℒₒᵣ].Hierarchy Γ s) by
     exact Semantics.ModelsSet.union_iff.mpr ⟨‹V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻›, this⟩;
@@ -117,30 +115,25 @@ lemma models_LeastNumberOnHierarchy_of_IBroadSigma (Γ : Polarity) (s : ℕ) [V�
   exact InductionOnHierarchy.least_number Γ s
     (Bounding.definablePred_of_hierarchy hφ v) hx;
 
-instance models_LBroadSigma_of_IBroadSigma [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s] : V↓[ℒₒᵣ] ⊧* 𝗟𝚺⁺ s :=
-  models_LeastNumberOnHierarchy_of_IBroadSigma 𝚺 s
-
-instance models_LBroadPi_of_IBroadSigma [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s] : V↓[ℒₒᵣ] ⊧* 𝗟𝚷⁺ s :=
-  models_LeastNumberOnHierarchy_of_IBroadSigma 𝚷 s
-
-instance models_IBroadPi_of_LBroadSigma [V↓[ℒₒᵣ] ⊧* 𝗟𝚺⁺s] : V↓[ℒₒᵣ] ⊧* 𝗜𝚷⁺ s :=
+instance models_IBroadPi_of_LBroadSigma (s : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗟𝚺⁺s] : V↓[ℒₒᵣ] ⊧* 𝗜𝚷⁺ s :=
   LeastNumberOnHierarchy.models_alt 𝚺 s
 
-instance models_IBroadSigma_of_LBroadPi [V↓[ℒₒᵣ] ⊧* 𝗟𝚷⁺s] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ s :=
+instance models_IBroadSigma_of_LBroadPi (s : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗟𝚷⁺s] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ s :=
   LeastNumberOnHierarchy.models_alt 𝚷 s
 
 end models
 
 section theorems
 
-theorem IBroadSigma_equiv_IBroadPi (s : ℕ) : 𝗜𝚺⁺ s ≊ 𝗜𝚷⁺ s :=
-  equiv_of_models.{0, 0} (fun _ _ _ ↦ inferInstance) (fun _ _ _ ↦ inferInstance)
+theorem InductionOnHierarchy_equiv_InductionOnHierarchy (Γ Γ' : Polarity) (s : ℕ) :
+    𝗜𝗡𝗗⁺ Γ s ≊ 𝗜𝗡𝗗⁺ Γ' s := by
+  rcases Γ <;> rcases Γ' <;>
+    exact equiv_of_models.{0, 0} (fun _ _ _ ↦ inferInstance) (fun _ _ _ ↦ inferInstance)
 
-theorem LBroadSigma_equiv_IBroadSigma (s : ℕ) : 𝗟𝚺⁺ s ≊ 𝗜𝚺⁺ s :=
-  equiv_of_models.{0, 0} (fun _ _ _ ↦ inferInstance) (fun _ _ _ ↦ inferInstance)
-
-theorem LBroadPi_equiv_IBroadSigma (s : ℕ) : 𝗟𝚷⁺ s ≊ 𝗜𝚺⁺ s :=
-  equiv_of_models.{0, 0} (fun _ _ _ ↦ inferInstance) (fun _ _ _ ↦ inferInstance)
+theorem LeastNumberOnHierarchy_equiv_InductionOnHierarchy (Γ Γ' : Polarity) (s : ℕ) :
+    𝗟⁺ Γ s ≊ 𝗜𝗡𝗗⁺ Γ' s := by
+  rcases Γ <;> rcases Γ' <;>
+    exact equiv_of_models.{0, 0} (fun _ _ _ ↦ inferInstance) (fun _ _ _ ↦ inferInstance)
 
 end theorems
 
