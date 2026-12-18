@@ -297,35 +297,35 @@ lemma dom {e z : V} (h : BoundedSatisfied e z) : IsBounded z ∧ IsUFormula ℒ�
   · simp [BoundedSatisfied, boundedSatValue,
       construction.result_prop_not _ hz] at h;
 
-@[simp] lemma verum (e : V) : BoundedSatisfied e (^⊤ : V) := by simp [BoundedSatisfied]
+@[simp, grind .] lemma verum (e : V) : BoundedSatisfied e (^⊤ : V) := by simp [BoundedSatisfied]
 
-@[simp] lemma falsum (e : V) : ¬BoundedSatisfied e (^⊥ : V) := by simp [BoundedSatisfied]
+@[simp, grind .] lemma falsum (e : V) : ¬BoundedSatisfied e (^⊥ : V) := by simp [BoundedSatisfied]
 
 section
 variable {t u e : V} (ht : IsUTerm ℒₒᵣ t) (hu : IsUTerm ℒₒᵣ u)
 include ht hu
 
-@[simp] lemma eq_iff : BoundedSatisfied e (t ^= u) ↔ termVal e t = termVal e u := by
+@[simp, grind =] lemma eq_iff : BoundedSatisfied e (t ^= u) ↔ termVal e t = termVal e u := by
   simp [BoundedSatisfied, ht, hu];
 
-@[simp] lemma neq_iff : BoundedSatisfied e (t ^≠ u) ↔ termVal e t ≠ termVal e u := by
+@[simp, grind =] lemma neq_iff : BoundedSatisfied e (t ^≠ u) ↔ termVal e t ≠ termVal e u := by
   simp [BoundedSatisfied, ht, hu];
 
-@[simp] lemma lt_iff : BoundedSatisfied e (t ^< u) ↔ termVal e t < termVal e u := by
+@[simp, grind =] lemma lt_iff : BoundedSatisfied e (t ^< u) ↔ termVal e t < termVal e u := by
   simp [BoundedSatisfied, ht, hu];
 
-@[simp] lemma nlt_iff : BoundedSatisfied e (t ^≮ u) ↔ ¬(termVal e t < termVal e u) := by
+@[simp, grind =] lemma nlt_iff : BoundedSatisfied e (t ^≮ u) ↔ ¬(termVal e t < termVal e u) := by
   simp [BoundedSatisfied, ht, hu];
 
 end
 
-@[simp] lemma and_iff {p q e : V} :
+@[simp, grind =] lemma and_iff {p q e : V} :
     BoundedSatisfied e (p ^⋏ q) ↔ BoundedSatisfied e p ∧ BoundedSatisfied e q := by
   constructor;
   · intro h; have := h.dom; simp_all [BoundedSatisfied];
   · rintro ⟨h₁, h₂⟩; have := h₁.dom; have := h₂.dom; simp_all [BoundedSatisfied];
 
-@[simp] lemma or_iff {p q e : V} (hdp : IsBounded p) (hfp : IsUFormula ℒₒᵣ p)
+@[simp, grind =] lemma or_iff {p q e : V} (hdp : IsBounded p) (hfp : IsUFormula ℒₒᵣ p)
     (hdq : IsBounded q) (hfq : IsUFormula ℒₒᵣ q) :
     BoundedSatisfied e (p ^⋎ q) ↔ BoundedSatisfied e p ∨ BoundedSatisfied e q := by
   simp [BoundedSatisfied, hdp, hfp, hdq, hfq, or_iff_not_imp_left];
@@ -334,12 +334,12 @@ section
 variable {t q e : V} (ht : IsUTerm ℒₒᵣ t)
 include ht
 
-@[simp] lemma ball_iff (hq : IsBounded q) (hq' : IsUFormula ℒₒᵣ q) :
+@[simp, grind =] lemma ball_iff (hq : IsBounded q) (hq' : IsUFormula ℒₒᵣ q) :
     BoundedSatisfied e (qqBall (termBShift ℒₒᵣ t) q) ↔
       ∀ x < termVal e t, BoundedSatisfied (x ∷ e) q := by
   simp [BoundedSatisfied, ht, hq, hq'];
 
-@[simp] lemma bex_iff :
+@[simp, grind =] lemma bex_iff :
     BoundedSatisfied e (qqBex (termBShift ℒₒᵣ t) q) ↔
       ∃ x < termVal e t, BoundedSatisfied (x ∷ e) q := by
   by_cases h : IsBounded q ∧ IsUFormula ℒₒᵣ q;
@@ -357,24 +357,11 @@ end BoundedSatisfied
 theorem boundedSatisfied_quote_iff {k : ℕ} {φ : ArithmeticSemisentence k}
     (hφ : ℬ[<, ℒₒᵣ].Closure φ) (v : Fin k → V) :
     BoundedSatisfied (matrixToVec v) (⌜φ⌝ : V) ↔ V ⊧/v φ := by
-  revert hφ v;
-  apply Bounding.Closure.arithmetic_induction (ξ := Empty)
-    (P := fun k φ ↦ ∀ v : Fin k → V, BoundedSatisfied (matrixToVec v) (⌜φ⌝ : V) ↔ V ⊧/v φ);
-  · intro n v; simp [Sentence.quote_verum];
-  · intro n v; simp [Sentence.quote_falsum];
-  · intro n t u v; simp [termVal_quote, Semiformula.eval_rel];
-  · intro n t u v; simp [termVal_quote, Semiformula.eval_nrel];
-  · intro n t u v; simp [termVal_quote, Semiformula.eval_rel];
-  · intro n t u v; simp [termVal_quote, Semiformula.eval_nrel];
-  · intro n φ ψ hφ hψ ihφ ihψ v; simp [ihφ v, ihψ v];
-  · intro n φ ψ hφ hψ ihφ ihψ v; simp [isBounded_quote_iff, hφ, hψ, ihφ v, ihψ v];
-  · intro n t φ hφ ihφ v;
-    rw [quote_ball_sentence, BoundedSatisfied.ball_iff (by simp) ((isBounded_quote_iff φ).mpr hφ)
-      (by simp), termVal_quote];
-    simp [← ihφ, Function.comp_def];
-  · intro n t φ hφ ihφ v;
-    rw [quote_bex_sentence, BoundedSatisfied.bex_iff (by simp), termVal_quote];
-    simp [← ihφ, Function.comp_def];
+  induction hφ using Bounding.Closure.arithmetic_induction with
+  | ball _ _ _ _ ih | bex _ _ _ _ ih =>
+    simp [quote_ball_sentence, quote_bex_sentence, termVal_quote, isBounded_quote_iff, ← ih,
+      Function.comp_def, *];
+  | _ => simp_all [Sentence.quote_verum, Sentence.quote_falsum, termVal_quote, isBounded_quote_iff];
 
 /-! ## The truth predicate -/
 
