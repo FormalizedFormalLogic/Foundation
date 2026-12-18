@@ -500,7 +500,8 @@ lemma le_of_subset {a b : V} (h : a ⊆ b) : a ≤ b := by
       mul_div_self_of_dvd.mpr (zero_mem_iff.mp <| by intro ha; have : 0 ∈ 2 * b := h ha; simp_all)
     simpa [this] using mul_le_mul_left (a := 2) IH
   case odd b IH =>
-    have IH : a / 2 ≤ b := IH (by simpa [div_mul_add' b 2 one_lt_two] using subset_div_two h)
+    have h₂ : (2 * b + 1) / 2 = b := by rw [mul_comm]; exact div_mul_add b 2 one_lt_two
+    have IH : a / 2 ≤ b := IH (by simpa [h₂] using subset_div_two h)
     exact le_trans (le_two_mul_div_two_add_one a) (by simpa using IH)
 
 lemma mem_ext {a b : V} (h : ∀ i, i ∈ a ↔ i ∈ b) : a = b :=

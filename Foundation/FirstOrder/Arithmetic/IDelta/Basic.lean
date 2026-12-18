@@ -60,7 +60,7 @@ theorem ISigma_weakerThan_IDelta_succ (n : ℕ) : 𝗜𝚺n ⪯ 𝗜𝚫 (n + 1)
     obtain ⟨φ', hφ', Hφ⟩ := hφ.exists_eval_iff_of_lt 𝚺 (Nat.lt_succ_self n)
     obtain ⟨ψ, hψ, Hψ⟩ := hφ.neg.exists_eval_iff_of_lt 𝚺 (Nat.lt_succ_self n)
     have hax : V↓[ℒₒᵣ] ⊧ (.univCl (deltaInd φ' ψ) : ArithmeticSentence) :=
-      models_of_mem (T := 𝗜𝚫 (n + 1)) (Set.mem_union_right _
+      Semantics.ModelsSet.models _ (T := 𝗜𝚫 (n + 1)) (Set.mem_union_right _
         (mem_DeltaInductionScheme_of_mem hφ' hψ))
     suffices ∀ f : ℕ → V, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
         ∀ x, φ.Eval ![x] f by
