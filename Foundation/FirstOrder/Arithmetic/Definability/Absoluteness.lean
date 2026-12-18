@@ -113,6 +113,27 @@ lemma DefinedFunction.shigmaOne_absolute_func {k} {f : (Fin k → ℕ) → ℕ} 
 
 variable {V}
 
+section
+
+variable {Γ : HierarchySymbol ℬ[<, ℒₒᵣ]}
+
+lemma sigmaOne_upward_on₁ {φ : Γ.Semisentence 1} {a : ℕ} (h : φ⟬ℕ⟭ a)
+    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ.val := by simp) : φ⟬V⟭ (a : V) := by
+  simpa [Empty.eq_elim] using
+    Bounding.sigma_one_upward (natCastEmbedding V) hφ ![a] Empty.elim (by simpa using h)
+
+lemma sigmaOne_upward_on₂ {φ : Γ.Semisentence 2} {a b : ℕ} (h : φ⟬ℕ⟭ a b)
+    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ.val := by simp) : φ⟬V⟭ (a : V) (b : V) := by
+  simpa [Empty.eq_elim] using
+    Bounding.sigma_one_upward (natCastEmbedding V) hφ ![a, b] Empty.elim (by simpa using h)
+
+lemma sigmaOne_upward_on₃ {φ : Γ.Semisentence 3} {a b c : ℕ} (h : φ⟬ℕ⟭ a b c)
+    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ.val := by simp) : φ⟬V⟭ (a : V) (b : V) (c : V) := by
+  simpa [Empty.eq_elim] using
+    Bounding.sigma_one_upward (natCastEmbedding V) hφ ![a, b, c] Empty.elim (by simpa using h)
+
+end
+
 lemma models_iff_of_Sigma0 {n : ℕ} {σ : ArithmeticSemisentence n}
     (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 σ) {e : Fin n → ℕ} :
     σ.Evalb (M := V) (Nat.cast ∘ e) ↔ σ.Evalb e :=

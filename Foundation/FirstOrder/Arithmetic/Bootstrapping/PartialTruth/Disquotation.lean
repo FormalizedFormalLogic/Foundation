@@ -297,44 +297,6 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 def Codes {m : ℕ} (v : Fin m → V) (ev : V) : Prop :=
   ∀ i : Fin m, nthDef⟬_⟭ (v i) ev (i.val : V)
 
-section
-
-variable {Γ : HierarchySymbol ℬ[<, ℒₒᵣ]}
-
-private lemma natCast_on₁ {φ : Γ.Semisentence 1} {a : ℕ} (h : φ⟬_⟭ a)
-    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ.val := by simp) : φ⟬_⟭ (a : V) := by
-  simpa [Empty.eq_elim] using
-    Bounding.sigma_one_upward (natCastEmbedding V) hφ ![a] Empty.elim (by simpa using h)
-
-private lemma natCast_on₂ {φ : Γ.Semisentence 2} {a b : ℕ} (h : φ⟬_⟭ a b)
-    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ.val := by simp) : φ⟬_⟭ (a : V) (b : V) := by
-  simpa [Empty.eq_elim] using
-    Bounding.sigma_one_upward (natCastEmbedding V) hφ ![a, b] Empty.elim (by simpa using h)
-
-private lemma natCast_on₃ {φ : Γ.Semisentence 3} {a b c : ℕ} (h : φ⟬_⟭ a b c)
-    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ.val := by simp) : φ⟬_⟭ (a : V) (b : V) (c : V) := by
-  simpa [Empty.eq_elim] using
-    Bounding.sigma_one_upward (natCastEmbedding V) hφ ![a, b, c] Empty.elim (by simpa using h)
-
-end
-
-private lemma termBShift_quote_cast {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) :
-    (termBShiftGraph ℒₒᵣ)⟬_⟭ ((termBShift ℒₒᵣ (⌜t⌝ : ℕ) : ℕ) : V) ((⌜t⌝ : ℕ) : V) :=
-  natCast_on₂ (by simp)
-
-private lemma uTerm_quote_cast {k : ℕ} (t : ClosedSemiterm ℒₒᵣ k) :
-    (isUTerm ℒₒᵣ)⟬_⟭ ((⌜t⌝ : ℕ) : V) := by
-  simpa using deltaOne_upward_absolute V (isUTerm ℒₒᵣ) ![⌜t⌝] (by simp)
-
-private lemma uFormula_quote_cast {k : ℕ} (φ : ArithmeticSemisentence k) :
-    (isUFormula ℒₒᵣ)⟬_⟭ ((⌜φ⌝ : ℕ) : V) := by
-  simpa using deltaOne_upward_absolute V (isUFormula ℒₒᵣ) ![⌜φ⌝] (by simp)
-
-private lemma bounded_quote_cast {k : ℕ} {φ : ArithmeticSemisentence k}
-    (h : ℬ[<, ℒₒᵣ].Closure φ) : isBounded⟬_⟭ ((⌜φ⌝ : ℕ) : V) := by
-  simpa using deltaOne_upward_absolute V isBounded ![⌜φ⌝]
-    (by simpa using (isBounded_quote_iff (V := ℕ) φ).mpr h)
-
 variable [V↓[ℒₒᵣ] ⊧* tarski]
 
 lemma Codes.cons {m : ℕ} {v : Fin m → V} {ev ev' x : V} (h : Codes v ev)
@@ -369,7 +331,8 @@ private lemma Codes.termVal_quote {k : ℕ} {v : Fin k → V} {ev : V} (hev : Co
     (t : ClosedSemiterm ℒₒᵣ k) : termValGraph⟬_⟭ (t.valb v) ev ((⌜t⌝ : ℕ) : V) := by
   induction t with
   | bvar i =>
-    exact (Tarski.termVal_bvar_iff (z := ((i : ℕ) : V)) <| natCast_on₂ <| by simp).mpr (hev i);
+    exact (Tarski.termVal_bvar_iff (z := ((i : ℕ) : V)) <| sigmaOne_upward_on₂ <| by simp).mpr
+      (hev i);
   | fvar x => exact x.elim;
   | func f w ih =>
     cases f with
@@ -382,11 +345,11 @@ private lemma Codes.termVal_quote {k : ℕ} {v : Fin k → V} {ev : V} (hev : Co
         (Arithmetic.coe_one_eq (V := ℕ)).symm];
       exact Tarski.termVal_one_iff.mpr rfl;
     | add =>
-      exact (Tarski.termVal_add_iff (uTerm_quote_cast (w 0)) (uTerm_quote_cast (w 1)) (ih 0) (ih 1)
-        (natCast_on₃ (by simp; rfl))).mpr rfl;
+      exact (Tarski.termVal_add_iff (isUTerm_natCast_quote (w 0)) (isUTerm_natCast_quote (w 1))
+        (ih 0) (ih 1) (sigmaOne_upward_on₃ (by simp; rfl))).mpr rfl;
     | mul =>
-      exact (Tarski.termVal_mul_iff (uTerm_quote_cast (w 0)) (uTerm_quote_cast (w 1)) (ih 0) (ih 1)
-        (natCast_on₃ (by simp; rfl))).mpr rfl;
+      exact (Tarski.termVal_mul_iff (isUTerm_natCast_quote (w 0)) (isUTerm_natCast_quote (w 1))
+        (ih 0) (ih 1) (sigmaOne_upward_on₃ (by simp; rfl))).mpr rfl;
 
 private lemma Codes.boundedSatisfied_quote_iff {k : ℕ} {v : Fin k → V} {ev : V}
     (hev : Codes v ev) {φ : ArithmeticSemisentence k} (hφ : ℬ[<, ℒₒᵣ].Closure φ) :
@@ -394,44 +357,44 @@ private lemma Codes.boundedSatisfied_quote_iff {k : ℕ} {v : Fin k → V} {ev :
   induction hφ using Bounding.Closure.arithmetic_induction generalizing ev with
   | verum =>
     exact iff_of_true
-      (Tarski.boundedSatisfied_verum <| natCast_on₁ <| by simp [Sentence.quote_verum]) (by simp);
+      (Tarski.boundedSatisfied_verum <| sigmaOne_upward_on₁ <| by simp [Sentence.quote_verum])
+      (by simp);
   | falsum =>
     exact iff_of_false
-      (Tarski.not_boundedSatisfied_falsum <| natCast_on₁ <| by simp [Sentence.quote_falsum])
+      (Tarski.not_boundedSatisfied_falsum <| sigmaOne_upward_on₁ <| by simp [Sentence.quote_falsum])
       (by simp);
   | eq _ t u =>
-    exact (Tarski.boundedSatisfied_eq_iff (uTerm_quote_cast t) (uTerm_quote_cast u)
+    exact (Tarski.boundedSatisfied_eq_iff (isUTerm_natCast_quote t) (isUTerm_natCast_quote u)
       (hev.termVal_quote t) (hev.termVal_quote u)
-      (natCast_on₃ (by simp))).trans (by simp);
+      (sigmaOne_upward_on₃ (by simp))).trans (by simp);
   | neq _ t u =>
-    exact (Tarski.boundedSatisfied_neq_iff (uTerm_quote_cast t) (uTerm_quote_cast u)
+    exact (Tarski.boundedSatisfied_neq_iff (isUTerm_natCast_quote t) (isUTerm_natCast_quote u)
       (hev.termVal_quote t) (hev.termVal_quote u)
-      (natCast_on₃ (by simp))).trans (by simp);
+      (sigmaOne_upward_on₃ (by simp))).trans (by simp);
   | lt _ t u =>
-    exact (Tarski.boundedSatisfied_lt_iff (uTerm_quote_cast t) (uTerm_quote_cast u)
+    exact (Tarski.boundedSatisfied_lt_iff (isUTerm_natCast_quote t) (isUTerm_natCast_quote u)
       (hev.termVal_quote t) (hev.termVal_quote u)
-      (natCast_on₃ (by simp))).trans (by simp);
+      (sigmaOne_upward_on₃ (by simp))).trans (by simp);
   | nlt _ t u =>
-    exact (Tarski.boundedSatisfied_nlt_iff (uTerm_quote_cast t) (uTerm_quote_cast u)
+    exact (Tarski.boundedSatisfied_nlt_iff (isUTerm_natCast_quote t) (isUTerm_natCast_quote u)
       (hev.termVal_quote t) (hev.termVal_quote u)
-      (natCast_on₃ (by simp))).trans (by simp);
+      (sigmaOne_upward_on₃ (by simp))).trans (by simp);
   | and _ φ ψ _ _ ihφ ihψ =>
-    simpa using (Tarski.boundedSatisfied_and_iff (natCast_on₃ (by simp))).trans
+    simpa using (Tarski.boundedSatisfied_and_iff (sigmaOne_upward_on₃ (by simp))).trans
       (and_congr (ihφ hev) (ihψ hev));
   | or _ φ ψ hφ hψ ihφ ihψ =>
-    simpa using (Tarski.boundedSatisfied_or_iff (bounded_quote_cast hφ) (uFormula_quote_cast φ)
-      (bounded_quote_cast hψ) (uFormula_quote_cast ψ)
-      (natCast_on₃ (by simp))).trans
-      (or_congr (ihφ hev) (ihψ hev));
+    simpa using (Tarski.boundedSatisfied_or_iff (isBounded_natCast_quote hφ)
+      (isUFormula_natCast_quote φ) (isBounded_natCast_quote hψ) (isUFormula_natCast_quote ψ)
+      (sigmaOne_upward_on₃ (by simp))).trans (or_congr (ihφ hev) (ihψ hev));
   | ball _ t φ hφ ih =>
-    exact (Tarski.boundedSatisfied_ball_iff (uTerm_quote_cast t) (bounded_quote_cast hφ)
-      (uFormula_quote_cast φ) (termBShift_quote_cast t)
-      (natCast_on₃ (by simpa using quote_ball_sentence (V := ℕ) t φ))
+    exact (Tarski.boundedSatisfied_ball_iff (isUTerm_natCast_quote t) (isBounded_natCast_quote hφ)
+      (isUFormula_natCast_quote φ) (termBShiftGraph_natCast ⌜t⌝)
+      (sigmaOne_upward_on₃ (by simpa using quote_ball_sentence (V := ℕ) t φ))
       (hev.termVal_quote t)).trans
       ((forall₂_congr fun _ _ ↦ forall_adjoin_iff hev ih).trans (by simp [Function.comp_def]));
   | bex _ t φ hφ ih =>
-    exact (Tarski.boundedSatisfied_bex_iff (uTerm_quote_cast t) (termBShift_quote_cast t)
-      (natCast_on₃ (by simpa using quote_bex_sentence (V := ℕ) t φ))
+    exact (Tarski.boundedSatisfied_bex_iff (isUTerm_natCast_quote t) (termBShiftGraph_natCast ⌜t⌝)
+      (sigmaOne_upward_on₃ (by simpa using quote_bex_sentence (V := ℕ) t φ))
       (hev.termVal_quote t)).trans
       ((exists_congr fun _ ↦ and_congr_right fun _ ↦ exists_adjoin_iff hev ih).trans
         (by simp [Function.comp_def]));
