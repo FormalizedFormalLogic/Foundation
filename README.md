@@ -12,6 +12,7 @@ Formalizing mathematical logic in Lean 4.
 | Check | Status |
 | --- | --- |
 | Build and `lake check` | [![CI](https://github.com/FormalizedFormalLogic/Foundation/actions/workflows/ci.yml/badge.svg)](https://github.com/FormalizedFormalLogic/Foundation/actions/workflows/ci.yml) |
+| `lake check --paranoid` | [![Paranoid kernel check](https://github.com/FormalizedFormalLogic/Foundation/actions/workflows/paranoid.yml/badge.svg)](https://github.com/FormalizedFormalLogic/Foundation/actions/workflows/paranoid.yml) |
 
 ## Structure & Summary
 
