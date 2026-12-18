@@ -544,20 +544,9 @@ def toEmpty' [DecidableEq ξ] {n : ℕ} (φ : Semiformula L ξ n) : Semisentence
 
 end univCl
 
-section toSemisentence
-
-variable {k : ℕ}
-
-noncomputable def paramSubst [NeZero k] (φ : Semiformula L ℕ k)
-    (b : Fin k → Semiterm L Empty (φ.fvSup + k)) : Rew L ℕ k Empty (φ.fvSup + k) :=
-  haveI : NeZero (φ.fvSup + k) := ⟨by have := Nat.pos_of_ne_zero (NeZero.ne k); omega⟩
-  Rew.bind b fun x ↦ if h : x < φ.fvSup then #⟨x + k, by omega⟩ else #0
-
-noncomputable def toSemisentence [NeZero k] (φ : Semiformula L ℕ k)
-    (b : Fin k → Semiterm L Empty (φ.fvSup + k)) : Semisentence L (φ.fvSup + k) :=
-  paramSubst φ b ▹ φ
-
-end toSemisentence
+/-- Keeps `#0` and turns each free variable `&i` of `φ` into the bound variable `#(i + 1)`. -/
+def paramSubst (φ : Semiformula L ℕ 1) : Rew L ℕ 1 Empty (φ.fvSup + 1) :=
+  Rew.bind ![#0] fun x ↦ if h : x < φ.fvSup then #⟨x + 1, by omega⟩ else #0
 
 section lMap
 

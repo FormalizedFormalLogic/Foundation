@@ -91,12 +91,12 @@ private lemma exists_assignment_eval_indFormula (φ : ℬ[<, ℒₒᵣ].Prenex �
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_peanoMinus (n := n);
   have : V↓[ℒₒᵣ] ⊧* tarski :=
     .of_subset' (Set.subset_union_right.trans Set.subset_union_left : _ ⊆ finiteAxiomatization n);
-  set ψ := φ.rew (φ.val.paramSubst ![#0]);
+  set ψ := φ.rew φ.val.paramSubst;
   obtain ⟨e₀, he₀⟩ := exists_codes (fun i : Fin φ.val.fvSup ↦ f i);
   use ((⌜ψ.matrix.val⌝ : ℕ) : V) :>ₙ fun _ ↦ e₀;
   intro x;
   have hψ : V ⊧/(x :> fun i : Fin φ.val.fvSup ↦ f i) ψ.val ↔ φ.val.Eval ![x] f :=
-    (φ.val_rew _).symm ▸ Semiformula.eval_toSemisentence_one φ.val x f;
+    (φ.val_rew _).symm ▸ Semiformula.eval_paramSubst φ.val x f;
   have H {ev : V} (hadj : adjoinDef⟬_⟭ ev x e₀) :=
     ((he₀.cons hadj).prenexSatisfied_quote_iff (Γ := 𝚺) ψ.matrix.bounded).trans hψ;
   obtain ⟨ev, hadj⟩ := Tarski.exists_adjoin x e₀;
