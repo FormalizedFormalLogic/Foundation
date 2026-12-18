@@ -48,7 +48,7 @@ lemma oaoo_iff_existsUnique : l.OAOO ↔ ∃! i : Fin l.length, l[i] := by
     obtain ⟨p, hp, hpt⟩ := h.exists
     obtain ⟨i, hi, rfl⟩ := getElem_of_mem hp
     exact ⟨⟨i, hi⟩, hpt, fun j hj ↦ Fin.ext <| by_contra fun hji ↦
-      h.not_getElem hi j.2 (Ne.symm hji) hpt hj⟩
+      h.not_getElem hi j.isLt (Ne.symm hji) hpt hj⟩
   · rintro ⟨i, hi, hu⟩
     exact ⟨⟨_, getElem_mem _, hi⟩, pairwise_iff_getElem.mpr fun j k hj hk hjk ⟨hpj, hpk⟩ ↦
       Nat.ne_of_lt hjk <| congrArg Fin.val <| (hu ⟨j, hj⟩ hpj).trans (hu ⟨k, hk⟩ hpk).symm⟩

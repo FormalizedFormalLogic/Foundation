@@ -32,11 +32,11 @@ def graft (M : RootedModel κ α) (a : M.NonRoot) (ι : Type*) [LT ι] : RootedM
   Rel' x y := match x, y with
     | .inl x, .inl y => M.Rel x y
     | .inl x, .inr _ => x = M.root
-    | .inr _, .inl y => y = a.1 ∨ M.Rel a.1 y
+    | .inr _, .inl y => y = a.val ∨ M.Rel a.val y
     | .inr i, .inr j => j < i
   Val' x p := match x with
     | .inl x => M x p
-    | .inr _ => M a.1 p
+    | .inr _ => M a.val p
   root := .inl M.root
   root_rel x hx := by
     rcases x with x | i;
@@ -52,7 +52,7 @@ variable {M : RootedModel κ α} {a : M.NonRoot} {ι : Type*} [LT ι] {x y : M.W
 @[simp, grind =] lemma rel_inl_inr : (M.graft a ι).Rel (.inl x) (.inr i) ↔ x = M.root := Iff.rfl
 
 @[simp, grind =]
-lemma rel_inr_inl : (M.graft a ι).Rel (.inr i) (.inl y) ↔ y = a.1 ∨ M.Rel a.1 y := Iff.rfl
+lemma rel_inr_inl : (M.graft a ι).Rel (.inr i) (.inl y) ↔ y = a.val ∨ M.Rel a.val y := Iff.rfl
 
 @[simp, grind =] lemma rel_inr_inr : (M.graft a ι).Rel (.inr i) (.inr j) ↔ j < i := Iff.rfl
 
@@ -64,8 +64,8 @@ variable {ι : Type*} [Preorder ι]
 
 instance [IsTrans _ M.Rel] [Std.Irrefl M.Rel] : IsTrans _ (M.graft a ι).Rel where
   trans x y z := by
-    have := M.root_rel a.1 a.2;
-    have := a.2;
+    have := M.root_rel a.val a.property;
+    have := a.property;
     have : ∀ x y z : M.World, x ≺ y → y ≺ z → x ≺ z := fun _ _ _ ↦ IsTrans.trans _ _ _;
     rcases x with x | i <;> rcases y with y | j <;> rcases z with z | k <;>
     simp only [rel_inl_inl, rel_inl_inr, rel_inr_inl, rel_inr_inr] <;> grind;
@@ -95,7 +95,7 @@ instance [M.IsGL] [WellFoundedLT ι] : IsConverseWellFounded _ (M.graft a ι).Re
         · apply hinl y;
           rintro rfl;
           rcases h with h | h;
-          · exact a.2 h.symm;
+          · exact a.property h.symm;
           · exact not_rel_root h;
         · exact ih j h;
     constructor;
@@ -119,9 +119,9 @@ end
 - [Bek90, Lemma 5]
 -/
 theorem forces_iff [DecidableEq α] {X : FormulaFinset α} (hX : ∀ B ∈ X, B.subfmls ⊆ X)
-    (ha : ∀ B, □B ∈ X → a.1 ⊩ □B 🡒 B) {A : Formula α} (hA : A ∈ X) :
+    (ha : ∀ B, □B ∈ X → a.val ⊩ □B 🡒 B) {A : Formula α} (hA : A ∈ X) :
     (∀ x, Sum.inl x ⊩[(M.graft a ι).toModel] A ↔ x ⊩[M.toModel] A) ∧
-    (∀ i, Sum.inr i ⊩[(M.graft a ι).toModel] A ↔ a.1 ⊩ A) := by
+    (∀ i, Sum.inr i ⊩[(M.graft a ι).toModel] A ↔ a.val ⊩ A) := by
   induction A with
   | atom | falsum => exact ⟨fun _ ↦ Iff.rfl, fun _ ↦ Iff.rfl⟩;
   | imp B C ihB ihC =>
@@ -136,7 +136,7 @@ theorem forces_iff [DecidableEq α] {X : FormulaFinset α} (hX : ∀ B ∈ X, B.
       · exact fun h y Rxy ↦ (ih₁ y).mp (h (.inl y) Rxy);
       · rintro h (y | i) Rxy;
         · exact (ih₁ y).mpr (h y Rxy);
-        · exact (ih₂ i).mpr (h a.1 (Rxy ▸ M.root_rel a.1 a.2));
+        · exact (ih₂ i).mpr (h a.val (Rxy ▸ M.root_rel a.val a.property));
     · intro i;
       constructor;
       · exact fun h y Ray ↦ (ih₁ y).mp (h (.inl y) (.inr Ray));
@@ -182,34 +182,34 @@ lemma rank_inl (hx : x ≠ M.root) :
       simp_all [World.rank];
 
 lemma rank_inr (i : Fin k) :
-    Model.World.rank (M := (M.graft a (Fin k)).toModel) (.inr i) = i + 1 + a.1.rank := by
+    Model.World.rank (M := (M.graft a (Fin k)).toModel) (.inr i) = i + 1 + a.val.rank := by
   induction i using WellFoundedLT.induction with
   | ind i ih =>
-    have ha := rank_inl (a := a) (k := k) a.2;
+    have ha := rank_inl (a := a) (k := k) a.property;
     apply le_antisymm;
     · apply cwfHeight_le;
       rintro (y | j) R;
       · have hy : y ≠ M.root := by
           rcases R with rfl | R;
-          exacts [a.2, fun h ↦ not_rel_root (h ▸ R)];
+          exacts [a.property, fun h ↦ not_rel_root (h ▸ R)];
         have := rank_inl (a := a) (k := k) hy;
-        have : World.rank (M := M.toModel) y ≤ a.1.rank := by
+        have : World.rank (M := M.toModel) y ≤ a.val.rank := by
           rcases R with rfl | R;
           exacts [le_rfl, (rank_lt_of_rel R).le];
         grind [World.rank];
       · have := ih j R;
-        have : j.1 < i.1 := R;
+        have : j.val < i.val := R;
         grind [World.rank];
     · obtain ⟨_ | m, hm⟩ := i;
       · have := rank_lt_of_rel (M := (M.graft a (Fin k)).toModel)
-          (x := .inr ⟨0, hm⟩) (y := .inl a.1) (.inl rfl);
+          (x := .inr ⟨0, hm⟩) (y := .inl a.val) (.inl rfl);
         grind [World.rank];
       · have := ih ⟨m, by omega⟩ (show m < m + 1 by omega);
         have := rank_lt_of_rel (M := (M.graft a (Fin k)).toModel)
           (x := .inr ⟨m + 1, hm⟩) (y := .inr ⟨m, by omega⟩) (show m < m + 1 by omega);
         grind [World.rank];
 
-lemma height_eq : (M.graft a (Fin k)).height = max M.height (a.1.rank + k + 1) := by
+lemma height_eq : (M.graft a (Fin k)).height = max M.height (a.val.rank + k + 1) := by
   have hne : ∀ {y}, M.root ≺ y → y ≠ M.root := fun R h ↦ Std.Irrefl.irrefl (r := M.Rel) _ (h ▸ R);
   apply le_antisymm;
   · apply cwfHeight_le;
@@ -219,7 +219,7 @@ lemma height_eq : (M.graft a (Fin k)).height = max M.height (a.1.rank + k + 1) :
       have := rank_lt_height R;
       grind [World.rank, height];
     · have := rank_inr (a := a) i;
-      have := i.2;
+      have := i.isLt;
       grind [World.rank, height, root_eq];
   · apply max_le;
     · apply cwfHeight_le;
@@ -229,9 +229,9 @@ lemma height_eq : (M.graft a (Fin k)).height = max M.height (a.1.rank + k + 1) :
         (x := .inl M.root) (y := .inl y) R;
       grind [World.rank, height, root_eq];
     · rcases k with _ | k;
-      · have := rank_inl (a := a) (k := 0) a.2;
+      · have := rank_inl (a := a) (k := 0) a.property;
         have := rank_lt_of_rel (M := (M.graft a (Fin 0)).toModel)
-          (x := .inl M.root) (y := .inl a.1) (M.root_rel a.1 a.2);
+          (x := .inl M.root) (y := .inl a.val) (M.root_rel a.val a.property);
         grind [World.rank, height, root_eq];
       · have := rank_inr (a := a) (⟨k, by omega⟩ : Fin (k + 1));
         have := rank_lt_of_rel (M := (M.graft a (Fin (k + 1))).toModel)

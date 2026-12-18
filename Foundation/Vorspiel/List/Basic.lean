@@ -38,9 +38,6 @@ section finset
 
 variable [DecidableEq α] [DecidableEq β]
 
-lemma toFinset_map {f : α → β} (l : List α) : (l.map f).toFinset = Finset.image f l.toFinset := by
-  induction l <;> simp [*]
-
 lemma toFinset_mono {l l' : List α} (h : l ⊆ l') : l.toFinset ⊆ l'.toFinset :=
   fun _ ha ↦ mem_toFinset.mpr <| h <| mem_toFinset.mp ha
 
@@ -223,7 +220,7 @@ lemma nodup_iff_get_ne_get : l.Nodup ↔ ∀ i j : Fin l.length, i < j → l[i] 
   apply nodup_iff_getElem?_ne_getElem?.trans
   constructor
   · intro h i j hij
-    simpa using h i j hij j.2
+    simpa using h i j hij j.isLt
   · intro h i j hij hj
     simpa [getElem?_eq_getElem (hij.trans hj), getElem?_eq_getElem hj] using
       h ⟨i, hij.trans hj⟩ ⟨j, hj⟩ hij

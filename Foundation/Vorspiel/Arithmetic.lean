@@ -38,7 +38,7 @@ def pos (n : ℕ) : ℕ := isLtNat 0 n
 
 @[simp] lemma inv_zero : inv 0 = 1 := rfl
 
-@[simp] lemma inv_iff_ne_zero {n : ℕ} : inv n = 0 ↔ 0 < n := by simp [inv, isEqNat, zero_lt_iff]
+@[simp] lemma inv_iff_ne_zero {n : ℕ} : inv n = 0 ↔ 0 < n := by simp [inv, isEqNat, pos_iff_ne_zero]
 
 @[simp] lemma inv_ne_zero {n : ℕ} (h : n ≠ 0) : inv n = 0 := by simp [inv, isEqNat, h]
 
@@ -272,7 +272,7 @@ lemma if_pos {n} {f g h : List.Vector ℕ n → ℕ} (hf : Arithmetic₁ f) (hg 
       ((mul 0 1).comp₂ _ ((pos 0).comp₁ _ hf) hg)
       ((mul 0 1).comp₂ _ ((inv 0).comp₁ _ hf) hh)
   exact this.of_eq <| by
-    intro i; by_cases hf : f i = 0 <;> simp [hf, zero_lt_iff]
+    intro i; by_cases hf : f i = 0 <;> simp [hf, pos_iff_ne_zero]
 
 end Nat.Arithmetic₁
 
