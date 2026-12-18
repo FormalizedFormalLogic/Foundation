@@ -16,7 +16,6 @@ over the broad hierarchy `ℬ[<, ℒₒᵣ].Hierarchy Γ n`.
 -/
 
 @[expose] public section
-set_option autoImplicit true
 
 namespace FFL.FirstOrder.Arithmetic
 
@@ -212,7 +211,7 @@ variable {C C' : ArithmeticSemiformula ℕ 1 → Prop}
 lemma LeastNumberScheme_subset (h : ∀ {φ : ArithmeticSemiformula ℕ 1}, C φ → C' φ) :
     LeastNumberScheme C ⊆ LeastNumberScheme C' := by
   intro _; simp only [LeastNumberScheme, Set.mem_ofPred_eq, forall_exists_index, and_imp]
-  rintro φ hφ rfl; exact ⟨φ, h hφ, rfl⟩;
+  rintro φ hφ rfl; exact ⟨φ, h hφ, rfl⟩
 
 lemma mem_LeastNumberScheme_of_mem {φ : ArithmeticSemiformula ℕ 1} (hφ : C φ) :
     .univCl (leastNumber φ) ∈ LeastNumberScheme C := ⟨φ, hφ, rfl⟩
@@ -332,21 +331,18 @@ namespace InductionScheme
 
 variable {C : ArithmeticSemiformula ℕ 1 → Prop} [V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ C]
 
-private lemma induction_eval {φ : ArithmeticSemiformula ℕ 1} (hp : C φ) (v : ℕ → V) :
-    φ.Eval ![0] v →
-    (∀ x, φ.Eval ![x] v → φ.Eval ![x + 1] v) →
-    ∀ x, φ.Eval ![x] v := by
-  have : V↓[ℒₒᵣ] ⊧ .univCl (succInd φ) :=
-    Theory.models (T := InductionScheme _ C) V (by simpa using mem_InductionScheme_of_mem hp)
-  revert v
-  simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
-      Matrix.constant_eq_singleton] using this
-
 @[elab_as_elim]
 lemma succ_induction {P : V → Prop}
     (hP : ∃ e : ℕ → V, ∃ φ : ArithmeticSemiformula ℕ 1, C φ ∧ ∀ x, P x ↔ φ.Eval ![x] e) :
     P 0 → (∀ x, P x → P (x + 1)) → ∀ x, P x := by
-  rcases hP with ⟨e, φ, Cp, hp⟩; simpa [←hp] using induction_eval (V := V) Cp e
+  rcases hP with ⟨e, φ, hφ, hp⟩
+  have : V↓[ℒₒᵣ] ⊧ .univCl (succInd φ) :=
+    Theory.models (T := InductionScheme _ C) V (by simpa using mem_InductionScheme_of_mem hφ)
+  have h : ∀ v : ℕ → V, φ.Eval ![0] v → (∀ x, φ.Eval ![x] v → φ.Eval ![x + 1] v) →
+      ∀ x, φ.Eval ![x] v := by
+    simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
+      Matrix.constant_eq_singleton] using this
+  simpa [←hp] using h e
 
 end InductionScheme
 
@@ -377,23 +373,23 @@ lemma InductionScheme.models_of_exists_eval_iff [V↓[ℒₒᵣ] ⊧* InductionS
     (h : ∀ φ, C φ → ∃ ψ, C' ψ ∧
       ∀ (e : Fin 1 → V) (f : ℕ → V), Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ) :
     V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ C := by
-  apply Semantics.modelsSet_iff.mpr;
-  rintro _ ⟨φ, hφ, rfl⟩;
-  obtain ⟨ψ, hψ, H⟩ := h φ hφ;
+  apply Semantics.modelsSet_iff.mpr
+  rintro _ ⟨φ, hφ, rfl⟩
+  obtain ⟨ψ, hψ, H⟩ := h φ hφ
   have : V↓[ℒₒᵣ] ⊧ .univCl (succInd ψ) :=
-    Theory.models (T := InductionScheme _ C') V (mem_InductionScheme_of_mem hψ);
-  simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs, H] using this;
+    Theory.models (T := InductionScheme _ C') V (mem_InductionScheme_of_mem hψ)
+  simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs, H] using this
 
 lemma LeastNumberScheme.models_of_exists_eval_iff [V↓[ℒₒᵣ] ⊧* LeastNumberScheme C']
     (h : ∀ φ, C φ → ∃ ψ, C' ψ ∧
       ∀ (e : Fin 1 → V) (f : ℕ → V), Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ) :
     V↓[ℒₒᵣ] ⊧* LeastNumberScheme C := by
-  apply Semantics.modelsSet_iff.mpr;
-  rintro _ ⟨φ, hφ, rfl⟩;
-  obtain ⟨ψ, hψ, H⟩ := h φ hφ;
+  apply Semantics.modelsSet_iff.mpr
+  rintro _ ⟨φ, hφ, rfl⟩
+  obtain ⟨ψ, hψ, H⟩ := h φ hφ
   have : V↓[ℒₒᵣ] ⊧ .univCl (leastNumber ψ) :=
-    Theory.models (T := LeastNumberScheme C') V (mem_LeastNumberScheme_of_mem hψ);
-  simpa [models_iff, Semiformula.eval_univCl, leastNumber, Semiformula.eval_substs, H] using this;
+    Theory.models (T := LeastNumberScheme C') V (mem_LeastNumberScheme_of_mem hψ)
+  simpa [models_iff, Semiformula.eval_univCl, leastNumber, Semiformula.eval_substs, H] using this
 
 end
 
@@ -402,13 +398,13 @@ lemma CollectionScheme.models_of_exists_eval_iff {C C' : ArithmeticSemiformula �
     (h : ∀ φ, C φ → ∃ ψ, C' ψ ∧
       ∀ (e : Fin 2 → V) (f : ℕ → V), Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ) :
     V↓[ℒₒᵣ] ⊧* CollectionScheme C := by
-  apply Semantics.modelsSet_iff.mpr;
-  rintro _ ⟨φ, hφ, rfl⟩;
-  obtain ⟨ψ, hψ, H⟩ := h φ hφ;
+  apply Semantics.modelsSet_iff.mpr
+  rintro _ ⟨φ, hφ, rfl⟩
+  obtain ⟨ψ, hψ, H⟩ := h φ hφ
   have : V↓[ℒₒᵣ] ⊧ .univCl (collectionAxiom ψ) :=
-    Theory.models (T := CollectionScheme C') V (mem_CollectionScheme_of_mem hψ);
+    Theory.models (T := CollectionScheme C') V (mem_CollectionScheme_of_mem hψ)
   simpa [models_iff, Semiformula.eval_univCl, collectionAxiom, Semiformula.eval_ballLT,
-    Semiformula.eval_bexsLT, Semiformula.eval_substs, H] using this;
+    Semiformula.eval_bexsLT, Semiformula.eval_substs, H] using this
 
 /-! ### Monotonicity of the prenex schemata in models -/
 
@@ -514,37 +510,35 @@ lemma order_induction {P : V → Prop} (hP : Γᴬ_[n].DefinablePred P)
     · exact ind y IH
   case inst => infer_instance
 
-private lemma neg_succ_induction {P : V → Prop} (hP : Γᴬ_[n].DefinablePred P)
-    (nzero : ¬P 0) (nsucc : ∀ x, ¬P x → ¬P (x + 1)) : ∀ x, ¬P x := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ n := inferInstance
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory this
-  by_contra A
-  have : ∃ x, P x := by simpa using A
-  rcases this with ⟨a, ha⟩
-  have : ∀ x ≤ a, P (a - x) := by
-    intro x; induction x using succ_induction
-    · exact Γ
-    · exact n
-    · suffices Γᴬ_[n].DefinablePred fun x ↦ x ≤ a → P (a - x) by exact this
-      apply HierarchySymbol.Definable.imp
-      · apply HierarchySymbol.Definable.arithmetic_bounded_comp₂
-          (by definability) (by definability)
-      · apply HierarchySymbol.Definable.arithmetic_bounded_comp₁ (by definability)
-    case zero =>
-      intro _; simpa using ha
-    case succ x IH =>
-      intro hx
-      have : P (a - x) := IH (le_of_add_le_left hx)
-      exact (not_imp_not.mp <| nsucc (a - (x + 1))) (by
-        rw [←Arithmetic.sub_sub, sub_add_self_of_le]
-        · exact this
-        · exact le_tsub_of_add_le_left hx)
-    case inst => infer_instance
-  have : P 0 := by simpa using this a (by rfl)
-  contradiction
-
 instance models_InductionScheme_alt :
     V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ.alt n) := by
+  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ n)
+  have neg_succ_induction {P : V → Prop} (hP : Γᴬ_[n].DefinablePred P)
+      (nzero : ¬P 0) (nsucc : ∀ x, ¬P x → ¬P (x + 1)) : ∀ x, ¬P x := by
+    by_contra A
+    have : ∃ x, P x := by simpa using A
+    rcases this with ⟨a, ha⟩
+    have : ∀ x ≤ a, P (a - x) := by
+      intro x; induction x using succ_induction
+      · exact Γ
+      · exact n
+      · suffices Γᴬ_[n].DefinablePred fun x ↦ x ≤ a → P (a - x) by exact this
+        apply HierarchySymbol.Definable.imp
+        · apply HierarchySymbol.Definable.arithmetic_bounded_comp₂
+            (by definability) (by definability)
+        · apply HierarchySymbol.Definable.arithmetic_bounded_comp₁ (by definability)
+      case zero =>
+        intro _; simpa using ha
+      case succ x IH =>
+        intro hx
+        have : P (a - x) := IH (le_of_add_le_left hx)
+        exact (not_imp_not.mp <| nsucc (a - (x + 1))) (by
+          rw [←Arithmetic.sub_sub, sub_add_self_of_le]
+          · exact this
+          · exact le_tsub_of_add_le_left hx)
+      case inst => infer_instance
+    have : P 0 := by simpa using this a (by rfl)
+    contradiction
   suffices
       ∀ (φ : ArithmeticSemiformula ℕ 1), ℬ[<, ℒₒᵣ].Hierarchy Γ.alt n φ →
       ∀ (f : ℕ → V),
@@ -552,14 +546,14 @@ instance models_InductionScheme_alt :
         (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
         ∀ x, φ.Eval ![x] f by
     simp only [InductionScheme]
-    refine Semantics.ModelsSet.setOf_iff.mpr ?_
+    apply Semantics.ModelsSet.setOf_iff.mpr
     rintro _ ⟨φ, hφ, rfl⟩
     simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_rew_q,
         Semiformula.eval_substs, Function.comp, Matrix.constant_eq_singleton]
     using this φ hφ
   intro φ hp v
   simpa using
-    neg_succ_induction Γ n (P := fun x ↦ ¬φ.Eval ![x] v)
+    neg_succ_induction (P := fun x ↦ ¬φ.Eval ![x] v)
       (.mkPolarity (∼(Rew.rewriteMap v ▹ φ)) (by simpa using hp)
       (by intro x; simp [←Matrix.fun_eq_vec_one, Semiformula.eval_rewriteMap]))
 

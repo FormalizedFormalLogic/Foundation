@@ -32,78 +32,78 @@ variable {V : Type*} [ORingStructure V] {Γ : Polarity} {n : ℕ}
 /-- - [HP98, Lemma I.2.9] -/
 lemma prenexDefinableRel_of_models_IBroadSigma [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n]
     (hR : Γᴬ_[n].DefinableRel R) : PrenexDefinableRel Γ n R := by
-  rcases n with _ | k;
-  · obtain ⟨φ, hφ⟩ := hR;
+  rcases n with _ | k
+  · obtain ⟨φ, hφ⟩ := hR
     exact ⟨φ.val, Bounding.PrenexHierarchy.zero_iff.mpr
       (Bounding.Hierarchy.zero_iff (ℬ := ℬ[<, ℒₒᵣ]).mp φ.polarity_prop),
-      fun v ↦ hφ.iff⟩;
-  · have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 (k + 1) := IBroadSigma.models_BSigma_succ;
-    exact PrenexDefinable.of_definable (Γ' := 𝚺) hR;
+      fun v ↦ hφ.iff⟩
+  · have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 (k + 1) := IBroadSigma.models_BSigma_succ
+    exact PrenexDefinable.of_definable (Γ' := 𝚺) hR
 
 /-! ### Successor induction over prenex formulas -/
 
 lemma succ_induction_forall_sigma [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 𝚷 (n + 1)] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n]
     (hQ : 𝚺ᴬ_[n].DefinableRel Q) (hPQ : ∀ x, P x ↔ ∀ w, Q x w)
     (zero : P 0) (succ : ∀ x, P x → P (x + 1)) : ∀ x, P x := by
-  obtain ⟨f, χ, hχ, hiff⟩ := (prenexDefinableRel_of_models_IBroadSigma (Γ := 𝚺) hQ).exists_eval_iff;
+  obtain ⟨f, χ, hχ, hiff⟩ := (prenexDefinableRel_of_models_IBroadSigma (Γ := 𝚺) hQ).exists_eval_iff
   have hP : ∀ x, P x ↔ (∀¹ (χ ⇜ ![#1, #0])).Eval ![x] f := by
-    intro x;
-    rw [hPQ x, Semiformula.eval_all];
-    refine forall_congr' fun w ↦
-      Iff.trans (show Q x w ↔ χ.Eval ![x, w] f by simpa using hiff ![x, w]) ?_;
-    simp [Semiformula.eval_substs];
+    intro x
+    rw [hPQ x, Semiformula.eval_all]
+    apply forall_congr'
+    intro w
+    apply Iff.trans (show Q x w ↔ χ.Eval ![x, w] f by simpa using hiff ![x, w])
+    simp [Semiformula.eval_substs]
   exact InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1))
-    ⟨f, _, (hχ.rew _).all, hP⟩ zero succ;
+    ⟨f, _, (hχ.rew _).all, hP⟩ zero succ
 
 /-- - [HP98, Lemma I.2.12(2)] -/
-private lemma neg_succ_induction [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 𝚷 (n + 1)] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n]
-    (hQ : 𝚺ᴬ_[n].DefinableRel Q) (hPQ : ∀ x, P x ↔ ∀ w, Q x w)
-    (nzero : ¬P 0) (nsucc : ∀ x, ¬P x → ¬P (x + 1)) : ∀ x, ¬P x := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
-    models_of_ss (U := 𝗜𝗡𝗗 𝚷 (n + 1)) inferInstance Set.subset_union_left;
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_ISigmaZero_of_models_InductionOnPrenexHierarchy V 𝚷 (n + 1);
-  have : 𝚺ᴬ_[n].DefinableRel Q := hQ;
-  by_contra A;
-  obtain ⟨a, ha⟩ : ∃ x, P x := by simpa using A;
-  have key : ∀ x, x ≤ a → P (a - x) := by
-    refine succ_induction_forall_sigma (n := n) (P := fun x ↦ x ≤ a → P (a - x))
-      (Q := fun x w ↦ x ≤ a → Q (a - x) w) ?_ ?_ ?_ ?_;
-    · apply Bounding.HierarchySymbol.Definable.imp
-      · apply Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₂
-          (by definability) (by definability)
-      · apply Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₂
-          (by definability) (by definability)
-    · intro x
-      rw [imp_congr_right fun _ ↦ hPQ (a - x)];
-      exact imp_forall_iff;
-    · intro _; simpa using ha;
-    · intro x ih hx;
-      have h : P (a - x) := ih (le_of_add_le_left hx);
-      refine (not_imp_not.mp <| nsucc (a - (x + 1))) ?_;
-      rw [← Arithmetic.sub_sub, sub_add_self_of_le];
-      · exact h;
-      · exact le_tsub_of_add_le_left hx;
-  exact nzero (by simpa using key a le_rfl);
-
 lemma succ_induction_exists_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ (n + 1)] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n]
     (hQ : 𝚷ᴬ_[n].DefinableRel Q) (hPQ : ∀ x, P x ↔ ∃ w, Q x w)
     (zero : P 0) (succ : ∀ x, P x → P (x + 1)) : ∀ x, P x := by
-  rcases Γ with _ | _;
+  rcases Γ with _ | _
   · obtain ⟨f, χ, hχ, hiff⟩ :=
-      (prenexDefinableRel_of_models_IBroadSigma (Γ := 𝚷) hQ).exists_eval_iff;
+      (prenexDefinableRel_of_models_IBroadSigma (Γ := 𝚷) hQ).exists_eval_iff
     have hP : ∀ x, P x ↔ (∃¹ (χ ⇜ ![#1, #0])).Eval ![x] f := by
-      intro x;
-      rw [hPQ x, Semiformula.eval_ex];
-      refine exists_congr fun w ↦
-        Iff.trans (show Q x w ↔ χ.Eval ![x, w] f by simpa using hiff ![x, w]) ?_;
-      simp [Semiformula.eval_substs];
+      intro x
+      rw [hPQ x, Semiformula.eval_ex]
+      apply exists_congr
+      intro w
+      apply Iff.trans (show Q x w ↔ χ.Eval ![x, w] f by simpa using hiff ![x, w])
+      simp [Semiformula.eval_substs]
     exact InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (n + 1))
-      ⟨f, _, (hχ.rew _).exs, hP⟩ zero succ;
-  · have h := neg_succ_induction (P := fun x ↦ ¬P x) (Q := fun x w ↦ ¬Q x w)
+      ⟨f, _, (hχ.rew _).exs, hP⟩ zero succ
+  · have neg_succ_induction {P : V → Prop} {Q : V → V → Prop} (hQ : 𝚺ᴬ_[n].DefinableRel Q)
+        (hPQ : ∀ x, P x ↔ ∀ w, Q x w) (nzero : ¬P 0) (nsucc : ∀ x, ¬P x → ¬P (x + 1)) :
+        ∀ x, ¬P x := by
+      have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
+        models_of_ss (U := 𝗜𝗡𝗗 𝚷 (n + 1)) inferInstance Set.subset_union_left
+      have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_ISigmaZero_of_models_InductionOnPrenexHierarchy V 𝚷 (n + 1)
+      by_contra A
+      obtain ⟨a, ha⟩ : ∃ x, P x := by simpa using A
+      have key : ∀ x, x ≤ a → P (a - x) := by
+        apply succ_induction_forall_sigma (n := n) (P := fun x ↦ x ≤ a → P (a - x))
+          (Q := fun x w ↦ x ≤ a → Q (a - x) w)
+        · apply Bounding.HierarchySymbol.Definable.imp
+          · apply Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₂
+              (by definability) (by definability)
+          · apply Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₂
+              (by definability) (by definability)
+        · intro x
+          rw [imp_congr_right fun _ ↦ hPQ (a - x)]
+          exact imp_forall_iff
+        · intro _; simpa using ha
+        · intro x ih hx
+          have h : P (a - x) := ih (le_of_add_le_left hx)
+          apply (not_imp_not.mp <| nsucc (a - (x + 1)))
+          rw [← Arithmetic.sub_sub, sub_add_self_of_le]
+          · exact h
+          · exact le_tsub_of_add_le_left hx
+      exact nzero (by simpa using key a le_rfl)
+    have h := neg_succ_induction (P := fun x ↦ ¬P x) (Q := fun x w ↦ ¬Q x w)
       (Bounding.HierarchySymbol.Definable.not (Γ := 𝚺) hQ) (fun x ↦ by simp [hPQ x])
-      (by simpa using zero) (fun x hx ↦ by simpa using succ x (by simpa using hx));
-    intro x;
-    simpa using h x;
+      (by simpa using zero) (fun x hx ↦ by simpa using succ x (by simpa using hx))
+    intro x
+    simpa using h x
 
 /-! ### Collection from induction over prenex formulas -/
 
@@ -112,102 +112,84 @@ lemma exists_bound_of_definable_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜�
     (hR : 𝚷ᴬ_[n].DefinableRel R) (a : V)
     (h : ∀ x < a, ∃ u, R x u) : ∃ w, ∀ x < a, ∃ u ≤ w, R x u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
-    models_of_ss (U := 𝗜𝗡𝗗 Γ (n + 1)) inferInstance Set.subset_union_left;
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_ISigmaZero_of_models_InductionOnPrenexHierarchy V Γ (n + 1);
+    models_of_ss (U := 𝗜𝗡𝗗 Γ (n + 1)) inferInstance Set.subset_union_left
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_ISigmaZero_of_models_InductionOnPrenexHierarchy V Γ (n + 1)
   have hbdd : 𝚷ᴬ_[n].DefinableRel fun y w ↦ ∀ x < y, x < a → ∃ u ≤ w, R x u := by
-    have h₁ : 𝚷ᴬ_[n].Definable fun w : Fin 4 → V ↦ R (w 1) (w 0) := hR.retraction ![1, 0];
+    have h₁ : 𝚷ᴬ_[n].Definable fun w : Fin 4 → V ↦ R (w 1) (w 0) := hR.retraction ![1, 0]
     have h₂ : 𝚷ᴬ_[n].Definable fun w : Fin 3 → V ↦ ∃ u ≤ w 2, R (w 0) u :=
       (Bounding.HierarchySymbol.Definable.arithmetic_bexs' (P := fun v u ↦ R (v 0) u) h₁
-        (#2 : ArithmeticSemiterm V 3)).of_iff (by intro w; simp);
+        (#2 : ArithmeticSemiterm V 3)).of_iff (by intro w; simp)
     have hlt : 𝚺ᴬ_[n].Definable fun w : Fin 3 → V ↦ w 0 < a :=
       Bounding.HierarchySymbol.Definable.of_iff
         (Bounding.HierarchySymbol.Definable.retractiont (n := 3)
           (inferInstance : 𝚺ᴬ_[n].DefinableRel (LT.lt : V → V → Prop)) ![#0, &a])
-        (by intro w; simp);
+        (by intro w; simp)
     have h₃ : 𝚷ᴬ_[n].Definable fun w : Fin 3 → V ↦ w 0 < a → ∃ u ≤ w 2, R (w 0) u :=
       Bounding.HierarchySymbol.Definable.imp hlt h₂
     exact (Bounding.HierarchySymbol.Definable.arithmetic_ball
       (P := fun v x ↦ x < a → ∃ u ≤ v 1, R x u) h₃
-      (#0 : ArithmeticSemiterm V 2)).of_iff (by intro v; simp);
+      (#0 : ArithmeticSemiterm V 2)).of_iff (by intro v; simp)
   have key : ∀ y : V, ∃ w, ∀ x < y, x < a → ∃ u ≤ w, R x u := by
-    refine succ_induction_exists_pi Γ hbdd (fun _ ↦ Iff.rfl) ⟨0, by simp⟩ ?_;
-    rintro y ⟨w, hw⟩;
-    rcases lt_or_ge y a with hya | hya;
-    · obtain ⟨u₀, hu₀⟩ := h y hya;
-      refine ⟨max w u₀, ?_⟩;
-      intro x hx _;
-      rcases le_iff_lt_or_eq.mp (Arithmetic.lt_succ_iff_le.mp hx) with hx | rfl;
-      · obtain ⟨u, hu, hu'⟩ := hw x hx (lt_trans hx hya);
-        exact ⟨u, le_trans hu (le_max_left w u₀), hu'⟩;
-      · exact ⟨u₀, le_max_right w u₀, hu₀⟩;
-    · refine ⟨w, ?_⟩;
-      intro x hx hxa;
-      rcases le_iff_lt_or_eq.mp (Arithmetic.lt_succ_iff_le.mp hx) with hx | rfl;
-      · exact hw x hx hxa;
-      · exact absurd hxa (not_lt.mpr hya);
-  obtain ⟨w, hw⟩ := key (a + 1);
-  exact ⟨w, fun x hx ↦ hw x (lt_trans hx (lt_add_one a)) hx⟩;
+    apply succ_induction_exists_pi Γ hbdd (fun _ ↦ Iff.rfl) ⟨0, by simp⟩
+    rintro y ⟨w, hw⟩
+    rcases lt_or_ge y a with hya | hya
+    · obtain ⟨u₀, hu₀⟩ := h y hya
+      use max w u₀
+      intro x hx _
+      rcases le_iff_lt_or_eq.mp (Arithmetic.lt_succ_iff_le.mp hx) with hx | rfl
+      · obtain ⟨u, hu, hu'⟩ := hw x hx (lt_trans hx hya)
+        exact ⟨u, le_trans hu (le_max_left w u₀), hu'⟩
+      · exact ⟨u₀, le_max_right w u₀, hu₀⟩
+    · use w
+      intro x hx hxa
+      rcases le_iff_lt_or_eq.mp (Arithmetic.lt_succ_iff_le.mp hx) with hx | rfl
+      · exact hw x hx hxa
+      · exact absurd hxa (not_lt.mpr hya)
+  obtain ⟨w, hw⟩ := key (a + 1)
+  exact ⟨w, fun x hx ↦ hw x (lt_trans hx (lt_add_one a)) hx⟩
 
 /-- - [HP98, Lemma I.2.11] -/
 lemma models_BPi_of_models_InductionOnPrenexHierarchy (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ (n + 1)]
     [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n] : V↓[ℒₒᵣ] ⊧* 𝗕𝚷 n := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_ISigmaZero_of_models_InductionOnPrenexHierarchy V Γ (n + 1);
-  apply Semantics.ModelsSet.union_iff.mpr;
-  and_intros;
-  · assumption;
-  · refine models_of_ss (CollectionScheme.models_of_collection (Γ := 𝚷) ?_)
-      (CollectionScheme_subset (·.hierarchy));
-    intro R hR a h;
-    obtain ⟨w, hw⟩ := exists_bound_of_definable_pi Γ hR a h;
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_ISigmaZero_of_models_InductionOnPrenexHierarchy V Γ (n + 1)
+  apply Semantics.ModelsSet.union_iff.mpr
+  and_intros
+  · assumption
+  · apply models_of_ss (CollectionScheme.models_of_collection (Γ := 𝚷) ?_)
+      (CollectionScheme_subset (·.hierarchy))
+    intro R hR a h
+    obtain ⟨w, hw⟩ := exists_bound_of_definable_pi Γ hR a h
     exact ⟨w + 1, fun x hx ↦ (hw x hx).imp fun u hu ↦
-      ⟨Arithmetic.lt_succ_iff_le.mpr hu.1, hu.2⟩⟩;
+      ⟨Arithmetic.lt_succ_iff_le.mpr hu.1, hu.2⟩⟩
 
 /-! ### The two induction schemes agree -/
 
 /-- - [HP98, Theorem I.2.4] -/
-private lemma models_IBroadSigma_succ_of_models_InductionOnPrenexHierarchy (Γ : Polarity)
-    [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ (n + 1)] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ (n + 1) := by
-  have hPA : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
-    models_of_ss (U := 𝗜𝗡𝗗 Γ (n + 1)) inferInstance Set.subset_union_left;
-  have : V↓[ℒₒᵣ] ⊧* 𝗕𝚷 n := models_BPi_of_models_InductionOnPrenexHierarchy Γ;
-  suffices V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1)) by
-    exact Semantics.ModelsSet.union_iff.mpr ⟨hPA, this⟩;
-  simp only [InductionScheme];
-  apply Semantics.ModelsSet.setOf_iff.mpr;
-  rintro _ ⟨φ, hφ, rfl⟩;
-  suffices ∀ f : ℕ → V, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
-      ∀ x, φ.Eval ![x] f by
-    simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
-      Matrix.constant_eq_singleton] using this;
-  intro f;
-  obtain ⟨Q, hQ, hiff⟩ := exists_pi_definableRel_iff
-    (Bounding.definablePred_of_hierarchy hφ f);
-  exact succ_induction_exists_pi Γ hQ hiff;
-
-private lemma models_IBroadSigma_of_models_InductionOnPrenexHierarchy_sigma :
-    ∀ (n : ℕ) (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 𝚺 n], V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n := by
-  intro n;
-  induction n with
-  | zero =>
-    intro V _ _
-    exact models_of_ss inferInstance
-      (InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero 𝚺 𝚺).ge;
-  | succ k ih =>
-    intro V _ _;
-    have : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 𝚺 k := models_InductionOnPrenexHierarchy_of_le (m := k + 1) (by omega);
-    have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺k := ih V;
-    exact models_IBroadSigma_succ_of_models_InductionOnPrenexHierarchy 𝚺;
-
-/-- - [HP98, Theorem I.2.4] -/
 lemma models_IBroadSigma_of_models_InductionOnPrenexHierarchy (Γ : Polarity) (n : ℕ) (V : Type*)
     [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ n] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n := by
-  rcases n with _ | k;
-  · exact models_of_ss inferInstance
-      (InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero Γ 𝚺).ge;
-  · have : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 𝚺 k :=
-      models_InductionOnPrenexHierarchy_of_lt (Γ' := Γ) (m := k + 1) (by omega);
-    have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺k := models_IBroadSigma_of_models_InductionOnPrenexHierarchy_sigma k V;
-    exact models_IBroadSigma_succ_of_models_InductionOnPrenexHierarchy Γ;
+  rename_i hn
+  induction n generalizing hn with
+  | zero =>
+    exact models_of_ss hn (InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero Γ 𝚺).ge
+  | succ k ih =>
+    have : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ k :=
+      models_InductionOnPrenexHierarchy_of_le (m := k + 1) (h := hn) (by omega)
+    have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺k := ih
+    have hPA : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
+      models_of_ss (U := 𝗜𝗡𝗗 Γ (k + 1)) inferInstance Set.subset_union_left
+    have : V↓[ℒₒᵣ] ⊧* 𝗕𝚷 k := models_BPi_of_models_InductionOnPrenexHierarchy Γ
+    suffices V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (k + 1)) from
+      Semantics.ModelsSet.union_iff.mpr ⟨hPA, this⟩
+    simp only [InductionScheme]
+    apply Semantics.ModelsSet.setOf_iff.mpr
+    rintro _ ⟨φ, hφ, rfl⟩
+    suffices ∀ f : ℕ → V, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
+        ∀ x, φ.Eval ![x] f by
+      simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
+        Matrix.constant_eq_singleton] using this
+    intro f
+    obtain ⟨Q, hQ, hiff⟩ := exists_pi_definableRel_iff (Bounding.definablePred_of_hierarchy hφ f)
+    exact succ_induction_exists_pi Γ hQ hiff
 
 instance models_InductionOnPrenexHierarchy_of_models_InductionOnHierarchy
     [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ n] : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ n :=
@@ -261,31 +243,31 @@ lemma LeastNumberOnPrenexHierarchy.succ_induction (Γ : Polarity) (n : ℕ) [V�
     {φ : ArithmeticSemiformula ℕ 1} (hφ : ℬ[<, ℒₒᵣ].PrenexHierarchy Γ.alt n φ) (f : ℕ → V)
     (zero : φ.Eval ![0] f) (succ : ∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) :
     ∀ x, φ.Eval ![x] f := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_ss (U := 𝗟 Γ n) inferInstance Set.subset_union_left;
+  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_ss (U := 𝗟 Γ n) inferInstance Set.subset_union_left
   have : V↓[ℒₒᵣ] ⊧* LeastNumberScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n) :=
-    models_of_ss (U := 𝗟 Γ n) inferInstance Set.subset_union_right;
-  by_contra! hcon;
-  obtain ⟨a, ha⟩ := hcon;
+    models_of_ss (U := 𝗟 Γ n) inferInstance Set.subset_union_right
+  by_contra! hcon
+  obtain ⟨a, ha⟩ := hcon
   obtain ⟨y, hy, hmin⟩ := LeastNumberScheme.least_number
     (C := ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n) (P := fun x ↦ ¬φ.Eval ![x] f)
-    ⟨f, ∼φ, by simpa using hφ, by simp⟩ ha;
-  obtain ⟨z, rfl⟩ := Arithmetic.exists_succ_of_ne_zero <| show y ≠ 0 by rintro rfl; exact hy zero;
-  exact hy (succ z (by simpa using hmin z (by simp)));
+    ⟨f, ∼φ, by simpa using hφ, by simp⟩ ha
+  obtain ⟨z, rfl⟩ := Arithmetic.exists_succ_of_ne_zero <| show y ≠ 0 by rintro rfl; exact hy zero
+  exact hy (succ z (by simpa using hmin z (by simp)))
 
 lemma models_InductionOnPrenexHierarchy_of_models_LeastNumberOnPrenexHierarchy (Γ : Polarity)
     (n : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗟 Γ n] : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ.alt n := by
-  have hPA : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_ss (U := 𝗟 Γ n) inferInstance Set.subset_union_left;
+  have hPA : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_ss (U := 𝗟 Γ n) inferInstance Set.subset_union_left
   suffices V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ.alt n) by
-    exact Semantics.ModelsSet.union_iff.mpr ⟨hPA, this⟩;
-  simp only [InductionScheme];
-  apply Semantics.ModelsSet.setOf_iff.mpr;
-  rintro _ ⟨φ, hφ, rfl⟩;
+    exact Semantics.ModelsSet.union_iff.mpr ⟨hPA, this⟩
+  simp only [InductionScheme]
+  apply Semantics.ModelsSet.setOf_iff.mpr
+  rintro _ ⟨φ, hφ, rfl⟩
   suffices ∀ f : ℕ → V, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
       ∀ x, φ.Eval ![x] f by
     simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
-      Matrix.constant_eq_singleton] using this;
-  intro f;
-  exact LeastNumberOnPrenexHierarchy.succ_induction Γ n hφ f;
+      Matrix.constant_eq_singleton] using this
+  intro f
+  exact LeastNumberOnPrenexHierarchy.succ_induction Γ n hφ f
 
 /-- - [HP98, Theorem I.2.4] -/
 theorem LeastNumberOnPrenexHierarchy_equiv_InductionOnPrenexHierarchy (Γ Γ' : Polarity) (n : ℕ) :

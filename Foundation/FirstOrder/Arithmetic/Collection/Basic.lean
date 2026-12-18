@@ -29,21 +29,19 @@ namespace CollectionScheme
 
 variable {C : ArithmeticSemiformula ℕ 2 → Prop} [V↓[ℒₒᵣ] ⊧* CollectionScheme C]
 
-private lemma collection_eval {φ : ArithmeticSemiformula ℕ 2} (hφ : C φ) (e : ℕ → V) (a : V) :
-    (∀ x < a, ∃ y, φ.Eval ![x, y] e) → ∃ b, ∀ x < a, ∃ y < b, φ.Eval ![x, y] e := by
-  have h : V↓[ℒₒᵣ] ⊧ .univCl (collectionAxiom φ) :=
-    Theory.models (T := CollectionScheme C) V (by simpa using mem_CollectionScheme_of_mem hφ);
-  revert e a;
-  simpa [models_iff, Semiformula.eval_univCl, collectionAxiom, Semiformula.eval_ballLT,
-    Semiformula.eval_bexsLT, Semiformula.eval_substs] using h;
-
 lemma collection {R : V → V → Prop}
     (hR : ∃ e : ℕ → V, ∃ φ : ArithmeticSemiformula ℕ 2, C φ ∧ ∀ x y, R x y ↔ φ.Eval ![x, y] e)
     (a : V) (h : ∀ x < a, ∃ y, R x y) : ∃ b, ∀ x < a, ∃ y < b, R x y := by
-  obtain ⟨e, φ, hφ, hiff⟩ := hR;
-  apply collection_eval hφ e a ?_ |>.imp;
-  · grind;
-  · grind;
+  obtain ⟨e, φ, hφ, hiff⟩ := hR
+  have : V↓[ℒₒᵣ] ⊧ .univCl (collectionAxiom φ) :=
+    Theory.models (T := CollectionScheme C) V (by simpa using mem_CollectionScheme_of_mem hφ)
+  have h' : ∀ (e : ℕ → V) (a : V), (∀ x < a, ∃ y, φ.Eval ![x, y] e) →
+      ∃ b, ∀ x < a, ∃ y < b, φ.Eval ![x, y] e := by
+    simpa [models_iff, Semiformula.eval_univCl, collectionAxiom, Semiformula.eval_ballLT,
+      Semiformula.eval_bexsLT, Semiformula.eval_substs] using this
+  apply h' e a ?_ |>.imp
+  · grind
+  · grind
 
 end CollectionScheme
 
@@ -51,14 +49,14 @@ lemma CollectionScheme.models_of_collection
   (H : ∀ {R : V → V → Prop}, Γᴬ_[n].DefinableRel R →
       ∀ a, (∀ x < a, ∃ y, R x y) → ∃ b, ∀ x < a, ∃ y < b, R x y) :
   V↓[ℒₒᵣ] ⊧* CollectionScheme (ℬ[<, ℒₒᵣ].Hierarchy Γ n) := by
-  apply Semantics.ModelsSet.setOf_iff.mpr;
-  rintro _ ⟨φ, hφ, rfl⟩;
+  apply Semantics.ModelsSet.setOf_iff.mpr
+  rintro _ ⟨φ, hφ, rfl⟩
   suffices ∀ e : ℕ → V, ∀ a : V,
       (∀ x < a, ∃ y, φ.Eval ![x, y] e) → ∃ b, ∀ x < a, ∃ y < b, φ.Eval ![x, y] e by
     simpa [models_iff, Semiformula.eval_univCl, collectionAxiom, Semiformula.eval_ballLT,
-      Semiformula.eval_bexsLT, Semiformula.eval_substs] using this;
-  intro e a;
-  exact H (Bounding.definableRel_of_hierarchy hφ e) a;
+      Semiformula.eval_bexsLT, Semiformula.eval_substs] using this
+  intro e a
+  exact H (Bounding.definableRel_of_hierarchy hφ e) a
 
 namespace CollectionOnPrenexHierarchy
 
@@ -69,8 +67,8 @@ instance models_CollectionScheme : V↓[ℒₒᵣ] ⊧* CollectionScheme (ℬ[<,
 
 lemma collection (hR : PrenexDefinableRel Γ n R) (a : V)
     (h : ∀ x < a, ∃ y, R x y) : ∃ b, ∀ x < a, ∃ y < b, R x y := by
-  obtain ⟨e, φ, hφ, hiff⟩ := hR.exists_eval_iff;
-  apply CollectionScheme.collection ⟨e, φ, hφ, fun x y ↦ by simpa using hiff ![x, y]⟩ a h;
+  obtain ⟨e, φ, hφ, hiff⟩ := hR.exists_eval_iff
+  apply CollectionScheme.collection ⟨e, φ, hφ, fun x y ↦ by simpa using hiff ![x, y]⟩ a h
 
 end CollectionOnPrenexHierarchy
 
@@ -79,20 +77,20 @@ section standardModel
 /-! ### The standard model -/
 
 instance models_CollectionOnPrenexHierarchy (Γ : Polarity) (n : ℕ) : ℕ↓[ℒₒᵣ] ⊧* 𝗕 Γ n := by
-  apply Semantics.ModelsSet.union_iff.mpr;
-  and_intros;
-  · infer_instance;
+  apply Semantics.ModelsSet.union_iff.mpr
+  and_intros
+  · infer_instance
   · apply models_of_ss
       (CollectionScheme.models_of_collection ?_)
-      (CollectionScheme_subset (·.hierarchy));
-    intro R _ a h;
-    choose! g hg using h;
-    use (Finset.range a).sup g + 1;
-    intro x hx;
-    use g x;
-    and_intros;
-    · exact Nat.lt_succ_of_le (Finset.le_sup (Finset.mem_range.mpr hx));
-    · exact hg x hx;
+      (CollectionScheme_subset (·.hierarchy))
+    intro R _ a h
+    choose! g hg using h
+    use (Finset.range a).sup g + 1
+    intro x hx
+    use g x
+    and_intros
+    · exact Nat.lt_succ_of_le (Finset.le_sup (Finset.mem_range.mpr hx))
+    · exact hg x hx
 
 instance {Γ : Polarity} {n : ℕ} : Consistent (𝗕 Γ n) := (𝗕 Γ n).consistent_of_sound (Eq ⊥) rfl
 
@@ -105,39 +103,39 @@ section BSigma_ISigma
 lemma IBroadSigma.collection [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺(n + 1)] {R : V → V → Prop}
     (hR : 𝚺ᴬ_[n + 1].DefinableRel R) (a : V) (h : ∀ x < a, ∃ y, R x y) :
     ∃ b, ∀ x < a, ∃ y < b, R x y := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_IBroadSigma (n := n + 1);
+  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_IBroadSigma (n := n + 1)
   have key : ∀ y : V, ∃ b, ∀ x < y, x < a → ∃ u < b, R x u := by
     apply InductionOnHierarchy.succ_induction_sigma 𝚺 (n + 1)
       (P := fun y ↦ ∃ b, ∀ x < y, x < a → ∃ u < b, R x u)
-      (hP := by definability);
-    · use 0;
-      simp;
-    · rintro y ⟨b, hb⟩;
-      rcases lt_or_ge y a with hya | hya;
-      · obtain ⟨u₀, hu₀⟩ := h y hya;
-        use max b (u₀ + 1);
-        intro x hx _;
-        rcases le_iff_lt_or_eq.mp (Arithmetic.lt_succ_iff_le.mp hx) with hx | rfl;
-        · obtain ⟨u, hu, hRu⟩ := hb x hx (lt_trans hx hya);
-          exact ⟨u, lt_of_lt_of_le hu (le_max_left b (u₀ + 1)), hRu⟩;
-        · exact ⟨u₀, lt_of_lt_of_le (lt_add_one u₀) (le_max_right b (u₀ + 1)), hu₀⟩;
-      · use b;
-        intro x hx hxa;
-        rcases le_iff_lt_or_eq.mp (Arithmetic.lt_succ_iff_le.mp hx) with hx | rfl;
-        · exact hb x hx hxa;
-        · exact absurd hxa (not_lt.mpr hya);
-  obtain ⟨b, hb⟩ := key (a + 1);
-  use b;
-  intro x hx;
-  exact hb x (lt_trans hx (lt_add_one a)) hx;
+      (hP := by definability)
+    · use 0
+      simp
+    · rintro y ⟨b, hb⟩
+      rcases lt_or_ge y a with hya | hya
+      · obtain ⟨u₀, hu₀⟩ := h y hya
+        use max b (u₀ + 1)
+        intro x hx _
+        rcases le_iff_lt_or_eq.mp (Arithmetic.lt_succ_iff_le.mp hx) with hx | rfl
+        · obtain ⟨u, hu, hRu⟩ := hb x hx (lt_trans hx hya)
+          exact ⟨u, lt_of_lt_of_le hu (le_max_left b (u₀ + 1)), hRu⟩
+        · exact ⟨u₀, lt_of_lt_of_le (lt_add_one u₀) (le_max_right b (u₀ + 1)), hu₀⟩
+      · use b
+        intro x hx hxa
+        rcases le_iff_lt_or_eq.mp (Arithmetic.lt_succ_iff_le.mp hx) with hx | rfl
+        · exact hb x hx hxa
+        · exact absurd hxa (not_lt.mpr hya)
+  obtain ⟨b, hb⟩ := key (a + 1)
+  use b
+  intro x hx
+  exact hb x (lt_trans hx (lt_add_one a)) hx
 
 instance IBroadSigma.models_BSigma_succ [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺(n + 1)] : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 (n + 1) := by
-  apply Semantics.ModelsSet.union_iff.mpr;
-  and_intros;
-  · exact models_of_ss inferInstance (ISigmaZero_subset_IBroadSigma (n := n + 1));
+  apply Semantics.ModelsSet.union_iff.mpr
+  and_intros
+  · exact models_of_ss inferInstance (ISigmaZero_subset_IBroadSigma (n := n + 1))
   · exact models_of_ss
       (CollectionScheme.models_of_collection (Γ := 𝚺) IBroadSigma.collection)
-      (CollectionScheme_subset (·.hierarchy));
+      (CollectionScheme_subset (·.hierarchy))
 
 @[instance]
 theorem BSigma_weakerThan_IBroadSigma : 𝗕𝚺 (n + 1) ⪯ 𝗜𝚺⁺ (n + 1) :=
