@@ -33,14 +33,12 @@ lemma _root_.FFL.FirstOrder.Theory.ConsistentWith.quote_iff {σ : Sentence L} :
 
 section
 
--- Stated through `con`: as `∼provabilityPred T ⊥`, external kernels do not finish.
 noncomputable def _root_.FFL.FirstOrder.Theory.consistent : 𝚷ᴬ₁.Sentence :=
   .mkPi T.standardProvability.con
     (by simp [standardProvability_con])
 
 lemma consistent_eq : T.consistent = T.standardProvability.con := rfl
 
--- In two steps: a single `rfl` is not finished by external kernels.
 lemma consistent_val : T.consistent.val = ∼provabilityPred T ⊥ :=
   (consistent_eq T).trans standardProvability_con
 
