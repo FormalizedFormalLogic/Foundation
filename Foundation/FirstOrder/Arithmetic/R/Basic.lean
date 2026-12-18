@@ -7,6 +7,7 @@ public import Foundation.FirstOrder.Arithmetic.R0.Undecidability
 # The theory $\mathsf{R}$ of Tarski, Mostowski and Robinson
 
 $\mathsf{R}$ is mutually interpretable with $\mathsf{R}_0$, and it is essentially undecidable.
+Like $\mathsf{R}_0$, it is not finitely axiomatizable.
 
 ## References
 
@@ -14,6 +15,7 @@ $\mathsf{R}$ is mutually interpretable with $\mathsf{R}_0$, and it is essentiall
 - [JS83]
 - [Sve08]
 - [Hor11]
+- [Vis14]
 -/
 
 @[expose] public section
@@ -208,5 +210,30 @@ instance : 𝗥₀ ⋈ 𝗥 := ⟨inferInstance, inferInstance⟩
 
 instance : Entailment.EssentiallyUndecidable 𝗥 fun _ ↦ True :=
   .of_weakerThan 𝗥₀ 𝗥
+
+section finiteAxiomatizability
+
+namespace R
+
+theorem locallyFinitelySatisfiable : (𝗥 : ArithmeticTheory).LocallyFinitelySatisfiable := by
+  apply Theory.LocallyFinitelySatisfiable.of_eventually fun N ↦ Fin (N + 1)
+  rintro σ (⟨_, hσ⟩ | n)
+  · exact R0.eventually_models hσ
+  · exact .of_forall fun N ↦ by
+      simp [models_iff, Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.val,
+        Semiformula.Operator.Eq.sentence_eq, Semiformula.Operator.LT.sentence_eq]
+      grind
+
+lemma not_hasFiniteModel : ¬(𝗥 : ArithmeticTheory).HasFiniteModel := fun ⟨V, _, _, _, hV⟩ ↦
+  R0.not_hasFiniteModel ⟨V, inferInstance, inferInstance, inferInstance,
+    models_theory_iff.mpr fun _ hσ ↦
+      models_of_provable hV ((inferInstance : 𝗥₀ ⪯ 𝗥).pbl <| Entailment.by_axm hσ)⟩
+
+theorem not_finiteAxiomatizable : ¬Entailment.FiniteAxiomatizable (𝗥 : ArithmeticTheory) :=
+  locallyFinitelySatisfiable.{0}.not_finiteAxiomatizable not_hasFiniteModel
+
+end R
+
+end finiteAxiomatizability
 
 end FFL.FirstOrder.Arithmetic

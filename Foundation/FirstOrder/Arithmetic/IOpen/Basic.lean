@@ -606,6 +606,15 @@ prefix: 80 "π₂" => pi₂
 
 @[simp, grind =] lemma pi₂_pair (a b : V) : π₂ ⟪a, b⟫ = b := by simp [pi₂]
 
+macro:80 "π³₁ " a:term:80 : term => `(π₁ $a)
+
+macro:80 "π³₂ " a:term:80 : term => `(π₁ (π₂ $a))
+
+macro:80 "π³₃ " a:term:80 : term => `(π₂ (π₂ $a))
+
+lemma pair_unpair₃ (a : V) : ⟪π³₁ a, π³₂ a, π³₃ a⟫ = a := by
+  simp
+
 noncomputable def pairEquiv : V × V ≃ V :=
   ⟨Function.uncurry pair, unpair, fun ⟨a, b⟩ => unpair_pair a b, pair_unpair⟩
 

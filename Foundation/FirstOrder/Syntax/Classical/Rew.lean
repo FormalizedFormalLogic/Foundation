@@ -364,7 +364,7 @@ lemma freeVariables_eq_empty_of_shift_eq {φ : Semiformula L ℕ n} (h : Rewriti
     φ.freeVariables = ∅ := by
   classical
   by_contra hne;
-  have hex : ∃ x, φ.FVar? x := Finset.nonempty_iff_ne_empty.mpr hne;
+  have hex : ∃ x, φ.FVar? x := Finset.ne_empty_iff_nonempty.mp hne;
   have hx : (Rewriting.shift φ).FVar? (Nat.find hex) := by rw [h]; exact Nat.find_spec hex;
   rcases fvar?_rew hx with ⟨i, hi⟩ | ⟨z, hz, hzx⟩;
   · simp at hi;

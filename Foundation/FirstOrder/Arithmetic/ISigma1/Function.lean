@@ -2,6 +2,7 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.Function.Basic
 public import Foundation.FirstOrder.Arithmetic.HFS.PRF
+public import Foundation.Vorspiel.Computability.Primrec
 public import Foundation.Vorspiel.List.Vector
 public import Mathlib.Computability.Primrec.List
 
@@ -89,6 +90,16 @@ theorem isProvablyTotalFunction_of_primrec' {k : ℕ} {f : List.Vector ℕ k →
 theorem isProvablyTotalFunction_of_primrec {k : ℕ} {f : List.Vector ℕ k → ℕ} (hf : Primrec f) :
     𝗜𝚺₁.IsProvablyTotalFunction (fun v ↦ f (.ofFn v)) :=
   isProvablyTotalFunction_of_primrec' (Nat.Primrec'.prim_iff.mpr hf)
+
+lemma isProvablyTotalFunction₁_of_primrec {f : ℕ → ℕ} (hf : Primrec f) :
+    𝗜𝚺₁.IsProvablyTotalFunction₁ f := by
+  simpa using isProvablyTotalFunction_of_primrec (k := 1) (f := fun v ↦ f (v.get 0))
+    (by primrec)
+
+lemma isProvablyTotalFunction₂_of_primrec {f : ℕ → ℕ → ℕ} (hf : Primrec₂ f) :
+    𝗜𝚺₁.IsProvablyTotalFunction₂ f := by
+  simpa using isProvablyTotalFunction_of_primrec (k := 2) (f := fun v ↦ f (v.get 0) (v.get 1))
+    (by primrec)
 
 end Arithmetic
 

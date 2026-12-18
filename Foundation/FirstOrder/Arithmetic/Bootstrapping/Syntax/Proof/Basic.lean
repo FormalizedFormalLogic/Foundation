@@ -138,23 +138,22 @@ private lemma neg_free (hp : IsSemiformula L 1 p) : neg L (free L p) = free L (n
   rw [← substs_neg (m := 0) hp.shift (by simp), shift_neg hp]
 
 lemma eta (hp : IsFormula L p) : Derivable L (⦃p⦄ₘ +ₘ ⦃neg L p⦄ₘ) := by
-  apply IsFormula.sigma1_structural_induction (P := fun p ↦ Derivable L (⦃p⦄ₘ +ₘ ⦃neg L p⦄ₘ))
-    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · definability
-  · intro k r v hr hv
+  induction hp using IsFormula.sigma1_structural_induction with
+  | definable => definability
+  | rel k r v hr hv =>
     simpa [neg_rel hr hv.isUTerm] using identity hr hv
-  · intro k r v hr hv
+  | nrel k r v hr hv =>
     simpa [neg_nrel hr hv.isUTerm] using swap (identity hr hv)
-  · simpa using wk (L := L) (p := ^⊥) (V := V) (by simp) verum
-  · simpa using swap (wk (L := L) (p := ^⊥) (V := V) (by simp) verum)
-  · intro p q hp hq ihp ihq
+  | verum => simpa using wk (L := L) (p := ^⊥) (V := V) (by simp) verum
+  | falsum => simpa using swap (wk (L := L) (p := ^⊥) (V := V) (by simp) verum)
+  | and p q hp hq ihp ihq =>
     simpa [neg_and hp.isUFormula hq.isUFormula] using and_or hp.neg hq.neg (swap ihp) (swap ihq)
-  · intro p q hp hq ihp ihq
+  | or p q hp hq ihp ihq =>
     simpa [neg_or hp.isUFormula hq.isUFormula] using swap (and_or hp hq ihp ihq)
-  · intro p hp ih
+  | all p hp ih =>
     rw [neg_free hp] at ih
     simpa [neg_all hp.isUFormula] using swap (exs_all hp hp.neg ih)
-  · intro p hp ih
+  | exs p hp ih =>
     rw [neg_free hp] at ih
     simpa [neg_ex hp.isUFormula] using exs_all hp.neg hp (swap ih)
 
@@ -452,6 +451,27 @@ lemma formulaProvable : Provable T φ → FormulaProvable T φ := fun ⟨p, hp�
 
 lemma of_ss (h : T.Δ₁Class (V := V) ⊆ U.Δ₁Class) : Provable T φ → Provable U φ :=
   fun ⟨p, hp⟩ ↦ ⟨p, hp.of_ss h⟩
+
+lemma exists_proof_ge (h : Provable T φ) (a : V) : ∃ d, a ≤ d ∧ Proof T d φ := by
+  obtain ⟨p, hp⟩ := h
+  let Γ := multisetNeg L (π₁ p)
+  have hΓ : IsMultiset Γ := hp.isAxiomMultiset.isFormulaMultiset.multisetNeg.isMultiset
+  have hmain : ∃ d, a ≤ d ∧ DerivationOf L d (Γ +ₘ ⦃φ⦄ₘ) := by
+    induction a using ISigma1.sigma1_succ_induction
+    · definability
+    case zero => exact ⟨π₂ p, by simp, hp.derivationOf⟩
+    case succ a ih =>
+      obtain ⟨d, had, hd⟩ := ih
+      let e := wkRule (Γ +ₘ ⦃φ⦄ₘ) φ d
+      have he : DerivationOf L e ((Γ +ₘ ⦃φ⦄ₘ) +ₘ ⦃φ⦄ₘ) :=
+        ⟨by simp [e], Derivation.wkRule hp.isFormula hd⟩
+      have hde : d < e := d_lt_wkRule _ _ _
+      exact ⟨contractionRule Γ φ e, succ_le_iff_lt.mpr
+        (had.trans_lt (hde.trans (d_lt_contractionRule _ _ _))), by simp,
+        Derivation.contractionRule hΓ he⟩
+  obtain ⟨d, had, hd⟩ := hmain
+  exact ⟨⟪π₁ p, d⟫, had.trans (le_pair_right _ _), hp.isSentence,
+    by simpa using hp.isAxiomMultiset, by simpa [Γ] using hd⟩
 
 lemma ofDerivable (hs : IsSentence L φ) (h : Derivable L ⦃φ⦄ₘ) : Provable T φ := by
   obtain ⟨d, hd⟩ := h

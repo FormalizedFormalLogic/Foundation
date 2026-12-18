@@ -20,146 +20,17 @@ open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 
 open FFL.Entailment
 
-namespace FFL.FirstOrder.ProvabilityAbstraction
-
-open ProvabilityLogic Kripke Kripke.Model Kripke.Model.World
-
-variable {L : Language} [L.ReferenceableBy L] {T₀ T : Theory L} [T₀ ⪯ T]
-         {𝔅 : Provability T₀ T} [𝔅.HBL]
-         {κ α : Type*} [Nonempty κ] {A : ProvabilityLogic.Formula α}
-
-open Classical in
-structure Provability.SolovaySentences
-    (𝔅 : Provability T₀ T) (M : RootedModel κ α) [Fintype M.World] where
-  σ : M.World → Sentence L
-  protected SC1 : ∀ i j, i ≠ j → T₀ ⊢ σ i 🡒 ∼σ j
-  protected SC2 : ∀ i j, i ≺ j → T₀ ⊢ σ i 🡒 𝔅.dia (σ j)
-  protected SC3 : ∀ i : M.World, M.root ≠ i → T₀ ⊢ σ i 🡒 𝔅 (⩖ j ∈ { j : M.World | i ≺ j }, σ j)
-  protected SC4 : T₀ ⊢ ⩖ j, σ j
-
-namespace Provability.SolovaySentences
-
-attribute [coe] σ
-
-variable {M : RootedModel κ α} [Fintype M.World] [M.IsGL] {i : M.World}
-         {S : SolovaySentences 𝔅 M}
-
-open Classical in
-noncomputable def realization : Realization α L :=
-  ⟨fun a ↦ ⩖ i ∈ { i : M.World | i ⊩ (.atom a) }, S.σ i⟩
-
-private lemma mainlemma_aux (hri : M.root ≠ i) :
-    (i ⊩ A → T₀ ⊢ S.σ i 🡒 A.interpret S.realization 𝔅) ∧
-    (i ⊮ A → T₀ ⊢ S.σ i 🡒 ∼A.interpret S.realization 𝔅) := by
-  induction A generalizing i with
-  | falsum => simp;
-  | atom a =>
-    constructor;
-    · exact fun h ↦ right_Fdisj'_intro _ _ (by simpa using h);
-    · exact fun h ↦ CN_of_CN_right <| left_Fdisj'_intro _ _ fun j hj ↦ S.SC1 _ _ <| by
-        rintro rfl;
-        simp_all;
-  | imp A B ihA ihB => exact Formula.interpret_imp_of (ihA hri) (ihB hri);
-  | box A ihA =>
-    have hrj {j : M.World} (Rij : i ≺ j) : M.root ≠ j := by
-      rintro rfl;
-      exact Std.Irrefl.irrefl i <| IsTrans.trans _ _ _ Rij (M.root_rel i hri.symm);
-    constructor;
-    · intro h;
-      exact C_trans (S.SC3 i hri) <| 𝔅.mono' <| left_Fdisj'_intro _ _ fun j hj ↦
-        (ihA (hrj (by simpa using hj))).1 (forces_box.mp h j (by simpa using hj));
-    · intro h;
-      obtain ⟨j, Rij, hA⟩ := not_forces_box.mp h;
-      exact C_trans (S.SC2 i j Rij) <| contra <| 𝔅.mono' <| CN_of_CN_right <| (ihA (hrj Rij)).2 hA;
-
-theorem mainlemma (hri : M.root ≠ i) : i ⊩ A → T₀ ⊢ S.σ i 🡒 A.interpret S.realization 𝔅 :=
-  (mainlemma_aux hri).1
-
-theorem mainlemma_neg (hri : M.root ≠ i) : i ⊮ A → T₀ ⊢ S.σ i 🡒 ∼A.interpret S.realization 𝔅 :=
-  (mainlemma_aux hri).2
-
-lemma theory_height (hSound : ∀ {σ}, T₀ ⊢ 𝔅 σ → T ⊢ σ) (h : M.root ⊩ ◇(∼A))
-    (b : T ⊢ A.interpret S.realization 𝔅) : 𝔅.height < M.height := by
-  classical
-  obtain ⟨i, hi, hiA⟩ := forces_dia.mp h;
-  apply 𝔅.height_lt_pos_of_boxBot hSound (n := M.height)
-    (Nat.zero_lt_of_lt (Model.rank_lt_of_rel hi));
-  have h₁ : T₀ ⊢ (⩖ j, S.σ j) 🡒 ∼S.σ M.root 🡒 𝔅^[M.height] ⊥ := by
-    apply left_Udisj_intro;
-    intro j;
-    rcases eq_or_ne j M.root with rfl | hj;
-    · cl_prover;
-    · have : T₀ ⊢ S.σ j 🡒 𝔅^[M.height] ⊥ := by
-        simpa using S.mainlemma hj.symm (A := □^[M.height] ⊥) <|
-          Model.forces_boxItr_bot_iff.mpr <| RootedModel.rank_lt_height <| M.root_rel j hj;
-      cl_prover [this];
-  have h₂ : T₀ ⊢ 𝔅.dia (S.σ i) 🡒 ∼𝔅 (A.interpret S.realization 𝔅) := by
-    simpa [Provability.dia] using! 𝔅.dia_mono <| WeakerThan.pbl <|
-      S.mainlemma_neg (ne_of_irrefl hi) (forces_neg.mp hiA);
-  cl_prover [𝔅.D1 b, h₁, S.SC4, S.SC2 M.root i hi, h₂];
-
-section
-
-variable {M : RootedModel κ α} [Fintype M.World] [M.IsGL] [DecidableEq α]
-         {S : SolovaySentences 𝔅 M.extendRoot}
-
-/-- - [AB05, Lemma 49] -/
-theorem rfl_mainlemma (ha : ∀ B, □B ∈ A.subfmls → M.root ⊩ □B 🡒 B)
-    {B : ProvabilityLogic.Formula α}
-    (hB : B ∈ A.subfmls) :
-    (M.root ⊩ B → T₀ ⊢ S.σ none 🡒 B.interpret S.realization 𝔅) ∧
-    (M.root ⊮ B → T₀ ⊢ S.σ none 🡒 ∼B.interpret S.realization 𝔅) := by
-  classical
-  induction B with
-  | falsum => simp;
-  | atom a =>
-    constructor;
-    · exact fun h ↦ right_Fdisj'_intro _ _ (by simpa [RootedModel.extendRoot] using h);
-    · exact fun h ↦ CN_of_CN_right <| left_Fdisj'_intro _ _ fun j hj ↦ S.SC1 _ _ <| by
-        rintro rfl;
-        exact h (by simpa [RootedModel.extendRoot] using hj);
-  | imp B C ihB ihC =>
-    exact Formula.interpret_imp_of (ihB (Formula.subfmls_trans hB (by grind)))
-      (ihC (Formula.subfmls_trans hB (by grind)));
-  | box B ihB =>
-    replace ihB := ihB (Formula.subfmls_trans hB (by grind));
-    constructor;
-    · intro h;
-      have hB' : M.root ⊩ B := ha B hB h;
-      have h₁ : ∀ i, T₀ ⊢ S.σ i 🡒 B.interpret S.realization 𝔅 := by
-        rintro (_ | x);
-        · exact ihB.1 hB';
-        · apply S.mainlemma (Option.some_ne_none x).symm;
-          apply RootedModel.extendRoot.forces_some.mpr;
-          by_cases hx : x = M.root;
-          · exact hx ▸ hB';
-          · exact h x (M.root_rel x hx);
-      exact C_of_conseq <| 𝔅.D1 <| WeakerThan.pbl <| left_Udisj_intro _ h₁ ⨀ S.SC4;
-    · intro h;
-      obtain ⟨y, _, hy⟩ := not_forces_box.mp h;
-      exact C_trans (S.SC2 _ (some y) trivial) <| contra <| 𝔅.mono' <| CN_of_CN_right <|
-        S.mainlemma_neg (Option.some_ne_none y).symm <|
-          RootedModel.extendRoot.forces_some.not.mpr hy;
-
-end
-
-end Provability.SolovaySentences
-
-end FFL.FirstOrder.ProvabilityAbstraction
-
 noncomputable section
 
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping.SolovaySentences
 
 open ProvabilityLogic Kripke Kripke.Model Kripke.Model.World
 
-variable {κ α : Type*} [Nonempty κ]
-
-variable {T : ArithmeticTheory} [T.Δ₁]
+variable {κ α : Type*} [Nonempty κ] (T : ArithmeticTheory) [T.Δ₁]
 
 section model
 
-variable (T) {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 def NegativeSuccessor (φ ψ : V) : Prop := T.ProvabilityComparisonLE (neg ℒₒᵣ φ) (neg ℒₒᵣ ψ)
 
@@ -187,7 +58,7 @@ end model
 
 section stx
 
-variable (T) (M : RootedModel κ α) [Fintype M.World] [M.IsGL]
+variable (M : RootedModel κ α) [Fintype M.World] [M.IsGL]
 
 abbrev WChain (i j : M.World) := {l : List M.World // l.ChainI (fun x y ↦ y ≺ x) j i}
 
@@ -277,9 +148,8 @@ end stx
 
 section model
 
-variable (T) (M : RootedModel κ α) [Fintype M.World] [M.IsGL]
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable (M : RootedModel κ α) [Fintype M.World] [M.IsGL]
+         {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 @[simp] lemma val_twoPoint (i j : M.World) :
     V ⊧/![] (twoPoint T M i j) ↔
@@ -382,7 +252,6 @@ private lemma Solovay.exclusive.comparable {i₁ i₂ r : M.World} {ε₁ ε₂ 
   exact (Theory.ConsistentWith.quote_iff T).mp (Hi₁ j hij₁) <|
     (ProvabilityComparison.iff_le_refl_provable (L := ℒₒᵣ)).mp this;
 
-/-- Solovay condition `SC1`. -/
 lemma Solovay.exclusive {i₁ i₂ : M.World} (ne : i₁ ≠ i₂) :
     T.Solovay M V i₁ → ¬T.Solovay M V i₂ := by
   rintro ⟨⟨ε₁, cε₁, Θε₁⟩, Hi₁⟩;
@@ -410,7 +279,6 @@ lemma Solovay.exclusive {i₁ i₂ : M.World} (ne : i₁ ≠ i₂) :
       (P hj₁ Θε₁ <| cε₂.rel_of_infix _ _ <| List.infix_iff_prefix_suffix.mpr ⟨_, by simp, hj₂⟩)
       (P hj₂ Θε₂ <| cε₁.rel_of_infix _ _ <| List.infix_iff_prefix_suffix.mpr ⟨_, by simp, hj₁⟩);
 
-/-- Solovay condition `SC2`. -/
 lemma Solovay.consistent {i j : M.World} (hij : i ≺ j) :
     T.Solovay M V i → ¬Provable T (⌜∼T.solovay M j⌝ : V) := fun h ↦
   (Theory.ConsistentWith.quote_iff T).mp (h.2 j hij)
@@ -447,7 +315,6 @@ lemma Θ.disjunction (i : M.World) (hΘ : Θ T M V i) :
     · exact ⟨j, hij, hSj⟩;
     · exact ⟨k, IsTrans.trans _ _ _ hij hjk, hSk⟩;
 
-/-- Solovay condition `SC4`. -/
 lemma disjunctive : ∃ i : M.World, T.Solovay M V i := by
   rcases Θ.disjunction (V := V) (T := T) M.root ⟨[M.root], by simp⟩ with H | ⟨_, _, H⟩ <;>
     exact ⟨_, H⟩;
@@ -476,9 +343,33 @@ section
 
 variable {M : RootedModel κ α} [Fintype M.World] [M.IsGL]
 
-/-- - [Sol76] -/
-theorem solovay_root_sound [𝗜𝚺₁ ⪯ T]
-    [sound : T.SoundOn (ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2)] :
+lemma provable_solovay_imp_not_solovay {i j : M.World} (ne : i ≠ j) :
+    𝗜𝚺₁ ⊢ T.solovay M i 🡒 ∼T.solovay M j :=
+  complete _ _ fun (V : Type) _ _ ↦ by simpa [models_iff] using! Solovay.exclusive ne
+
+lemma provable_solovay_imp_consistent {i j : M.World} (h : i ≺ j) :
+    𝗜𝚺₁ ⊢ T.solovay M i 🡒 T.standardProvability.dia (T.solovay M j) :=
+  complete _ _ fun (V : Type) _ _ ↦ by
+    simpa [models_iff, standardProvability_def] using! Solovay.consistent h
+
+variable (M) in
+lemma provable_disjunction_solovay : 𝗜𝚺₁ ⊢ ⩖ j, T.solovay M j :=
+  complete _ _ fun (V : Type) _ _ ↦ by simpa [models_iff] using! disjunctive
+
+variable (M) in
+open Classical in
+def _root_.FFL.FirstOrder.Theory.solovayRealization : Realization α ℒₒᵣ :=
+  ⟨fun a ↦ ⩖ i ∈ { i : M.World | i ⊩ (.atom a) }, T.solovay M i⟩
+
+variable [𝗜𝚺₁ ⪯ T]
+
+open Classical in
+lemma provable_solovay_imp_box_disjunction {i : M.World} (ne : M.root ≠ i) :
+    𝗜𝚺₁ ⊢ T.solovay M i 🡒 T.standardProvability (⩖ j ∈ { j : M.World | i ≺ j }, T.solovay M j) :=
+  complete _ _ fun (V : Type) _ _ ↦ by
+    simpa [models_iff, standardProvability_def] using! Solovay.box_disjunction ne
+
+theorem solovay_root_sound [sound : T.SoundOn (ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2)] :
     T.Solovay M ℕ M.root := by
   classical
   obtain H | ⟨i, hri, H⟩ := Θ.disjunction (V := ℕ) (T := T) M.root ⟨[M.root], by simp⟩;
@@ -496,39 +387,129 @@ theorem solovay_root_sound [𝗜𝚺₁ ⪯ T]
     simpa [models_iff] using! consequence_iff.mp (Theory.Proof.sound sπ) ℕ inferInstance;
   exact absurd (h₃.mp H) h₂;
 
+variable {i : M.World} {A : ProvabilityLogic.Formula α}
+
+private lemma mainlemma_aux (hri : M.root ≠ i) :
+    (i ⊩ A → 𝗜𝚺₁ ⊢ T.solovay M i 🡒 T.solovayRealization M T A) ∧
+    (i ⊮ A → 𝗜𝚺₁ ⊢ T.solovay M i 🡒 ∼T.solovayRealization M T A) := by
+  induction A generalizing i with
+  | falsum => simp [Formula.standardInterpret, Formula.interpret];
+  | atom a =>
+    constructor;
+    · exact fun h ↦ right_Fdisj'_intro _ _ (by simpa using h);
+    · exact fun h ↦ CN_of_CN_right <| left_Fdisj'_intro _ _ fun j hj ↦
+        provable_solovay_imp_not_solovay T <| by
+          rintro rfl;
+          simp_all;
+  | imp A B ihA ihB => exact Formula.interpret_imp_of (ihA hri) (ihB hri);
+  | box A ihA =>
+    have hrj {j : M.World} (Rij : i ≺ j) : M.root ≠ j := by
+      rintro rfl;
+      exact Std.Irrefl.irrefl i <| IsTrans.trans _ _ _ Rij (M.root_rel i hri.symm);
+    constructor;
+    · intro h;
+      exact C_trans (provable_solovay_imp_box_disjunction T hri) <|
+        T.standardProvability.mono' <| left_Fdisj'_intro _ _ fun j hj ↦
+          (ihA (hrj (by simpa using hj))).1 (forces_box.mp h j (by simpa using hj));
+    · intro h;
+      obtain ⟨j, Rij, hA⟩ := not_forces_box.mp h;
+      exact C_trans (provable_solovay_imp_consistent T Rij) <| contra <|
+        T.standardProvability.mono' <| CN_of_CN_right <| (ihA (hrj Rij)).2 hA;
+
+theorem mainlemma (hri : M.root ≠ i) :
+    i ⊩ A → 𝗜𝚺₁ ⊢ T.solovay M i 🡒 T.solovayRealization M T A :=
+  (mainlemma_aux T hri).1
+
+theorem mainlemma_neg (hri : M.root ≠ i) :
+    i ⊮ A → 𝗜𝚺₁ ⊢ T.solovay M i 🡒 ∼T.solovayRealization M T A :=
+  (mainlemma_aux T hri).2
+
+lemma theory_height (h : M.root ⊩ ◇(∼A)) (b : T ⊢ T.solovayRealization M T A) :
+    T.height < M.height := by
+  classical
+  obtain ⟨i, hi, hiA⟩ := forces_dia.mp h;
+  apply T.standardProvability.height_lt_pos_of_boxBot
+    (T.standardProvability.syntactical_sound ℕ) (n := M.height)
+    (Nat.zero_lt_of_lt (Model.rank_lt_of_rel hi));
+  have h₁ : 𝗜𝚺₁ ⊢ (⩖ j, T.solovay M j) 🡒 ∼T.solovay M M.root 🡒
+      T.standardProvability^[M.height] ⊥ := by
+    apply left_Udisj_intro;
+    intro j;
+    rcases eq_or_ne j M.root with rfl | hj;
+    · cl_prover;
+    · have : 𝗜𝚺₁ ⊢ T.solovay M j 🡒 T.standardProvability^[M.height] ⊥ := by
+        simpa using mainlemma T hj.symm (A := □^[M.height] ⊥) <|
+          Model.forces_boxItr_bot_iff.mpr <| RootedModel.rank_lt_height <| M.root_rel j hj;
+      cl_prover [this];
+  have h₂ : 𝗜𝚺₁ ⊢ T.standardProvability.dia (T.solovay M i) 🡒
+      ∼T.standardProvability (T.solovayRealization M T A) := by
+    simpa [ProvabilityAbstraction.Provability.dia] using!
+      T.standardProvability.dia_mono <| WeakerThan.pbl <|
+        mainlemma_neg T (ne_of_irrefl hi) (forces_neg.mp hiA);
+  cl_prover [T.standardProvability.D1 b, h₁, provable_disjunction_solovay T M,
+    provable_solovay_imp_consistent T hi, h₂];
+
+variable [DecidableEq α] in
+/-- - [AB05, Lemma 49] -/
+theorem rfl_mainlemma (ha : ∀ B, □B ∈ A.subfmls → M.root ⊩ □B 🡒 B)
+    {B : ProvabilityLogic.Formula α} (hB : B ∈ A.subfmls) :
+    (M.root ⊩ B → 𝗜𝚺₁ ⊢ T.solovay M.extendRoot none 🡒 T.solovayRealization M.extendRoot T B) ∧
+    (M.root ⊮ B → 𝗜𝚺₁ ⊢ T.solovay M.extendRoot none 🡒 ∼T.solovayRealization M.extendRoot T B) := by
+  classical
+  induction B with
+  | falsum => simp [Formula.standardInterpret, Formula.interpret];
+  | atom a =>
+    constructor;
+    · exact fun h ↦ right_Fdisj'_intro _ _ (by simpa [RootedModel.extendRoot] using h);
+    · exact fun h ↦ CN_of_CN_right <| left_Fdisj'_intro _ _ fun j hj ↦
+        provable_solovay_imp_not_solovay T <| by
+          rintro rfl;
+          exact h (by simpa [RootedModel.extendRoot] using hj);
+  | imp B C ihB ihC =>
+    exact Formula.interpret_imp_of (ihB (Formula.subfmls_trans hB (by grind)))
+      (ihC (Formula.subfmls_trans hB (by grind)));
+  | box B ihB =>
+    replace ihB := ihB (Formula.subfmls_trans hB (by grind));
+    constructor;
+    · intro h;
+      have hB' : M.root ⊩ B := ha B hB h;
+      have h₁ : ∀ i, 𝗜𝚺₁ ⊢ T.solovay M.extendRoot i 🡒 T.solovayRealization M.extendRoot T B := by
+        rintro (_ | x);
+        · exact ihB.1 hB';
+        · apply mainlemma T (Option.some_ne_none x).symm;
+          apply RootedModel.extendRoot.forces_some.mpr;
+          by_cases hx : x = M.root;
+          · exact hx ▸ hB';
+          · exact h x (M.root_rel x hx);
+      exact C_of_conseq <| T.standardProvability.D1 <| WeakerThan.pbl <|
+        left_Udisj_intro _ h₁ ⨀ provable_disjunction_solovay T M.extendRoot;
+    · intro h;
+      obtain ⟨y, _, hy⟩ := not_forces_box.mp h;
+      exact C_trans (provable_solovay_imp_consistent T (i := none) (j := some y) trivial) <|
+        contra <| T.standardProvability.mono' <| CN_of_CN_right <|
+          mainlemma_neg T (Option.some_ne_none y).symm <|
+            RootedModel.extendRoot.forces_some.not.mpr hy;
+
 end
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping.SolovaySentences
 
-
 namespace FFL.ProvabilityLogic
 
-open FirstOrder ProvabilityAbstraction Arithmetic Bootstrapping SolovaySentences
+open FirstOrder Arithmetic Bootstrapping SolovaySentences
 open Kripke Kripke.Model.World
 
 variable {κ α : Type*} [Nonempty κ] {A : Formula α}
-
-noncomputable def standardSolovaySentences (T : ArithmeticTheory) [T.Δ₁] [𝗜𝚺₁ ⪯ T]
-    (M : RootedModel κ α) [Fintype M.World] [M.IsGL] :
-    T.standardProvability.SolovaySentences M where
-  σ := T.solovay M
-  SC1 _ _ ne := complete _ _ fun (V : Type) _ _ ↦ by simpa [models_iff] using! Solovay.exclusive ne
-  SC2 _ _ h := complete _ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff, standardProvability_def] using! Solovay.consistent h
-  SC3 _ h := complete _ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff, standardProvability_def] using! Solovay.box_disjunction h
-  SC4 := complete _ _ fun (V : Type) _ _ ↦ by simpa [models_iff] using! disjunctive
 
 theorem unprovable_realization_exists (T : ArithmeticTheory) [T.Δ₁] [𝗜𝚺₁ ⪯ T]
     (M : RootedModel κ α) [Fintype M.World] [M.IsGL]
     (hA : M.root ⊮ A) (h : M.height < T.height) :
     ∃ f : Realization α ℒₒᵣ, T ⊬ f T A := by
-  let S := standardSolovaySentences T M.extendRoot;
-  use S.realization;
+  use T.solovayRealization M.extendRoot;
   contrapose! h;
   apply Order.le_of_lt_add_one;
   calc
-    T.height < M.extendRoot.height := S.theory_height (T.standardProvability.syntactical_sound ℕ)
+    T.height < M.extendRoot.height := theory_height T
       (forces_dia.mpr ⟨some M.root, trivial, RootedModel.extendRoot.forces_some.not.mpr hA⟩) h
     _        = M.height + 1        := by simp [RootedModel.extendRoot.height_extendRoot];
 

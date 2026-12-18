@@ -1,4 +1,4 @@
-module  -- shake: keep-all --deprecated_module: ignore
+module -- shake: keep-all -- deprecated_module: ignore
 
 public import Foundation.FirstOrder.Arithmetic.Basic
 public import Foundation.FirstOrder.Arithmetic.Basic.Hierarchy
@@ -108,6 +108,7 @@ public import Foundation.FirstOrder.Incompleteness.Reflection.Local
 public import Foundation.FirstOrder.Incompleteness.Reflection.SigmaReflection
 public import Foundation.FirstOrder.Incompleteness.Reflection.Unboundedness
 public import Foundation.FirstOrder.Incompleteness.Reflection.Uniform
+public import Foundation.FirstOrder.Incompleteness.Reflexive
 public import Foundation.FirstOrder.Incompleteness.RestrictedProvability
 public import Foundation.FirstOrder.Incompleteness.RosserProvability
 public import Foundation.FirstOrder.Incompleteness.Second
@@ -128,6 +129,7 @@ public import Foundation.FirstOrder.LK.Completeness.CountableSublanguage
 public import Foundation.FirstOrder.LK.Completeness.CounterModel
 public import Foundation.FirstOrder.LK.CutFree
 public import Foundation.FirstOrder.LK.Eq
+public import Foundation.FirstOrder.LK.FiniteModel
 public import Foundation.FirstOrder.LK.ForcingInterpretation
 public import Foundation.FirstOrder.LK.Hauptsatz
 public import Foundation.FirstOrder.LK.Interpretation
@@ -218,10 +220,12 @@ public import Foundation.Propositional.Logic.Basic
 public import Foundation.ProvabilityLogic.A.Basic
 public import Foundation.ProvabilityLogic.A.Gentzen.Basic
 public import Foundation.ProvabilityLogic.A.Gentzen.Kripke
+public import Foundation.ProvabilityLogic.Arithmetic.CodedKripkeModel
 public import Foundation.ProvabilityLogic.Arithmetic.Interpret
 public import Foundation.ProvabilityLogic.Arithmetic.ModifiedSolovaySentences
 public import Foundation.ProvabilityLogic.Arithmetic.SolovaySentences
 public import Foundation.ProvabilityLogic.Arithmetic.StrongInterpret
+public import Foundation.ProvabilityLogic.Arithmetic.UniformSolovaySentences
 public import Foundation.ProvabilityLogic.Classification.AD
 public import Foundation.ProvabilityLogic.Classification.DS
 public import Foundation.ProvabilityLogic.Classification.General
@@ -242,6 +246,7 @@ public import Foundation.ProvabilityLogic.GL.Gentzen.Basic
 public import Foundation.ProvabilityLogic.GL.Gentzen.Kripke
 public import Foundation.ProvabilityLogic.GL.Gentzen.Maehara
 public import Foundation.ProvabilityLogic.GL.Letterless
+public import Foundation.ProvabilityLogic.GL.Uniform
 public import Foundation.ProvabilityLogic.GLAlpha.Basic
 public import Foundation.ProvabilityLogic.GLBeta.Basic
 public import Foundation.ProvabilityLogic.GLPlusBoxBot.Arithmetic

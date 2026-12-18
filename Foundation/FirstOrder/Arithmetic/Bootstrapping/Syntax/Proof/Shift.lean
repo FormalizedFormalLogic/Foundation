@@ -118,21 +118,21 @@ lemma termShiftAtVec_cons (ht : IsUTerm L t) (hts : IsUTermVec L k ts) :
 
 @[simp] lemma IsUTerm.termShiftAt (ht : IsUTerm L t) :
     IsUTerm L (Bootstrapping.termShiftAt L m t) := by
-  apply IsUTerm.induction 𝚺 ?_ ?_ ?_ ?_ t ht
-  · definability
-  · intro z; simp
-  · intro x; by_cases h : x < m <;> simp [h]
-  · intro k f v hkf hv ih
+  induction ht using IsUTerm.induction 𝚺 with
+  | definable => definability
+  | bvar z => simp
+  | fvar x => by_cases h : x < m <;> simp [h]
+  | func k f v hkf hv ih =>
     simp only [hkf, hv, termShiftAt_func, func_iff, true_and]
     exact ⟨by simp [hv], fun i hi ↦ by rw [nth_termShiftAtVec hv hi]; exact ih i hi⟩
 
 @[simp] lemma IsSemiterm.termShiftAt (ht : IsSemiterm L n t) :
     IsSemiterm L n (Bootstrapping.termShiftAt L m t) := by
-  apply IsSemiterm.induction 𝚺 ?_ ?_ ?_ ?_ t ht
-  · definability
-  · intro z hz; simp [hz]
-  · intro x; by_cases h : x < m <;> simp [h]
-  · intro k f v hkf hv ih
+  induction ht using IsSemiterm.induction 𝚺 with
+  | definable => definability
+  | bvar z hz => simp [hz]
+  | fvar x => by_cases h : x < m <;> simp [h]
+  | func k f v hkf hv ih =>
     simp only [hkf, hv.isUTerm, termShiftAt_func, func, true_and]
     exact IsSemitermVec.iff.mpr ⟨by simp [hv.isUTerm], fun i hi ↦ by
       rw [nth_termShiftAtVec hv.isUTerm hi]; exact ih i hi⟩
@@ -148,11 +148,11 @@ lemma termShiftAtVec_cons (ht : IsUTerm L t) (hts : IsUTermVec L k ts) :
       rw [nth_termShiftAtVec hv.isUTerm hi]; exact (hv.nth hi).termShiftAt⟩
 
 lemma termShiftAt_zero (ht : IsUTerm L t) : termShiftAt L 0 t = termShift L t := by
-  apply IsUTerm.induction 𝚺 ?_ ?_ ?_ ?_ t ht
-  · definability
-  · intro z; simp
-  · intro x; simp
-  · intro k f v hf hv ih
+  induction ht using IsUTerm.induction 𝚺 with
+  | definable => definability
+  | bvar z => simp
+  | fvar x => simp
+  | func k f v hf hv ih =>
     rw [termShiftAt_func hf hv, termShift_func hf hv]
     simp only [qqFunc_inj, true_and]
     apply nth_ext' k (by simp [hv]) (by simp [hv])
@@ -167,11 +167,11 @@ lemma termShiftAtVec_zero (hv : IsUTermVec L k v) :
 
 lemma termShiftAt_succ_termShift (ht : IsUTerm L t) :
     termShiftAt L (m + 1) (termShift L t) = termShift L (termShiftAt L m t) := by
-  apply IsUTerm.induction 𝚺 ?_ ?_ ?_ ?_ t ht
-  · definability
-  · intro z; simp
-  · intro x; by_cases h : x < m <;> simp [h]
-  · intro k f v hf hv ih
+  induction ht using IsUTerm.induction 𝚺 with
+  | definable => definability
+  | bvar z => simp
+  | fvar x => by_cases h : x < m <;> simp [h]
+  | func k f v hf hv ih =>
     rw [termShift_func hf hv, termShiftAt_func hf hv.termShiftVec,
       termShiftAt_func hf hv, termShift_func hf hv.termShiftAtVec]
     simp only [qqFunc_inj, true_and]
@@ -191,11 +191,11 @@ lemma termShiftAtVec_succ_termShiftVec (hv : IsUTermVec L k v) :
 
 lemma termShiftAt_termBShift (ht : IsUTerm L t) :
     termShiftAt L m (termBShift L t) = termBShift L (termShiftAt L m t) := by
-  apply IsUTerm.induction 𝚺 ?_ ?_ ?_ ?_ t ht
-  · definability
-  · intro z; simp
-  · intro x; by_cases h : x < m <;> simp [h]
-  · intro k f v hf hv ih
+  induction ht using IsUTerm.induction 𝚺 with
+  | definable => definability
+  | bvar z => simp
+  | fvar x => by_cases h : x < m <;> simp [h]
+  | func k f v hf hv ih =>
     rw [termBShift_func hf hv, termShiftAt_func hf hv.termBShiftVec,
       termShiftAt_func hf hv, termBShift_func hf hv.termShiftAtVec]
     simp only [qqFunc_inj, true_and]
@@ -224,11 +224,11 @@ lemma termShiftAt_qVec (hw : IsSemitermVec L n k w) :
 lemma termShiftAt_termSubst (ht : IsSemiterm L n t) (hw : IsSemitermVec L n k w) :
     termShiftAt L m (termSubst L w t) =
       termSubst L (termShiftAtVec L m n w) (termShiftAt L m t) := by
-  apply IsSemiterm.induction 𝚺 ?_ ?_ ?_ ?_ t ht
-  · definability
-  · intro z hz; simp [nth_termShiftAtVec hw.isUTerm hz]
-  · intro x; by_cases h : x < m <;> simp [h]
-  · intro l f v hf hv ih
+  induction ht using IsSemiterm.induction 𝚺 with
+  | definable => definability
+  | bvar z hz => simp [nth_termShiftAtVec hw.isUTerm hz]
+  | fvar x => by_cases h : x < m <;> simp [h]
+  | func l f v hf hv ih =>
     rw [termSubst_func hf hv.isUTerm,
       termShiftAt_func hf (hw.termSubstVec hv).isUTerm,
       termShiftAt_func hf hv.isUTerm,
@@ -257,25 +257,26 @@ private lemma shiftAt_fvar_inj
 lemma termShiftAt_inj (ht₁ : IsUTerm L t₁) (ht₂ : IsUTerm L t₂)
     (heq : termShiftAt L m t₁ = termShiftAt L m t₂) : t₁ = t₂ := by
   revert t₂
-  apply IsUTerm.induction 𝚷
-    (P := fun t ↦ ∀ u, IsUTerm L u → termShiftAt L m t = termShiftAt L m u → t = u)
-    ?_ ?_ ?_ ?_ t₁ ht₁
-  · definability
-  · intro z t₂ ht₂ heq
+  induction ht₁ using IsUTerm.induction 𝚷 with
+  | definable => definability
+  | bvar z =>
+    intro t₂ ht₂ heq
     rcases IsUTerm.case_iff.mp ht₂ with ⟨z', rfl⟩ | ⟨x', rfl⟩ | ⟨k', f', v', hf', hv', rfl⟩
     · simpa using heq
     · simp only [termShiftAt_bvar, termShiftAt_fvar] at heq
       split at heq <;> simp [qqBvar, qqFvar] at heq
     · rw [termShiftAt_bvar, termShiftAt_func hf' hv'] at heq
       simp [qqBvar, qqFunc] at heq
-  · intro x t₂ ht₂ heq
+  | fvar x =>
+    intro t₂ ht₂ heq
     rcases IsUTerm.case_iff.mp ht₂ with ⟨z', rfl⟩ | ⟨x', rfl⟩ | ⟨k', f', v', hf', hv', rfl⟩
     · rw [termShiftAt_fvar, termShiftAt_bvar] at heq
       split at heq <;> simp [qqBvar, qqFvar] at heq
     · exact shiftAt_fvar_inj heq
     · rw [termShiftAt_fvar, termShiftAt_func hf' hv'] at heq
       split at heq <;> simp [qqFvar, qqFunc] at heq
-  · intro k f v hf hv ih t₂ ht₂ heq
+  | func k f v hf hv ih =>
+    intro t₂ ht₂ heq
     rcases IsUTerm.case_iff.mp ht₂ with ⟨z', rfl⟩ | ⟨x', rfl⟩ | ⟨k', f', v', hf', hv', rfl⟩
     · rw [termShiftAt_func hf hv, termShiftAt_bvar] at heq
       simp [qqBvar, qqFunc] at heq
@@ -393,70 +394,75 @@ end
 
 lemma IsUFormula.shiftAt :
     IsUFormula L p → IsUFormula L (Bootstrapping.shiftAt L m p) := by
-  apply IsUFormula.ISigma1.sigma1_succ_induction
-  · definability
-  · intro k r v hr hv; simp [hr, hv]
-  · intro k r v hr hv; simp [hr, hv]
-  · simp
-  · simp
-  · intro p q hp hq ihp ihq; simp [hp, hq, ihp, ihq]
-  · intro p q hp hq ihp ihq; simp [hp, hq, ihp, ihq]
-  · intro p hp ihp; simp [hp, ihp]
-  · intro p hp ihp; simp [hp, ihp]
+  intro hp
+  induction hp using IsUFormula.ISigma1.sigma1_succ_induction with
+  | definable => definability
+  | rel k r v hr hv => simp [hr, hv]
+  | nrel k r v hr hv => simp [hr, hv]
+  | verum => simp
+  | falsum => simp
+  | and p q hp hq ihp ihq => simp [hp, hq, ihp, ihq]
+  | or p q hp hq ihp ihq => simp [hp, hq, ihp, ihq]
+  | all p hp ihp => simp [hp, ihp]
+  | exs p hp ihp => simp [hp, ihp]
 
 lemma IsSemiformula.shiftAt :
     IsSemiformula L n p → IsSemiformula L n (Bootstrapping.shiftAt L m p) := by
-  apply IsSemiformula.sigma1_structural_induction
-  · definability
-  · intro n k r v hr hv; simp [hr, hv.isUTerm, hv.termShiftAtVec]
-  · intro n k r v hr hv; simp [hr, hv.isUTerm, hv.termShiftAtVec]
-  · simp
-  · simp
-  · intro n p q hp hq ihp ihq; simp [hp.isUFormula, hq.isUFormula, ihp, ihq]
-  · intro n p q hp hq ihp ihq; simp [hp.isUFormula, hq.isUFormula, ihp, ihq]
-  · intro n p hp ihp; simp [hp.isUFormula, ihp]
-  · intro n p hp ihp; simp [hp.isUFormula, ihp]
+  intro hp
+  induction hp using IsSemiformula.sigma1_structural_induction with
+  | definable => definability
+  | rel n k r v hr hv => simp [hr, hv.isUTerm, hv.termShiftAtVec]
+  | nrel n k r v hr hv => simp [hr, hv.isUTerm, hv.termShiftAtVec]
+  | verum => simp
+  | falsum => simp
+  | and n p q hp hq ihp ihq => simp [hp.isUFormula, hq.isUFormula, ihp, ihq]
+  | or n p q hp hq ihp ihq => simp [hp.isUFormula, hq.isUFormula, ihp, ihq]
+  | all n p hp ihp => simp [hp.isUFormula, ihp]
+  | exs n p hp ihp => simp [hp.isUFormula, ihp]
 
 lemma shiftAt_zero : IsUFormula L p → shiftAt L 0 p = shift L p := by
-  apply IsUFormula.ISigma1.sigma1_succ_induction
-  · definability
-  · intro k r v hr hv; simp [hr, hv, termShiftAtVec_zero hv]
-  · intro k r v hr hv; simp [hr, hv, termShiftAtVec_zero hv]
-  · simp
-  · simp
-  · intro p q hp hq ihp ihq; simp [hp, hq, ihp, ihq]
-  · intro p q hp hq ihp ihq; simp [hp, hq, ihp, ihq]
-  · intro p hp ihp; simp [hp, ihp]
-  · intro p hp ihp; simp [hp, ihp]
+  intro hp
+  induction hp using IsUFormula.ISigma1.sigma1_succ_induction with
+  | definable => definability
+  | rel k r v hr hv => simp [hr, hv, termShiftAtVec_zero hv]
+  | nrel k r v hr hv => simp [hr, hv, termShiftAtVec_zero hv]
+  | verum => simp
+  | falsum => simp
+  | and p q hp hq ihp ihq => simp [hp, hq, ihp, ihq]
+  | or p q hp hq ihp ihq => simp [hp, hq, ihp, ihq]
+  | all p hp ihp => simp [hp, ihp]
+  | exs p hp ihp => simp [hp, ihp]
 
 lemma shiftAt_neg (hp : IsUFormula L p) :
     shiftAt L m (neg L p) = neg L (shiftAt L m p) := by
-  revert hp
-  apply IsUFormula.ISigma1.sigma1_succ_induction
-  · definability
-  · intro k R v hR hv; simp [hR, hv, hv.termShiftAtVec]
-  · intro k R v hR hv; simp [hR, hv, hv.termShiftAtVec]
-  · simp
-  · simp
-  · intro p q hp hq ihp ihq; simp [hp, hq, hp.shiftAt, hq.shiftAt, ihp, ihq]
-  · intro p q hp hq ihp ihq; simp [hp, hq, hp.shiftAt, hq.shiftAt, ihp, ihq]
-  · intro p hp ih; simp [hp, hp.shiftAt, ih]
-  · intro p hp ih; simp [hp, hp.shiftAt, ih]
+  induction hp using IsUFormula.ISigma1.sigma1_succ_induction with
+  | definable => definability
+  | rel k R v hR hv => simp [hR, hv, hv.termShiftAtVec]
+  | nrel k R v hR hv => simp [hR, hv, hv.termShiftAtVec]
+  | verum => simp
+  | falsum => simp
+  | and p q hp hq ihp ihq => simp [hp, hq, hp.shiftAt, hq.shiftAt, ihp, ihq]
+  | or p q hp hq ihp ihq => simp [hp, hq, hp.shiftAt, hq.shiftAt, ihp, ihq]
+  | all p hp ih => simp [hp, hp.shiftAt, ih]
+  | exs p hp ih => simp [hp, hp.shiftAt, ih]
 
 lemma shiftAt_succ_shift :
     IsUFormula L p → shiftAt L (m + 1) (shift L p) = shift L (shiftAt L m p) := by
-  apply IsUFormula.ISigma1.sigma1_succ_induction
-  · definability
-  · intro k r v hr hv
+  intro hp
+  induction hp using IsUFormula.ISigma1.sigma1_succ_induction with
+  | definable => definability
+  | rel k r v hr hv =>
     simp [hr, hv, hv.termShiftVec, hv.termShiftAtVec, termShiftAtVec_succ_termShiftVec hv]
-  · intro k r v hr hv
+  | nrel k r v hr hv =>
     simp [hr, hv, hv.termShiftVec, hv.termShiftAtVec, termShiftAtVec_succ_termShiftVec hv]
-  · simp
-  · simp
-  · intro p q hp hq ihp ihq; simp [hp, hq, hp.shift, hq.shift, hp.shiftAt, hq.shiftAt, ihp, ihq]
-  · intro p q hp hq ihp ihq; simp [hp, hq, hp.shift, hq.shift, hp.shiftAt, hq.shiftAt, ihp, ihq]
-  · intro p hp ih; simp [hp, hp.shift, hp.shiftAt, ih]
-  · intro p hp ih; simp [hp, hp.shift, hp.shiftAt, ih]
+  | verum => simp
+  | falsum => simp
+  | and p q hp hq ihp ihq =>
+    simp [hp, hq, hp.shift, hq.shift, hp.shiftAt, hq.shiftAt, ihp, ihq]
+  | or p q hp hq ihp ihq =>
+    simp [hp, hq, hp.shift, hq.shift, hp.shiftAt, hq.shiftAt, ihp, ihq]
+  | all p hp ih => simp [hp, hp.shift, hp.shiftAt, ih]
+  | exs p hp ih => simp [hp, hp.shift, hp.shiftAt, ih]
 
 variable {l : V}
 
@@ -475,33 +481,39 @@ lemma shiftAt_subst (hp : IsSemiformula L n p) :
     IsSemitermVec L n k w →
     shiftAt L m (subst L w p) = subst L (termShiftAtVec L m n w) (shiftAt L m p) := by
   revert k w
-  apply IsSemiformula.pi1_structural_induction ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hp
-  · definability
-  · intro n l R v hR hv k w hw
+  induction hp using IsSemiformula.pi1_structural_induction with
+  | definable => definability
+  | rel n l R v hR hv =>
+    intro k w hw
     simp [hR, hv.isUTerm, (hw.termSubstVec hv).isUTerm, hv.termShiftAtVec.isUTerm,
       termShiftAtVec_termSubstVec hv hw]
-  · intro n l R v hR hv k w hw
+  | nrel n l R v hR hv =>
+    intro k w hw
     simp [hR, hv.isUTerm, (hw.termSubstVec hv).isUTerm, hv.termShiftAtVec.isUTerm,
       termShiftAtVec_termSubstVec hv hw]
-  · intros; simp
-  · intros; simp
-  · intro n p q hp hq ihp ihq k w hw
+  | verum => intros; simp
+  | falsum => intros; simp
+  | and n p q hp hq ihp ihq =>
+    intro k w hw
     rw [substs_and hp.isUFormula hq.isUFormula,
       shiftAt_and (hp.subst hw).isUFormula (hq.subst hw).isUFormula,
       shiftAt_and hp.isUFormula hq.isUFormula,
       substs_and hp.shiftAt.isUFormula hq.shiftAt.isUFormula,
       ihp hw, ihq hw]
-  · intro n p q hp hq ihp ihq k w hw
+  | or n p q hp hq ihp ihq =>
+    intro k w hw
     rw [substs_or hp.isUFormula hq.isUFormula,
       shiftAt_or (hp.subst hw).isUFormula (hq.subst hw).isUFormula,
       shiftAt_or hp.isUFormula hq.isUFormula,
       substs_or hp.shiftAt.isUFormula hq.shiftAt.isUFormula,
       ihp hw, ihq hw]
-  · intro n p hp ih k w hw
+  | all n p hp ih =>
+    intro k w hw
     rw [substs_all hp.isUFormula, shiftAt_all (hp.subst hw.qVec).isUFormula,
       shiftAt_all hp.isUFormula, substs_all hp.shiftAt.isUFormula,
       ih hw.qVec, termShiftAt_qVec hw]
-  · intro n p hp ih k w hw
+  | exs n p hp ih =>
+    intro k w hw
     rw [substs_ex hp.isUFormula, shiftAt_exs (hp.subst hw.qVec).isUFormula,
       shiftAt_exs hp.isUFormula, substs_ex hp.shiftAt.isUFormula,
       ih hw.qVec, termShiftAt_qVec hw]
@@ -520,13 +532,11 @@ lemma shiftAt_succ_free (hp : IsSemiformula L 1 p) :
 lemma shiftAt_inj (hp₁ : IsUFormula L p₁) (hp₂ : IsUFormula L p₂)
     (heq : shiftAt L m p₁ = shiftAt L m p₂) : p₁ = p₂ := by
   revert p₂
-  revert hp₁
-  apply IsUFormula.ISigma1.pi1_succ_induction
-    (P := fun p ↦ ∀ q, IsUFormula L q → shiftAt L m p = shiftAt L m q → p = q)
-  · definability
-  case' hrel | hnrel => intro k r v hr hv
-  case' hand | hor => intro p q hp hq ihp ihq
-  case' hall | hexs => intro p hp ih
+  induction hp₁ using IsUFormula.ISigma1.pi1_succ_induction
+  case definable => definability
+  case' rel | nrel => rename_i k r v hr hv
+  case' and | or => rename_i p q hp hq ihp ihq
+  case' all | exs => rename_i p hp ih
   all_goals
     intro p₂ hp₂ heq
     rcases IsUFormula.case_iff.mp hp₂ with
