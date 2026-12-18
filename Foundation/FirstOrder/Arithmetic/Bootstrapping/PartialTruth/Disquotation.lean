@@ -375,6 +375,8 @@ section disquotation
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
+/-- `ev` codes the assignment `v`: read through `nthDef`, the `i`-th entry of `ev` is `v i`.
+It relates external assignments to internal ones in models of `𝗣𝗔⁻`. -/
 def Codes {m : ℕ} (v : Fin m → V) (ev : V) : Prop :=
   ∀ i : Fin m, nthDefⱽ (v i) ev (i.val : V)
 
@@ -484,24 +486,22 @@ lemma Codes.boundedSatisfied_quote_iff {k : ℕ} {v : Fin k → V} {ev : V}
 lemma Codes.prenexSatisfied_quote_iff : ∀ {Γ : Polarity} {s k : ℕ} {v : Fin k → V} {ev : V},
     Codes v ev → ∀ {θ : ArithmeticSemisentence (k + (s + 1))}, ℬ[<, ℒₒᵣ].Closure θ →
       ((prenexSatisfied Γ s)ⱽ ev ((⌜θ⌝ : ℕ) : V) ↔ V ⊧/v (θ.toPrenex Γ (s + 1)))
-  | 𝚺, 0, _, _, _, hev, _, hθ => by
-    rw [Tarski.prenexSatisfied_sigma_zero_iff];
-    exact exists_congr fun x ↦ exists_adjoin_iff hev (·.boundedSatisfied_quote_iff hθ);
-  | 𝚷, 0, _, _, _, hev, _, hθ => by
-    rw [Tarski.prenexSatisfied_pi_zero_iff];
-    exact forall_congr' fun x ↦ forall_adjoin_iff hev (·.boundedSatisfied_quote_iff hθ);
-  | 𝚺, s + 1, k, _, _, hev, _, hθ => by
-    have ih {w e'} (h : Codes w e') :=
-      h.prenexSatisfied_quote_iff (Γ := 𝚷) (closure_cast (Nat.succ_add k (s + 1)).symm hθ);
-    rw [Tarski.prenexSatisfied_sigma_succ_iff, quote_cast (Nat.succ_add k (s + 1)).symm] at *;
-    simp only [Polarity.quantItr_succ, Polarity.quant_sigma, Semiformula.eval_ex];
-    exact exists_congr fun x ↦ exists_adjoin_iff hev ih;
-  | 𝚷, s + 1, k, _, _, hev, _, hθ => by
-    have ih {w e'} (h : Codes w e') :=
-      h.prenexSatisfied_quote_iff (Γ := 𝚺) (closure_cast (Nat.succ_add k (s + 1)).symm hθ);
-    rw [Tarski.prenexSatisfied_pi_succ_iff, quote_cast (Nat.succ_add k (s + 1)).symm] at *;
-    simp only [Polarity.quantItr_succ, Polarity.quant_pi, Semiformula.eval_all];
-    exact forall_congr' fun x ↦ forall_adjoin_iff hev ih;
+  | Γ, 0, k, _, _, hev, _, hθ => by
+    have ih {w : Fin (k + 1) → V} {e'} (h : Codes w e') := h.boundedSatisfied_quote_iff hθ;
+    cases Γ
+    · exact Tarski.prenexSatisfied_sigma_zero_iff.trans <|
+        exists_congr fun _ ↦ exists_adjoin_iff hev ih;
+    · exact Tarski.prenexSatisfied_pi_zero_iff.trans <|
+        forall_congr' fun _ ↦ forall_adjoin_iff hev ih;
+  | Γ, s + 1, k, _, _, hev, _, hθ => by
+    have ih {Γ' w e'} (h : Codes w e') :=
+      h.prenexSatisfied_quote_iff (Γ := Γ') (closure_cast (Nat.succ_add k (s + 1)).symm hθ);
+    rw [quote_cast (Nat.succ_add k (s + 1)).symm] at ih;
+    cases Γ
+    · exact (Tarski.prenexSatisfied_sigma_succ_iff s).trans <|
+        exists_congr fun _ ↦ exists_adjoin_iff hev ih;
+    · exact (Tarski.prenexSatisfied_pi_succ_iff s).trans <|
+        forall_congr' fun _ ↦ forall_adjoin_iff hev ih;
 
 end disquotation
 
