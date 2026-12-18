@@ -706,14 +706,6 @@ lemma retractiont {n} (hf : ℌ.DefinableFunction f) (t : Fin k → Semiterm L V
   have := Definable.retractiont (n := n + 1) hf (#0 :> fun i ↦ Rew.bShift (t i))
   this.of_iff (by intro x; simp [Semiterm.val_bShift'])
 
-lemma rel (h : ℌ.DefinableFunction f) :
-  ℌ.Definable (fun v ↦ v 0 = f (v ·.succ)) := h
-
-@[simp] lemma nth [L.Eq] [Tarski.Structure.Eq L V] (ℌ : HierarchySymbol ℬ) (i : Fin k) :
-  ℌ.DefinableFunction fun w : Fin k → V ↦ w i := by
-  apply Definable.of_zero (Γ' := 𝚺)
-  exact ⟨.mkSigma “x. x = #i.succ” (Hierarchy.of_open (by simp)), by intro v; simp⟩
-
 lemma substitution [L.Eq] [Tarski.Structure.Eq L V] {f : Fin k → (Fin l → V) → V}
     (hF : Γ-[ℬ, m + 1].DefinableFunction F) (hf : ∀ i, 𝚺-[ℬ, m + 1].DefinableFunction (f i)) :
     Γ-[ℬ, m + 1].DefinableFunction fun z ↦ F (fun i ↦ f i z) := by

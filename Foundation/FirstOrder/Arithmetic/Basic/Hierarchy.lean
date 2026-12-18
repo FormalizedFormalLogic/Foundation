@@ -12,18 +12,6 @@ open FFL.FirstOrder.Arithmetic
 
 variable {L : Language} [L.LT] {ξ : Type*}
 
-lemma arithmetic_ball {Γ s n} {φ : Semiformula L ξ (n + 1)}
-    {t : Semiterm L ξ (n + 1)} :
-    t.Positive → ℬ[<, L].Hierarchy Γ s φ →
-      ℬ[<, L].Hierarchy Γ s (∀¹[“x. x < !!t”] φ) :=
-  Hierarchy.ball (R := Semiformula.Operator.LT.lt) (by rfl)
-
-lemma arithmetic_bexs {Γ s n} {φ : Semiformula L ξ (n + 1)}
-    {t : Semiterm L ξ (n + 1)} :
-    t.Positive → ℬ[<, L].Hierarchy Γ s φ →
-      ℬ[<, L].Hierarchy Γ s (∃¹[“x. x < !!t”] φ) :=
-  Hierarchy.bexs (R := Semiformula.Operator.LT.lt) (by rfl)
-
 @[simp] lemma arithmetic_ball_iff {Γ s n} {φ : Semiformula L ξ (n + 1)}
     {t : Semiterm L ξ (n + 1)} (ht : t.Positive) :
     ℬ[<, L].Hierarchy Γ s (∀¹[“x. x < !!t”] φ) ↔ ℬ[<, L].Hierarchy Γ s φ :=
@@ -56,7 +44,8 @@ lemma arithmetic_bexs {Γ s n} {φ : Semiformula L ξ (n + 1)}
 
 section LOR
 
-lemma arithmetic_sigma₁_induction
+lemma arithmetic_sigma₁_induction' {n φ}
+    (hp : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ)
     {P : (n : ℕ) → ArithmeticSemiformula ξ n → Prop}
     (hVerum : ∀ n, P n ⊤)
     (hFalsum : ∀ n, P n ⊥)
@@ -72,8 +61,8 @@ lemma arithmetic_sigma₁_induction
       P n φ → P n ψ → P n (φ ⋎ ψ))
     (hBall : ∀ n t φ, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ → P (n + 1) φ →
       P n (∀¹[“#0 < !!(Rew.bShift t)”] φ))
-    (hExs : ∀ n φ, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ → P (n + 1) φ → P n (∃¹ φ))
-    (n φ) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ → P n φ :=
+    (hExs : ∀ n φ, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ → P (n + 1) φ → P n (∃¹ φ)) :
+    P n φ :=
   Hierarchy.sigma₁_induction
     (ℬ := ℬ[<, ℒₒᵣ]) (P := P)
     hVerum hFalsum
@@ -101,28 +90,7 @@ lemma arithmetic_sigma₁_induction
       intro R hR n t
       obtain rfl := Set.mem_singleton_iff.mp hR
       simpa [Semiformula.Operator.lt_def] using hLT (n + 1) #0 (Rew.bShift t))
-    n φ
-
-lemma arithmetic_sigma₁_induction' {n φ}
-    (hp : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ)
-    {P : (n : ℕ) → ArithmeticSemiformula ξ n → Prop}
-    (hVerum : ∀ n, P n ⊤)
-    (hFalsum : ∀ n, P n ⊥)
-    (hEQ : ∀ n t₁ t₂, P n (.rel Language.Eq.eq ![t₁, t₂]))
-    (hNEQ : ∀ n t₁ t₂, P n (.nrel Language.Eq.eq ![t₁, t₂]))
-    (hLT : ∀ n t₁ t₂, P n (.rel Language.LT.lt ![t₁, t₂]))
-    (hNLT : ∀ n t₁ t₂, P n (.nrel Language.LT.lt ![t₁, t₂]))
-    (hAnd : ∀ n φ ψ,
-      ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ → ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ →
-      P n φ → P n ψ → P n (φ ⋏ ψ))
-    (hOr : ∀ n φ ψ,
-      ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ → ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 ψ →
-      P n φ → P n ψ → P n (φ ⋎ ψ))
-    (hBall : ∀ n t φ, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ → P (n + 1) φ →
-      P n (∀¹[“#0 < !!(Rew.bShift t)”] φ))
-    (hExs : ∀ n φ, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ → P (n + 1) φ → P n (∃¹ φ)) :
-    P n φ :=
-  arithmetic_sigma₁_induction hVerum hFalsum hEQ hNEQ hLT hNLT hAnd hOr hBall hExs n φ hp
+    n φ hp
 
 end LOR
 

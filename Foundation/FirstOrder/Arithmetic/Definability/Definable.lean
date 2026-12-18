@@ -130,17 +130,6 @@ lemma arithmetic_bexs_le [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
     arithmetic_bexs_lt (DefinableFunction₂.comp hf (.const 1)) h
   exact h₁.of_iff fun v ↦ by simp [lt_succ_iff_le]
 
-lemma arithmetic_ball_lt' {P : (Fin k → V) → V → Prop} {f : (Fin k → V) → V}
-    (hf : 𝚺ᴬ_[m + 1].DefinableFunction f)
-    (h : Γᴬ_[m + 1].Definable fun w ↦ P (w ·.succ) (w 0)) :
-    Γᴬ_[m + 1].Definable fun v ↦ ∀ {x}, x < f v → P v x := arithmetic_ball_lt hf h
-
-lemma arithmetic_ball_le' [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
-    {P : (Fin k → V) → V → Prop} {f : (Fin k → V) → V}
-    (hf : 𝚺ᴬ_[m + 1].DefinableFunction f)
-    (h : Γᴬ_[m + 1].Definable fun w ↦ P (w ·.succ) (w 0)) :
-    Γᴬ_[m + 1].Definable fun v ↦ ∀ {x}, x ≤ f v → P v x := arithmetic_ball_le hf h
-
 @[elab_as_elim]
 theorem arithmetic_sigma_succ_induction
     {motive : (k : ℕ) → (P : (Fin k → V) → Prop) → 𝚺ᴬ_[m + 1].Definable P → Prop}
