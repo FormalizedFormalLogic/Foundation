@@ -20,7 +20,6 @@ namespace FFL.FirstOrder.Arithmetic
 
 open Bootstrapping
 open _root_.FFL.Entailment
-open Bounding.HierarchySymbol.Semiformula (on_iff₂ on_iff₃)
 
 namespace ISigma
 
@@ -46,9 +45,6 @@ lemma finiteAxiomatization_finite : (finiteAxiomatization n).Finite :=
 lemma peanoMinus_subset_finiteAxiomatization : 𝗣𝗔⁻ ⊆ finiteAxiomatization n :=
   Set.subset_union_left.trans Set.subset_union_left
 
-lemma tarski_mem_finiteAxiomatization {σ : ArithmeticSentence} (h : σ ∈ tarski) :
-    σ ∈ finiteAxiomatization n := Set.mem_union_left _ (Set.mem_union_right _ h)
-
 @[simp]
 lemma indSentence_mem_finiteAxiomatization : indSentence n ∈ finiteAxiomatization n :=
   Set.mem_union_right _ rfl
@@ -65,7 +61,6 @@ variable {V : Type*} [ORingStructure V]
 lemma eval_indFormula (x : V) (g : ℕ → V) :
     (indFormula n).Eval ![x] g ↔
       ∃ ev, adjoinDef⟬_⟭ ev x (g 1) ∧ (prenexSatisfied 𝚺 n)⟬_⟭ ev (g 0) := by
-  simp only [on_iff₂, on_iff₃];
   simp [indFormula];
 
 private lemma models_succInd_iff (φ : ArithmeticSemiformula ℕ 1) :
@@ -90,15 +85,12 @@ include n in
 lemma models_peanoMinus : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
   Semantics.ModelsSet.of_subset' (peanoMinus_subset_finiteAxiomatization (n := n))
 
-include n in
-lemma models_tarski : V↓[ℒₒᵣ] ⊧* tarski :=
-  Semantics.ModelsSet.of_subset' fun _ ↦ tarski_mem_finiteAxiomatization (n := n)
-
 private lemma exists_assignment_eval_indFormula (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) ℕ 1)
     (f : ℕ → V) :
     ∃ g : ℕ → V, ∀ x : V, (indFormula n).Eval ![x] g ↔ φ.val.Eval ![x] f := by
-  have := models_peanoMinus (n := n) (V := V);
-  have := models_tarski (n := n) (V := V);
+  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_peanoMinus (n := n);
+  have : V↓[ℒₒᵣ] ⊧* tarski :=
+    .of_subset' (Set.subset_union_right.trans Set.subset_union_left : _ ⊆ finiteAxiomatization n);
   set ψ := φ.rew (φ.val.paramSubst ![#0]);
   obtain ⟨e₀, he₀⟩ := exists_codes (fun i : Fin φ.val.fvSup ↦ f i);
   use ((⌜ψ.matrix.val⌝ : ℕ) : V) :>ₙ fun _ ↦ e₀;
@@ -106,15 +98,10 @@ private lemma exists_assignment_eval_indFormula (φ : ℬ[<, ℒₒᵣ].Prenex �
   have hψ : V ⊧/(x :> fun i : Fin φ.val.fvSup ↦ f i) ψ.val ↔ φ.val.Eval ![x] f :=
     (φ.val_rew _).symm ▸ Semiformula.eval_toSemisentence_one φ.val x f;
   have H {ev : V} (hadj : adjoinDef⟬_⟭ ev x e₀) :=
-    (Codes.prenexSatisfied_quote_iff (Γ := 𝚺) ψ.matrix.bounded _ ev
-      (he₀.cons hadj)).trans hψ;
-  apply (eval_indFormula x _).trans;
-  constructor;
-  · rintro ⟨ev, hadj, hsat⟩;
-    exact (H hadj).mp hsat;
-  · intro h;
-    obtain ⟨ev, hadj⟩ := Tarski.exists_adjoin x e₀;
-    exact ⟨ev, hadj, (H hadj).mpr h⟩;
+    ((he₀.cons hadj).prenexSatisfied_quote_iff (Γ := 𝚺) ψ.matrix.bounded).trans hψ;
+  obtain ⟨ev, hadj⟩ := Tarski.exists_adjoin x e₀;
+  exact (eval_indFormula x _).trans
+    ⟨fun ⟨_, h₁, h₂⟩ ↦ (H h₁).mp h₂, fun h ↦ ⟨ev, hadj, (H hadj).mpr h⟩⟩;
 
 lemma models_ISigma : V↓[ℒₒᵣ] ⊧* 𝗜𝚺 (n + 1) := by
   apply Semantics.ModelsSet.union_iff.mpr;
@@ -123,12 +110,11 @@ lemma models_ISigma : V↓[ℒₒᵣ] ⊧* 𝗜𝚺 (n + 1) := by
   · apply Semantics.ModelsSet.setOf_iff.mpr;
     rintro _ ⟨_, ⟨φ, rfl⟩, rfl⟩;
     apply (models_succInd_iff _).mpr;
-    intro f zero succ x;
-    have hInd : V↓[ℒₒᵣ] ⊧ indSentence n :=
-      Semantics.ModelsSet.models _ indSentence_mem_finiteAxiomatization;
+    intro f;
     obtain ⟨g, hg⟩ := exists_assignment_eval_indFormula φ f;
-    exact (hg x).mp <| (models_succInd_iff _).mp hInd g ((hg 0).mpr zero)
-      (fun y hy ↦ (hg (y + 1)).mpr (succ y ((hg y).mp hy))) x;
+    have : V↓[ℒₒᵣ] ⊧ indSentence n :=
+      Semantics.ModelsSet.models _ indSentence_mem_finiteAxiomatization;
+    simpa only [hg] using (models_succInd_iff _).mp this g;
 
 end models
 

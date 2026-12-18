@@ -17,7 +17,6 @@ of the code of a prenex formula with a $\Delta_0$ matrix exactly when the formul
 @[expose] public section
 
 open FFL.FirstOrder.Bounding (HierarchySymbol)
-open FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula (on_iff₂ on_iff₃)
 
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
@@ -135,12 +134,15 @@ lemma tarski_finite : tarski.Finite := by simp [tarski]
 
 open Bootstrapping.Tarski in
 instance models_tarski {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :
-    V↓[ℒₒᵣ] ⊧* tarski := by
-  simp_all [tarski, models_iff, boundedSatisfiedVerum, boundedSatisfiedFalsum,
-    boundedSatisfiedEq, boundedSatisfiedNeq, boundedSatisfiedLt, boundedSatisfiedNlt,
-    boundedSatisfiedAnd, boundedSatisfiedOr, boundedSatisfiedBall, boundedSatisfiedBex,
-    boundedSatisfiedProper, termValBvar, termValZero, termValOne, termValAdd, termValMul,
-    adjoinTotal, nthAdjoinZero, nthAdjoinSucc, numeral_eq_natCast];
+    V↓[ℒₒᵣ] ⊧* tarski where
+  models_set := by
+    rintro _ (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl) <;>
+    simp_all [models_iff, boundedSatisfiedVerum, boundedSatisfiedFalsum,
+      boundedSatisfiedEq, boundedSatisfiedNeq, boundedSatisfiedLt, boundedSatisfiedNlt,
+      boundedSatisfiedAnd, boundedSatisfiedOr, boundedSatisfiedBall, boundedSatisfiedBex,
+      boundedSatisfiedProper, termValBvar, termValZero, termValOne, termValAdd, termValMul,
+      adjoinTotal, nthAdjoinZero, nthAdjoinSucc, numeral_eq_natCast];
 
 theorem _root_.FFL.FirstOrder.Arithmetic.ISigma1.provable_tarski : 𝗜𝚺₁ ⊢* tarski :=
   fun {_} hσ ↦ Arithmetic.complete.{0} _ _ fun _ _ _ ↦ Semantics.ModelsSet.models _ hσ
@@ -158,13 +160,11 @@ lemma prenexSatisfied_sigma_zero_iff :
 lemma prenexSatisfied_sigma_succ_iff (s : ℕ) :
     (prenexSatisfied 𝚺 (s + 1))⟬_⟭ e p ↔
       ∃ x e', adjoinDef⟬_⟭ e' x e ∧ (prenexSatisfied 𝚷 s)⟬_⟭ e' p := by
-  simp only [on_iff₂, on_iff₃];
   simp [prenexSatisfied];
 
 lemma prenexSatisfied_pi_succ_iff (s : ℕ) :
     (prenexSatisfied 𝚷 (s + 1))⟬_⟭ e p ↔
       ∀ x e', adjoinDef⟬_⟭ e' x e → (prenexSatisfied 𝚺 s)⟬_⟭ e' p := by
-  simp only [on_iff₂, on_iff₃];
   simp [prenexSatisfied];
 
 variable [V↓[ℒₒᵣ] ⊧* tarski]
@@ -177,11 +177,11 @@ private lemma models_of_mem (σ : ArithmeticSentence) (hσ : σ ∈ tarski := by
   Semantics.ModelsSet.models _ hσ
 
 lemma boundedSatisfied_verum (hz : qqVerumDef⟬_⟭ z) : boundedSatisfied⟬_⟭ e z := by
-  have h := models_of_mem V boundedSatisfiedVerum;
+  have := models_of_mem V boundedSatisfiedVerum;
   simp_all [boundedSatisfiedVerum];
 
 lemma not_boundedSatisfied_falsum (hz : qqFalsumDef⟬_⟭ z) : ¬boundedSatisfied⟬_⟭ e z := by
-  have h := models_of_mem V boundedSatisfiedFalsum;
+  have := models_of_mem V boundedSatisfiedFalsum;
   simp_all [boundedSatisfiedFalsum];
 
 section
@@ -191,51 +191,51 @@ variable (ht : (isUTerm ℒₒᵣ)⟬_⟭ t) (hu : (isUTerm ℒₒᵣ)⟬_⟭ u)
 include ht hu hvt hvu
 
 lemma boundedSatisfied_eq_iff (hz : qqEQDef⟬_⟭ z t u) : boundedSatisfied⟬_⟭ e z ↔ vt = vu := by
-  have h := models_of_mem V boundedSatisfiedEq;
-  simp_all [boundedSatisfiedEq];
-  simpa using h t u z e vt vu ht hu hz hvt hvu;
+  have := models_of_mem V boundedSatisfiedEq;
+  simp [boundedSatisfiedEq] at this;
+  grind;
 
 lemma boundedSatisfied_neq_iff (hz : qqNEQDef⟬_⟭ z t u) : boundedSatisfied⟬_⟭ e z ↔ vt ≠ vu := by
-  have h := models_of_mem V boundedSatisfiedNeq;
-  simp_all [boundedSatisfiedNeq];
-  simpa using h t u z e vt vu ht hu hz hvt hvu;
+  have := models_of_mem V boundedSatisfiedNeq;
+  simp [boundedSatisfiedNeq] at this;
+  grind;
 
 lemma boundedSatisfied_lt_iff (hz : qqLTDef⟬_⟭ z t u) : boundedSatisfied⟬_⟭ e z ↔ vt < vu := by
-  have h := models_of_mem V boundedSatisfiedLt;
-  simp_all [boundedSatisfiedLt];
-  simpa using h t u z e vt vu ht hu hz hvt hvu;
+  have := models_of_mem V boundedSatisfiedLt;
+  simp [boundedSatisfiedLt] at this;
+  grind;
 
 lemma boundedSatisfied_nlt_iff (hz : qqNLTDef⟬_⟭ z t u) : boundedSatisfied⟬_⟭ e z ↔ ¬(vt < vu) := by
-  have h := models_of_mem V boundedSatisfiedNlt;
-  simp_all [boundedSatisfiedNlt];
-  simpa using h t u z e vt vu ht hu hz hvt hvu;
+  have := models_of_mem V boundedSatisfiedNlt;
+  simp [boundedSatisfiedNlt] at this;
+  grind;
 
 lemma termVal_add_iff (hw : Arithmetic.qqAddGraph⟬_⟭ w t u) :
     termValGraph⟬_⟭ v e w ↔ v = vt + vu := by
-  have h := models_of_mem V termValAdd;
-  simp_all [termValAdd];
-  simpa using h e t u w vt vu v ht hu hw hvt hvu;
+  have := models_of_mem V termValAdd;
+  simp [termValAdd] at this;
+  grind;
 
 lemma termVal_mul_iff (hw : Arithmetic.qqMulGraph⟬_⟭ w t u) :
     termValGraph⟬_⟭ v e w ↔ v = vt * vu := by
-  have h := models_of_mem V termValMul;
-  simp_all [termValMul];
-  simpa using h e t u w vt vu v ht hu hw hvt hvu;
+  have := models_of_mem V termValMul;
+  simp [termValMul] at this;
+  grind;
 
 end
 
 lemma boundedSatisfied_and_iff (hz : qqAndDef⟬_⟭ z p q) :
     boundedSatisfied⟬_⟭ e z ↔ boundedSatisfied⟬_⟭ e p ∧ boundedSatisfied⟬_⟭ e q := by
-  have h := models_of_mem V boundedSatisfiedAnd;
-  simp_all [boundedSatisfiedAnd];
-  simpa using h p q z e hz;
+  have := models_of_mem V boundedSatisfiedAnd;
+  simp [boundedSatisfiedAnd] at this;
+  grind;
 
 lemma boundedSatisfied_or_iff (hp : isBounded⟬_⟭ p) (hp' : (isUFormula ℒₒᵣ)⟬_⟭ p)
     (hq : isBounded⟬_⟭ q) (hq' : (isUFormula ℒₒᵣ)⟬_⟭ q) (hz : qqOrDef⟬_⟭ z p q) :
     boundedSatisfied⟬_⟭ e z ↔ boundedSatisfied⟬_⟭ e p ∨ boundedSatisfied⟬_⟭ e q := by
-  have h := models_of_mem V boundedSatisfiedOr;
-  simp_all [boundedSatisfiedOr];
-  simpa using h p q z e hp hp' hq hq' hz;
+  have := models_of_mem V boundedSatisfiedOr;
+  simp [boundedSatisfiedOr] at this;
+  grind;
 
 lemma boundedSatisfied_ball_iff (ht : (isUTerm ℒₒᵣ)⟬_⟭ t) (hq : isBounded⟬_⟭ q)
     (hq' : (isUFormula ℒₒᵣ)⟬_⟭ q) (hu : (termBShiftGraph ℒₒᵣ)⟬_⟭ u t) (hz : qqBallDef⟬_⟭ z u q)
@@ -253,32 +253,32 @@ lemma boundedSatisfied_bex_iff (ht : (isUTerm ℒₒᵣ)⟬_⟭ t) (hu : (termBS
   simpa using h t u q z e v ht hu hz hv;
 
 lemma termVal_bvar_iff (ht : qqBvarDef⟬_⟭ t z) : termValGraph⟬_⟭ v e t ↔ nthDef⟬_⟭ v e z := by
-  have h := models_of_mem V termValBvar;
-  simp_all [termValBvar];
-  simpa using h e z t v ht;
+  have := models_of_mem V termValBvar;
+  simp [termValBvar] at this;
+  grind;
 
 lemma termVal_zero_iff [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : termValGraph⟬_⟭ v e ((𝟎 : ℕ) : V) ↔ v = 0 := by
-  have h := models_of_mem V termValZero;
+  have := models_of_mem V termValZero;
   simp_all [termValZero, numeral_eq_natCast];
 
 lemma termVal_one_iff [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : termValGraph⟬_⟭ v e ((𝟏 : ℕ) : V) ↔ v = 1 := by
-  have h := models_of_mem V termValOne;
+  have := models_of_mem V termValOne;
   simp_all [termValOne, numeral_eq_natCast];
 
 variable (x v) in
 lemma exists_adjoin : ∃ e, adjoinDef⟬_⟭ e x v := by
-  have h := models_of_mem V adjoinTotal;
+  have := models_of_mem V adjoinTotal;
   simp_all [adjoinTotal];
 
 lemma nth_adjoin_zero_iff (he : adjoinDef⟬_⟭ e x v) : nthDef⟬_⟭ y e 0 ↔ y = x := by
-  have h := models_of_mem V nthAdjoinZero;
-  simp_all [nthAdjoinZero];
-  simpa using h x v e y he;
+  have := models_of_mem V nthAdjoinZero;
+  simp [nthAdjoinZero] at this;
+  grind;
 
 lemma nth_adjoin_succ_iff (he : adjoinDef⟬_⟭ e x v) : nthDef⟬_⟭ y e (i + 1) ↔ nthDef⟬_⟭ y v i := by
-  have h := models_of_mem V nthAdjoinSucc;
-  simp_all [nthAdjoinSucc];
-  simpa using h x v e i y he;
+  have := models_of_mem V nthAdjoinSucc;
+  simp [nthAdjoinSucc] at this;
+  grind;
 
 lemma prenexSatisfied_pi_zero_iff :
     (prenexSatisfied 𝚷 0)⟬_⟭ e p ↔ ∀ x e', adjoinDef⟬_⟭ e' x e → boundedSatisfied⟬_⟭ e' p := by
@@ -352,7 +352,7 @@ lemma exists_codes : ∀ {m : ℕ} (v : Fin m → V), ∃ ev, Codes v ev
 section
 
 variable {m : ℕ} {v : Fin m → V} {ev x : V} {P : V → Prop} {R : (Fin (m + 1) → V) → Prop}
-  (hev : Codes v ev) (h : ∀ w e', Codes w e' → (P e' ↔ R w))
+  (hev : Codes v ev) (h : ∀ {w e'}, Codes w e' → (P e' ↔ R w))
 include hev h
 
 private lemma forall_adjoin_iff : (∀ e', adjoinDef⟬_⟭ e' x ev → P e') ↔ R (x :> v) := by
@@ -365,7 +365,7 @@ private lemma exists_adjoin_iff : (∃ e', adjoinDef⟬_⟭ e' x ev ∧ P e') �
 
 end
 
-private lemma termVal_quote_cast {k : ℕ} {v : Fin k → V} {ev : V} (hev : Codes v ev)
+private lemma Codes.termVal_quote {k : ℕ} {v : Fin k → V} {ev : V} (hev : Codes v ev)
     (t : ClosedSemiterm ℒₒᵣ k) : termValGraph⟬_⟭ (t.valb v) ev ((⌜t⌝ : ℕ) : V) := by
   induction t with
   | bvar i =>
@@ -388,8 +388,8 @@ private lemma termVal_quote_cast {k : ℕ} {v : Fin k → V} {ev : V} (hev : Cod
       exact (Tarski.termVal_mul_iff (uTerm_quote_cast (w 0)) (uTerm_quote_cast (w 1)) (ih 0) (ih 1)
         (natCast_on₃ (by simp; rfl))).mpr rfl;
 
-private lemma Codes.boundedSatisfied_quote_iff {k : ℕ} {φ : ArithmeticSemisentence k}
-    (hφ : ℬ[<, ℒₒᵣ].Closure φ) (v : Fin k → V) (ev : V) (hev : Codes v ev) :
+private lemma Codes.boundedSatisfied_quote_iff {k : ℕ} {v : Fin k → V} {ev : V}
+    (hev : Codes v ev) {φ : ArithmeticSemisentence k} (hφ : ℬ[<, ℒₒᵣ].Closure φ) :
     boundedSatisfied⟬_⟭ ev ((⌜φ⌝ : ℕ) : V) ↔ V ⊧/v φ := by
   induction hφ using Bounding.Closure.arithmetic_induction generalizing ev with
   | verum =>
@@ -401,65 +401,63 @@ private lemma Codes.boundedSatisfied_quote_iff {k : ℕ} {φ : ArithmeticSemisen
       (by simp);
   | eq _ t u =>
     exact (Tarski.boundedSatisfied_eq_iff (uTerm_quote_cast t) (uTerm_quote_cast u)
-      (termVal_quote_cast hev t) (termVal_quote_cast hev u)
+      (hev.termVal_quote t) (hev.termVal_quote u)
       (natCast_on₃ (by simp))).trans (by simp);
   | neq _ t u =>
     exact (Tarski.boundedSatisfied_neq_iff (uTerm_quote_cast t) (uTerm_quote_cast u)
-      (termVal_quote_cast hev t) (termVal_quote_cast hev u)
+      (hev.termVal_quote t) (hev.termVal_quote u)
       (natCast_on₃ (by simp))).trans (by simp);
   | lt _ t u =>
     exact (Tarski.boundedSatisfied_lt_iff (uTerm_quote_cast t) (uTerm_quote_cast u)
-      (termVal_quote_cast hev t) (termVal_quote_cast hev u)
+      (hev.termVal_quote t) (hev.termVal_quote u)
       (natCast_on₃ (by simp))).trans (by simp);
   | nlt _ t u =>
     exact (Tarski.boundedSatisfied_nlt_iff (uTerm_quote_cast t) (uTerm_quote_cast u)
-      (termVal_quote_cast hev t) (termVal_quote_cast hev u)
+      (hev.termVal_quote t) (hev.termVal_quote u)
       (natCast_on₃ (by simp))).trans (by simp);
   | and _ φ ψ _ _ ihφ ihψ =>
     simpa using (Tarski.boundedSatisfied_and_iff (natCast_on₃ (by simp))).trans
-      (and_congr (ihφ v ev hev) (ihψ v ev hev));
+      (and_congr (ihφ hev) (ihψ hev));
   | or _ φ ψ hφ hψ ihφ ihψ =>
     simpa using (Tarski.boundedSatisfied_or_iff (bounded_quote_cast hφ) (uFormula_quote_cast φ)
       (bounded_quote_cast hψ) (uFormula_quote_cast ψ)
       (natCast_on₃ (by simp))).trans
-      (or_congr (ihφ v ev hev) (ihψ v ev hev));
+      (or_congr (ihφ hev) (ihψ hev));
   | ball _ t φ hφ ih =>
     exact (Tarski.boundedSatisfied_ball_iff (uTerm_quote_cast t) (bounded_quote_cast hφ)
       (uFormula_quote_cast φ) (termBShift_quote_cast t)
       (natCast_on₃ (by simpa using quote_ball_sentence (V := ℕ) t φ))
-      (termVal_quote_cast hev t)).trans
+      (hev.termVal_quote t)).trans
       ((forall₂_congr fun _ _ ↦ forall_adjoin_iff hev ih).trans (by simp [Function.comp_def]));
   | bex _ t φ hφ ih =>
     exact (Tarski.boundedSatisfied_bex_iff (uTerm_quote_cast t) (termBShift_quote_cast t)
       (natCast_on₃ (by simpa using quote_bex_sentence (V := ℕ) t φ))
-      (termVal_quote_cast hev t)).trans
+      (hev.termVal_quote t)).trans
       ((exists_congr fun _ ↦ and_congr_right fun _ ↦ exists_adjoin_iff hev ih).trans
         (by simp [Function.comp_def]));
 
-lemma Codes.prenexSatisfied_quote_iff : ∀ {Γ : Polarity} {s k : ℕ}
-    {θ : ArithmeticSemisentence (k + (s + 1))}, ℬ[<, ℒₒᵣ].Closure θ →
-    ∀ (v : Fin k → V) (ev : V), Codes v ev →
+lemma Codes.prenexSatisfied_quote_iff : ∀ {Γ : Polarity} {s k : ℕ} {v : Fin k → V} {ev : V},
+    Codes v ev → ∀ {θ : ArithmeticSemisentence (k + (s + 1))}, ℬ[<, ℒₒᵣ].Closure θ →
       ((prenexSatisfied Γ s)⟬_⟭ ev ((⌜θ⌝ : ℕ) : V) ↔ V ⊧/v (θ.toPrenex Γ (s + 1)))
-  | 𝚺, 0, _, _, hθ, v, ev, hev => by
+  | 𝚺, 0, _, _, _, hev, _, hθ => by
     rw [Tarski.prenexSatisfied_sigma_zero_iff];
-    exact exists_congr fun x ↦ exists_adjoin_iff hev (Codes.boundedSatisfied_quote_iff hθ);
-  | 𝚷, 0, _, _, hθ, v, ev, hev => by
+    exact exists_congr fun x ↦ exists_adjoin_iff hev (·.boundedSatisfied_quote_iff hθ);
+  | 𝚷, 0, _, _, _, hev, _, hθ => by
     rw [Tarski.prenexSatisfied_pi_zero_iff];
-    exact forall_congr' fun x ↦ forall_adjoin_iff hev (Codes.boundedSatisfied_quote_iff hθ);
-  | 𝚺, s + 1, k, θ, hθ, v, ev, hev => by
-    have ih := Codes.prenexSatisfied_quote_iff (Γ := 𝚷)
-      (closure_cast (Nat.succ_add k (s + 1)).symm hθ);
+    exact forall_congr' fun x ↦ forall_adjoin_iff hev (·.boundedSatisfied_quote_iff hθ);
+  | 𝚺, s + 1, k, _, _, hev, _, hθ => by
+    have ih {w e'} (h : Codes w e') :=
+      h.prenexSatisfied_quote_iff (Γ := 𝚷) (closure_cast (Nat.succ_add k (s + 1)).symm hθ);
     rw [Tarski.prenexSatisfied_sigma_succ_iff, quote_cast (Nat.succ_add k (s + 1)).symm] at *;
     simp only [Polarity.quantItr_succ, Polarity.quant_sigma, Semiformula.eval_ex];
     exact exists_congr fun x ↦ exists_adjoin_iff hev ih;
-  | 𝚷, s + 1, k, θ, hθ, v, ev, hev => by
-    have ih := Codes.prenexSatisfied_quote_iff (Γ := 𝚺)
-      (closure_cast (Nat.succ_add k (s + 1)).symm hθ);
+  | 𝚷, s + 1, k, _, _, hev, _, hθ => by
+    have ih {w e'} (h : Codes w e') :=
+      h.prenexSatisfied_quote_iff (Γ := 𝚺) (closure_cast (Nat.succ_add k (s + 1)).symm hθ);
     rw [Tarski.prenexSatisfied_pi_succ_iff, quote_cast (Nat.succ_add k (s + 1)).symm] at *;
     simp only [Polarity.quantItr_succ, Polarity.quant_pi, Semiformula.eval_all];
     exact forall_congr' fun x ↦ forall_adjoin_iff hev ih;
 
 end disquotation
-
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

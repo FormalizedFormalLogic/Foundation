@@ -461,17 +461,18 @@ def on₀ (V : Type u) [Tarski.Structure L V] (σ : Γ.Semisentence 0) : Prop :=
 
 variable {V : Type u} [Tarski.Structure L V]
 
-@[simp] lemma on₀_iff (σ : Γ.Semisentence 0) : on₀ V σ ↔ V ⊧/![] σ.val := Iff.rfl
+@[simp↓, grind =] lemma on₀_iff (σ : Γ.Semisentence 0) : on₀ V σ ↔ V ⊧/![] σ.val := Iff.rfl
 
-@[simp] lemma on_iff₁ (φ : Γ.Semisentence 1) (x : V) : on V φ x ↔ V ⊧/![x] φ.val := Iff.rfl
+@[simp↓, grind =] lemma on_iff₁ (φ : Γ.Semisentence 1) (x : V) :
+    on V φ x ↔ V ⊧/![x] φ.val := Iff.rfl
 
-@[simp] lemma on_iff₂ (φ : Γ.Semisentence 2) (x y : V) :
+@[simp↓, grind =] lemma on_iff₂ (φ : Γ.Semisentence 2) (x y : V) :
     on V φ x y ↔ V ⊧/![x, y] φ.val := Iff.rfl
 
-@[simp] lemma on_iff₃ (φ : Γ.Semisentence 3) (x y z : V) :
+@[simp↓, grind =] lemma on_iff₃ (φ : Γ.Semisentence 3) (x y z : V) :
     on V φ x y z ↔ V ⊧/![x, y, z] φ.val := Iff.rfl
 
-@[simp] lemma on_iff₄ (φ : Γ.Semisentence 4) (x y z w : V) :
+@[simp↓, grind =] lemma on_iff₄ (φ : Γ.Semisentence 4) (x y z w : V) :
     on V φ x y z w ↔ V ⊧/![x, y, z, w] φ.val := Iff.rfl
 
 end on
