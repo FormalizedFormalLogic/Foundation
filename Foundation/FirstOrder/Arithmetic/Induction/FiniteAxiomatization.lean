@@ -64,7 +64,7 @@ variable {V : Type*} [ORingStructure V]
 @[simp]
 lemma eval_indFormula (x : V) (g : ℕ → V) :
     (indFormula n).Eval ![x] g ↔
-      ∃ ev, adjoinDef¿ ev x (g 1) ∧ (prenexSatisfied 𝚺 n)¿ ev (g 0) := by
+      ∃ ev, adjoinDef⟬_⟭ ev x (g 1) ∧ (prenexSatisfied 𝚺 n)⟬_⟭ ev (g 0) := by
   simp only [on_iff₂, on_iff₃];
   simp [indFormula];
 
@@ -105,7 +105,7 @@ private lemma exists_assignment_eval_indFormula (φ : ℬ[<, ℒₒᵣ].Prenex �
   intro x;
   have hψ : V ⊧/(x :> fun i : Fin φ.val.fvSup ↦ f i) ψ.val ↔ φ.val.Eval ![x] f :=
     (φ.val_rew _).symm ▸ Semiformula.eval_toSemisentence_one φ.val x f;
-  have H {ev : V} (hadj : adjoinDef¿ ev x e₀) :=
+  have H {ev : V} (hadj : adjoinDef⟬_⟭ ev x e₀) :=
     (prenexSatisfied_quote_reading (Γ := 𝚺) ψ.matrix.bounded _ ev
       (codes_cons he₀ hadj)).trans hψ;
   apply (eval_indFormula x _).trans;

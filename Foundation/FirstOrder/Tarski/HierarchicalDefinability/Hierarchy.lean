@@ -452,11 +452,16 @@ def curryOn {V : Type u} : (k : ℕ) → ((Fin (k + 1) → V) → Prop) → OnTy
   | 0, P => fun x ↦ P ![x]
   | k + 1, P => fun x ↦ curryOn k fun v ↦ P (x :> v)
 
-/-- The relation on `V` defined by `φ`, written `φ¿` or `φ¿[V]`. -/
+/-- The relation on `V` defined by `φ`, written `φ⟬V⟭` (or `φ⟬_⟭` when `V` is inferable). -/
 def on (V : Type u) [Tarski.Structure L V] (φ : Γ.Semisentence (k + 1)) : OnType V k :=
   curryOn k fun v ↦ V ⊧/v φ.val
 
+/-- The truth of `σ` in `V`, written `σ⟬V⟭` as for `on`. -/
+def on₀ (V : Type u) [Tarski.Structure L V] (σ : Γ.Semisentence 0) : Prop := V ⊧/![] σ.val
+
 variable {V : Type u} [Tarski.Structure L V]
+
+@[simp] lemma on₀_iff (σ : Γ.Semisentence 0) : on₀ V σ ↔ V ⊧/![] σ.val := Iff.rfl
 
 @[simp] lemma on_iff₁ (φ : Γ.Semisentence 1) (x : V) : on V φ x ↔ V ⊧/![x] φ.val := Iff.rfl
 
@@ -477,6 +482,12 @@ end HierarchySymbol
 
 end FFL.FirstOrder.Bounding
 
-notation:max φ:max "¿[" V "]" => FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula.on V φ
+syntax:max (name := onNotation) term:max noWs "⟬" term "⟭" : term
 
-notation:max φ:max "¿" => FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula.on _ φ
+syntax:max (name := on₀Notation) term:max noWs "⟬" term "⟭" : term
+
+macro_rules (kind := onNotation)
+  | `($φ⟬$V⟭) => `(FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula.on $V $φ)
+
+macro_rules (kind := on₀Notation)
+  | `($σ⟬$V⟭) => `(FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula.on₀ $V $σ)
