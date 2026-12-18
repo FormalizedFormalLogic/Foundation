@@ -45,14 +45,14 @@ end LeastNumberScheme
 
 namespace LeastNumberOnHierarchy
 
-variable (Γ : Polarity) (s : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗟⁺ Γ s]
+variable (Γ : Polarity) (n : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗟⁺ Γ n]
 
-instance : V↓[ℒₒᵣ] ⊧* LeastNumberScheme (ℬ[<, ℒₒᵣ].Hierarchy Γ s) :=
-  models_of_subtheory ‹V↓[ℒₒᵣ] ⊧* 𝗟⁺ Γ s›
+instance : V↓[ℒₒᵣ] ⊧* LeastNumberScheme (ℬ[<, ℒₒᵣ].Hierarchy Γ n) :=
+  models_of_subtheory ‹V↓[ℒₒᵣ] ⊧* 𝗟⁺ Γ n›
 
-lemma least_number {P : V → Prop} (hP : Γᴬ_[s].DefinablePred P) {x} (h : P x) :
+lemma least_number {P : V → Prop} (hP : Γᴬ_[n].DefinablePred P) {x} (h : P x) :
     ∃ y, P y ∧ ∀ z < y, ¬P z :=
-  LeastNumberScheme.least_number (P := P) (C := ℬ[<, ℒₒᵣ].Hierarchy Γ s) (by
+  LeastNumberScheme.least_number (P := P) (C := ℬ[<, ℒₒᵣ].Hierarchy Γ n) (by
     classical
     rcases hP with ⟨φ, hp⟩;
     have : Inhabited V := Classical.inhabited_of_nonempty';
@@ -63,13 +63,13 @@ lemma least_number {P : V → Prop} (hP : Γᴬ_[s].DefinablePred P) {x} (h : P 
       simp [Semiformula.eval_rewriteMap, hp.df.iff]
   ) h
 
-lemma succ_induction {P : V → Prop} (hP : Γ.altᴬ_[s].DefinablePred P)
+lemma succ_induction {P : V → Prop} (hP : Γ.altᴬ_[n].DefinablePred P)
     (zero : P 0) (succ : ∀ x, P x → P (x + 1)) : ∀ x, P x := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory ‹V↓[ℒₒᵣ] ⊧* 𝗟⁺ Γ s›;
+  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory ‹V↓[ℒₒᵣ] ⊧* 𝗟⁺ Γ n›;
   have : V↓[ℒₒᵣ] ⊧* 𝗤 := models_of_subtheory this;
   by_contra! hcon;
   obtain ⟨a, ha⟩ := hcon;
-  obtain ⟨y, hy, hmin⟩ := least_number Γ s (P := fun x ↦ ¬P x) (by
+  obtain ⟨y, hy, hmin⟩ := least_number Γ n (P := fun x ↦ ¬P x) (by
     apply Bounding.HierarchySymbol.Definable.not
     simpa [SigmaPiDelta.alt_coe];
   ) ha;
@@ -84,9 +84,9 @@ lemma succ_induction {P : V → Prop} (hP : Γ.altᴬ_[s].DefinablePred P)
   apply lt_succ_iff_le.mpr;
   apply le_rfl;
 
-lemma models_alt : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ.alt s := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory ‹V↓[ℒₒᵣ] ⊧* 𝗟⁺ Γ s›;
-  suffices V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ.alt s) by
+lemma models_alt : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ.alt n := by
+  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory ‹V↓[ℒₒᵣ] ⊧* 𝗟⁺ Γ n›;
+  suffices V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ.alt n) by
     exact Semantics.ModelsSet.union_iff.mpr ⟨‹V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻›, this⟩;
   simp only [InductionScheme];
   apply Semantics.ModelsSet.setOf_iff.mpr;
@@ -96,14 +96,14 @@ lemma models_alt : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ.alt s := by
     simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
       Matrix.constant_eq_singleton] using this;
   intro v;
-  exact succ_induction Γ s (Bounding.definablePred_of_hierarchy hφ v);
+  exact succ_induction Γ n (Bounding.definablePred_of_hierarchy hφ v);
 
 end LeastNumberOnHierarchy
 
-instance models_LeastNumberOnHierarchy_of_IBroadSigma (Γ : Polarity) (s : ℕ)
-    [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺s] : V↓[ℒₒᵣ] ⊧* 𝗟⁺ Γ s := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory ‹V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ s›;
-  suffices V↓[ℒₒᵣ] ⊧* LeastNumberScheme (ℬ[<, ℒₒᵣ].Hierarchy Γ s) by
+instance models_LeastNumberOnHierarchy_of_IBroadSigma (Γ : Polarity) (n : ℕ)
+    [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n] : V↓[ℒₒᵣ] ⊧* 𝗟⁺ Γ n := by
+  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory ‹V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ n›;
+  suffices V↓[ℒₒᵣ] ⊧* LeastNumberScheme (ℬ[<, ℒₒᵣ].Hierarchy Γ n) by
     exact Semantics.ModelsSet.union_iff.mpr ⟨‹V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻›, this⟩;
   simp only [LeastNumberScheme];
   apply Semantics.ModelsSet.setOf_iff.mpr;
@@ -112,26 +112,26 @@ instance models_LeastNumberOnHierarchy_of_IBroadSigma (Γ : Polarity) (s : ℕ)
     simpa [models_iff, Semiformula.eval_univCl, leastNumber, Semiformula.eval_substs,
       Matrix.constant_eq_singleton] using this;
   intro v ⟨x, hx⟩;
-  exact InductionOnHierarchy.least_number Γ s
+  exact InductionOnHierarchy.least_number Γ n
     (Bounding.definablePred_of_hierarchy hφ v) hx;
 
-instance models_IBroadPi_of_LBroadSigma (s : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗟𝚺⁺s] : V↓[ℒₒᵣ] ⊧* 𝗜𝚷⁺ s :=
-  LeastNumberOnHierarchy.models_alt 𝚺 s
+instance models_IBroadPi_of_LBroadSigma (n : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗟𝚺⁺n] : V↓[ℒₒᵣ] ⊧* 𝗜𝚷⁺ n :=
+  LeastNumberOnHierarchy.models_alt 𝚺 n
 
-instance models_IBroadSigma_of_LBroadPi (s : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗟𝚷⁺s] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ s :=
-  LeastNumberOnHierarchy.models_alt 𝚷 s
+instance models_IBroadSigma_of_LBroadPi (n : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗟𝚷⁺n] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ n :=
+  LeastNumberOnHierarchy.models_alt 𝚷 n
 
 end models
 
 section theorems
 
-theorem InductionOnHierarchy_equiv_InductionOnHierarchy (Γ Γ' : Polarity) (s : ℕ) :
-    𝗜𝗡𝗗⁺ Γ s ≊ 𝗜𝗡𝗗⁺ Γ' s := by
+theorem InductionOnHierarchy_equiv_InductionOnHierarchy (Γ Γ' : Polarity) (n : ℕ) :
+    𝗜𝗡𝗗⁺ Γ n ≊ 𝗜𝗡𝗗⁺ Γ' n := by
   rcases Γ <;> rcases Γ' <;>
     exact equiv_of_models.{0, 0} (fun _ _ _ ↦ inferInstance) (fun _ _ _ ↦ inferInstance)
 
-theorem LeastNumberOnHierarchy_equiv_InductionOnHierarchy (Γ Γ' : Polarity) (s : ℕ) :
-    𝗟⁺ Γ s ≊ 𝗜𝗡𝗗⁺ Γ' s := by
+theorem LeastNumberOnHierarchy_equiv_InductionOnHierarchy (Γ Γ' : Polarity) (n : ℕ) :
+    𝗟⁺ Γ n ≊ 𝗜𝗡𝗗⁺ Γ' n := by
   rcases Γ <;> rcases Γ' <;>
     exact equiv_of_models.{0, 0} (fun _ _ _ ↦ inferInstance) (fun _ _ _ ↦ inferInstance)
 

@@ -26,8 +26,8 @@ def deltaInd {ξ} (φ ψ : Semiformula L ξ 1) : Formula L ξ :=
 def DeltaInductionScheme (Γ : ArithmeticSemiformula ℕ 1 → Prop) : ArithmeticTheory :=
   { σ | ∃ φ ψ : ArithmeticSemiformula ℕ 1, Γ φ ∧ Γ ψ ∧ σ = .univCl (deltaInd φ ψ) }
 
-abbrev IDelta (s : ℕ) : ArithmeticTheory :=
-  𝗜𝚺₀ ∪ DeltaInductionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 s)
+abbrev IDelta (n : ℕ) : ArithmeticTheory :=
+  𝗜𝚺₀ ∪ DeltaInductionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n)
 
 prefix:max "𝗜𝚫 " => IDelta
 
@@ -44,9 +44,9 @@ lemma DeltaInductionScheme_subset (h : ∀ {φ : ArithmeticSemiformula ℕ 1}, C
 lemma mem_DeltaInductionScheme_of_mem {φ ψ : ArithmeticSemiformula ℕ 1} (hφ : C φ) (hψ : C ψ) :
     .univCl (deltaInd φ ψ) ∈ DeltaInductionScheme C := ⟨φ, ψ, hφ, hψ, rfl⟩
 
-instance (s : ℕ) : 𝗜𝚺₀ ⪯ 𝗜𝚫 s := WeakerThan.ofSubset Set.subset_union_left
+instance (n : ℕ) : 𝗜𝚺₀ ⪯ 𝗜𝚫 n := WeakerThan.ofSubset Set.subset_union_left
 
-instance (s : ℕ) : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚫 s :=
+instance (n : ℕ) : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚫 n :=
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₀ := inferInstance
   WeakerThan.trans this inferInstance
 
@@ -76,21 +76,21 @@ lemma DeltaInductionScheme.models_of_exists_eval_iff [V↓[ℒₒᵣ] ⊧* 𝗣�
   simp only [models_deltaInd_iff, Hφ, Hψ] at this ⊢
   exact this
 
-lemma IDelta_weakerThan_of_le {s₁ s₂ : ℕ} (h : s₁ ≤ s₂) : 𝗜𝚫 s₁ ⪯ 𝗜𝚫 s₂ :=
+lemma IDelta_weakerThan_of_le {n m : ℕ} (h : n ≤ m) : 𝗜𝚫 n ⪯ 𝗜𝚫 m :=
   weakerThan_of_models.{0} _ _ fun V _ hV ↦ by
     have h₀ : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_of_ss hV Set.subset_union_left
-    have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (s := 0)
+    have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (n := 0)
     apply Semantics.ModelsSet.union_iff.mpr
     and_intros
     · exact h₀
-    · have : V↓[ℒₒᵣ] ⊧* DeltaInductionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 s₂) :=
+    · have : V↓[ℒₒᵣ] ⊧* DeltaInductionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 m) :=
         models_of_ss hV Set.subset_union_right
       exact DeltaInductionScheme.models_of_exists_eval_iff fun _ hφ ↦
         (hφ.exists_eval_iff_of_le h).imp fun _ H ↦ ⟨H.1, H.2 V⟩
 
 lemma IDeltaZero_weakerThan_ISigmaZero : 𝗜𝚫₀ ⪯ 𝗜𝚺₀ :=
   weakerThan_of_models.{0} _ _ fun V _ hV ↦ by
-    have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (s := 0)
+    have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := mod_paMinus_of_ISigma (n := 0)
     apply Semantics.ModelsSet.union_iff.mpr
     and_intros
     · exact hV
@@ -108,7 +108,7 @@ end models
 
 section standardModel
 
-instance models_IDelta (s : ℕ) : ℕ↓[ℒₒᵣ] ⊧* 𝗜𝚫 s := by
+instance models_IDelta (n : ℕ) : ℕ↓[ℒₒᵣ] ⊧* 𝗜𝚫 n := by
   apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · exact inferInstance
@@ -120,7 +120,7 @@ instance models_IDelta (s : ℕ) : ℕ↓[ℒₒᵣ] ⊧* 𝗜𝚫 s := by
     | zero => exact hzero
     | succ x ih => exact hsucc x ih
 
-instance (s : ℕ) : Consistent (𝗜𝚫 s) := (𝗜𝚫 s).consistent_of_sound (Eq ⊥) rfl
+instance (n : ℕ) : Consistent (𝗜𝚫 n) := (𝗜𝚫 n).consistent_of_sound (Eq ⊥) rfl
 
 end standardModel
 
