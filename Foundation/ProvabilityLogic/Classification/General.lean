@@ -291,14 +291,14 @@ theorem provabilityLogic_add_localReflectionOn_Sigma_eq_D :
     Consistent T' → T.provabilityLogicRelativeTo T' (α := α) = 𝐃 := by
   set T' := T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 n] T;
   intro hC;
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n);
   have hR : T' ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T := fun hσ ↦
     by_axm <| Set.mem_union_right _ <|
-      T.standardProvability.localReflectionOn_mono (fun _ h ↦ h.mono (Nat.succ_pos n)) hσ;
+      T.standardProvability.localReflectionOn_mono (fun _ h ↦ h.mono NeZero.one_le) hσ;
   have hD := D_weakerThan_provabilityLogic_of_provable_localReflectionOn_Sigma1 (α := α) hR;
   apply Logic.weakerThan_antisymm;
   · by_contra h;
     obtain ⟨-, A, hAD, hA⟩ := strictlyWeakerThan_iff.mp ⟨hD, h⟩;
+    obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n);
     obtain ⟨U, _, hU, e⟩ := exists_prenex_axiomatization_localReflectionOn_Sigma (T := T) (n := n);
     have hrfn : T' ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1 + 1)] T := by
       rintro _ ⟨σ, -, rfl⟩;
