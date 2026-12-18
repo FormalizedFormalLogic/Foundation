@@ -106,14 +106,14 @@ private lemma exists_assignment_eval_indFormula (φ : ℬ[<, ℒₒᵣ].Prenex �
   have hψ : V ⊧/(x :> fun i : Fin φ.val.fvSup ↦ f i) ψ.val ↔ φ.val.Eval ![x] f :=
     (φ.val_rew _).symm ▸ Semiformula.eval_toSemisentence_one φ.val x f;
   have H {ev : V} (hadj : adjoinDef⟬_⟭ ev x e₀) :=
-    (prenexSatisfied_quote_reading (Γ := 𝚺) ψ.matrix.bounded _ ev
-      (codes_cons he₀ hadj)).trans hψ;
+    (Codes.prenexSatisfied_quote_iff (Γ := 𝚺) ψ.matrix.bounded _ ev
+      (he₀.cons hadj)).trans hψ;
   apply (eval_indFormula x _).trans;
   constructor;
   · rintro ⟨ev, hadj, hsat⟩;
     exact (H hadj).mp hsat;
   · intro h;
-    obtain ⟨ev, hadj⟩ := read_adjoinTotal x e₀;
+    obtain ⟨ev, hadj⟩ := Tarski.exists_adjoin x e₀;
     exact ⟨ev, hadj, (H hadj).mpr h⟩;
 
 lemma models_ISigma : V↓[ℒₒᵣ] ⊧* 𝗜𝚺 (n + 1) := by
