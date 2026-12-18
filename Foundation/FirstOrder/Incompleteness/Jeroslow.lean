@@ -68,15 +68,15 @@ noncomputable abbrev standardRefutability (T : ArithmeticTheory) [T.Δ₁] : Ref
   refu_def {σ} h := complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     simpa [models_iff, Refutable.quote_iff] using internalize_provability h (V := V)
 
-noncomputable abbrev jeroslow (T : ArithmeticTheory) [T.Δ₁] : ArithmeticSentence :=
-  fixedpoint T.refutable
-
-lemma def_jeroslow [𝗜𝚺₁ ⪯ U] : U ⊢ T.jeroslow 🡘 (T.refutable)/[⌜T.jeroslow⌝] := diagonal _
-
 -- Stated for a general `σ`: at `σ := jeroslow` external kernels do not finish this `simp`.
 lemma models_standardRefutability_iff {σ : ArithmeticSentence} :
     ℕ↓[ℒₒᵣ] ⊧ T.standardRefutability σ ↔ Provable T (⌜∼σ⌝ : ℕ) := by
   simp [models_iff, Refutability.rf, Refutable.quote_iff];
+
+noncomputable abbrev jeroslow (T : ArithmeticTheory) [T.Δ₁] : ArithmeticSentence :=
+  fixedpoint T.refutable
+
+lemma def_jeroslow [𝗜𝚺₁ ⪯ U] : U ⊢ T.jeroslow 🡘 (T.refutable)/[⌜T.jeroslow⌝] := diagonal _
 
 open FFL.Entailment in
 instance [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
