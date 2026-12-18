@@ -105,28 +105,37 @@ lemma bold_sigma_one_completeness {ξ : Type*} {n : ℕ} {φ : ArithmeticSemifor
     (hp : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) {bv : Fin n → ℕ} {fv : ξ → ℕ} :
     φ.Eval bv fv → φ.Eval (M := M) (numeral ∘ bv) (numeral ∘ fv) := by
   revert bv
-  apply Bounding.Hierarchy.arithmetic_sigma₁_induction' hp
-  case hVerum => simp
-  case hFalsum => simp
-  case hEQ => intro n t₁ t₂ e; simp [val_numeral]
-  case hNEQ => intro n t₁ t₂ e; simp [val_numeral]
-  case hLT => intro n t₁ t₂ e; simp [val_numeral]
-  case hNLT => intro n t₁ t₂ e; simp [val_numeral]
-  case hAnd => simp; grind
-  case hOr => simp; grind
-  case hBall =>
-    intro n t φ _ ihp bv
+  induction hp using Bounding.Hierarchy.sigma₁_induction with
+  | verum => simp
+  | falsum => simp
+  | rel _ _ r v =>
+    cases r <;>
+      obtain ⟨t₁, t₂, rfl⟩ : ∃ t₁ t₂, v = ![t₁, t₂] := ⟨v 0, v 1, Matrix.fun_eq_vec_two v⟩ <;>
+      intro bv e <;> simp_all [val_numeral]
+  | nrel _ _ r v =>
+    cases r <;>
+      obtain ⟨t₁, t₂, rfl⟩ : ∃ t₁ t₂, v = ![t₁, t₂] := ⟨v 0, v 1, Matrix.fun_eq_vec_two v⟩ <;>
+      intro bv e <;> simp_all [val_numeral]
+  | and _ _ _ _ _ ihφ ihψ => intro bv; simp; grind
+  | or _ _ _ _ _ ihφ ihψ => intro bv; simp; grind
+  | ball R hR n t φ _ ihp =>
+    obtain rfl := Set.mem_singleton_iff.mp hR
+    intro bv
     suffices
       (∀ x < t.val bv fv, (φ.Eval (x :> bv) fv)) →
        ∀ x < numeral (t.val bv fv), (φ.Eval (x :> numeral ∘ bv) (numeral ∘ fv)) by
-      simpa [val_numeral]
+      simpa [Semiformula.Operator.lt_def, val_numeral]
     intro hp x hx
     rcases lt_numeral_iff.mp hx with ⟨x, rfl⟩
     simpa [Matrix.comp_vecCons''] using ihp (hp x (by simp))
-  case hExs =>
+  | exs n φ _ ihp =>
     simp only [Semiformula.eval_ex, Nat.succ_eq_add_one, forall_exists_index]
-    intro n φ _ ihp e x hp
+    intro e x hp
     exact ⟨numeral x, by simpa [Matrix.comp_vecCons''] using ihp hp⟩
+  | operator R hR n t =>
+    obtain rfl := Set.mem_singleton_iff.mp hR
+    intro bv e
+    simp_all [Semiformula.Operator.lt_def, val_numeral]
 
 lemma R0.model_complete {σ : ArithmeticSentence} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
     ℕ↓[ℒₒᵣ] ⊧ σ → M↓[ℒₒᵣ] ⊧ σ := by

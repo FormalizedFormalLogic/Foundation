@@ -357,24 +357,37 @@ end BoundedSatisfied
 theorem boundedSatisfied_quote_iff {k : ℕ} {φ : ArithmeticSemisentence k}
     (hφ : ℬ[<, ℒₒᵣ].Closure φ) (v : Fin k → V) :
     BoundedSatisfied (matrixToVec v) (⌜φ⌝ : V) ↔ V ⊧/v φ := by
-  revert hφ v;
-  apply Bounding.Closure.arithmetic_induction (ξ := Empty)
-    (P := fun k φ ↦ ∀ v : Fin k → V, BoundedSatisfied (matrixToVec v) (⌜φ⌝ : V) ↔ V ⊧/v φ);
-  · intro n v; simp [Sentence.quote_verum];
-  · intro n v; simp [Sentence.quote_falsum];
-  · intro n t u v; simp [termVal_quote, Semiformula.eval_rel];
-  · intro n t u v; simp [termVal_quote, Semiformula.eval_nrel];
-  · intro n t u v; simp [termVal_quote, Semiformula.eval_rel];
-  · intro n t u v; simp [termVal_quote, Semiformula.eval_nrel];
-  · intro n φ ψ hφ hψ ihφ ihψ v; simp [ihφ v, ihψ v];
-  · intro n φ ψ hφ hψ ihφ ihψ v; simp [isBounded_quote_iff, hφ, hψ, ihφ v, ihψ v];
-  · intro n t φ hφ ihφ v;
-    rw [quote_ball_sentence, BoundedSatisfied.ball_iff (by simp) ((isBounded_quote_iff φ).mpr hφ)
-      (by simp), termVal_quote];
-    simp [← ihφ, Function.comp_def];
-  · intro n t φ hφ ihφ v;
-    rw [quote_bex_sentence, BoundedSatisfied.bex_iff (by simp), termVal_quote];
-    simp [← ihφ, Function.comp_def];
+  revert v
+  induction hφ with
+  | verum n => intro v; simp [Sentence.quote_verum]
+  | falsum n => intro v; simp [Sentence.quote_falsum]
+  | @rel _ k r w =>
+    intro v
+    match k, r, w with
+    | _, Language.Eq.eq, w | _, Language.LT.lt, w =>
+      obtain ⟨t, u, rfl⟩ : ∃ t u, w = ![t, u] := ⟨w 0, w 1, Matrix.fun_eq_vec_two w⟩
+      simp [termVal_quote, Semiformula.eval_rel]
+  | @nrel _ k r w =>
+    intro v
+    match k, r, w with
+    | _, Language.Eq.eq, w | _, Language.LT.lt, w =>
+      obtain ⟨t, u, rfl⟩ : ∃ t u, w = ![t, u] := ⟨w 0, w 1, Matrix.fun_eq_vec_two w⟩
+      simp [termVal_quote, Semiformula.eval_nrel]
+  | and hφ hψ ihφ ihψ => intro v; simp [ihφ v, ihψ v]
+  | or hφ hψ ihφ ihψ => intro v; simp [isBounded_quote_iff, hφ, hψ, ihφ v, ihψ v]
+  | ball hR ht hφ ihφ =>
+    obtain rfl := Set.mem_singleton_iff.mp hR
+    obtain ⟨t, rfl⟩ := Rew.positive_iff.mp ht
+    intro v
+    rw [quote_ball_sentence, BoundedSatisfied.ball_iff (by simp) ((isBounded_quote_iff _).mpr hφ)
+      (by simp), termVal_quote]
+    simp [← ihφ, Function.comp_def]
+  | bexs hR ht hφ ihφ =>
+    obtain rfl := Set.mem_singleton_iff.mp hR
+    obtain ⟨t, rfl⟩ := Rew.positive_iff.mp ht
+    intro v
+    rw [quote_bex_sentence, BoundedSatisfied.bex_iff (by simp), termVal_quote]
+    simp [← ihφ, Function.comp_def]
 
 /-! ## The truth predicate -/
 
