@@ -183,12 +183,13 @@ public import Foundation.FirstOrder.Tarski.Elementary
 public import Foundation.FirstOrder.Tarski.Eq
 public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Absoluteness
 public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Basic
-public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.DefRel
 public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Hierarchy
+public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.ToRel
 public import Foundation.FirstOrder.Tarski.Model
 public import Foundation.FirstOrder.Tarski.Monotone
 public import Foundation.FirstOrder.Tarski.Operator
 public import Foundation.FirstOrder.Tarski.Skolemization
+public import Foundation.FirstOrder.Tarski.ToRel
 public import Foundation.FirstOrder.Tarski.Ultraproduct
 public import Foundation.Logic.Calculus
 public import Foundation.Logic.Decidability

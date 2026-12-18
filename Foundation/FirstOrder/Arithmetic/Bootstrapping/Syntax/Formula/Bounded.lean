@@ -429,7 +429,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {k : 
 
 lemma termBShiftGraph_natCast (a : ℕ) :
     (termBShiftGraph ℒₒᵣ)ⱽ ((termBShift ℒₒᵣ a : ℕ) : V) (a : V) :=
-  sigmaOne_upward_defRel₂ (by simp)
+  sigmaOne_upward_toRel₂ (by simp)
 
 lemma isUTerm_natCast_quote (t : ClosedSemiterm ℒₒᵣ k) : (isUTerm ℒₒᵣ)ⱽ ((⌜t⌝ : ℕ) : V) := by
   simpa using deltaOne_upward_absolute V (isUTerm ℒₒᵣ) ![⌜t⌝] (by simp)
