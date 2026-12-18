@@ -404,20 +404,6 @@ lemma all {P : (Fin k → V) → V → Prop} (h : 𝚷-[ℬ, m + 1].Definable fu
     𝚷-[ℬ, m + 1].Definable fun v ↦ ∀ x, P v x := by
   rcases h with ⟨φ, h⟩; exact ⟨φ.all, by intro _; simp [h.iff]⟩
 
-lemma ballCons {R : Semiformula.Operator L 2} (hR : R ∈ ℬ) {P : (Fin (k + 1) → V) → Prop}
-    (h : ℌ.Definable P) (t : Semiterm L V k) :
-    ℌ.Definable fun v ↦ ∀ x, R.val ![x, t.val v id] → P (x :> v) :=
-  ball hR (P := fun v x ↦ P (x :> v)) (h.of_iff fun w ↦ by simp) t
-
-lemma bexsCons {R : Semiformula.Operator L 2} (hR : R ∈ ℬ) {P : (Fin (k + 1) → V) → Prop}
-    (h : ℌ.Definable P) (t : Semiterm L V k) :
-    ℌ.Definable fun v ↦ ∃ x, R.val ![x, t.val v id] ∧ P (x :> v) :=
-  bexs hR (P := fun v x ↦ P (x :> v)) (h.of_iff fun w ↦ by simp) t
-
-lemma exsCons {P : (Fin (k + 1) → V) → Prop} (h : 𝚺-[ℬ, m + 1].Definable P) :
-    𝚺-[ℬ, m + 1].Definable fun v ↦ ∃ x, P (x :> v) :=
-  exs (P := fun v x ↦ P (x :> v)) (h.of_iff fun w ↦ by simp)
-
 lemma conj₂ (Γ : List ι) {R : ι → (Fin k → V) → Prop} (hR : ∀ i, ℌ.Definable (R i)) :
     ℌ.Definable fun x ↦ ∀ i ∈ Γ, R i x :=
   match Γ with
@@ -947,14 +933,17 @@ theorem sigma_succ_induction {V : Type*} [Tarski.Structure L V] {s : ℕ}
       (t : Semiterm L V k)
       (hP : 𝚺-[ℬ, s + 1].Definable P),
       motive (k + 1) P hP →
-      motive k (fun v ↦ ∀ x, R.val ![x, t.val v id] → P (x :> v)) (.ballCons hR hP t))
+      motive k (fun v ↦ ∀ x, R.val ![x, t.val v id] → P (x :> v))
+        (Definable.ball hR (P := fun v x ↦ P (x :> v)) (hP.of_iff fun _ ↦ by simp) t))
     (bexs : ∀ {k} {R : Semiformula.Operator L 2} (hR : R ∈ ℬ) {P : (Fin (k + 1) → V) → Prop}
       (t : Semiterm L V k)
       (hP : 𝚺-[ℬ, s + 1].Definable P),
       motive (k + 1) P hP →
-      motive k (fun v ↦ ∃ x, R.val ![x, t.val v id] ∧ P (x :> v)) (.bexsCons hR hP t))
+      motive k (fun v ↦ ∃ x, R.val ![x, t.val v id] ∧ P (x :> v))
+        (Definable.bexs hR (P := fun v x ↦ P (x :> v)) (hP.of_iff fun _ ↦ by simp) t))
     (exs : ∀ {k} {P : (Fin (k + 1) → V) → Prop} (hP : 𝚺-[ℬ, s + 1].Definable P),
-      motive (k + 1) P hP → motive k (fun v ↦ ∃ x, P (x :> v)) (.exsCons hP))
+      motive (k + 1) P hP → motive k (fun v ↦ ∃ x, P (x :> v))
+        (Definable.exs (P := fun v x ↦ P (x :> v)) (hP.of_iff fun _ ↦ by simp)))
     (k : ℕ) (P : (Fin k → V) → Prop) (hP : 𝚺-[ℬ, s + 1].Definable P) : motive k P hP := by
   obtain ⟨φ, hφ⟩ := id hP
   obtain rfl : P = fun v ↦ φ.val.Eval v id := funext fun v ↦ by simp [hφ.iff]
