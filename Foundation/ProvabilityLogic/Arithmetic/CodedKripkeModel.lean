@@ -84,7 +84,7 @@ lemma IsAccessible.lt (hx : x ≠ 0) (h : IsAccessible x y) : y < x := by
   have : y - 1 < x - 1 := by
     rw [← pair_unpair₃ (y - 1), ← pair_unpair₃ (x - 1), e₁, e₂];
     exact pair_lt_pair_right _ (pair_lt_pair_right _ hyx);
-  have h := (Arithmetic.tsub_lt_iff_left (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hy))).mp this;
+  have h := (tsub_lt_iff_right (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hy))).mp this;
   rwa [tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hx))] at h;
 
 lemma IsAccessible.irrefl : ¬IsAccessible x x := by
