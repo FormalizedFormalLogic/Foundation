@@ -60,7 +60,7 @@ variable {V : Type*} [ORingStructure V]
 @[simp]
 lemma eval_indFormula (x : V) (g : ℕ → V) :
     (indFormula n).Eval ![x] g ↔
-      ∃ ev, adjoinDef⟬_⟭ ev x (g 1) ∧ (prenexSatisfied 𝚺 n)⟬_⟭ ev (g 0) := by
+      ∃ ev, adjoinDefⱽ ev x (g 1) ∧ (prenexSatisfied 𝚺 n)ⱽ ev (g 0) := by
   simp [indFormula];
 
 private lemma models_succInd_iff (φ : ArithmeticSemiformula ℕ 1) :
@@ -97,7 +97,7 @@ private lemma exists_assignment_eval_indFormula (φ : ℬ[<, ℒₒᵣ].Prenex �
   intro x;
   have hψ : V ⊧/(x :> fun i : Fin φ.val.fvSup ↦ f i) ψ.val ↔ φ.val.Eval ![x] f :=
     (φ.val_rew _).symm ▸ Semiformula.eval_paramSubst φ.val x f;
-  have H {ev : V} (hadj : adjoinDef⟬_⟭ ev x e₀) :=
+  have H {ev : V} (hadj : adjoinDefⱽ ev x e₀) :=
     ((he₀.cons hadj).prenexSatisfied_quote_iff (Γ := 𝚺) ψ.matrix.bounded).trans hψ;
   obtain ⟨ev, hadj⟩ := Tarski.exists_adjoin x e₀;
   exact (eval_indFormula x _).trans

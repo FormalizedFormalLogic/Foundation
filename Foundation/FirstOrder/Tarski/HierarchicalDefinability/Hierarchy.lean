@@ -440,47 +440,6 @@ def graphDelta [L.Eq] (φ : 𝚺-[ℬ, m].Semiformula ξ (k + 1)) : 𝚫-[ℬ, m
 @[simp] lemma graphDelta_val [L.Eq] (φ : 𝚺-[ℬ, m].Semiformula ξ (k + 1)) : φ.graphDelta.val =
   φ.val := by cases m <;> simp [graphDelta]
 
-section on
-
-universe u
-
-def OnType (V : Type u) : ℕ → Type u
-  | 0 => V → Prop
-  | k + 1 => V → OnType V k
-
-def curryOn {V : Type u} : (k : ℕ) → ((Fin (k + 1) → V) → Prop) → OnType V k
-  | 0, P => fun x ↦ P ![x]
-  | k + 1, P => fun x ↦ curryOn k fun v ↦ P (x :> v)
-
-/-- The relation on `V` defined by `φ`, written `φ⟬V⟭` (or `φ⟬_⟭` when `V` is inferable). -/
-def on (V : Type u) [Tarski.Structure L V] (φ : Γ.Semisentence (k + 1)) : OnType V k :=
-  curryOn k fun v ↦ V ⊧/v φ.val
-
-notation:max φ:max "⟬" V "⟭" => on V φ
-
-/-- The truth of `σ` in `V`, written `σ⟬V⟭` as for `on`. -/
-def on₀ (V : Type u) [Tarski.Structure L V] (σ : Γ.Semisentence 0) : Prop := V ⊧/![] σ.val
-
-notation:max σ:max "⟬" V "⟭" => on₀ V σ
-
-variable {V : Type u} [Tarski.Structure L V]
-
-@[simp↓, grind =] lemma on₀_iff (σ : Γ.Semisentence 0) : σ⟬V⟭ ↔ V ⊧/![] σ.val := Iff.rfl
-
-@[simp↓, grind =] lemma on_iff₁ (φ : Γ.Semisentence 1) (x : V) :
-    φ⟬V⟭ x ↔ V ⊧/![x] φ.val := Iff.rfl
-
-@[simp↓, grind =] lemma on_iff₂ (φ : Γ.Semisentence 2) (x y : V) :
-    φ⟬V⟭ x y ↔ V ⊧/![x, y] φ.val := Iff.rfl
-
-@[simp↓, grind =] lemma on_iff₃ (φ : Γ.Semisentence 3) (x y z : V) :
-    φ⟬V⟭ x y z ↔ V ⊧/![x, y, z] φ.val := Iff.rfl
-
-@[simp↓, grind =] lemma on_iff₄ (φ : Γ.Semisentence 4) (x y z w : V) :
-    φ⟬V⟭ x y z w ↔ V ⊧/![x, y, z, w] φ.val := Iff.rfl
-
-end on
-
 end Semiformula
 
 end HierarchySymbol
