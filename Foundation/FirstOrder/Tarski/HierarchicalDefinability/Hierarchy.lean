@@ -456,24 +456,28 @@ def curryOn {V : Type u} : (k : ℕ) → ((Fin (k + 1) → V) → Prop) → OnTy
 def on (V : Type u) [Tarski.Structure L V] (φ : Γ.Semisentence (k + 1)) : OnType V k :=
   curryOn k fun v ↦ V ⊧/v φ.val
 
+notation:max φ:max "⟬" V "⟭" => on V φ
+
 /-- The truth of `σ` in `V`, written `σ⟬V⟭` as for `on`. -/
 def on₀ (V : Type u) [Tarski.Structure L V] (σ : Γ.Semisentence 0) : Prop := V ⊧/![] σ.val
 
+notation:max σ:max "⟬" V "⟭" => on₀ V σ
+
 variable {V : Type u} [Tarski.Structure L V]
 
-@[simp↓, grind =] lemma on₀_iff (σ : Γ.Semisentence 0) : on₀ V σ ↔ V ⊧/![] σ.val := Iff.rfl
+@[simp↓, grind =] lemma on₀_iff (σ : Γ.Semisentence 0) : σ⟬V⟭ ↔ V ⊧/![] σ.val := Iff.rfl
 
 @[simp↓, grind =] lemma on_iff₁ (φ : Γ.Semisentence 1) (x : V) :
-    on V φ x ↔ V ⊧/![x] φ.val := Iff.rfl
+    φ⟬V⟭ x ↔ V ⊧/![x] φ.val := Iff.rfl
 
 @[simp↓, grind =] lemma on_iff₂ (φ : Γ.Semisentence 2) (x y : V) :
-    on V φ x y ↔ V ⊧/![x, y] φ.val := Iff.rfl
+    φ⟬V⟭ x y ↔ V ⊧/![x, y] φ.val := Iff.rfl
 
 @[simp↓, grind =] lemma on_iff₃ (φ : Γ.Semisentence 3) (x y z : V) :
-    on V φ x y z ↔ V ⊧/![x, y, z] φ.val := Iff.rfl
+    φ⟬V⟭ x y z ↔ V ⊧/![x, y, z] φ.val := Iff.rfl
 
 @[simp↓, grind =] lemma on_iff₄ (φ : Γ.Semisentence 4) (x y z w : V) :
-    on V φ x y z w ↔ V ⊧/![x, y, z, w] φ.val := Iff.rfl
+    φ⟬V⟭ x y z w ↔ V ⊧/![x, y, z, w] φ.val := Iff.rfl
 
 end on
 
@@ -482,7 +486,3 @@ end Semiformula
 end HierarchySymbol
 
 end FFL.FirstOrder.Bounding
-
-notation:max φ:max "⟬" V "⟭" => FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula.on V φ
-
-notation:max σ:max "⟬" V "⟭" => FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula.on₀ V σ
