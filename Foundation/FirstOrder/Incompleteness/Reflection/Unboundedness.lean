@@ -183,7 +183,7 @@ private lemma not_proof_natCast_fixedpoint_imp
     ¬Proof T (j : V) (imp ℒₒᵣ ⌜fixedpoint (truncatedTruthFormula T U Y n Γ)⌝ (m : V)) := by
   intro hp;
   obtain ⟨ψ, hψ, hmψ⟩ := exists_mem_eq_quote hm
-    (IsSemiformula.imp.mp (hp.isFormulaSet _ (mem_singleton_iff.mpr rfl))).2;
+    (IsSemiformula.imp.mp hp.isFormula).2;
   rw [hmψ] at hp;
   exact hY ψ hψ <| truncatedTruthSentence_imp_iff_fixedpoint_imp.mpr <|
     provable_of_standard_proof (V := V) (by rwa [quote_imply_eq_imp]);

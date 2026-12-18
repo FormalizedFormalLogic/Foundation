@@ -2,10 +2,15 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.DerivabilityCondition.PeanoMinus
 
-@[expose] public section
 /-!
 # Hilbert-Bernays-Löb derivability condition $\mathbf{D3}$ and formalized $\Sigma_1$-completeness
+
+## References
+
+- [Jer73]
 -/
+
+@[expose] public section
 
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic
 
@@ -159,20 +164,21 @@ theorem bold_sigma_one_complete {n} {φ : ArithmeticSemisentence n}
       simpa [Semiformula.substs_substs, Matrix.vecMap_vecMap_comp']
     exact ih hφ
 
-theorem sigma_one_provable_of_models {σ : ArithmeticSentence} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
-     V↓[ℒₒᵣ] ⊧ σ → T.internalize V ⊢ ⌜σ⌝ := by
+variable {σ : ArithmeticSentence}
+
+theorem sigma_one_provable_of_models (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
+    V↓[ℒₒᵣ] ⊧ σ → T.internalize V ⊢ ⌜σ⌝ := by
   intro h
   have : T.internalize V ⊢ (toNumVec ![] ⤔ ⌜σ⌝) :=
     bold_sigma_one_complete T hσ (by simpa [models_iff] using h)
   simpa using this
 
 /-- Hilbert–Bernays provability condition D3 -/
-theorem sigma_one_complete {σ : ArithmeticSentence} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
-    V↓[ℒₒᵣ] ⊧ σ → Provable T (⌜σ⌝ : V) := fun h ↦ by
-  simpa [tprovable_iff_provable]
-    using! Bootstrapping.Arithmetic.sigma_one_provable_of_models T hσ h
+theorem sigma_one_complete (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
+    V↓[ℒₒᵣ] ⊧ σ → Provable T (⌜σ⌝ : V) := fun h ↦
+  tprovable_quote_iff_provable.mp (sigma_one_provable_of_models T hσ h)
 
-theorem provable_internalize {σ : ArithmeticSentence} :
+theorem provable_internalize :
     Provable T (⌜σ⌝ : V) → Provable T (⌜provabilityPred T σ⌝ : V) := by
   simpa [models_iff] using sigma_one_complete (V := V) (T := T) (σ := provabilityPred T σ) (by simp)
 

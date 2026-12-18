@@ -26,6 +26,9 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Type
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Language
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Coding
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Derivation
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Sequent
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Shift
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Proof.Typed
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Term.Coding
@@ -130,7 +133,6 @@ public import Foundation.FirstOrder.LK.FiniteModel
 public import Foundation.FirstOrder.LK.ForcingInterpretation
 public import Foundation.FirstOrder.LK.Hauptsatz
 public import Foundation.FirstOrder.LK.Interpretation
-public import Foundation.FirstOrder.LK.Simplified
 public import Foundation.FirstOrder.LK.Soundness
 public import Foundation.FirstOrder.SetTheory.BST.BST
 public import Foundation.FirstOrder.SetTheory.BST.Basic

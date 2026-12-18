@@ -295,8 +295,8 @@ lemma provable_uniformSolovay_imp_box_succDef [𝗜𝚺₁ ⪯ T] (h : x ≠ 0) 
   have h₃ : T.internalize V ⊢ ∼⌜(T.uniformSolovay/[↑x] : ArithmeticSentence)⌝ := by
     have := IsLimit.provable T hx (by simpa using h);
     rw [← quote_neg_uniformSolovay] at this;
-    simpa [typed_quote_rew_subst] using! tprovable_tquote_iff_provable_quote_sentence.mpr this;
-  exact tprovable_tquote_iff_provable_quote_sentence.mp
+    simpa [typed_quote_rew_subst] using! tprovable_quote_iff_provable.mpr this;
+  exact tprovable_quote_iff_provable.mp
     (of_A_of_N ((by simpa [typed_quote_rew_subst] using! h₁) ⨀ h₂) h₃);
 
 lemma provable_succDef_imp [𝗜𝚺₁ ⪯ T] (h : x ≠ 0) {φ : ArithmeticSentence}

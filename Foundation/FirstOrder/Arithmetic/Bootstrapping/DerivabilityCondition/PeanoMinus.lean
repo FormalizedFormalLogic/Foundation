@@ -60,7 +60,7 @@ lemma term_add_assoc (t₁ t₂ t₃ : Term V ℒₒᵣ) :
 lemma numeral_add (n m : V) :
     T.internalize V ⊢ (𝕹 n + 𝕹 m) ≐ 𝕹 (n + m) := by
   induction m using sigma1_pos_succ_induction
-  · simp only [tprovable_iff_provable, val_equals, val_add, val_numeral]
+  · simp only [tprovable_iff_formulaProvable, val_equals, val_add, val_numeral]
     definability
   case zero =>
     have : T.internalize V ⊢ ∀¹ ((#'0 + 𝕹 0) ≐ #'0) := by
@@ -94,7 +94,7 @@ lemma numeral_add (n m : V) :
 lemma numeral_mul (n m : V) :
     T.internalize V ⊢ 𝕹 n * 𝕹 m ≐ 𝕹 (n * m) := by
   induction m using sigma1_pos_succ_induction
-  · simp only [tprovable_iff_provable, val_equals, val_mul, val_numeral]
+  · simp only [tprovable_iff_formulaProvable, val_equals, val_mul, val_numeral]
     definability
   case zero =>
     have : T.internalize V ⊢ ∀¹ ((#'0 * 𝕹 0) ≐ 𝕹 0) := by
@@ -193,7 +193,7 @@ open scoped Classical in
 lemma lt_iff_substItrDisj (t : Term V ℒₒᵣ) (m : V) :
     T.internalize V ⊢ (t <' 𝕹 m) 🡘 substItrDisj ![t] (#'1 ≐ #'0) m := by
   induction m using sigma1_pos_succ_induction
-  · simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, tprovable_iff_provable,
+  · simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, tprovable_iff_formulaProvable,
       val_iff, val_lessThan, val_numeral, substItrDisj_val, SemitermVec.val_succ, Matrix.head_cons,
       Matrix.tail_cons, SemitermVec.val_nil, val_equals, Semiterm.bvar_val, Fin.coe_ofNat_eq_mod,
       Nat.mod_succ, Nat.cast_one, Nat.zero_mod, Nat.cast_zero]

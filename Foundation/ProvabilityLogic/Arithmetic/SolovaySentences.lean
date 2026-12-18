@@ -319,20 +319,23 @@ lemma disjunctive : ∃ i : M.World, T.Solovay M V i := by
   rcases Θ.disjunction (V := V) (T := T) M.root ⟨[M.root], by simp⟩ with H | ⟨_, _, H⟩ <;>
     exact ⟨_, H⟩;
 
+variable {i : M.World} in
 open Classical in
-lemma Solovay.box_disjunction [𝗜𝚺₁ ⪯ T] {i : M.World} (ne : M.root ≠ i) :
+/-- Solovay condition `SC3`. -/
+lemma Solovay.box_disjunction [𝗜𝚺₁ ⪯ T] (ne : M.root ≠ i) :
     T.Solovay M V i → Provable T (⌜⩖ j ∈ {j : M.World | i ≺ j}, T.solovay M j⌝ : V) := by
-  intro hS;
+  intro hS
   have h₁ : T.internalize V ⊢
       ⌜θ T M i 🡒 T.solovay M i ⋎ ⩖ j ∈ {j : M.World | i ≺ j}, T.solovay M j⌝ :=
     internal_provable_of_outer_provable <| WeakerThan.pbl (𝓢 := 𝗜𝚺₁) <|
-      complete _ _ fun (V : Type) _ _ ↦ by simpa [models_iff] using! Θ.disjunction i;
+      complete _ _ fun (V : Type) _ _ ↦ by simpa [models_iff] using! Θ.disjunction i
   have h₂ : T.internalize V ⊢ ⌜θ T M i⌝ :=
     Bootstrapping.Arithmetic.sigma_one_provable_of_models T (θ_sigma1 T M i)
-      (by simpa [models_iff] using! hS.1);
+      (by simpa [models_iff] using! hS.1)
   have h₃ : T.internalize V ⊢ ∼⌜T.solovay M i⌝ := by
-    simpa using! tprovable_tquote_iff_provable_quote.mpr (Solovay.refute ne hS);
-  exact tprovable_tquote_iff_provable_quote.mp (of_A_of_N ((by simpa using! h₁) ⨀ h₂) h₃);
+    simpa using! tprovable_quote_iff_provable.mpr (Solovay.refute ne hS)
+  exact tprovable_quote_iff_provable.mp
+    (of_A_of_N ((by simpa using! h₁) ⨀ h₂) h₃)
 
 end model
 

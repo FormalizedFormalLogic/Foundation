@@ -24,8 +24,7 @@ open FFL.Entailment Bootstrapping
 variable (T : ArithmeticTheory) [T.Δ₁] (n : ℕ)
 
 private noncomputable def sigmaReflectionPremise : 𝚺ᴬ₁.Semisentence 1 := .mkSigma
-  “x. !(isSemiformula ℒₒᵣ).sigma 0 x ∧ !(shiftGraph ℒₒᵣ) x x ∧
-    !(isPrenexHierarchy 𝚺 n).sigma x ∧ !(provable T) x”
+  “x. !(isPrenexHierarchy 𝚺 n).sigma x ∧ !(provable T) x”
 
 variable {T n}
 
@@ -56,33 +55,25 @@ private noncomputable def sigmaReflectionFormula : ArithmeticSemisentence 1 :=
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 private lemma eval_sigmaReflectionFormula (x : V) :
     V ⊧/![x] (sigmaReflectionFormula T n) ↔
-      (IsSemiformula ℒₒᵣ (0 : V) x ∧ shift ℒₒᵣ x = x ∧
-        IsPrenexHierarchy 𝚺 n x ∧ Provable T x → PartialTrue 𝚺 n x) := by
-  simp [sigmaReflectionFormula, sigmaReflectionPremise, eq_comm,
-    (PartialTrue.sigma_defined (V := V) n).df];
+      (IsPrenexHierarchy 𝚺 n x ∧ Provable T x → PartialTrue 𝚺 n x) := by
+  simp [sigmaReflectionFormula, sigmaReflectionPremise, (PartialTrue.sigma_defined (V := V) n).df]
 
-private lemma provable_sigmaReflectionFormula_of_not_code {m : ℕ}
+variable {m : ℕ} in
+private lemma provable_sigmaReflectionFormula_of_not_code
     (h : ∀ φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 n Empty 0, m ≠ ⌜φ.val⌝) :
     𝗜𝚺₁ ⊢ (sigmaReflectionFormula T n)/[↑m] :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     have hV : V ⊧/![(m : V)] (sigmaReflectionFormula T n) := by
-      rw [eval_sigmaReflectionFormula];
-      rintro ⟨hsemi, hshift, hpre, -⟩;
-      obtain ⟨F, hF⟩ := IsSemiformula.sound <| isSemiformula_natCast_iff.mpr hsemi;
-      have hshiftN : shift ℒₒᵣ m = m := by
-        have h := DefinedFunction.shigmaOne_absolute_func V
-          shift.defined (shift.defined (L := ℒₒᵣ) (V := V)) ![m];
-        simp only [Matrix.cons_val_zero, Function.comp_apply] at h;
-        exact_mod_cast h.trans hshift;
-      have hF' : Rewriting.shift F = F := by
-        apply (Semiformula.quote_inj_iff (V := ℕ)).mp;
-        rw [Semiformula.quote_shift, hF, hshiftN];
-      obtain ⟨σ, rfl⟩ : ∃ σ : ArithmeticSentence, ⌜σ⌝ = m :=
-        ⟨F.toEmpty (Semiformula.freeVariables_eq_empty_of_shift_eq hF'),
-          by simp [Sentence.quote_def, hF]⟩;
-      rw [Sentence.coe_quote_eq_quote] at hpre;
-      obtain ⟨φ, rfl⟩ := (isPrenexHierarchy_quote_iff σ).mp hpre;
-      exact absurd rfl (h φ);
+      rw [eval_sigmaReflectionFormula]
+      rintro ⟨hpre, hp⟩
+      have hs : IsSentence ℒₒᵣ m :=
+        (Defined.shigmaOne_absolute V (φ := isSentence ℒₒᵣ)
+          (R := fun v ↦ IsSentence ℒₒᵣ (v 0)) (R' := fun v ↦ IsSentence ℒₒᵣ (v 0))
+          IsSentence.defined IsSentence.defined ![m]).mpr hp.isSentence
+      obtain ⟨σ, rfl⟩ := hs.sound
+      rw [Sentence.coe_quote_eq_quote] at hpre
+      obtain ⟨φ, rfl⟩ := (isPrenexHierarchy_quote_iff σ).mp hpre
+      exact absurd rfl (h φ)
     simpa [models_iff, numeral_eq_natCast] using hV
 
 private lemma provable_sigmaReflectionFormula_iff (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 n Empty 0) :

@@ -9,13 +9,14 @@ public import Mathlib.Data.Nat.Log
 /-!
 # Ehrenfeucht–Mycielski speedup theorem
 
-`Theory.minProof T σ` is the least Gödel code of a proof `T ⊢₂! ↑σ`, and `0` when `σ` is not
-`T`-provable.
+`Theory.minProof T σ` measures proof size by the least Gödel code of a `T.Proof σ`,
+with value `0` for unprovable sentences. This measure uses Foundation's coding of LK derivations.
 -/
 
 @[expose] public section
 
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+open scoped FFL.FirstOrder.Arithmetic.IsMultiset
 
 namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
@@ -25,22 +26,21 @@ variable
 
 noncomputable def _root_.FFL.FirstOrder.Theory.minProof
     (T : Theory L) [T.Δ₁] (σ : Sentence L) : ℕ :=
-  sInf (Set.range fun d : T ⊢₂! (σ : Proposition L) ↦ (⌜d⌝ : ℕ))
+  sInf (Set.range fun d : T.Proof σ ↦ (⌜d⌝ : ℕ))
 
 @[grind →]
 lemma proof_minProof (h : T ⊢ σ) : Proof T (T.minProof σ) ⌜σ⌝ := by
-  obtain ⟨d, hd⟩ : T.minProof σ ∈ Set.range (fun d : T ⊢₂! (σ : Proposition L) ↦ (⌜d⌝ : ℕ)) :=
-    Nat.sInf_mem ⟨_, Set.mem_range_self (provable_iff_derivable2.mp h).some⟩
-  exact hd ▸ proof_of_quote_proof2 d
+  obtain ⟨d, hd⟩ : T.minProof σ ∈ Set.range (fun d : T.Proof σ ↦ (⌜d⌝ : ℕ)) :=
+    Nat.sInf_mem ⟨_, Set.mem_range_self h.some⟩
+  exact hd ▸ proof_of_quote_proof d
 
 @[grind →]
 lemma minProof_eq_zero_of_unprovable (h : T ⊬ σ) : T.minProof σ = 0 := by
-  have : IsEmpty (T ⊢₂! (σ : Proposition L)) :=
-    not_nonempty_iff.mp fun hd ↦ h (provable_iff_derivable2.mpr hd)
+  have : IsEmpty (T.Proof σ) := not_nonempty_iff.mp h
   simp [Theory.minProof, Set.range_eq_empty_iff.mpr this]
 
 @[grind ←]
-lemma minProof_le (d : T ⊢₂! (σ : Proposition L)) : T.minProof σ ≤ ⌜d⌝ :=
+lemma minProof_le (d : T.Proof σ) : T.minProof σ ≤ ⌜d⌝ :=
   Nat.sInf_le (Set.mem_range_self d)
 
 open Encodable
@@ -83,9 +83,15 @@ lemma computablePred_provable_of_minProof_le [L.Primcodable] (hF : Computable F)
   grind;
 
 private def speedupProof (T : Theory L) (σ π : Sentence L) :
-    insert σ T ⊢₂! ((σ ⋎ π : Sentence L)) :=
-  LK2.Derivation.or (φ := σ) (ψ := π) (by simp) <|
-    LK2.Derivation.axm σ (by simp) (by simp)
+    (insert σ T).Proof (σ ⋎ π) where
+  axioms := ⦃σ⦄
+  axioms_mem := by simp
+  derivation :=
+    let d₁ : ⊢ᴸᴷ¹ ⦃(σ : Proposition L), ∼(σ : Proposition L)⦄ + ⦃(π : Proposition L)⦄ :=
+      (LK.Derivation.eta (σ : Proposition L)).weakening (φ := (π : Proposition L))
+    let d₂ : ⊢ᴸᴷ¹ ⦃∼(σ : Proposition L)⦄ + ⦃(σ : Proposition L), (π : Proposition L)⦄ :=
+      d₁.cast (by abel)
+    (LK.Derivation.or d₂).cast (by simp [Multiset.tilde_def, add_comm])
 
 /-- The Ehrenfeucht–Mycielski speedup theorem.
 
@@ -94,12 +100,16 @@ theorem ehrenfeucht_mycielski_speedup [L.Primcodable]
     (hU : ¬ComputablePred (· ∈ (insert (∼σ) T).theory)) (f : ℕ → ℕ) (hf : Computable f) :
     ∃ π : Sentence L, T ⊢ π ∧ f ((insert σ T).minProof π) < T.minProof π := by
   contrapose! hU;
-  have hc : Computable₂ fun s p : ℕ ↦
-      orIntro (insert (s ^⋎ p) ∅) s p (axm (insert s (insert p (insert (s ^⋎ p) ∅))) s) :=
-    computable₂_iff_sigma1.mpr (by definability);
+  let a : ℕ := ⦃(⌜σ⌝ : ℕ)⦄ₘ
+  let ns : ℕ := ⦃(⌜∼(σ : Proposition L)⌝ : ℕ)⦄ₘ
+  let e : ℕ := ⌜(⦃(σ : Proposition L), ∼(σ : Proposition L)⦄ : LK.Sequent L)⌝
+  let c : ℕ := ⌜LK.Derivation.eta (σ : Proposition L)⌝
+  have hc : Computable fun p : ℕ ↦ ⟪a, orRule ns (⌜σ⌝ : ℕ) p (wkRule e p c)⟫ :=
+    computable_iff_sigma1.mpr (by definability);
   have hq : Computable fun π ↦ (⌜speedupProof T σ π⌝ : ℕ) :=
-    (hc.comp (Computable.const ⌜σ⌝) Sentence.primrec_quote_natCast.to_comp).of_eq fun π ↦ by
-      simp [speedupProof, LK2.Derivation.quote_or, LK2.Derivation.quote_axm, Sentence.quote_def];
+    (hc.comp Sentence.primrec_quote_natCast.to_comp).of_eq fun π ↦ by
+      simp [speedupProof, quote_proof_def, LK.Derivation.quote_or, LK.Derivation.quote_weakening,
+        Sentence.quote_def, a, ns, e, c];
   have hi (π : Sentence L) : insert (∼σ) T ⊢ π ↔ T ⊢ σ ⋎ π :=
     Entailment.deduction_iff.trans ⟨fun h ↦ by cl_prover [h], fun h ↦ by cl_prover [h]⟩;
   apply ComputablePred.of_eq ?_ fun π ↦ (hi π).symm;

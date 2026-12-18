@@ -7,13 +7,14 @@ public import Foundation.FirstOrder.Incompleteness.ProvabilityAbstraction.Basic
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.FixedPoint
 public import Foundation.FirstOrder.Incompleteness.Definability
 
+/-!
+# Derivability conditions of standard provability predicate
+-/
+
 @[expose] public section
 
 open scoped FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Bounding
-/-!
-# Derivability conditions of standard provability predicate
--/
 
 namespace FFL.FirstOrder.Arithmetic
 
@@ -122,7 +123,7 @@ lemma provable_standardProvability_imp_of_Δ₁Class_subset
     𝗜𝚺₁ ⊢ T.standardProvability σ 🡒 U.standardProvability σ :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     simpa [models_iff, standardProvability_def] using
-      fun hp ↦ (hp.toDerivable.of_ss (h V)).toProvable
+      fun hp ↦ hp.of_ss (h V)
 
 section
 
