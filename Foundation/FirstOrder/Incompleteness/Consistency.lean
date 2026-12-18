@@ -35,12 +35,12 @@ section
 
 noncomputable def _root_.FFL.FirstOrder.Theory.consistent : 𝚷ᴬ₁.Sentence :=
   .mkPi T.standardProvability.con
-    (by simp [standardProvability_con])
+    (by simp [ProvabilityAbstraction.Provability.con, standardProvability_def])
 
 lemma consistent_eq : T.consistent = T.standardProvability.con := rfl
 
 lemma consistent_val : T.consistent.val = ∼provabilityPred T ⊥ :=
-  (consistent_eq T).trans standardProvability_con
+  (consistent_eq T).trans rfl
 
 @[simp] lemma consistent.defined :
     (T.consistent : ArithmeticSentence).Evalb (M := V) ![] ↔ T.Consistent V := by
