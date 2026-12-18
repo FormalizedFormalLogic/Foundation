@@ -100,19 +100,17 @@ noncomputable def partialTrue (Γ : Polarity) (s : ℕ) : Γᴬ_[s + 1].Semisent
     “x. ∃ θ <⁺ x, !(qqToPrenexDef Γ (s + 1)) x θ ∧ !(prenexSatisfied Γ s).val 0 θ” Γ
     (by simp)
 
-private lemma eval_partialTrue {Γ : Polarity} {s : ℕ} (v : Fin 1 → V) :
-    V ⊧/v (partialTrue Γ s).val ↔ PartialTrue Γ (s + 1) (v 0) := by
-  simp only [partialTrue, HierarchySymbol.Semiformula.val_mkPolarity];
-  cases Γ <;> simp [PartialTrue, (PrenexSatisfied.sigma_defined s).df,
-    (PrenexSatisfied.pi_defined s).df]
-
 instance PartialTrue.sigma_defined (s : ℕ) :
     𝚺ᴬ_[s + 1]-Predicate (PartialTrue 𝚺 (s + 1) : V → Prop) via partialTrue 𝚺 s :=
-  .mk eval_partialTrue
+  .mk fun v ↦ by
+    simp [partialTrue, PartialTrue, HierarchySymbol.Semiformula.mkPolarity,
+      (PrenexSatisfied.sigma_defined s).df]
 
 instance PartialTrue.pi_defined (s : ℕ) :
     𝚷ᴬ_[s + 1]-Predicate (PartialTrue 𝚷 (s + 1) : V → Prop) via partialTrue 𝚷 s :=
-  .mk eval_partialTrue
+  .mk fun v ↦ by
+    simp [partialTrue, PartialTrue, HierarchySymbol.Semiformula.mkPolarity,
+      (PrenexSatisfied.pi_defined s).df]
 
 instance PartialTrue.sigma_definable (s : ℕ) :
     𝚺ᴬ_[s + 1]-Predicate (PartialTrue 𝚺 (s + 1) : V → Prop) :=
