@@ -2,6 +2,7 @@ module
 
 public import Foundation.FirstOrder.Syntax.Classical.Bounding
 public import Foundation.FirstOrder.Syntax.Classical.Padding
+public import Foundation.FirstOrder.Syntax.Classical.Eq
 
 /-!
 # Hierarchies over a bounding
@@ -182,6 +183,32 @@ lemma of_zero {Γ Γ'} {s : ℕ} {φ : Semiformula L ξ n}
   · exact zero_iff.mp hp
   · exact strict_mono hp Γ' pos
 
+/-- Every formula belongs to some level of the hierarchy. -/
+lemma exists_hierarchy (Γ : Polarity) (φ : Semiformula L ξ n) : ∃ s, ℬ.Hierarchy Γ s φ := by
+  induction φ using Semiformula.rec' with
+  | hverum => use 0; exact .bounded _ _ _ (.verum _)
+  | hfalsum => use 0; exact .bounded _ _ _ (.falsum _)
+  | hrel r v => use 0; exact .bounded _ _ _ (.rel r v)
+  | hnrel r v => use 0; exact .bounded _ _ _ (.nrel r v)
+  | hand _ _ ihφ ihψ =>
+    obtain ⟨s, hs⟩ := ihφ
+    obtain ⟨t, ht⟩ := ihψ
+    use max s t
+    exact .and (hs.mono (le_max_left _ _)) (ht.mono (le_max_right _ _))
+  | hor _ _ ihφ ihψ =>
+    obtain ⟨s, hs⟩ := ihφ
+    obtain ⟨t, ht⟩ := ihψ
+    use max s t
+    exact .or (hs.mono (le_max_left _ _)) (ht.mono (le_max_right _ _))
+  | hall _ ih =>
+    obtain ⟨s, hs⟩ := ih
+    use s + 1 + 1
+    exact ((hs.accum 𝚷).all).accum Γ
+  | hexs _ ih =>
+    obtain ⟨s, hs⟩ := ih
+    use s + 1 + 1
+    exact ((hs.accum 𝚺).exs).accum Γ
+
 lemma neg {φ : Semiformula L ξ n} :
     ℬ.Hierarchy Γ s φ → ℬ.Hierarchy Γ.alt s (∼φ) := by
   intro h;
@@ -344,6 +371,12 @@ lemma pi_of_pi_all [Small ℬ ξ] {φ : Semiformula L ξ (n + 1)} :
 @[simp] lemma allItr_iff [Small ℬ ξ] {k : ℕ} {φ : Semiformula L ξ (n + k)} :
     ℬ.Hierarchy 𝚷 (s + 1) (∀¹^[k] φ) ↔ ℬ.Hierarchy 𝚷 (s + 1) φ := by
   induction k <;> simp [allItr_succ, *]
+
+lemma allClosure [Small ℬ ξ] {φ : Semiformula L ξ n} (h : ℬ.Hierarchy 𝚷 (s + 1) φ) :
+    ℬ.Hierarchy 𝚷 (s + 1) (∀¹* φ) := by
+  induction n with
+  | zero => simpa using h
+  | succ n ih => exact ih (all h)
 
 lemma sigma_of_sigma_ex [Small ℬ ξ] {φ : Semiformula L ξ (n + 1)} :
     ℬ.Hierarchy 𝚺 s (∃¹ φ) → ℬ.Hierarchy 𝚺 s φ := by
@@ -607,6 +640,15 @@ lemma toPrenex {j : ℕ} {φ : Semiformula L ξ (n + s)}
     · apply ih
       rw [hΓ] at h ⊢
       exact h.pi
+
+lemma of_eqAxiom [L.Eq] [Small ℬ Empty] {σ : Sentence L} (hσ : σ ∈ 𝗘𝗤 L) :
+    ℬ.Hierarchy 𝚷 (s + 1) σ := by
+  rcases hσ with _ | _ | _ | ⟨f⟩ | ⟨r⟩
+  · simp
+  · simp
+  · simp
+  · exact allClosure (of_open (by simp [Semiformula.open_conj]))
+  · exact allClosure (of_open (by simp [Semiformula.open_conj]))
 
 end Hierarchy
 

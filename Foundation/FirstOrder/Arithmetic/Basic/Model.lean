@@ -85,6 +85,12 @@ lemma complete (T : ArithmeticTheory) [𝗘𝗤 ℒₒᵣ ⪯ T] (φ : Arithmeti
   rcases standardModel_unique M s
   exact H M
 
+lemma exists_countermodel_of_unprovable {T : ArithmeticTheory} [𝗘𝗤 ℒₒᵣ ⪯ T]
+    {σ : ArithmeticSentence} (h : T ⊬ σ) :
+    ∃ (M : Type) (_ : ORingStructure M) (_ : M↓[ℒₒᵣ] ⊧* T), ¬M↓[ℒₒᵣ] ⊧ σ := by
+  by_contra! hc
+  exact h (complete T σ fun M _ _ ↦ hc M ‹_› ‹_›)
+
 lemma provable_iff_of_models_iff {T : ArithmeticTheory} [𝗘𝗤 ℒₒᵣ ⪯ T] {n}
     {φ ψ : ArithmeticSemisentence n}
     (h : ∀ (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* T] (e : Fin n → V),
@@ -135,5 +141,40 @@ lemma consistent_of_sound [SoundOn T F] (hF : F ⊥) : Entailment.Consistent T :
   Entailment.consistent_iff_unprovable_bot.mpr fun b ↦ SoundOn.sound b hF
 
 end ArithmeticTheory
+
+namespace Tarski.Structure
+
+open Arithmetic
+
+variable {M N F : Type*} [ORingStructure M] [ORingStructure N] [FunLike F M N]
+
+namespace HomClass
+
+variable [HomClass F ℒₒᵣ M N] (f : F)
+
+@[simp]
+lemma map_zero : f 0 = 0 := by
+  simpa [Function.comp_def] using HomClass.func f Language.Zero.zero ![]
+
+@[simp]
+lemma map_one : f 1 = 1 := by
+  simpa [Function.comp_def] using HomClass.func f Language.One.one ![]
+
+@[simp]
+lemma map_add (x y : M) : f (x + y) = f x + f y := by
+  simpa [Function.comp_def] using HomClass.func f Language.Add.add ![x, y]
+
+@[simp]
+lemma map_mul (x y : M) : f (x * y) = f x * f y := by
+  simpa [Function.comp_def] using HomClass.func f Language.Mul.mul ![x, y]
+
+end HomClass
+
+@[simp]
+lemma EmbeddingClass.map_lt_map_iff [EmbeddingClass F ℒₒᵣ M N] (f : F) {x y : M} :
+    f x < f y ↔ x < y := by
+  simpa [Function.comp_def] using EmbeddingClass.rel f Language.LT.lt ![x, y]
+
+end Tarski.Structure
 
 end FFL.FirstOrder
