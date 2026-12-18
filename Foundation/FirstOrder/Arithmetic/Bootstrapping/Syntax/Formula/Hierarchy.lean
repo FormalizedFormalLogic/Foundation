@@ -108,34 +108,6 @@ def Phi (Γ : Polarity) (P : V → Prop) (C : Set V) (p : V) : Prop :=
   (∃ u q, (∃ t, IsUTerm ℒₒᵣ t ∧ u = termBShift ℒₒᵣ t) ∧ q ∈ C ∧ p = qqBex u q) ∨
   (∃ q, q ∈ C ∧ p = qqQuant Γ q)
 
-private lemma phi_iff (Γ : Polarity) (P : V → Prop) (C p : V) :
-    Phi Γ P {x | x ∈ C} p ↔
-    P p ∨
-    (∃ p₁ < p, ∃ p₂ < p, p₁ ∈ C ∧ p₂ ∈ C ∧ p = p₁ ^⋏ p₂) ∨
-    (∃ p₁ < p, ∃ p₂ < p, p₁ ∈ C ∧ p₂ ∈ C ∧ p = p₁ ^⋎ p₂) ∨
-    (∃ u < p, ∃ q < p, (∃ t < p, IsUTerm ℒₒᵣ t ∧ u = termBShift ℒₒᵣ t) ∧ q ∈ C
-        ∧ p = qqBall u q) ∨
-    (∃ u < p, ∃ q < p, (∃ t < p, IsUTerm ℒₒᵣ t ∧ u = termBShift ℒₒᵣ t) ∧ q ∈ C
-        ∧ p = qqBex u q) ∨
-    (∃ q < p, q ∈ C ∧ p = qqQuant Γ q) := by
-  constructor;
-  · rintro (hp | ⟨p₁, p₂, hp, hq, rfl⟩ | ⟨p₁, p₂, hp, hq, rfl⟩ | ⟨u, q, ⟨t, ht, rfl⟩, hq, rfl⟩
-      | ⟨u, q, ⟨t, ht, rfl⟩, hq, rfl⟩ | ⟨q, hq, rfl⟩);
-    · disj 1; exact hp;
-    · disj 2; exact ⟨p₁, by simp, p₂, by simp, hp, hq, rfl⟩;
-    · disj 3; exact ⟨p₁, by simp, p₂, by simp, hp, hq, rfl⟩;
-    · disj 4;
-      exact ⟨termBShift ℒₒᵣ t, by simp, q, by simp,
-        ⟨t, lt_of_le_of_lt (le_termBShift ht) (by simp), ht, rfl⟩, hq, rfl⟩;
-    · disj 5;
-      exact ⟨termBShift ℒₒᵣ t, by simp, q, by simp,
-        ⟨t, lt_of_le_of_lt (le_termBShift ht) (by simp), ht, rfl⟩, hq, rfl⟩;
-    · disj 6; exact ⟨q, by simp, hq, rfl⟩;
-  · unfold Phi;
-    rintro (hp | ⟨p₁, _, p₂, _, hp, hq, rfl⟩ | ⟨p₁, _, p₂, _, hp, hq, rfl⟩
-      | ⟨u, _, q, _, ⟨t, _, ht, rfl⟩, hq, rfl⟩ | ⟨u, _, q, _, ⟨t, _, ht, rfl⟩, hq, rfl⟩
-      | ⟨q, _, hq, rfl⟩) <;> grind;
-
 noncomputable def blueprint (Γ : Polarity) (θ : 𝚫ᴬ₁.Semisentence 1) :
     Fixpoint.Blueprint 0 := ⟨.mkDelta
   (.mkSigma “p C.
@@ -164,6 +136,33 @@ def construction (Γ : Polarity) {P : V → Prop} {θ : 𝚫ᴬ₁.Semisentence 
   Φ := fun _ ↦ Phi Γ P
   defined := .mk <| by
     have := hP;
+    have phi_iff (C p : V) :
+        Phi Γ P {x | x ∈ C} p ↔
+        P p ∨
+        (∃ p₁ < p, ∃ p₂ < p, p₁ ∈ C ∧ p₂ ∈ C ∧ p = p₁ ^⋏ p₂) ∨
+        (∃ p₁ < p, ∃ p₂ < p, p₁ ∈ C ∧ p₂ ∈ C ∧ p = p₁ ^⋎ p₂) ∨
+        (∃ u < p, ∃ q < p, (∃ t < p, IsUTerm ℒₒᵣ t ∧ u = termBShift ℒₒᵣ t) ∧ q ∈ C
+            ∧ p = qqBall u q) ∨
+        (∃ u < p, ∃ q < p, (∃ t < p, IsUTerm ℒₒᵣ t ∧ u = termBShift ℒₒᵣ t) ∧ q ∈ C
+            ∧ p = qqBex u q) ∨
+        (∃ q < p, q ∈ C ∧ p = qqQuant Γ q) := by
+      constructor;
+      · rintro (hp | ⟨p₁, p₂, hp, hq, rfl⟩ | ⟨p₁, p₂, hp, hq, rfl⟩ | ⟨u, q, ⟨t, ht, rfl⟩, hq, rfl⟩
+          | ⟨u, q, ⟨t, ht, rfl⟩, hq, rfl⟩ | ⟨q, hq, rfl⟩);
+        · disj 1; exact hp;
+        · disj 2; exact ⟨p₁, by simp, p₂, by simp, hp, hq, rfl⟩;
+        · disj 3; exact ⟨p₁, by simp, p₂, by simp, hp, hq, rfl⟩;
+        · disj 4;
+          exact ⟨termBShift ℒₒᵣ t, by simp, q, by simp,
+            ⟨t, lt_of_le_of_lt (le_termBShift ht) (by simp), ht, rfl⟩, hq, rfl⟩;
+        · disj 5;
+          exact ⟨termBShift ℒₒᵣ t, by simp, q, by simp,
+            ⟨t, lt_of_le_of_lt (le_termBShift ht) (by simp), ht, rfl⟩, hq, rfl⟩;
+        · disj 6; exact ⟨q, by simp, hq, rfl⟩;
+      · unfold Phi;
+        rintro (hp | ⟨p₁, _, p₂, _, hp, hq, rfl⟩ | ⟨p₁, _, p₂, _, hp, hq, rfl⟩
+          | ⟨u, _, q, _, ⟨t, _, ht, rfl⟩, hq, rfl⟩ | ⟨u, _, q, _, ⟨t, _, ht, rfl⟩, hq, rfl⟩
+          | ⟨q, _, hq, rfl⟩) <;> grind;
     constructor;
     · intro v;
       simp [blueprint, Bounding.HierarchySymbol.Semiformula.val_sigma, eq_comm,
@@ -172,7 +171,7 @@ def construction (Γ : Polarity) {P : V → Prop} {θ : 𝚫ᴬ₁.Semisentence 
     · intro v;
       simpa [blueprint, Bounding.HierarchySymbol.Semiformula.val_sigma, eq_comm,
         (termBShift.defined (L := ℒₒᵣ)).df, qqBall_defined.df, qqBex_defined.df,
-        (qqQuant_defined Γ).df] using (phi_iff Γ P _ _).symm;
+        (qqQuant_defined Γ).df] using (phi_iff _ _).symm;
   monotone := by
     unfold Phi;
     intro C C' hC _ x;
