@@ -544,6 +544,10 @@ def toEmpty' [DecidableEq ξ] {n : ℕ} (φ : Semiformula L ξ n) : Semisentence
 
 end univCl
 
+/-- Keeps `#0` and turns each free variable `&i` of `φ` into the bound variable `#(i + 1)`. -/
+def paramSubst (φ : Semiformula L ℕ 1) : Rew L ℕ 1 Empty (φ.fvSup + 1) :=
+  Rew.bind ![#0] fun x ↦ if h : x < φ.fvSup then #⟨x + 1, by omega⟩ else #0
+
 section lMap
 
 variable {L : Language.{u}} {L₁ : Language.{u₁}} {L₂ : Language.{u₂}} {L₃ : Language.{u₃}}

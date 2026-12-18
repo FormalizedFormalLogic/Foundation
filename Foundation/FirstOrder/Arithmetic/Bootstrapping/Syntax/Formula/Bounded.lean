@@ -421,4 +421,28 @@ end
 
 end correctness
 
+section natCast
+
+open Bootstrapping
+
+variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {k : ℕ}
+
+lemma termBShiftGraph_natCast (a : ℕ) :
+    (termBShiftGraph ℒₒᵣ)ⱽ ((termBShift ℒₒᵣ a : ℕ) : V) (a : V) :=
+  sigmaOne_upward_toRel₂ (by simp)
+
+lemma isUTerm_natCast_quote (t : ClosedSemiterm ℒₒᵣ k) : (isUTerm ℒₒᵣ)ⱽ ((⌜t⌝ : ℕ) : V) := by
+  simpa using deltaOne_upward_absolute V (isUTerm ℒₒᵣ) ![⌜t⌝] (by simp)
+
+lemma isUFormula_natCast_quote (φ : ArithmeticSemisentence k) :
+    (isUFormula ℒₒᵣ)ⱽ ((⌜φ⌝ : ℕ) : V) := by
+  simpa using deltaOne_upward_absolute V (isUFormula ℒₒᵣ) ![⌜φ⌝] (by simp)
+
+lemma isBounded_natCast_quote {φ : ArithmeticSemisentence k} (h : ℬ[<, ℒₒᵣ].Closure φ) :
+    isBoundedⱽ ((⌜φ⌝ : ℕ) : V) := by
+  simpa using deltaOne_upward_absolute V isBounded ![⌜φ⌝]
+    (by simpa using (isBounded_quote_iff (V := ℕ) φ).mpr h)
+
+end natCast
+
 end FFL.FirstOrder.Arithmetic

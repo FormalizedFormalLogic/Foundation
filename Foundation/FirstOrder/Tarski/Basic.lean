@@ -499,6 +499,14 @@ lemma eval_toEmpty [DecidableEq ξ] {n} {φ : Semiformula L ξ n} (hp : φ.freeV
     intro x hx; simp [Semiformula.enumerateFVar_idxOfFVar
       (Semiformula.mem_fvarList_iff_fvar?.mpr hx)]
 
+lemma eval_paramSubst (φ : Semiformula L ℕ 1) (x : M) (f : ℕ → M) :
+    M ⊧/(x :> fun i : Fin φ.fvSup ↦ f i) (φ.paramSubst ▹ φ) ↔ φ.Eval ![x] f := by
+  have : Semiterm.val (x :> fun i ↦ f i) Empty.elim ∘ φ.paramSubst ∘ Semiterm.bvar = ![x] := by
+    ext i;
+    simp [paramSubst];
+  rw [eval_rew, this];
+  exact eval_iff_of_funEqOn φ fun y hy ↦ by simp [paramSubst, lt_fvSup_of_fvar? hy];
+
 end rew
 
 end Semiformula

@@ -2,6 +2,7 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.Definability.BoundedDefinable
 public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Absoluteness
+public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.ToRel
 
 @[expose] public section
 namespace FFL.FirstOrder.Arithmetic
@@ -80,6 +81,10 @@ lemma sigmaOne_upward_absolute {k} (φ : 𝚺ᴬ₁.Semisentence k) (v : Fin k �
     φ.val.Evalb v → φ.val.Evalb (M := V) (Nat.cast ∘ v) :=
   Bounding.sigmaOne_upward_absolute (natCastEmbedding V) φ v
 
+lemma deltaOne_upward_absolute {k} (φ : 𝚫ᴬ₁.Semisentence k) (v : Fin k → ℕ) :
+    φ.val.Evalb v → φ.val.Evalb (M := V) (Nat.cast ∘ v) := by
+  simpa [HierarchySymbol.Semiformula.val_sigma] using sigmaOne_upward_absolute V φ.sigma v
+
 lemma piOne_downward_absolute {k} (φ : 𝚷ᴬ₁.Semisentence k) (v : Fin k → ℕ) :
     φ.val.Evalb (M := V) (Nat.cast ∘ v) → φ.val.Evalb v :=
   Bounding.piOne_downward_absolute (natCastEmbedding V) φ v
@@ -104,6 +109,27 @@ lemma DefinedFunction.shigmaOne_absolute_func {k} {f : (Fin k → ℕ) → ℕ} 
   HierarchySymbol.DefinedFunction.shigmaOne_absolute_func (natCastEmbedding V) hf hf' v
 
 variable {V}
+
+section
+
+variable {Γ : HierarchySymbol ℬ[<, ℒₒᵣ]}
+
+lemma sigmaOne_upward_toRel₁ {φ : Γ.Semisentence 1} {a : ℕ} (h : φⱽ a)
+    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ.val := by simp) : φⱽ (a : V) := by
+  simpa [Empty.eq_elim] using
+    Bounding.sigma_one_upward (natCastEmbedding V) hφ ![a] Empty.elim (by simpa using h)
+
+lemma sigmaOne_upward_toRel₂ {φ : Γ.Semisentence 2} {a b : ℕ} (h : φⱽ a b)
+    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ.val := by simp) : φⱽ (a : V) (b : V) := by
+  simpa [Empty.eq_elim] using
+    Bounding.sigma_one_upward (natCastEmbedding V) hφ ![a, b] Empty.elim (by simpa using h)
+
+lemma sigmaOne_upward_toRel₃ {φ : Γ.Semisentence 3} {a b c : ℕ} (h : φⱽ a b c)
+    (hφ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ.val := by simp) : φⱽ (a : V) (b : V) (c : V) := by
+  simpa [Empty.eq_elim] using
+    Bounding.sigma_one_upward (natCastEmbedding V) hφ ![a, b, c] Empty.elim (by simpa using h)
+
+end
 
 lemma models_iff_of_Sigma0 {n : ℕ} {σ : ArithmeticSemisentence n}
     (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 σ) {e : Fin n → ℕ} :
