@@ -483,12 +483,6 @@ end HierarchySymbol
 
 end FFL.FirstOrder.Bounding
 
-syntax:max (name := onNotation) term:max noWs "⟬" term "⟭" : term
+notation:max φ:max "⟬" V "⟭" => FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula.on V φ
 
-syntax:max (name := on₀Notation) term:max noWs "⟬" term "⟭" : term
-
-macro_rules (kind := onNotation)
-  | `($φ⟬$V⟭) => `(FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula.on $V $φ)
-
-macro_rules (kind := on₀Notation)
-  | `($σ⟬$V⟭) => `(FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula.on₀ $V $σ)
+notation:max σ:max "⟬" V "⟭" => FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula.on₀ V σ
