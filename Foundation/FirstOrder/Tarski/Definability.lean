@@ -217,14 +217,6 @@ lemma to_definable {R : (Fin k → M) → Prop} {φ : Semisentence L k} (hR : De
 
 end Defined
 
-namespace DefinedFunction
-
-lemma to_definable {f : (Fin k → M) → M} {φ : Semisentence L (k + 1)}
-    (hf : DefinedFunction f φ) : L.DefinableFunction f :=
-  Defined.to_definable hf
-
-end DefinedFunction
-
 namespace Language
 
 namespace Definable

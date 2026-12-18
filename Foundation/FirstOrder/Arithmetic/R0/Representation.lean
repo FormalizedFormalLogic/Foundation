@@ -52,86 +52,54 @@ lemma primrecPred_bexs (ε : ξ → ℕ) {n} (t : ArithmeticSemiterm ξ n)
 lemma delta0_primrec (ε : ξ → ℕ) {k} {φ : ArithmeticSemiformula ξ k}
     (hp : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ) :
     PrimrecPred fun v : List.Vector ℕ k ↦ φ.Eval v.get ε := by
-  apply Bounding.Hierarchy.arithmetic_sigma₁_induction' (P := fun n φ ↦
-    ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 φ →
-      PrimrecPred fun v : List.Vector ℕ n ↦ φ.Eval v.get ε) (hp.mono (by simp))
-  case hVerum => intro _ _; exact (Primrec.const true).primrecPred (p := fun _ ↦ True);
-  case hFalsum => intro _ _; exact (Primrec.const false).primrecPred (p := fun _ ↦ False);
-  case hEQ =>
-    intro n t₁ t₂ _;
-    exact Primrec.eq.comp (term_primrec t₁) (term_primrec t₂);
-  case hNEQ =>
-    intro n t₁ t₂ _;
-    exact (Primrec.eq.comp (term_primrec t₁) (term_primrec t₂)).not;
-  case hLT =>
-    intro n t₁ t₂ _;
-    exact Primrec.nat_lt.comp (term_primrec t₁) (term_primrec t₂);
-  case hNLT =>
-    intro n t₁ t₂ _;
-    exact (Primrec.nat_lt.comp (term_primrec t₁) (term_primrec t₂)).not;
-  case hAnd =>
-    intro n φ ψ _ _ ihp ihq h;
-    exact (ihp (Bounding.Hierarchy.and_iff (ℬ := ℬ[<, ℒₒᵣ]).mp h).1).and
-      (ihq (Bounding.Hierarchy.and_iff (ℬ := ℬ[<, ℒₒᵣ]).mp h).2) |>.of_eq fun v ↦ by simp;
-  case hOr =>
-    intro n φ ψ _ _ ihp ihq h;
-    exact (ihp (Bounding.Hierarchy.or_iff (ℬ := ℬ[<, ℒₒᵣ]).mp h).1).or
-      (ihq (Bounding.Hierarchy.or_iff (ℬ := ℬ[<, ℒₒᵣ]).mp h).2) |>.of_eq fun v ↦ by simp;
-  case hBall =>
-    intro n t φ _ ih h;
-    exact (primrecPred_ball ε t
-      (ih ((Bounding.Hierarchy.arithmetic_ball_iff (t := Rew.bShift t) (by simp)).mp h))).of_eq
-      fun v ↦ by simp;
-  case hExs =>
-    intro n ψ _ ih h;
-    cases Bounding.Hierarchy.zero_iff_bounded.mp h with
+  have h₁ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ := hp.mono (by simp)
+  induction h₁ using Bounding.Hierarchy.sigma₁_induction with
+  | verum => exact (Primrec.const true).primrecPred (p := fun _ ↦ True)
+  | falsum => exact (Primrec.const false).primrecPred (p := fun _ ↦ False)
+  | rel _ _ r v =>
+    cases r <;>
+      obtain ⟨t₁, t₂, rfl⟩ : ∃ t₁ t₂, v = ![t₁, t₂] := ⟨v 0, v 1, Matrix.fun_eq_vec_two v⟩
+    · exact Primrec.eq.comp (term_primrec t₁) (term_primrec t₂)
+    · exact Primrec.nat_lt.comp (term_primrec t₁) (term_primrec t₂)
+  | nrel _ _ r v =>
+    cases r <;>
+      obtain ⟨t₁, t₂, rfl⟩ : ∃ t₁ t₂, v = ![t₁, t₂] := ⟨v 0, v 1, Matrix.fun_eq_vec_two v⟩
+    · exact (Primrec.eq.comp (term_primrec t₁) (term_primrec t₂)).not
+    · exact (Primrec.nat_lt.comp (term_primrec t₁) (term_primrec t₂)).not
+  | and n φ ψ _ _ ihp ihq =>
+    exact (ihp (Bounding.Hierarchy.and_iff (ℬ := ℬ[<, ℒₒᵣ]).mp hp).1).and
+      (ihq (Bounding.Hierarchy.and_iff (ℬ := ℬ[<, ℒₒᵣ]).mp hp).2) |>.of_eq fun v ↦ by simp
+  | or n φ ψ _ _ ihp ihq =>
+    exact (ihp (Bounding.Hierarchy.or_iff (ℬ := ℬ[<, ℒₒᵣ]).mp hp).1).or
+      (ihq (Bounding.Hierarchy.or_iff (ℬ := ℬ[<, ℒₒᵣ]).mp hp).2) |>.of_eq fun v ↦ by simp
+  | ball R hR n t φ _ ih =>
+    obtain rfl := Set.mem_singleton_iff.mp hR
+    exact (primrecPred_ball ε t (ih ((Bounding.Hierarchy.ball_iff hR (by simp)).mp hp))).of_eq
+      fun v ↦ by simp [Semiformula.Operator.lt_def]
+  | exs n ψ _ ih =>
+    cases Bounding.Hierarchy.zero_iff_bounded.mp hp with
     | bexs hR ht hφ =>
       obtain rfl := Set.mem_singleton_iff.mp hR
-      rcases Rew.positive_iff.mp ht with ⟨t, rfl⟩;
+      rcases Rew.positive_iff.mp ht with ⟨t, rfl⟩
       exact (primrecPred_bexs ε t
         (ih (Bounding.Hierarchy.and_iff (ℬ := ℬ[<, ℒₒᵣ]).mpr
-          ⟨by simp, Bounding.Hierarchy.bounded _ _ _ hφ⟩))).of_eq fun v ↦ by simp;
-  exact hp;
+          ⟨by simp, Bounding.Hierarchy.bounded _ _ _ hφ⟩))).of_eq fun v ↦ by simp
+  | operator R hR n t =>
+    obtain rfl := Set.mem_singleton_iff.mp hR
+    exact (Primrec.nat_lt.comp (term_primrec (f := ε) #0)
+      (term_primrec (f := ε) (Rew.bShift t))).of_eq fun v ↦ by simp [Semiformula.Operator.lt_def]
 
 lemma sigma1_re (ε : ξ → ℕ) {k} {φ : ArithmeticSemiformula ξ k} (hp : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
     REPred fun v : List.Vector ℕ k ↦ φ.Eval v.get ε := by
-  apply Bounding.Hierarchy.arithmetic_sigma₁_induction' hp
-  case hVerum => simp;
-  case hFalsum => simp
-  case hEQ =>
-    intro n t₁ t₂
-    refine ComputablePred.to_re <| ComputablePred.computable_iff.mpr
-      <| ⟨fun v : List.Vector ℕ n ↦ decide (t₁.val v.get ε = t₂.val v.get ε), ?_, ?_⟩
-    · apply Primrec.to_comp (Primrec.eq.comp (term_primrec t₁) (term_primrec t₂)).decide
-    · simp
-  case hNEQ =>
-    intro n t₁ t₂
-    refine ComputablePred.to_re <| ComputablePred.computable_iff.mpr
-      <| ⟨fun v : List.Vector ℕ n ↦ !decide (t₁.val v.get ε = t₂.val v.get ε), ?_, ?_⟩
-    · apply Primrec.to_comp <| Primrec.not.comp
-        (Primrec.eq.comp (term_primrec t₁) (term_primrec t₂)).decide
-    · simp
-  case hLT =>
-    intro n t₁ t₂
-    refine ComputablePred.to_re <| ComputablePred.computable_iff.mpr
-      <| ⟨fun v : List.Vector ℕ n ↦ decide (t₁.val v.get ε < t₂.val v.get ε), ?_, ?_⟩
-    · apply Primrec.to_comp (Primrec.nat_lt.comp (term_primrec t₁) (term_primrec t₂)).decide
-    · simp
-  case hNLT =>
-    intro n t₁ t₂
-    refine ComputablePred.to_re <| ComputablePred.computable_iff.mpr
-      <| ⟨fun v : List.Vector ℕ n ↦ !decide (t₁.val v.get ε < t₂.val v.get ε), ?_, ?_⟩
-    · apply Primrec.to_comp <| Primrec.not.comp
-        (Primrec.nat_lt.comp (term_primrec t₁) (term_primrec t₂)).decide
-    · simp
-  case hAnd =>
-    intro n φ ψ _ _ ihp ihq
-    exact REPred.of_eq (ihp.and ihq) fun v ↦ by simp
-  case hOr =>
-    intro n φ ψ _ _ ihp ihq
-    exact REPred.of_eq (ihp.or ihq) fun v ↦ by simp
-  case hBall =>
-    intro n t φ _ ih
+  induction hp using Bounding.Hierarchy.sigma₁_induction with
+  | verum => simp
+  | falsum => simp
+  | rel _ _ r v => exact (delta0_primrec ε (.rel _ _ r v)).computablePred.to_re
+  | nrel _ _ r v => exact (delta0_primrec ε (.nrel _ _ r v)).computablePred.to_re
+  | and n φ ψ _ _ ihp ihq => exact REPred.of_eq (ihp.and ihq) fun v ↦ by simp
+  | or n φ ψ _ _ ihp ihq => exact REPred.of_eq (ihp.or ihq) fun v ↦ by simp
+  | ball R hR n t φ _ ih =>
+    obtain rfl := Set.mem_singleton_iff.mp hR
     rcases REPred.iff'.mp ih with ⟨f, hf, H⟩
     let g : List.Vector ℕ n →. Unit := fun v ↦
       Nat.rec (.some ()) (fun x ih ↦ ih.bind fun _ ↦ f (x ::ᵥ v)) (t.val v.get ε)
@@ -158,13 +126,15 @@ lemma sigma1_re (ε : ξ → ℕ) {k} {φ : ArithmeticSemiformula ξ k} (hp : �
         rcases lt_or_eq_of_le (Nat.le_of_lt_succ hx) with (hx | rfl)
         · exact hs x hx
         · simpa [List.Vector.cons_get] using (H (x ::ᵥ v)).mpr hd
-  case hExs =>
-    intro n φ _ ih
+  | exs n φ _ ih =>
     rcases REPred.iff'.mp ih with ⟨f, _, _⟩
     have : REPred fun vx : List.Vector ℕ n × ℕ ↦ φ.Eval (vx.2 :> vx.1.get) ε := by
       simpa [List.Vector.cons_get]
           using ih.comp (Primrec.to_comp <| Primrec.vector_cons.comp .snd .fst)
     simpa using this.projection
+  | operator R hR n t =>
+    exact (delta0_primrec ε (φ := R.operator ![#0, Rew.bShift t])
+      (Bounding.Hierarchy.Small.operator hR _)).computablePred.to_re
 
 end
 

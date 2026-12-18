@@ -690,13 +690,10 @@ lemma NuonAux.succ {A k n : V} (H : NuonAux A k n) (hk : k ≤ ‖A‖) :
 lemma NuonAux.exists {A k : V} (hk : k ≤ ‖A‖) : ∃ n, NuonAux A k n := by
   suffices ∃ n ≤ k, NuonAux A k n by
     rcases this with ⟨n, _, h⟩; exact ⟨n, h⟩
-  revert hk
   induction k using ISigma0.succ_induction
   · definability
-  case zero =>
-    intro _; exact ⟨0, by simp⟩
+  case zero => exact ⟨0, by simp⟩
   case succ k IH =>
-    intro hk
     rcases IH (le_trans (by simp) hk) with ⟨n, hn, Hn⟩
     exact ⟨n + fbit A k, add_le_add hn (by simp), Hn.succ (le_trans (by simp) hk)⟩
 
