@@ -53,6 +53,8 @@ lemma not_prenexSatisfied_of_not_isBounded (h : ¬IsBounded p) : ¬PrenexSatisfi
 
 end
 
+/-- The formula defining `PrenexSatisfied Γ (s + 1)`. Note the shift by one: `prenexSatisfied Γ s`
+is at level `s + 1`, not `s`. -/
 noncomputable def prenexSatisfied :
     (Γ : Polarity) → (s : ℕ) → Γᴬ_[s + 1].Semisentence 2
   | 𝚺, 0 => .mkSigma “e p. ∃ x e', !adjoinDef e' x e ∧ !boundedSatisfied.sigma e' p”
@@ -91,6 +93,8 @@ instance PrenexSatisfied.pi_definable (s : ℕ) :
 def PartialTrue (Γ : Polarity) (s : ℕ) (x : V) : Prop :=
   ∃ θ ≤ x, x = qqToPrenex Γ s θ ∧ PrenexSatisfied Γ s 0 θ
 
+/-- The formula defining `PartialTrue Γ (s + 1)`. As for `prenexSatisfied`, `partialTrue Γ s` is at
+level `s + 1`, not `s`. -/
 noncomputable def partialTrue (Γ : Polarity) (s : ℕ) : Γᴬ_[s + 1].Semisentence 1 :=
   .mkPolarity
     “x. ∃ θ <⁺ x, !(qqToPrenexDef Γ (s + 1)) x θ ∧ !(prenexSatisfied Γ s).val 0 θ” Γ
