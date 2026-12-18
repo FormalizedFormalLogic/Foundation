@@ -136,42 +136,45 @@ section
 
 variable {ξ : Type*}
 
-lemma arithmetic_induction {P : (n : ℕ) → ArithmeticSemiformula ξ n → Prop}
-    (hVerum : ∀ n, P n ⊤)
-    (hFalsum : ∀ n, P n ⊥)
-    (hEQ : ∀ n t₁ t₂, P n (.rel Language.Eq.eq ![t₁, t₂]))
-    (hNEQ : ∀ n t₁ t₂, P n (.nrel Language.Eq.eq ![t₁, t₂]))
-    (hLT : ∀ n t₁ t₂, P n (.rel Language.LT.lt ![t₁, t₂]))
-    (hNLT : ∀ n t₁ t₂, P n (.nrel Language.LT.lt ![t₁, t₂]))
-    (hAnd : ∀ n φ ψ, ℬ[<, ℒₒᵣ].Closure φ → ℬ[<, ℒₒᵣ].Closure ψ →
-      P n φ → P n ψ → P n (φ ⋏ ψ))
-    (hOr : ∀ n φ ψ, ℬ[<, ℒₒᵣ].Closure φ → ℬ[<, ℒₒᵣ].Closure ψ →
-      P n φ → P n ψ → P n (φ ⋎ ψ))
-    (hBall : ∀ n t φ, ℬ[<, ℒₒᵣ].Closure φ → P (n + 1) φ →
-      P n (∀¹[“#0 < !!(Rew.bShift t)”] φ))
-    (hBex : ∀ n t φ, ℬ[<, ℒₒᵣ].Closure φ → P (n + 1) φ →
-      P n (∃¹[“#0 < !!(Rew.bShift t)”] φ))
-    (n φ) : ℬ[<, ℒₒᵣ].Closure φ → P n φ := by
-  intro h;
+@[elab_as_elim]
+lemma arithmetic_induction
+    {motive : (n : ℕ) → (φ : ArithmeticSemiformula ξ n) → ℬ[<, ℒₒᵣ].Closure φ → Prop}
+    (verum : ∀ n, motive n ⊤ (.verum n))
+    (falsum : ∀ n, motive n ⊥ (.falsum n))
+    (eq : ∀ n t₁ t₂, motive n (.rel Language.Eq.eq ![t₁, t₂]) (.rel _ _))
+    (neq : ∀ n t₁ t₂, motive n (.nrel Language.Eq.eq ![t₁, t₂]) (.nrel _ _))
+    (lt : ∀ n t₁ t₂, motive n (.rel Language.LT.lt ![t₁, t₂]) (.rel _ _))
+    (nlt : ∀ n t₁ t₂, motive n (.nrel Language.LT.lt ![t₁, t₂]) (.nrel _ _))
+    (and : ∀ n φ ψ (hφ : ℬ[<, ℒₒᵣ].Closure φ) (hψ : ℬ[<, ℒₒᵣ].Closure ψ),
+      motive n φ hφ → motive n ψ hψ → motive n (φ ⋏ ψ) (.and hφ hψ))
+    (or : ∀ n φ ψ (hφ : ℬ[<, ℒₒᵣ].Closure φ) (hψ : ℬ[<, ℒₒᵣ].Closure ψ),
+      motive n φ hφ → motive n ψ hψ → motive n (φ ⋎ ψ) (.or hφ hψ))
+    (ball : ∀ n t φ (hφ : ℬ[<, ℒₒᵣ].Closure φ), motive (n + 1) φ hφ →
+      motive n (∀¹[“#0 < !!(Rew.bShift t)”] φ)
+        (.ball (R := Semiformula.Operator.LT.lt) rfl (Rew.positive_iff.mpr ⟨t, rfl⟩) hφ))
+    (bex : ∀ n t φ (hφ : ℬ[<, ℒₒᵣ].Closure φ), motive (n + 1) φ hφ →
+      motive n (∃¹[“#0 < !!(Rew.bShift t)”] φ)
+        (.bexs (R := Semiformula.Operator.LT.lt) rfl (Rew.positive_iff.mpr ⟨t, rfl⟩) hφ))
+    {n : ℕ} {φ : ArithmeticSemiformula ξ n} (h : ℬ[<, ℒₒᵣ].Closure φ) : motive n φ h := by
   induction h with
-  | verum n => exact hVerum n;
-  | falsum n => exact hFalsum n;
+  | verum n => exact verum n;
+  | falsum n => exact falsum n;
   | rel r v =>
     cases r <;> rw [Matrix.fun_eq_vec_two v];
-    exacts [hEQ _ _ _, hLT _ _ _];
+    exacts [eq _ _ _, lt _ _ _];
   | nrel r v =>
     cases r <;> rw [Matrix.fun_eq_vec_two v];
-    exacts [hNEQ _ _ _, hNLT _ _ _];
-  | and hp hq ihp ihq => exact hAnd _ _ _ hp hq ihp ihq;
-  | or hp hq ihp ihq => exact hOr _ _ _ hp hq ihp ihq;
+    exacts [neq _ _ _, nlt _ _ _];
+  | and hp hq ihp ihq => exact and _ _ _ hp hq ihp ihq;
+  | or hp hq ihp ihq => exact or _ _ _ hp hq ihp ihq;
   | ball hR ht hp ih =>
     obtain rfl := Set.mem_singleton_iff.mp hR;
     obtain ⟨t, rfl⟩ := Rew.positive_iff.mp ht;
-    exact hBall _ t _ hp ih;
+    exact ball _ t _ hp ih;
   | bexs hR ht hp ih =>
     obtain rfl := Set.mem_singleton_iff.mp hR;
     obtain ⟨t, rfl⟩ := Rew.positive_iff.mp ht;
-    exact hBex _ t _ hp ih;
+    exact bex _ t _ hp ih;
 
 end
 
