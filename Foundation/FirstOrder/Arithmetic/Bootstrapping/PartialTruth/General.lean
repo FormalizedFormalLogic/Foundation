@@ -128,19 +128,9 @@ private lemma prenexSatisfied_quote_toPrenex_iff : ∀ {Γ : Polarity} {s k : �
     {θ : ArithmeticSemisentence (k + s)}, ℬ[<, ℒₒᵣ].Closure θ → ∀ v : Fin k → V,
       PrenexSatisfied Γ s (matrixToVec v) (⌜θ⌝ : V) ↔ V ⊧/v (θ.toPrenex Γ s)
   | _, 0, _, _, hθ, v => by simpa using boundedSatisfied_quote_iff hθ v
-  | 𝚺, s + 1, k, θ, hθ, v => by
-    have ih := prenexSatisfied_quote_toPrenex_iff (Γ := 𝚷)
-      (closure_cast (Nat.succ_add k s).symm hθ);
-    simp [Polarity.quantItr_succ, ← ih, quote_cast (Nat.succ_add k s).symm];
-  | 𝚷, s + 1, k, θ, hθ, v => by
-    have ih := prenexSatisfied_quote_toPrenex_iff (Γ := 𝚺)
-      (closure_cast (Nat.succ_add k s).symm hθ);
-    simp [Polarity.quantItr_succ, ← ih, quote_cast (Nat.succ_add k s).symm];
-
-theorem prenexSatisfied_quote_iff {Γ : Polarity} {s k : ℕ}
-    (φ : ℬ[<, ℒₒᵣ].Prenex Γ s Empty k) (v : Fin k → V) :
-    PrenexSatisfied Γ s (matrixToVec v) (⌜φ.matrix.val⌝ : V) ↔ V ⊧/v φ.val :=
-  prenexSatisfied_quote_toPrenex_iff φ.matrix.bounded v
+  | Γ, s + 1, k, θ, hθ, v => by
+    cases Γ <;> simp [Polarity.quantItr_succ, quote_cast (Nat.succ_add k s).symm,
+      ← prenexSatisfied_quote_toPrenex_iff (closure_cast (Nat.succ_add k s).symm hθ)];
 
 lemma quote_toPrenex : ∀ {Γ : Polarity} {s n : ℕ} (θ : ArithmeticSemisentence (n + s)),
     (⌜θ.toPrenex Γ s⌝ : V) = qqToPrenex Γ s ⌜θ⌝
@@ -148,22 +138,25 @@ lemma quote_toPrenex : ∀ {Γ : Polarity} {s n : ℕ} (θ : ArithmeticSemisente
   | Γ, s + 1, n, θ => by
     cases Γ <;> simp [Polarity.quantItr_succ, quote_toPrenex, quote_cast (Nat.succ_add n s).symm]
 
-theorem partialTrue_quote_iff {Γ : Polarity} {s : ℕ} (φ : ℬ[<, ℒₒᵣ].Prenex Γ s Empty 0) :
-    PartialTrue Γ s (⌜φ.val⌝ : V) ↔ V↓[ℒₒᵣ] ⊧ φ.val := by
-  have h := prenexSatisfied_quote_iff (V := V) φ ![];
-  rw [matrixToVec_nil] at h;
-  simpa [PartialTrue, Bounding.Prenex.val, quote_toPrenex, models_iff] using h
+section prenex
 
-theorem _root_.FFL.FirstOrder.Arithmetic.ISigma1.provable_partialTrue_iff {Γ : Polarity} {s : ℕ}
+variable {Γ : Polarity} {s : ℕ} {σ : ArithmeticSentence}
+
+theorem prenexSatisfied_quote_iff {k : ℕ} (φ : ℬ[<, ℒₒᵣ].Prenex Γ s Empty k) (v : Fin k → V) :
+    PrenexSatisfied Γ s (matrixToVec v) (⌜φ.matrix.val⌝ : V) ↔ V ⊧/v φ.val :=
+  prenexSatisfied_quote_toPrenex_iff φ.matrix.bounded v
+
+theorem partialTrue_quote_iff (φ : ℬ[<, ℒₒᵣ].Prenex Γ s Empty 0) :
+    PartialTrue Γ s (⌜φ.val⌝ : V) ↔ V↓[ℒₒᵣ] ⊧ φ.val := by
+  simpa [PartialTrue, Bounding.Prenex.val, quote_toPrenex, models_iff] using
+    prenexSatisfied_quote_iff (V := V) φ ![]
+
+theorem _root_.FFL.FirstOrder.Arithmetic.ISigma1.provable_partialTrue_iff
     (φ : ℬ[<, ℒₒᵣ].Prenex Γ (s + 1) Empty 0) :
     𝗜𝚺₁ ⊢ (partialTrue Γ s).val/[⌜φ.val⌝] 🡘 φ.val :=
   Arithmetic.complete.{0} _ _ fun V _ _ ↦ by
     cases Γ <;> simpa [models_iff, (PartialTrue.sigma_defined s).df,
       (PartialTrue.pi_defined s).df] using partialTrue_quote_iff (V := V) φ
-
-section prenex
-
-variable {Γ : Polarity} {s : ℕ} {σ : ArithmeticSentence}
 
 theorem provable_partialTrue_iff_of_hierarchy (T : ArithmeticTheory) [𝗕𝚺(s + 1) ⪯ T] [𝗜𝚺₁ ⪯ T]
     (h : ℬ[<, ℒₒᵣ].Hierarchy Γ (s + 1) σ) : T ⊢ (partialTrue Γ s).val/[⌜h.prenex.val⌝] 🡘 σ := by
