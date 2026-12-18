@@ -73,10 +73,10 @@ noncomputable abbrev jeroslow (T : ArithmeticTheory) [T.Δ₁] : ArithmeticSente
 
 lemma def_jeroslow [𝗜𝚺₁ ⪯ U] : U ⊢ T.jeroslow 🡘 (T.refutable)/[⌜T.jeroslow⌝] := diagonal _
 
--- Stated for a general `σ`: at `σ := jeroslow` external kernels do not finish the same `simpa`.
-private lemma provable_quote_neg_of_models_standardRefutability {σ : ArithmeticSentence}
-    (h : ℕ↓[ℒₒᵣ] ⊧ T.standardRefutability σ) : Provable T (⌜∼σ⌝ : ℕ) := by
-  simpa [models_iff, standardRefutability, Refutability.rf, Refutable.quote_iff] using h
+-- Stated for a general `σ`: at `σ := jeroslow` external kernels do not finish this `simp`.
+lemma models_standardRefutability_iff {σ : ArithmeticSentence} :
+    ℕ↓[ℒₒᵣ] ⊧ T.standardRefutability σ ↔ Provable T (⌜∼σ⌝ : ℕ) := by
+  simp [models_iff, Refutability.rf, Refutable.quote_iff];
 
 open FFL.Entailment in
 instance [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
@@ -84,8 +84,7 @@ instance [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
   ⟨fun h ↦
     have := ArithmeticTheory.SoundOn.sound (F := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) h <| by
       simp [standardRefutability, Refutability.rf]
-    provable_iff_provable (L := ℒₒᵣ) |>.mp <|
-      provable_quote_neg_of_models_standardRefutability this⟩
+    provable_iff_provable (L := ℒₒᵣ) |>.mp <| models_standardRefutability_iff.mp this⟩
 
 -- Proving this by a plain `rfl` overflows memory on Lean v4.33.1.
 private lemma jeroslow_eq_standard :

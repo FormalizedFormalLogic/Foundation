@@ -301,7 +301,7 @@ theorem parameterized_diagonal (θ : ArithmeticSemisentence (k + 1)) :
         Matrix.empty_eq]
     intro params
     let t : V := ⌜parameterizedDiag θ⌝
-    -- Not `simp`: it unfolds `parameterizedFixedpoint`, which external kernels do not finish.
+    -- Not `simp`: unfolding `parameterizedFixedpoint` is not finished by external kernels.
     have ht : substNumeralParams k t t = ⌜parameterizedFixedpoint θ⌝ :=
       substNumeralParams_app_quote _ _
     calc
