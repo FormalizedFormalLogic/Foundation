@@ -208,8 +208,7 @@ instance : 𝗥 ⊳ 𝗥₀ := DirectInterpretation.ofWeakerThan 𝗥 𝗥₀
 
 instance : 𝗥₀ ⋈ 𝗥 := ⟨inferInstance, inferInstance⟩
 
-instance : Entailment.EssentiallyUndecidable 𝗥 fun _ ↦ True :=
-  .of_weakerThan 𝗥₀ 𝗥
+instance : Entailment.EssentiallyUndecidable 𝗥 := .of_weakerThan 𝗥₀ 𝗥
 
 section finiteAxiomatizability
 
