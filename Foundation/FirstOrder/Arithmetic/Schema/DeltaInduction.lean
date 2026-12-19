@@ -27,7 +27,7 @@ def DeltaInductionScheme (Γ : ArithmeticSemiformula ℕ 1 → Prop) : Arithmeti
   { σ | ∃ φ ψ : ArithmeticSemiformula ℕ 1, Γ φ ∧ Γ ψ ∧ σ = .univCl (deltaInd φ ψ) }
 
 abbrev IDelta (n : ℕ) : ArithmeticTheory :=
-  𝗜𝚺₀ ∪ DeltaInductionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 n)
+  𝗜𝚺₀ ∪ DeltaInductionScheme (ℬ[<, ℒₒᵣ].StrictHierarchy 𝚺 n)
 
 prefix:max "𝗜𝚫 " => IDelta
 
@@ -83,7 +83,7 @@ lemma IDelta_weakerThan_of_le {n m : ℕ} (h : n ≤ m) : 𝗜𝚫 n ⪯ 𝗜�
     apply Semantics.ModelsSet.union_iff.mpr
     and_intros
     · exact h₀
-    · have : V↓[ℒₒᵣ] ⊧* DeltaInductionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 m) :=
+    · have : V↓[ℒₒᵣ] ⊧* DeltaInductionScheme (ℬ[<, ℒₒᵣ].StrictHierarchy 𝚺 m) :=
         models_of_ss hV Set.subset_union_right
       exact DeltaInductionScheme.models_of_exists_eval_iff fun _ hφ ↦
         (hφ.exists_eval_iff_of_le h).imp fun _ H ↦ ⟨H.1, H.2 V⟩
@@ -98,7 +98,7 @@ lemma IDeltaZero_weakerThan_ISigmaZero : 𝗜𝚫₀ ⪯ 𝗜𝚺₀ :=
       rintro _ ⟨φ, ψ, hφ, -, rfl⟩
       apply (models_deltaInd_iff φ ψ).mpr
       intro f _ zero succ
-      exact InductionOnPrenexHierarchy.succ_induction 𝚺 0
+      exact InductionOnStrictHierarchy.succ_induction 𝚺 0
         ⟨f, φ, hφ, fun _ ↦ Iff.rfl⟩ zero succ
 
 instance IDeltaZero_equiv_ISigmaZero : 𝗜𝚫₀ ≊ 𝗜𝚺₀ :=

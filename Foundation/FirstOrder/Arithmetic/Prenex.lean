@@ -26,11 +26,11 @@ private abbrev PrenexBase : ℕ → ArithmeticTheory
   | 0     => 𝗜𝚺₀
   | s + 1 => 𝗕𝚷 s
 
-private lemma models_PrenexBase_of_models_CollectionOnPrenexHierarchy {V : Type*} [ORingStructure V]
+private lemma models_PrenexBase_of_models_CollectionOnStrictHierarchy {V : Type*} [ORingStructure V]
     (Γ : Polarity) (s : ℕ) [h : V↓[ℒₒᵣ] ⊧* 𝗕 Γ s] : V↓[ℒₒᵣ] ⊧* PrenexBase s :=
   match s, h with
   | 0, h => models_of_ss h Set.subset_union_left
-  | s + 1, h => models_CollectionOnPrenexHierarchy_of_lt (h := h) (Nat.lt_succ_self s)
+  | s + 1, h => models_CollectionOnStrictHierarchy_of_lt (h := h) (Nat.lt_succ_self s)
 
 end Arithmetic
 
@@ -174,7 +174,7 @@ private theorem models_ball :
     simp [ball_zero, Prenex.val, Semiformula.eval_ball];
   | 𝚺, s + 1, _, _, u, φ, e => by
     have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕 𝚷 s);
-    have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnPrenexHierarchy 𝚷 s;
+    have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnStrictHierarchy 𝚷 s;
     have iha : ∀ {m : ℕ} (u : ArithmeticSemiterm ξ m) (φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 s ξ (m + 1))
         (e : Fin m → V),
         Semiformula.Eval e f (∀'[u] φ).val ↔ ∀ x < u.val e f, Semiformula.Eval (x :> e) f φ.val :=
@@ -191,8 +191,8 @@ private theorem models_ball :
       obtain ⟨y, -, hy⟩ := hw x hx;
       exact ⟨y, hy⟩;
     · intro h;
-      exact (CollectionOnPrenexHierarchy.collection 𝚷 s
-        (.of_prenexHierarchy φ.sigmaInv.val_prenexHierarchy e f) (u.val e f) h).imp
+      exact (CollectionOnStrictHierarchy.collection 𝚷 s
+        (.of_strictHierarchy φ.sigmaInv.val_strictHierarchy e f) (u.val e f) h).imp
         fun b hb x hx ↦ (hb x hx).imp fun y hy ↦ ⟨le_of_lt hy.1, hy.2⟩;
   | 𝚷, s + 1, _, _, u, φ, e => by
     have ih : ∀ {m : ℕ} (u : ArithmeticSemiterm ξ m) (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (s + 1) ξ (m + 1))
@@ -216,7 +216,7 @@ private theorem models_bexs :
   | _, 0, _, _, u, φ, e => by
     simp [bexs_zero, Prenex.val, Semiformula.eval_bexs];
   | 𝚺, s + 1, n, _, u, φ, e => by
-    have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnPrenexHierarchy 𝚷 s;
+    have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnStrictHierarchy 𝚷 s;
     have ih : ∀ {m : ℕ} (u : ArithmeticSemiterm ξ m) (φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 s ξ (m + 1))
         (e : Fin m → V),
         Semiformula.Eval e f (∃'[u] φ).val ↔ ∃ x < u.val e f, Semiformula.Eval (x :> e) f φ.val :=
@@ -258,7 +258,7 @@ private theorem models_and :
     simp [and_zero, Prenex.val];
   | 𝚺, s + 1, n, _, φ, ψ, e => by
     have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕 𝚷 s);
-    have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnPrenexHierarchy 𝚷 s;
+    have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnStrictHierarchy 𝚷 s;
     have iha : ∀ {m : ℕ} (φ ψ : ℬ[<, ℒₒᵣ].Prenex 𝚷 s ξ m) (e : Fin m → V),
         Semiformula.Eval e f (φ ⋏ ψ).val ↔
           Semiformula.Eval e f φ.val ∧ Semiformula.Eval e f ψ.val :=
@@ -298,7 +298,7 @@ private theorem models_or :
   | _, 0, _, _, φ, ψ, e => by
     simp [or_zero, Prenex.val];
   | 𝚺, s + 1, _, _, φ, ψ, e => by
-    have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnPrenexHierarchy 𝚷 s;
+    have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnStrictHierarchy 𝚷 s;
     have ih : ∀ {m : ℕ} (φ ψ : ℬ[<, ℒₒᵣ].Prenex 𝚷 s ξ m) (e : Fin m → V),
         Semiformula.Eval e f (φ ⋎ ψ).val ↔
           Semiformula.Eval e f φ.val ∨ Semiformula.Eval e f ψ.val :=
@@ -333,7 +333,7 @@ private lemma models_exs [V↓[ℒₒᵣ] ⊧* 𝗕𝚷s] (φ : ℬ[<, ℒₒᵣ
     (e : Fin n → V) :
     Semiformula.Eval e f (∃' φ).val ↔ ∃ x, Semiformula.Eval (x :> e) f φ.val := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕 𝚷 s);
-  have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnPrenexHierarchy 𝚷 s;
+  have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnStrictHierarchy 𝚷 s;
   rw [exs, models_sigma];
   have hβeval : ∀ z : V,
       Semiformula.Eval (z :> e) f
@@ -373,7 +373,7 @@ theorem models_exists_prenex {Γ Γ' : Polarity} {s n : ℕ} {φ : ArithmeticSem
     obtain ⟨φ', hφ'⟩ := h';
     use φ';
     intro V _ _ e f;
-    have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnPrenexHierarchy Γ' s;
+    have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnStrictHierarchy Γ' s;
     exact hφ' V e f;
   induction h with
   | @bounded Γ s n φ h =>
@@ -424,14 +424,14 @@ theorem models_exists_prenex {Γ Γ' : Polarity} {s n : ℕ} {φ : ArithmeticSem
     obtain ⟨φ', hφ'⟩ := ih;
     use φ'.sigma;
     intro V _ _ e f;
-    have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnPrenexHierarchy 𝚷 s;
+    have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnStrictHierarchy 𝚷 s;
     rw [models_sigma φ' e, Semiformula.eval_ex];
     exact exists_congr fun x => hφ' V (x :> e) f;
   | @pi s n φ _ ih =>
     obtain ⟨φ', hφ'⟩ := ih;
     use φ'.pi;
     intro V _ _ e f;
-    have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnPrenexHierarchy 𝚷 s;
+    have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnStrictHierarchy 𝚷 s;
     rw [models_pi φ' e, Semiformula.eval_all];
     exact forall_congr' fun x => hφ' V (x :> e) f;
   | @dummy_sigma s n φ _ ih =>
@@ -439,7 +439,7 @@ theorem models_exists_prenex {Γ Γ' : Polarity} {s n : ℕ} {φ : ArithmeticSem
     use (∀' φ').altUp;
     intro V _ _ e f;
     have : V↓[ℒₒᵣ] ⊧* PrenexBase (s + 1) :=
-      models_PrenexBase_of_models_CollectionOnPrenexHierarchy 𝚷 (s + 1);
+      models_PrenexBase_of_models_CollectionOnStrictHierarchy 𝚷 (s + 1);
     exact Semiformula.eval_all.trans
       ((forall_congr' fun x => hφ' V (x :> e) f).trans
         ((models_all φ' e).symm.trans (models_altUp (∀' φ') e).symm));
@@ -448,7 +448,7 @@ theorem models_exists_prenex {Γ Γ' : Polarity} {s n : ℕ} {φ : ArithmeticSem
     use (∃' φ').altUp;
     intro V _ _ e f;
     have : V↓[ℒₒᵣ] ⊧* PrenexBase (s + 1) :=
-      models_PrenexBase_of_models_CollectionOnPrenexHierarchy 𝚷 (s + 1);
+      models_PrenexBase_of_models_CollectionOnStrictHierarchy 𝚷 (s + 1);
     exact Semiformula.eval_ex.trans
       ((exists_congr fun x => hφ' V (x :> e) f).trans
       ((models_exs φ' e).symm.trans (models_altUp (∃' φ') e).symm));
@@ -490,19 +490,19 @@ theorem exists_matrix_provable (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
   obtain ⟨_, hφ'⟩ := exists_prenex_of_hierarchy T h;
   exact ⟨_, by simpa [Bounding.Prenex.val] using hφ'⟩;
 
-theorem exists_prenexHierarchy_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
-  ∃ ψ : ArithmeticSemisentence n, ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s ψ ∧ T ⊢ ∀¹* (φ 🡘 ψ) := by
+theorem exists_strictHierarchy_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
+  ∃ ψ : ArithmeticSemisentence n, ℬ[<, ℒₒᵣ].StrictHierarchy Γ s ψ ∧ T ⊢ ∀¹* (φ 🡘 ψ) := by
   obtain ⟨φ', hφ'⟩ := exists_prenex_of_hierarchy T h;
-  exact ⟨φ'.val, Bounding.Prenex.val_prenexHierarchy, hφ'⟩;
+  exact ⟨φ'.val, Bounding.Prenex.val_strictHierarchy, hφ'⟩;
 
 end
 
-lemma PrenexDefinable.of_definable {V : Type*} [ORingStructure V] {Γ Γ' : Polarity} {s k : ℕ}
+lemma StrictDefinable.of_definable {V : Type*} [ORingStructure V] {Γ Γ' : Polarity} {s k : ℕ}
     [V↓[ℒₒᵣ] ⊧* 𝗕 Γ' s] {P : (Fin k → V) → Prop} (hP : Γᴬ_[s].Definable P) :
-    PrenexDefinable Γ s P := by
+    StrictDefinable Γ s P := by
   obtain ⟨φ, hφ⟩ := hP;
   obtain ⟨θ, hθ⟩ := Bounding.Prenex.models_exists_prenex (Γ' := Γ') φ.polarity_prop;
-  exact ⟨θ.val, Bounding.Prenex.val_prenexHierarchy, fun v ↦ (hθ V v id).symm.trans hφ.iff⟩;
+  exact ⟨θ.val, Bounding.Prenex.val_strictHierarchy, fun v ↦ (hθ V v id).symm.trans hφ.iff⟩;
 
 end Arithmetic
 

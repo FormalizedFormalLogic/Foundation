@@ -128,7 +128,7 @@ section
 
 variable {Γ : Polarity} {m n : ℕ}
 
-lemma InductionOnPrenexHierarchy.provable_standardProvability_imp_Peano (m : ℕ)
+lemma InductionOnStrictHierarchy.provable_standardProvability_imp_Peano (m : ℕ)
     (σ : ArithmeticSentence) :
     𝗜𝚺₁ ⊢ (𝗜𝗡𝗗 Γ m).standardProvability σ 🡒 𝗣𝗔.standardProvability σ :=
   provable_standardProvability_imp_of_Δ₁Class_subset (fun _ _ _ _ hp ↦ Peano.mem_Δ₁Class_iff.mpr <|

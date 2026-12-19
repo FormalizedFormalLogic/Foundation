@@ -58,25 +58,25 @@ lemma CollectionScheme.models_of_collection
   intro e a
   exact H (Bounding.definableRel_of_hierarchy hφ e) a
 
-namespace CollectionOnPrenexHierarchy
+namespace CollectionOnStrictHierarchy
 
 variable (Γ : Polarity) (n : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗕 Γ n]
 
-instance models_CollectionScheme : V↓[ℒₒᵣ] ⊧* CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n) :=
+instance models_CollectionScheme : V↓[ℒₒᵣ] ⊧* CollectionScheme (ℬ[<, ℒₒᵣ].StrictHierarchy Γ n) :=
   models_of_subtheory ‹_›
 
-lemma collection (hR : PrenexDefinableRel Γ n R) (a : V)
+lemma collection (hR : StrictDefinableRel Γ n R) (a : V)
     (h : ∀ x < a, ∃ y, R x y) : ∃ b, ∀ x < a, ∃ y < b, R x y := by
   obtain ⟨e, φ, hφ, hiff⟩ := hR.exists_eval_iff
   apply CollectionScheme.collection ⟨e, φ, hφ, fun x y ↦ by simpa using hiff ![x, y]⟩ a h
 
-end CollectionOnPrenexHierarchy
+end CollectionOnStrictHierarchy
 
 section standardModel
 
 /-! ### The standard model -/
 
-instance models_CollectionOnPrenexHierarchy (Γ : Polarity) (n : ℕ) : ℕ↓[ℒₒᵣ] ⊧* 𝗕 Γ n := by
+instance models_CollectionOnStrictHierarchy (Γ : Polarity) (n : ℕ) : ℕ↓[ℒₒᵣ] ⊧* 𝗕 Γ n := by
   apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · infer_instance
@@ -143,7 +143,7 @@ theorem BSigma_weakerThan_IBroadSigma : 𝗕𝚺 (n + 1) ⪯ 𝗜𝚺⁺ (n + 1)
 
 @[instance]
 theorem BSigma_weakerThan_IBroadSigma_succ : 𝗕𝚺 n ⪯ 𝗜𝚺⁺ (n + 1) :=
-  WeakerThan.trans (CollectionOnPrenexHierarchy_weakerThan_of_le (by omega))
+  WeakerThan.trans (CollectionOnStrictHierarchy_weakerThan_of_le (by omega))
     BSigma_weakerThan_IBroadSigma
 
 @[instance]

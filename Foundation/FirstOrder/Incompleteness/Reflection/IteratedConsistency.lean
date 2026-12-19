@@ -4,11 +4,11 @@ public import Foundation.FirstOrder.Incompleteness.Reflection.Local
 public import Foundation.FirstOrder.Incompleteness.ProvabilityAbstraction.Height
 
 /-!
-# A prenex $\Pi_1$ axiomatization of $T_\omega$
+# A strict $\Pi_1$ axiomatization of $T_\omega$
 
 `T.Conω` is the set of all iterated consistency statements $\neg\Box_T^n\bot$. The extension
 $T_\omega$ = `T ∪ T.Conω` is equivalent to an extension of `T` by a $\Delta_1$-definable set of
-prenex $\Pi_1$ sentences.
+strict $\Pi_1$ sentences.
 
 ## References
 
@@ -72,8 +72,8 @@ private noncomputable def notProvableIterateBotTheory : ArithmeticTheory :=
 
 variable [𝗜𝚺₁ ⪯ T]
 
-theorem exists_prenex_axiomatization_turingOmega :
-    ∃ (U : ArithmeticTheory) (_ : U.Δ₁), (∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 σ) ∧
+theorem exists_strict_axiomatization_turingOmega :
+    ∃ (U : ArithmeticTheory) (_ : U.Δ₁), (∀ σ ∈ U, ℬ[<, ℒₒᵣ].StrictHierarchy 𝚷 1 σ) ∧
       T ∪ T.Conω ≊ T ∪ U := by
   have hle (n : ℕ) :
       n ≤ (⌜((notProvableIterateBotPrenex T).val/[↑n] : ArithmeticSentence)⌝ : ℕ) := by

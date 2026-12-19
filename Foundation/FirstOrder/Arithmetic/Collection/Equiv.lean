@@ -30,23 +30,23 @@ section BroadHierarchy
 
 /-! ### Collection for the broad hierarchy -/
 
-lemma CollectionOnPrenexHierarchy.collection_of_definable {Γ : Polarity} [V↓[ℒₒᵣ] ⊧* 𝗕 Γ n]
+lemma CollectionOnStrictHierarchy.collection_of_definable {Γ : Polarity} [V↓[ℒₒᵣ] ⊧* 𝗕 Γ n]
     {R : V → V → Prop} (hR : Γᴬ_[n].DefinableRel R) (a : V) (h : ∀ x < a, ∃ y, R x y) :
     ∃ b, ∀ x < a, ∃ y < b, R x y :=
-  CollectionOnPrenexHierarchy.collection Γ n (PrenexDefinable.of_definable (Γ' := Γ) hR) a h
+  CollectionOnStrictHierarchy.collection Γ n (StrictDefinable.of_definable (Γ' := Γ) hR) a h
 
-instance CollectionOnPrenexHierarchy.models_CollectionOnHierarchy {Γ : Polarity}
+instance CollectionOnStrictHierarchy.models_CollectionOnHierarchy {Γ : Polarity}
     [V↓[ℒₒᵣ] ⊧* 𝗕 Γ n] : V↓[ℒₒᵣ] ⊧* 𝗕⁺ Γ n := by
   apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · exact models_of_ss (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕 Γ n) Set.subset_union_left
-  · exact CollectionScheme.models_of_collection CollectionOnPrenexHierarchy.collection_of_definable
+  · exact CollectionScheme.models_of_collection CollectionOnStrictHierarchy.collection_of_definable
 
 /-- - [Bus98, pp. 84-85] -/
-theorem CollectionOnHierarchy_equiv_CollectionOnPrenexHierarchy {Γ : Polarity} {n : ℕ}
+theorem CollectionOnHierarchy_equiv_CollectionOnStrictHierarchy {Γ : Polarity} {n : ℕ}
   : 𝗕⁺ Γ n ≊ 𝗕 Γ n := Equiv.antisymm ⟨
     weakerThan_of_models.{0} _ _ fun _ _ _ ↦ inferInstance,
-    CollectionOnPrenexHierarchy_weakerThan_CollectionOnHierarchy Γ n
+    CollectionOnStrictHierarchy_weakerThan_CollectionOnHierarchy Γ n
   ⟩
 
 end BroadHierarchy
@@ -135,7 +135,7 @@ private lemma exists_monotoneWitness {P : (Fin k → V) → Prop} (hP : 𝚺ᴬ_
                 cases i using Fin.cases with
                 | zero => simp
                 | succ i => cases i using Fin.cases <;> simp
-          obtain ⟨b, hb⟩ := CollectionOnPrenexHierarchy.collection_of_definable (Γ := 𝚷) hQe
+          obtain ⟨b, hb⟩ := CollectionOnStrictHierarchy.collection_of_definable (Γ := 𝚷) hQe
             (t.val e id) fun x hx ↦ (hM.iff (x :> e)).mp (h x hx)
           use b
           intro x hx
@@ -203,7 +203,7 @@ lemma BPi.collection_sigma_succ {R : V → V → Prop}
       ((hQ.retraction ![2, 1, 0]).of_iff fun u ↦
         Iff.of_eq <| congrArg Q <| funext fun i ↦ by match i with | 0 | 1 | 2 => simp) #1)
     (by simp)
-  obtain ⟨b, hb⟩ := CollectionOnPrenexHierarchy.collection_of_definable (Γ := 𝚷) hS a <| by
+  obtain ⟨b, hb⟩ := CollectionOnStrictHierarchy.collection_of_definable (Γ := 𝚷) hS a <| by
     intro x hx
     obtain ⟨y, hy⟩ := h x hx
     obtain ⟨v, hv⟩ := (hM.iff ![x, y]).mp (by simpa using hy)
@@ -243,7 +243,7 @@ theorem BSigma_succ_weakerThan_BPi : 𝗕𝚺 (n + 1) ⪯ 𝗕𝚷 n :=
 
 @[instance]
 theorem BSigma_succ_equiv_BPi : 𝗕𝚺 (n + 1) ≊ 𝗕𝚷 n :=
-  Equiv.antisymm ⟨inferInstance, CollectionOnPrenexHierarchy_weakerThan_of_lt n.lt_succ_self⟩
+  Equiv.antisymm ⟨inferInstance, CollectionOnStrictHierarchy_weakerThan_of_lt n.lt_succ_self⟩
 
 end BSigma_succ_BPi
 
@@ -279,7 +279,7 @@ lemma succ_induction_of_exists_pi [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n] [V↓[ℒ�
     · exact .of_iff (hex.notSigma.retraction ![0]) (by intro v; simp)
     · exact .of_iff (Definable.retractiont (n := 2)
         (hQ.of_lt (s := n + 1) (Γ := 𝚷) (by simp)) ![‘#0 + 1’, #1]) (by intro v; simp)
-  obtain ⟨v, hv⟩ := CollectionOnPrenexHierarchy.collection_of_definable (Γ := 𝚷) hstep a <| by
+  obtain ⟨v, hv⟩ := CollectionOnStrictHierarchy.collection_of_definable (Γ := 𝚷) hstep a <| by
       intro x _
       by_cases hx : ∃ z, Q x z
       · exact ((hPQ (x + 1)).mp (succ x ((hPQ x).mpr hx))).imp fun w hw ↦ by tauto
@@ -311,13 +311,13 @@ lemma models_IBroadSigma_of_models_BSigma_succ [V↓[ℒₒᵣ] ⊧* 𝗕𝚺(n 
   induction n generalizing hn with
   | zero =>
     exact models_of_ss (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 1)
-      ((InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero 𝚺 𝚺).ge.trans
+      ((InductionOnStrictHierarchy_zero_eq_InductionOnHierarchy_zero 𝚺 𝚺).ge.trans
         Set.subset_union_left)
   | succ n ih =>
     have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hn
-    have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 (n + 1) := models_CollectionOnPrenexHierarchy_of_le (h := hn) (by omega)
-    have : V↓[ℒₒᵣ] ⊧* 𝗕𝚷 n := models_CollectionOnPrenexHierarchy_of_lt (h := hn) (by omega)
-    have : V↓[ℒₒᵣ] ⊧* 𝗕𝚷 (n + 1) := models_CollectionOnPrenexHierarchy_of_lt (h := hn) (by omega)
+    have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 (n + 1) := models_CollectionOnStrictHierarchy_of_le (h := hn) (by omega)
+    have : V↓[ℒₒᵣ] ⊧* 𝗕𝚷 n := models_CollectionOnStrictHierarchy_of_lt (h := hn) (by omega)
+    have : V↓[ℒₒᵣ] ⊧* 𝗕𝚷 (n + 1) := models_CollectionOnStrictHierarchy_of_lt (h := hn) (by omega)
     suffices V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1)) by
       apply Semantics.ModelsSet.union_iff.mpr
       simp_all
@@ -338,12 +338,12 @@ lemma succ_induction_of_complementary_exists_pi [V↓[ℒₒᵣ] ⊧* 𝗕𝚺(n
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕𝚺(n + 1))
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ n := models_IBroadSigma_of_models_BSigma_succ
   have : V↓[ℒₒᵣ] ⊧* 𝗕𝚷 n :=
-    have : 𝗕𝚷 n ⪯ 𝗕𝚺 (n + 1) := CollectionOnPrenexHierarchy_weakerThan_of_lt n.lt_succ_self
+    have : 𝗕𝚷 n ⪯ 𝗕𝚺 (n + 1) := CollectionOnStrictHierarchy_weakerThan_of_lt n.lt_succ_self
     models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕𝚺(n + 1))
   intro a
   by_contra ha
   have hQR : 𝚷ᴬ_[n].DefinableRel fun x y ↦ Q x y ∨ R x y := .of_iff (hQ.or hR) (by intro v; simp)
-  obtain ⟨b, hb⟩ := CollectionOnPrenexHierarchy.collection_of_definable (Γ := 𝚷) hQR (a + 1) <| by
+  obtain ⟨b, hb⟩ := CollectionOnStrictHierarchy.collection_of_definable (Γ := 𝚷) hQR (a + 1) <| by
     intro x _
     by_cases hx : P x
     · exact ((hPQ x).mp hx).imp fun w hw ↦ Or.inl hw

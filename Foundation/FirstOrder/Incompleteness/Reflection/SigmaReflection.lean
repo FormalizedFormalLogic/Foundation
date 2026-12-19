@@ -3,10 +3,10 @@ module
 public import Foundation.FirstOrder.Incompleteness.Reflection.Unboundedness
 
 /-!
-# A prenex $\Pi_{n+1}$ axiomatization of local $\Sigma_n$ reflection
+# A strict $\Pi_{n+1}$ axiomatization of local $\Sigma_n$ reflection
 
 If `T` contains `𝗜𝚺₁` and `𝗕𝚺 n`, the extension of `T` by local $\Sigma_n$ reflection is
-equivalent to an extension of `T` by a $\Delta_1$-definable set of prenex $\Pi_{n+1}$ sentences.
+equivalent to an extension of `T` by a $\Delta_1$-definable set of strict $\Pi_{n+1}$ sentences.
 
 ## References
 
@@ -25,7 +25,7 @@ variable (T : ArithmeticTheory) [T.Δ₁] (n : ℕ)
 
 private noncomputable def sigmaReflectionPremise : 𝚺ᴬ₁.Semisentence 1 := .mkSigma
   “x. !(isSemiformula ℒₒᵣ).sigma 0 x ∧ !(shiftGraph ℒₒᵣ) x x ∧
-    !(isPrenexHierarchy 𝚺 (n + 1)).sigma x ∧ !(provable T) x”
+    !(isStrictHierarchy 𝚺 (n + 1)).sigma x ∧ !(provable T) x”
 
 variable {T n}
 
@@ -55,7 +55,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 private lemma eval_sigmaReflectionFormula (x : V) :
     V ⊧/![x] (sigmaReflectionFormula T n) ↔
       (IsSemiformula ℒₒᵣ (0 : V) x ∧ shift ℒₒᵣ x = x ∧
-        IsPrenexHierarchy 𝚺 (n + 1) x ∧ Provable T x → PartialTrue 𝚺 (n + 1) x) := by
+        IsStrictHierarchy 𝚺 (n + 1) x ∧ Provable T x → PartialTrue 𝚺 (n + 1) x) := by
   simp [sigmaReflectionFormula, sigmaReflectionPremise, eq_comm,
     (PartialTrue.sigma_defined (V := V) n).df];
 
@@ -79,7 +79,7 @@ private lemma provable_sigmaReflectionFormula_of_not_code {m : ℕ}
         ⟨F.toEmpty (Semiformula.freeVariables_eq_empty_of_shift_eq hF'),
           by simp [Sentence.quote_def, hF]⟩;
       rw [Sentence.coe_quote_eq_quote] at hpre;
-      obtain ⟨φ, rfl⟩ := (isPrenexHierarchy_quote_iff σ).mp hpre;
+      obtain ⟨φ, rfl⟩ := (isStrictHierarchy_quote_iff σ).mp hpre;
       exact absurd rfl (h φ);
     simpa [models_iff, numeral_eq_natCast] using hV
 
@@ -90,7 +90,7 @@ private lemma provable_sigmaReflectionFormula_iff (φ : ℬ[<, ℒₒᵣ].Prenex
     have h : V ⊧/![(⌜φ.val⌝ : V)] (sigmaReflectionFormula T n) ↔
         (Provable T (⌜φ.val⌝ : V) → V↓[ℒₒᵣ] ⊧ φ.val) := by
       rw [eval_sigmaReflectionFormula, ← partialTrue_quote_iff φ];
-      simp [isPrenexHierarchy_quote_iff, -Bounding.Prenex.val_sigmaInv];
+      simp [isStrictHierarchy_quote_iff, -Bounding.Prenex.val_sigmaInv];
     simpa [models_iff, Arithmetic.standardProvability_def, numeral_eq_natCast,
       -Bounding.Prenex.val_sigmaInv] using h
 
@@ -175,8 +175,8 @@ private lemma provable_sigmaReflectionFormulaPrenex_iff (m : ℕ) :
             imp_iff_not_or, forall_or_right];
     simpa [models_iff, numeral_eq_natCast, -Bounding.Prenex.val_piInv] using h (m : V)
 
-theorem exists_prenex_axiomatization_localReflectionOn_Sigma :
-    ∃ (U : ArithmeticTheory) (_ : U.Δ₁), (∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 2) σ) ∧
+theorem exists_strict_axiomatization_localReflectionOn_Sigma :
+    ∃ (U : ArithmeticTheory) (_ : U.Δ₁), (∀ σ ∈ U, ℬ[<, ℒₒᵣ].StrictHierarchy 𝚷 (n + 2) σ) ∧
       T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1)] T ≊ T ∪ U := by
   use sigmaReflectionTheory T n, Theory.Δ₁.numeralInstances _ le_quote_sigmaReflectionFormulaPrenex;
   and_intros;
