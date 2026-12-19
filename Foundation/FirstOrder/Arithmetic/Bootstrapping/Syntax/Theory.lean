@@ -69,11 +69,11 @@ variable {V : Type*} [ORingStructure V]
 
 def axiomClass (T : Theory L) [𝚺ᴬ₁-Numerable T] : Set V := {p | V ⊧/![p] (T.numeration 𝚺ᴬ₁).val}
 
-noncomputable def axiomMatrix (T : Theory L) [𝚺ᴬ₁-Numerable T] : 𝚺ᴬ₀.Semisentence 2 :=
+noncomputable def isAxiomWitness (T : Theory L) [𝚺ᴬ₁-Numerable T] : 𝚺ᴬ₀.Semisentence 2 :=
   .mkSigma (ISigma1.exists_matrix_provable (T.numeration 𝚺ᴬ₁).sigma_prop).choose.val
 
 def IsAxiomWitness (T : Theory L) [𝚺ᴬ₁-Numerable T] (w p : V) : Prop :=
-  V ⊧/![w, p] T.axiomMatrix.val
+  V ⊧/![w, p] T.isAxiomWitness.val
 
 variable [𝚺ᴬ₁-Numerable T]
 
@@ -87,7 +87,7 @@ instance axiomClass.definable : 𝚺ᴬ₁-Predicate[V] (· ∈ T.axiomClass) :=
 instance axiomClass.definable' : 𝚺ᴬ_[0 + 1]-Predicate[V] (· ∈ T.axiomClass) :=
   axiomClass.definable
 
-instance IsAxiomWitness.defined : 𝚺ᴬ₀-Relation[V] T.IsAxiomWitness via T.axiomMatrix :=
+instance IsAxiomWitness.defined : 𝚺ᴬ₀-Relation[V] T.IsAxiomWitness via T.isAxiomWitness :=
   .mk fun v ↦ by simp [IsAxiomWitness, ← Matrix.fun_eq_vec_two]
 
 instance IsAxiomWitness.definable (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :

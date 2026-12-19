@@ -154,7 +154,7 @@ lemma mem_craig_codes_iff (n : ℕ) :
 lemma primrecPred_isAxiomWitness {α : Type*} [Primcodable α] {s m : α → ℕ}
     (hs : Primrec s) (hm : Primrec m) :
     PrimrecPred fun a ↦ T.IsAxiomWitness (s a) (m a) :=
-  ((Arithmetic.delta0_primrec Empty.elim T.axiomMatrix.sigma_prop).comp
+  ((Arithmetic.delta0_primrec Empty.elim T.isAxiomWitness.sigma_prop).comp
     (by primrec : Primrec fun a ↦ (s a ::ᵥ m a ::ᵥ List.Vector.nil : List.Vector ℕ 2))).of_eq
     fun a ↦ by simp [List.Vector.cons_get]
 

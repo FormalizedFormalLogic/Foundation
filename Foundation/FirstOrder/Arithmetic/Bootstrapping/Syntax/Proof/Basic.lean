@@ -442,7 +442,7 @@ noncomputable def blueprint : Fixpoint.Blueprint 0 := ⟨.mkDelta
         (∃ c, !fstIdxDef c d₁ ∧ !insertDef c p s ∧ d₁ ∈ C) ∧
         (∃ c, !fstIdxDef c d₂ ∧ ∃ np, !(negGraph L) np p ∧ !insertDef c np s ∧ d₂ ∈ C)) ∨
       (∃ s < d, ∃ p < d, ∃ w < d,
-        !axmGraph d s p w ∧ p ∈ s ∧ !(isSentence L).sigma p ∧ !T.axiomMatrix w p) )”
+        !axmGraph d s p w ∧ p ∈ s ∧ !(isSentence L).sigma p ∧ !T.isAxiomWitness w p) )”
     )
   (.mkPi “d C.
     (∀ fst, !fstIdxDef fst d → !(isFormulaSet L).pi fst) ∧
@@ -473,7 +473,7 @@ noncomputable def blueprint : Fixpoint.Blueprint 0 := ⟨.mkDelta
         (∀ c, !fstIdxDef c d₁ → !insertDef c p s ∧ d₁ ∈ C) ∧
         (∀ c, !fstIdxDef c d₂ → ∀ np, !(negGraph L) np p → !insertDef c np s ∧ d₂ ∈ C)) ∨
       (∃ s < d, ∃ p < d, ∃ w < d,
-        !axmGraph d s p w ∧ p ∈ s ∧ !(isSentence L).pi p ∧ !T.axiomMatrix w p) )”
+        !axmGraph d s p w ∧ p ∈ s ∧ !(isSentence L).pi p ∧ !T.isAxiomWitness w p) )”
     )⟩
 
 lemma Phi_definable :

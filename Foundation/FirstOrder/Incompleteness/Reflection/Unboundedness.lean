@@ -38,16 +38,16 @@ private def ProvesAxiomBelow {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧
 variable (T U Y n)
 
 private noncomputable def provesAxiomBelow : 𝚫ᴬ₁.Semisentence 2 := .mkDelta
-  (.mkSigma “p b. ∃ z < b, ∃ v < b, ∃ u < b, !(isSentence ℒₒᵣ).sigma z ∧ !Y.axiomMatrix v z ∧
+  (.mkSigma “p b. ∃ z < b, ∃ v < b, ∃ u < b, !(isSentence ℒₒᵣ).sigma z ∧ !Y.isAxiomWitness v z ∧
     ∃ q, !(impGraph ℒₒᵣ) q p z ∧ !(proof T).sigma u q”)
-  (.mkPi “p b. ∃ z < b, ∃ v < b, ∃ u < b, !(isSentence ℒₒᵣ).pi z ∧ !Y.axiomMatrix v z ∧
+  (.mkPi “p b. ∃ z < b, ∃ v < b, ∃ u < b, !(isSentence ℒₒᵣ).pi z ∧ !Y.isAxiomWitness v z ∧
     ∀ q, !(impGraph ℒₒᵣ) q p z → !(proof T).pi u q”)
 
 private noncomputable def truncatedTruthFormula : Polarity → ArithmeticSemisentence 1
-  | 𝚷 => “p. ∀ b, ∀ y < b, ∀ w < b, (!(isSentence ℒₒᵣ).sigma.val y ∧ !U.axiomMatrix.val w y ∧
+  | 𝚷 => “p. ∀ b, ∀ y < b, ∀ w < b, (!(isSentence ℒₒᵣ).sigma.val y ∧ !U.isAxiomWitness.val w y ∧
       ¬!(provesAxiomBelow T Y).pi.val p b) → !(partialTrue 𝚷 n).val y”
   | 𝚺 => “p. ∃ b, !(provesAxiomBelow T Y).sigma.val p b ∧ ∀ y < b, ∀ w < b,
-      (!(isSentence ℒₒᵣ).pi.val y ∧ !U.axiomMatrix.val w y) → !(partialTrue 𝚺 n).val y”
+      (!(isSentence ℒₒᵣ).pi.val y ∧ !U.isAxiomWitness.val w y) → !(partialTrue 𝚺 n).val y”
 
 private noncomputable def truncatedTruthSentence (Γ : Polarity) : ArithmeticSentence :=
   (truncatedTruthFormula T U Y n Γ)/[⌜fixedpoint (truncatedTruthFormula T U Y n Γ)⌝]
