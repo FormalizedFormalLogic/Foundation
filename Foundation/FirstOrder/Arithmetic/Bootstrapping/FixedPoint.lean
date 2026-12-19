@@ -323,36 +323,15 @@ end FFL.FirstOrder.Arithmetic
 
 namespace FFL.FirstOrder.Theory.Numeration
 
-open Arithmetic Bounding.HierarchySymbol.Semiformula Arithmetic.Bootstrapping
-  Arithmetic.Bootstrapping.Arithmetic
+open Arithmetic Arithmetic.Bootstrapping.Arithmetic
 
-variable (φ : ArithmeticSemisentence 1)
-
-noncomputable def numeralInstancesCh : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
-  (.mkSigma “x. ∃ n <⁺ x, !ssnum x ↑(⌜φ⌝ : ℕ) n”)
-  (.mkPi “x. ∃ n <⁺ x, ∀ y, !ssnum y ↑(⌜φ⌝ : ℕ) n → x = y”)
-
-noncomputable abbrev numeralInstances
-    (hφ : ∀ n : ℕ, n ≤ (⌜(φ/[↑n] : ArithmeticSentence)⌝ : ℕ)) :
+noncomputable abbrev numeralInstances (φ : ArithmeticSemisentence 1) :
     Theory.Numeration (Set.range fun n : ℕ ↦ (φ/[↑n] : ArithmeticSentence)) where
-  ch := numeralInstancesCh φ
-  mem_iff ψ := by
+  τ := .mkSigma “x. ∃ n, !ssnum x ↑(⌜φ⌝ : ℕ) n”
+  mem_iff σ := by
     have h (n : ℕ) : substNumeral (⌜φ⌝ : ℕ) n = ⌜(φ/[↑n] : ArithmeticSentence)⌝ := by
       simpa [substNumeral, substNumerals, Matrix.fun_eq_vec_one]
         using substNumerals_app_quote (V := ℕ) φ ![n];
-    simp only [Nat.succ_eq_add_one, Nat.reduceAdd, numeralInstancesCh, Fin.Fin1.eq_one,
-      Fin.isValue, Sentence.coe_quote, val_mkDelta, val_mkSigma, eval_bexsLTSucc',
-      Semiterm.val_bvar, Matrix.cons_val_fin_one, Semiformula.eval_substs, Matrix.comp₃,
-      Matrix.cons_val_one, Sentence.val_quote, Matrix.cons_val_zero,
-      Bounding.HierarchySymbol.Defined.iff, Fin.succ_zero_eq_one, Fin.succ_one_eq_two,
-      Matrix.cons_app_two, h, Set.mem_range, exists_exists_eq_and];
-    constructor;
-    · rintro ⟨n, -, hn⟩;
-      exact ⟨n, (Semiformula.quote_inj_iff (V := ℕ)).mp hn⟩;
-    · rintro ⟨n, rfl⟩;
-      exact ⟨n, Nat.eq_or_lt_of_le (hφ n), rfl⟩;
-  isDelta1 := ProvablyProperOn.arithmetic_ofProperOn.{0} _ fun V _ _ ↦ by
-    intro v;
-    simp [numeralInstancesCh];
+    simp [h, eq_comm];
 
 end FFL.FirstOrder.Theory.Numeration
