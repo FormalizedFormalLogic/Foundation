@@ -1,6 +1,7 @@
 module
 
-public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Coding
+public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.FreeVariables
+public import Foundation.FirstOrder.Arithmetic.ISigma1.Prenex
 public import Foundation.FirstOrder.Syntax.Classical.PrimrecCoding
 public import Foundation.Vorspiel.Computability
 
@@ -11,14 +12,12 @@ namespace FFL.FirstOrder.Theory
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-/-- TODO: define predicate `VariableFree` and make `mem_iff`
-`∀ φ : Sentence, ℕ ⊧/![⌜φ⌝] ch.val ↔ φ ∈ T` -/
-class Δ₁ (T : Theory L) where
-  ch : 𝚫ᴬ₁.Semisentence 1
-  mem_iff : ∀ φ : Proposition L, ℕ ⊧/![⌜φ⌝] ch.val ↔ ∃ σ ∈ T, φ = σ
-  isDelta1 : ch.ProvablyProperOn 𝗜𝚺₁
+/-- A `𝚺₁`-formula defining the codes of the axioms of `T` in `ℕ`. -/
+class Numeration (T : Theory L) where
+  τ : 𝚺ᴬ₁.Semisentence 1
+  mem_iff : ∀ σ : Sentence L, ℕ ⊧/![⌜σ⌝] τ.val ↔ σ ∈ T
 
-abbrev Δ₁ch (T : Theory L) [T.Δ₁] : 𝚫ᴬ₁.Semisentence 1 := Δ₁.ch T
+abbrev numeration (T : Theory L) [T.Numeration] : 𝚺ᴬ₁.Semisentence 1 := Numeration.τ T
 
 variable [L.Primcodable]
 
@@ -55,117 +54,137 @@ end RE
 
 end FFL.FirstOrder.Theory
 
-namespace FFL.FirstOrder.Arithmetic.Bootstrapping
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-variable {L : Language} [L.Encodable] [L.LORDefinable]
-
-def _root_.FFL.FirstOrder.Theory.Δ₁Class (T : Theory L) [T.Δ₁] : Set V :=
-  { φ : V | V ⊧/![φ] T.Δ₁ch.val }
-
-variable {T : Theory L} [T.Δ₁]
-
-instance Δ₁Class.defined : 𝚫ᴬ₁-Predicate[V] (· ∈ T.Δ₁Class) via T.Δ₁ch := .mk <| by
-  constructor
-  · intro v
-    have : V ⊧/![v 0] (Theory.Δ₁.ch T).sigma.val ↔ V ⊧/![v 0] (Theory.Δ₁.ch T).pi.val := by
-      have := (consequence_iff (T := 𝗜𝚺₁)).mp
-        (Theory.Proof.sound <| FirstOrder.Theory.Δ₁.isDelta1 (T := T)) V inferInstance
-      simp [models_iff] at this ⊢
-      simpa [Matrix.constant_eq_singleton] using this ![v 0]
-    rwa [Matrix.fun_eq_vec_one v]
-  · intro v; simp [←Matrix.fun_eq_vec_one, Theory.Δ₁Class]
-
-instance Δ₁Class.definable : 𝚫ᴬ₁-Predicate[V] (· ∈ T.Δ₁Class) := Δ₁Class.defined.to_definable
-
-@[simp] lemma Δ₁Class.proper : T.Δ₁ch.ProperOn V := (Theory.Δ₁.isDelta1 (T := T)).properOn V
-
-@[simp] lemma Δ₁Class.mem_iff_s {φ : Proposition L} : (⌜φ⌝ : V) ∈ T.Δ₁Class ↔ ∃ σ ∈ T, φ = σ :=
-  have : V ⊧/![⌜φ⌝] T.Δ₁ch.val ↔ ℕ ⊧/![⌜φ⌝] T.Δ₁ch.val := by
-    simpa [Semiformula.coe_quote_eq_quote, Matrix.constant_eq_singleton]
-      using FirstOrder.Arithmetic.models_iff_of_Delta1
-        (V := V) (σ := T.Δ₁ch) (by simp) (by simp) (e := ![⌜φ⌝])
-  Iff.trans this (Theory.Δ₁.mem_iff _)
-
-@[simp] lemma Δ₁Class.mem_iff {φ : Sentence L} : (⌜φ⌝ : V) ∈ T.Δ₁Class ↔ φ ∈ T := by
-  simp [Sentence.quote_def, Δ₁Class.mem_iff_s]
-
-@[simp] lemma Δ₁Class.mem_iff' {φ : Sentence L} : V ⊧/![⌜φ⌝] T.Δ₁ch.val ↔ φ ∈ T := Δ₁Class.mem_iff
-
-@[simp] lemma Δ₁Class.mem_iff'_s {φ : Proposition L} :
-    V ⊧/![⌜φ⌝] T.Δ₁ch.val ↔ ∃ σ ∈ T, φ = σ := Δ₁Class.mem_iff_s
-
-@[simp] lemma Δ₁Class.mem_iff'' {φ : Sentence L} :
-    ((⌜φ⌝ : Bootstrapping.Formula V L).val : V) ∈ T.Δ₁Class ↔ φ ∈ T :=
-  Δ₁Class.mem_iff
-
-end FFL.FirstOrder.Arithmetic.Bootstrapping
-
 namespace FFL.FirstOrder.Theory
 
+open FFL.FirstOrder.Arithmetic
+
 variable {L : Language} [L.Encodable] [L.LORDefinable]
+variable {T U : Theory L} {σ : Sentence L}
 
-variable {T U : Theory L}
+section
 
-namespace Δ₁
+variable {V : Type*} [ORingStructure V]
 
-abbrev add (dT : T.Δ₁) (dU : U.Δ₁) : (T ∪ U).Δ₁ where
-  ch := T.Δ₁ch ⋎ U.Δ₁ch
-  mem_iff {φ} := by
-    simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Bounding.HierarchySymbol.Semiformula.val_or,
-      LogicalConnective.HomClass.map_or,
-      FirstOrder.Arithmetic.Bootstrapping.Δ₁Class.mem_iff'_s, LogicalConnective.Prop.or_eq,
-      Set.mem_union]
-    grind
-  isDelta1 :=
-    Bounding.HierarchySymbol.Semiformula.ProvablyProperOn.arithmetic_ofProperOn.{0} _
-      (fun V _ _ ↦
-        Bounding.HierarchySymbol.Semiformula.ProperOn.or (by simp) (by simp))
+def axiomClass (T : Theory L) [T.Numeration] : Set V := {p | V ⊧/![p] T.numeration.val}
 
-instance [T.Δ₁] [U.Δ₁] : (T ∪ U).Δ₁ := add inferInstance inferInstance
+noncomputable def axiomMatrix (T : Theory L) [T.Numeration] : 𝚺ᴬ₀.Semisentence 2 :=
+  .mkSigma (ISigma1.exists_matrix_provable T.numeration.sigma_prop).choose.val
 
-@[simp] lemma _root_.FFL.FirstOrder.Theory.Δ₁Class.mem_union {V : Type*} [ORingStructure V]
-    [T.Δ₁] [U.Δ₁] {p : V} : p ∈ (T ∪ U).Δ₁Class ↔ p ∈ T.Δ₁Class ∨ p ∈ U.Δ₁Class := by
-  change V ⊧/![p] (T.Δ₁ch ⋎ U.Δ₁ch).val ↔ _
-  simp [Theory.Δ₁Class]
+def IsAxiomWitness (T : Theory L) [T.Numeration] (w p : V) : Prop :=
+  V ⊧/![w, p] T.axiomMatrix.val
 
-abbrev ofEq (dT : T.Δ₁) (h : T = U) : U.Δ₁ where
-  ch := dT.ch
+variable [T.Numeration]
+
+instance axiomClass.defined : 𝚺ᴬ₁-Predicate[V] (· ∈ T.axiomClass) via T.numeration :=
+  .mk fun v ↦ by simp [axiomClass, ← Matrix.fun_eq_vec_one]
+
+instance axiomClass.definable : 𝚺ᴬ₁-Predicate[V] (· ∈ T.axiomClass) :=
+  axiomClass.defined.to_definable
+
+/-- instance for definability tactic -/
+instance axiomClass.definable' : 𝚺ᴬ_[0 + 1]-Predicate[V] (· ∈ T.axiomClass) :=
+  axiomClass.definable
+
+instance IsAxiomWitness.defined : 𝚺ᴬ₀-Relation[V] T.IsAxiomWitness via T.axiomMatrix :=
+  .mk fun v ↦ by simp [IsAxiomWitness, ← Matrix.fun_eq_vec_two]
+
+instance IsAxiomWitness.definable (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
+    ℌ-Relation[V] T.IsAxiomWitness :=
+  .of_zero IsAxiomWitness.defined.to_definable
+
+end
+
+section
+
+variable [T.Numeration] {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
+lemma mem_axiomClass_iff {p : V} : p ∈ T.axiomClass ↔ ∃ w, T.IsAxiomWitness w p :=
+  (models_iff_of_provable_iff
+    (ISigma1.exists_matrix_provable T.numeration.sigma_prop).choose_spec V ![p]).trans
+    Semiformula.eval_ex
+
+lemma isAxiomWitness_natCast_iff {w p : ℕ} :
+    T.IsAxiomWitness (w : V) (p : V) ↔ T.IsAxiomWitness w p := by
+  simpa using (Defined.sigmaZero_absolute V (R := fun v ↦ T.IsAxiomWitness (v 0) (v 1))
+    (R' := fun v ↦ T.IsAxiomWitness (v 0) (v 1)) IsAxiomWitness.defined IsAxiomWitness.defined
+    ![w, p]).symm
+
+@[simp] lemma quote_mem_axiomClass_iff : (⌜σ⌝ : ℕ) ∈ T.axiomClass ↔ σ ∈ T :=
+  Numeration.mem_iff σ
+
+lemma exists_isAxiomWitness (h : σ ∈ T) : ∃ w : ℕ, T.IsAxiomWitness w ⌜σ⌝ :=
+  mem_axiomClass_iff.mp (quote_mem_axiomClass_iff.mpr h)
+
+noncomputable def axiomWitness (σ : Sentence L) (h : σ ∈ T) : ℕ :=
+  (exists_isAxiomWitness h).choose
+
+lemma isAxiomWitness_axiomWitness (h : σ ∈ T) :
+    T.IsAxiomWitness (axiomWitness σ h : V) ⌜σ⌝ := by
+  simpa [axiomWitness, Sentence.coe_quote_eq_quote] using
+    isAxiomWitness_natCast_iff (V := V).mpr (exists_isAxiomWitness h).choose_spec
+
+lemma quote_mem_axiomClass (h : σ ∈ T) : (⌜σ⌝ : V) ∈ T.axiomClass :=
+  mem_axiomClass_iff.mpr ⟨_, isAxiomWitness_axiomWitness h⟩
+
+end
+
+namespace Numeration
+
+abbrev add (dT : T.Numeration) (dU : U.Numeration) : (T ∪ U).Numeration where
+  τ := T.numeration ⋎ U.numeration
+  mem_iff σ := by simp
+
+instance [T.Numeration] [U.Numeration] : (T ∪ U).Numeration := add inferInstance inferInstance
+
+abbrev ofEq (dT : T.Numeration) (h : T = U) : U.Numeration where
+  τ := dT.τ
   mem_iff := by rcases h; exact dT.mem_iff
-  isDelta1 := by rcases h; exact dT.isDelta1
 
-instance empty : Theory.Δ₁ (∅ : Theory L) where
-  ch := ⊥
-  mem_iff {ψ} := by simp
-  isDelta1 :=
-    Bounding.HierarchySymbol.Semiformula.ProvablyProperOn.arithmetic_ofProperOn.{0} _
-      (fun V _ _ ↦ by simp)
+instance empty : Numeration (∅ : Theory L) where
+  τ := ⊥
+  mem_iff σ := by simp
 
-abbrev singleton (φ : Sentence L) : Theory.Δ₁ {φ} where
-  ch := .ofZero (.mkSigma “x. x = ↑(Encodable.encode φ)”) _
-  mem_iff {ψ} := by simp [Semiformula.quote_eq_encode]
-  isDelta1 :=
-    Bounding.HierarchySymbol.Semiformula.ProvablyProperOn.arithmetic_ofProperOn.{0} _
-      (fun V _ _ ↦ by intro; rfl)
+abbrev singleton (φ : Sentence L) : Numeration {φ} where
+  τ := .mkSigma “x. x = ↑(Encodable.encode φ)”
+  mem_iff σ := by simp [Sentence.quote_eq_encode]
 
-@[simp] lemma singleton_toTDef_ch_val (φ : Sentence L) :
-    letI := Δ₁.singleton φ
-    ({φ} : Theory L).Δ₁ch.val = “x. x = ↑(Encodable.encode φ)” := by rfl
+@[simp] lemma singleton_numeration_val (φ : Sentence L) :
+    letI := Numeration.singleton φ
+    ({φ} : Theory L).numeration.val = “x. x = ↑(Encodable.encode φ)” := by rfl
 
-abbrev ofList (l : List (Sentence L)) : Δ₁ {φ | φ ∈ l} :=
+abbrev ofList (l : List (Sentence L)) : Numeration {φ | φ ∈ l} :=
   match l with
   |     [] => empty.ofEq (by ext; simp)
   | φ :: l => ((singleton φ).add (ofList l)).ofEq (by ext; simp)
 
-noncomputable abbrev ofFinite (T : Theory L) (h : Set.Finite T) : T.Δ₁ :=
+noncomputable abbrev ofFinite (T : Theory L) (h : Set.Finite T) : T.Numeration :=
   (ofList h.toFinset.toList).ofEq (by ext; simp)
 
-instance (φ : Sentence L) : Theory.Δ₁ {φ} := singleton φ
+instance (φ : Sentence L) : Numeration {φ} := singleton φ
 
-instance insert {φ : Sentence L} [d : T.Δ₁] : (insert φ T).Δ₁ :=
+instance insert {φ : Sentence L} [d : T.Numeration] : (insert φ T).Numeration :=
   (d.add (singleton φ)).ofEq (by ext; simp)
 
-end Δ₁
+end Numeration
+
+section
+
+variable {V : Type*} [ORingStructure V]
+
+@[simp] lemma mem_axiomClass_union [T.Numeration] [U.Numeration] {p : V} :
+    p ∈ (T ∪ U).axiomClass ↔ p ∈ T.axiomClass ∨ p ∈ U.axiomClass := by
+  change V ⊧/![p] (T.numeration ⋎ U.numeration).val ↔ _;
+  simp
+
+@[simp] lemma axiomClass_empty : (∅ : Theory L).axiomClass = (∅ : Set V) := by
+  ext p;
+  change V ⊧/![p] (⊥ : 𝚺ᴬ₁.Semisentence 1).val ↔ _;
+  simp
+
+@[simp] lemma not_isAxiomWitness_empty [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {w p : V} :
+    ¬(∅ : Theory L).IsAxiomWitness w p := fun h ↦ by
+  simpa using mem_axiomClass_iff.mpr ⟨w, h⟩
+
+end
 
 end FFL.FirstOrder.Theory
