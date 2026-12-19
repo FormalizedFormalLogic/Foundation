@@ -151,15 +151,14 @@ instance : T.rosserProvability.SoundOn ℕ :=
 end rosserProvability
 
 /-- Gödel-Rosser incompleteness theorem -/
-theorem incomplete_GR (T : ArithmeticTheory) [T.Numeration] [𝗜𝚺₁ ⪯ T] [Consistent T] : Incomplete T :=
+theorem incomplete_GR (T : ArithmeticTheory) [T.Numeration] [𝗜𝚺₁ ⪯ T] [Consistent T] :
+    Incomplete T :=
   ProvabilityAbstraction.rosser_first_incompleteness T.rosserProvability
-
-instance {T : ArithmeticTheory} [T.RE] [𝗜𝚺₁ ⪯ T] : 𝗜𝚺₁ ⪯ T.craig :=
-  WeakerThan.trans inferInstance (inferInstance : T ⪯ T.craig)
 
 /-- Gödel-Rosser incompleteness theorem for r.e. theories -/
 theorem incomplete_GR_of_RE (T : ArithmeticTheory) [T.RE] [𝗜𝚺₁ ⪯ T] [Consistent T] : Incomplete T :=
-  (Equiv.incomplete_iff (inferInstance : T ≊ T.craig)).mpr (incomplete_GR T.craig)
+  let _ := Theory.RE.numeration T
+  incomplete_GR T
 
 theorem exists_true_but_unprovable_sentence_of_RE_of_consistent
     (T : ArithmeticTheory) [T.RE] [𝗜𝚺₁ ⪯ T] [Consistent T] :

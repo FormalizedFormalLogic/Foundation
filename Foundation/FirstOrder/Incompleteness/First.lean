@@ -48,17 +48,11 @@ theorem exists_true_but_unprovable_sentence_of_sigma1sound
     ∃ δ : ArithmeticSentence, ℕ↓[ℒₒᵣ] ⊧ δ ∧ T ⊬ δ :=
   exists_true_but_unprovable_sentence_of_incomplete (Arithmetic.incomplete T)
 
-instance {T : ArithmeticTheory} [T.RE] [𝗥₀ ⪯ T] : 𝗥₀ ⪯ T.craig :=
-  WeakerThan.trans (𝓣 := T) inferInstance (inferInstance : T ⪯ T.craig)
-
-instance {T : ArithmeticTheory} [T.RE] [T.SoundOnHierarchy 𝚺 1] :
-    ArithmeticTheory.SoundOnHierarchy (T.craig) 𝚺 1 :=
-  ArithmeticTheory.SoundOn.of_weakerThan _ T T.craig
-
 /-- Gödel's first incompleteness theorem for r.e. theories -/
 theorem incomplete_of_RE (T : ArithmeticTheory) [T.RE] [𝗥₀ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
     Incomplete T :=
-  (Equiv.incomplete_iff (inferInstance : T ≊ T.craig)).mpr (incomplete T.craig)
+  let _ := Theory.RE.numeration T
+  incomplete T
 
 theorem exists_true_but_unprovable_sentence_of_RE_of_sigma1sound
     (T : ArithmeticTheory) [T.RE] [𝗥₀ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :

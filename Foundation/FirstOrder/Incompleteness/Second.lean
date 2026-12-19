@@ -20,9 +20,11 @@ theorem consistent_unprovable [Consistent T] : T ⊬ T.consistent.val :=
   ProvabilityAbstraction.con_unprovable (𝔅 := T.standardProvability)
 
 /-- Gödel's second incompleteness theorem for r.e. theories -/
-theorem craig_consistent_unprovable_of_RE (T : ArithmeticTheory) [T.RE] [𝗜𝚺₁ ⪯ T]
-    [Consistent T] : T ⊬ T.craig.consistent.val :=
-  fun h ↦ consistent_unprovable T.craig (WeakerThan.pbl h)
+theorem consistent_unprovable_of_RE (T : ArithmeticTheory) [T.RE] [𝗜𝚺₁ ⪯ T] [Consistent T] :
+    letI := Theory.RE.numeration T
+    T ⊬ T.consistent.val :=
+  let _ := Theory.RE.numeration T
+  consistent_unprovable T
 
 theorem inconsistent_unprovable [ArithmeticTheory.SoundOnHierarchy T 𝚺 1] : T ⊬ ∼T.consistent.val :=
   ProvabilityAbstraction.con_unrefutable (𝔅 := T.standardProvability)
