@@ -327,7 +327,7 @@ open Arithmetic Arithmetic.Bootstrapping.Arithmetic
 
 noncomputable abbrev numeralInstances (φ : ArithmeticSemisentence 1) :
     Theory.Numerable (Set.range fun n : ℕ ↦ (φ/[↑n] : ArithmeticSentence)) where
-  τ := .mkSigma “x. ∃ n, !ssnum x ↑(⌜φ⌝ : ℕ) n”
+  numeration := .mkSigma “x. ∃ n, !ssnum x ↑(⌜φ⌝ : ℕ) n”
   mem_iff σ := by
     have h (n : ℕ) : substNumeral (⌜φ⌝ : ℕ) n = ⌜(φ/[↑n] : ArithmeticSentence)⌝ := by
       simpa [substNumeral, substNumerals, Matrix.fun_eq_vec_one]

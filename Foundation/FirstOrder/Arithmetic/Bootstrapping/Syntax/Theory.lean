@@ -14,10 +14,10 @@ variable {L : Language} [L.Encodable] [L.LORDefinable]
 
 /-- A `𝚺₁`-formula defining the codes of the axioms of `T` in `ℕ`. -/
 class Numerable (T : Theory L) where
-  τ : 𝚺ᴬ₁.Semisentence 1
-  mem_iff : ∀ σ : Sentence L, ℕ ⊧/![⌜σ⌝] τ.val ↔ σ ∈ T
+  numeration : 𝚺ᴬ₁.Semisentence 1
+  mem_iff : ∀ σ : Sentence L, ℕ ⊧/![⌜σ⌝] numeration.val ↔ σ ∈ T
 
-abbrev numeration (T : Theory L) [T.Numerable] : 𝚺ᴬ₁.Semisentence 1 := Numerable.τ T
+export Numerable (numeration)
 
 variable [L.Primcodable]
 
@@ -137,21 +137,21 @@ end
 namespace Numerable
 
 abbrev add (dT : T.Numerable) (dU : U.Numerable) : (T ∪ U).Numerable where
-  τ := T.numeration ⋎ U.numeration
+  numeration := T.numeration ⋎ U.numeration
   mem_iff σ := by simp
 
 instance [T.Numerable] [U.Numerable] : (T ∪ U).Numerable := add inferInstance inferInstance
 
 abbrev ofEq (dT : T.Numerable) (h : T = U) : U.Numerable where
-  τ := dT.τ
+  numeration := dT.numeration
   mem_iff := by rcases h; exact dT.mem_iff
 
 instance empty : Numerable (∅ : Theory L) where
-  τ := ⊥
+  numeration := ⊥
   mem_iff σ := by simp
 
 abbrev singleton (φ : Sentence L) : Numerable {φ} where
-  τ := .mkSigma “x. x = ↑(Encodable.encode φ)”
+  numeration := .mkSigma “x. x = ↑(Encodable.encode φ)”
   mem_iff σ := by simp [Sentence.quote_eq_encode]
 
 abbrev ofList (l : List (Sentence L)) : Numerable {φ | φ ∈ l} :=

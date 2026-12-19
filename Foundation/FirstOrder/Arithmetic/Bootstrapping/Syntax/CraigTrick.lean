@@ -118,7 +118,7 @@ lemma reCh_of_mem (σ : Sentence L) (hσ : σ ∈ T) : ℕ ⊧/![⌜σ⌝] T.reC
     ((Set.mem_image ..).mpr ⟨σ, hσ, by simp [Sentence.quote_def, Semiformula.quote_eq_encode_nat]⟩)
 
 noncomputable abbrev RE.numerable : T.Numerable where
-  τ := T.reCh
+  numeration := T.reCh
   mem_iff σ := ⟨T.mem_of_reCh σ, T.reCh_of_mem σ⟩
 
 def craig : Theory L :=
