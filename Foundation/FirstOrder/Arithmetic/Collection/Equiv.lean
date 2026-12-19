@@ -1,6 +1,6 @@
 module
 
-public import Foundation.FirstOrder.Arithmetic.Prenex
+public import Foundation.FirstOrder.Arithmetic.AUQF
 
 /-!
 # Equivalences between the collection schemata

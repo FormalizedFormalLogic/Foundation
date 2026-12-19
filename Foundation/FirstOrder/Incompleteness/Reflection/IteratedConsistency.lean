@@ -40,17 +40,17 @@ private noncomputable def notProvableIterateBotMatrix : ℬ[<, ℒₒᵣ].Semise
 
 -- The vacuous disjunct `x ≠ x` makes the free variable occur in every numeral instance.
 variable (T) in
-private noncomputable def notProvableIterateBotPrenex : ℬ[<, ℒₒᵣ].Prenex 𝚷 1 Empty 1 :=
+private noncomputable def notProvableIterateBotAUQF : ℬ[<, ℒₒᵣ].AUQF 𝚷 1 Empty 1 :=
   ⟨⟨“y x. x ≠ x ∨ !(notProvableIterateBotMatrix T).val y x”,
     by simp [(notProvableIterateBotMatrix T).bounded.rew, Semiformula.Operator.eq_def]⟩⟩
 
-private lemma val_notProvableIterateBotPrenex :
-    (notProvableIterateBotPrenex T).val =
+private lemma val_notProvableIterateBotAUQF :
+    (notProvableIterateBotAUQF T).val =
       “x. ∀ y, x ≠ x ∨ !(notProvableIterateBotMatrix T).val y x” :=
   rfl
 
-private lemma provable_notProvableIterateBotPrenex_iff (n : ℕ) :
-    𝗜𝚺₁ ⊢ (notProvableIterateBotPrenex T).val/[↑n] 🡘 T.standardProvability.conItr (n + 1) :=
+private lemma provable_notProvableIterateBotAUQF_iff (n : ℕ) :
+    𝗜𝚺₁ ⊢ (notProvableIterateBotAUQF T).val/[↑n] 🡘 T.standardProvability.conItr (n + 1) :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     have hm := models_of_provable (M := V) inferInstance
       (ISigma1.exists_matrix_provable_pi (φ := (notProvableIterateBot T).val) (by simp)).choose_spec
@@ -59,16 +59,16 @@ private lemma provable_notProvableIterateBotPrenex_iff (n : ℕ) :
     have e : substNumeralItr (⌜(provable T).val⌝ : V) ⌜(⊥ : ArithmeticSentence)⌝ (n : V) =
         ⌜T.standardProvability^[n] ⊥⌝ :=
       substNumeralItr_quote _ _ n
-    have h : V ⊧/![(n : V)] (notProvableIterateBotPrenex T).val ↔
+    have h : V ⊧/![(n : V)] (notProvableIterateBotAUQF T).val ↔
         ¬Provable T (⌜T.standardProvability^[n] ⊥⌝ : V) := by
-      rw [val_notProvableIterateBotPrenex, ← e]
+      rw [val_notProvableIterateBotAUQF, ← e]
       simpa [notProvableIterateBotMatrix, notProvableIterateBot] using (hm ![(n : V)]).symm
     simpa [models_iff, ProvabilityAbstraction.Provability.conItr, Function.iterate_succ_apply',
-      Arithmetic.standardProvability_def, numeral_eq_natCast, -Bounding.Prenex.val_piInv] using h
+      Arithmetic.standardProvability_def, numeral_eq_natCast, -Bounding.AUQF.val_piInv] using h
 
 variable (T) in
 private noncomputable def notProvableIterateBotTheory : ArithmeticTheory :=
-  Set.range fun n : ℕ ↦ ((notProvableIterateBotPrenex T).val/[↑n] : ArithmeticSentence)
+  Set.range fun n : ℕ ↦ ((notProvableIterateBotAUQF T).val/[↑n] : ArithmeticSentence)
 
 variable [𝗜𝚺₁ ⪯ T]
 
@@ -76,8 +76,8 @@ theorem exists_strict_axiomatization_turingOmega :
     ∃ (U : ArithmeticTheory) (_ : U.Δ₁), (∀ σ ∈ U, ℬ[<, ℒₒᵣ].StrictHierarchy 𝚷 1 σ) ∧
       T ∪ T.Conω ≊ T ∪ U := by
   have hle (n : ℕ) :
-      n ≤ (⌜((notProvableIterateBotPrenex T).val/[↑n] : ArithmeticSentence)⌝ : ℕ) := by
-    simp only [val_notProvableIterateBotPrenex, Rewriting.app_all,
+      n ≤ (⌜((notProvableIterateBotAUQF T).val/[↑n] : ArithmeticSentence)⌝ : ℕ) := by
+    simp only [val_notProvableIterateBotAUQF, Rewriting.app_all,
       LogicalConnective.HomClass.map_or, LogicalConnective.HomClass.map_neg, Rew.hom_finitary2,
       Sentence.quote_def, Rew.q_emb, Semiformula.quote_all, Semiformula.quote_or];
     apply LE.le.trans' (le_of_lt <| lt_trans (lt_or_left _ _) (lt_forall _));
@@ -93,22 +93,22 @@ theorem exists_strict_axiomatization_turingOmega :
   use notProvableIterateBotTheory T, Theory.Δ₁.numeralInstances _ hle;
   and_intros;
   · rintro _ ⟨n, rfl⟩;
-    exact ⟨(notProvableIterateBotPrenex T).rew (Rew.subst ![↑n]),
-      (Bounding.Prenex.val_rew _ _).symm⟩;
+    exact ⟨(notProvableIterateBotAUQF T).rew (Rew.subst ![↑n]),
+      (Bounding.AUQF.val_rew _ _).symm⟩;
   · apply Equiv.antisymm;
     constructor;
     · apply WeakerThan.ofAxm!;
       rintro σ (hσ | ⟨_ | n, rfl⟩);
       · exact by_axm <| Set.mem_union_left _ hσ;
       · simp [ProvabilityAbstraction.Provability.conItr];
-      · have h₁ : T ∪ notProvableIterateBotTheory T ⊢ (notProvableIterateBotPrenex T).val/[↑n] :=
+      · have h₁ : T ∪ notProvableIterateBotTheory T ⊢ (notProvableIterateBotAUQF T).val/[↑n] :=
           by_axm <| Set.mem_union_right _ ⟨n, rfl⟩;
-        exact (K_left <| WeakerThan.pbl <| provable_notProvableIterateBotPrenex_iff n) ⨀ h₁;
+        exact (K_left <| WeakerThan.pbl <| provable_notProvableIterateBotAUQF_iff n) ⨀ h₁;
     · apply WeakerThan.ofAxm!;
       rintro σ (hσ | ⟨n, rfl⟩);
       · exact by_axm <| Set.mem_union_left _ hσ;
       · have h₁ : T ∪ T.Conω ⊢ T.standardProvability.conItr (n + 1) :=
           by_axm <| Set.mem_union_right _ ⟨n + 1, rfl⟩;
-        exact (K_right <| WeakerThan.pbl <| provable_notProvableIterateBotPrenex_iff n) ⨀ h₁;
+        exact (K_right <| WeakerThan.pbl <| provable_notProvableIterateBotAUQF_iff n) ⨀ h₁;
 
 end FFL.FirstOrder.Arithmetic

@@ -33,19 +33,19 @@ variable (T n) in
 private noncomputable def sigmaReflectionPremiseMatrix : ℬ[<, ℒₒᵣ].Semisentence 2 :=
   (ISigma1.exists_matrix_provable (φ := (sigmaReflectionPremise T n).val) (by simp)).choose
 
-private lemma eval_prenex_congr {V : Type*} [ORingStructure V] :
-    ∀ {Γ : Polarity} {s k : ℕ} {φ ψ : ℬ[<, ℒₒᵣ].Prenex Γ s Empty k},
+private lemma eval_auqf_congr {V : Type*} [ORingStructure V] :
+    ∀ {Γ : Polarity} {s k : ℕ} {φ ψ : ℬ[<, ℒₒᵣ].AUQF Γ s Empty k},
       (∀ e : Fin (k + s) → V, V ⊧/e φ.matrix.val ↔ V ⊧/e ψ.matrix.val) →
         ∀ e : Fin k → V, V ⊧/e φ.val ↔ V ⊧/e ψ.val
   | _, 0, _, _, _, h, e => h e
   | 𝚺, s + 1, _, φ, ψ, h, e => by
     rw [φ.models_sigmaInv, ψ.models_sigmaInv];
     exact exists_congr fun x ↦
-      eval_prenex_congr (fun e ↦ by simp [Bounding.Prenex.sigmaInv, h]) (x :> e)
+      eval_auqf_congr (fun e ↦ by simp [Bounding.AUQF.sigmaInv, h]) (x :> e)
   | 𝚷, s + 1, _, φ, ψ, h, e => by
     rw [φ.models_piInv, ψ.models_piInv];
     exact forall_congr' fun x ↦
-      eval_prenex_congr (fun e ↦ by simp [Bounding.Prenex.piInv, h]) (x :> e)
+      eval_auqf_congr (fun e ↦ by simp [Bounding.AUQF.piInv, h]) (x :> e)
 
 variable (T n) in
 private noncomputable def sigmaReflectionFormula : ArithmeticSemisentence 1 :=
@@ -60,7 +60,7 @@ private lemma eval_sigmaReflectionFormula (x : V) :
     (PartialTrue.sigma_defined (V := V) n).df];
 
 private lemma provable_sigmaReflectionFormula_of_not_code {m : ℕ}
-    (h : ∀ φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) Empty 0, m ≠ ⌜φ.val⌝) :
+    (h : ∀ φ : ℬ[<, ℒₒᵣ].AUQF 𝚺 (n + 1) Empty 0, m ≠ ⌜φ.val⌝) :
     𝗜𝚺₁ ⊢ (sigmaReflectionFormula T n)/[↑m] :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     have hV : V ⊧/![(m : V)] (sigmaReflectionFormula T n) := by
@@ -83,16 +83,16 @@ private lemma provable_sigmaReflectionFormula_of_not_code {m : ℕ}
       exact absurd rfl (h φ);
     simpa [models_iff, numeral_eq_natCast] using hV
 
-private lemma provable_sigmaReflectionFormula_iff (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) Empty 0) :
+private lemma provable_sigmaReflectionFormula_iff (φ : ℬ[<, ℒₒᵣ].AUQF 𝚺 (n + 1) Empty 0) :
     𝗜𝚺₁ ⊢ (sigmaReflectionFormula T n)/[↑(⌜φ.val⌝ : ℕ)] 🡘
       (T.standardProvability φ.val 🡒 φ.val) :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     have h : V ⊧/![(⌜φ.val⌝ : V)] (sigmaReflectionFormula T n) ↔
         (Provable T (⌜φ.val⌝ : V) → V↓[ℒₒᵣ] ⊧ φ.val) := by
       rw [eval_sigmaReflectionFormula, ← partialTrue_quote_iff φ];
-      simp [isStrictHierarchy_quote_iff, -Bounding.Prenex.val_sigmaInv];
+      simp [isStrictHierarchy_quote_iff, -Bounding.AUQF.val_sigmaInv];
     simpa [models_iff, Arithmetic.standardProvability_def, numeral_eq_natCast,
-      -Bounding.Prenex.val_sigmaInv] using h
+      -Bounding.AUQF.val_sigmaInv] using h
 
 variable (T n) in
 private noncomputable def sigmaReflectionBody : 𝚺ᴬ_[n + 1].Semisentence 2 := .mkSigma
@@ -101,14 +101,14 @@ private noncomputable def sigmaReflectionBody : 𝚺ᴬ_[n + 1].Semisentence 2 :
 
 -- The vacuous disjunct `x ≠ x` makes the free variable occur in every numeral instance.
 variable (T n) in
-private noncomputable def sigmaReflectionFormulaPrenex : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 2) Empty 1 :=
+private noncomputable def sigmaReflectionFormulaAUQF : ℬ[<, ℒₒᵣ].AUQF 𝚷 (n + 2) Empty 1 :=
   ⟨⟨“!!(#⟨n + 2, by omega⟩) ≠ !!(#⟨n + 2, by omega⟩)” ⋎
-      (sigmaReflectionBody T n).sigma_prop.prenex.pi.matrix.val,
-    by simp [(sigmaReflectionBody T n).sigma_prop.prenex.pi.matrix.bounded,
+      (sigmaReflectionBody T n).sigma_prop.auqf.pi.matrix.val,
+    by simp [(sigmaReflectionBody T n).sigma_prop.auqf.pi.matrix.bounded,
       Semiformula.Operator.eq_def]⟩⟩
 
-private lemma le_quote_sigmaReflectionFormulaPrenex (m : ℕ) :
-    m ≤ (⌜((sigmaReflectionFormulaPrenex T n).val/[↑m] : ArithmeticSentence)⌝ : ℕ) := by
+private lemma le_quote_sigmaReflectionFormulaAUQF (m : ℕ) :
+    m ≤ (⌜((sigmaReflectionFormulaAUQF T n).val/[↑m] : ArithmeticSentence)⌝ : ℕ) := by
   have hb : ∀ k (h : k < 1 + k),
       (Rew.subst ![(↑m : ArithmeticSemiterm Empty 0)]).qpow k #⟨k, h⟩ =
         (↑m : ArithmeticSemiterm Empty (0 + k)) := by
@@ -119,12 +119,12 @@ private lemma le_quote_sigmaReflectionFormulaPrenex (m : ℕ) :
       exact fun _ ↦ (Rew.q_bvar_succ
         ((Rew.subst ![(↑m : ArithmeticSemiterm Empty 0)]).qpow k) ⟨k, by omega⟩).trans <|
           (congrArg Rew.bShift (ih (by omega))).trans (by simp)
-  set R : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 2) Empty 0 :=
-    (sigmaReflectionFormulaPrenex T n).rew (Rew.subst ![↑m]) with hR;
-  have e : ((sigmaReflectionFormulaPrenex T n).val/[↑m] : ArithmeticSentence) = R.val :=
-    (Bounding.Prenex.val_rew _ _).symm;
+  set R : ℬ[<, ℒₒᵣ].AUQF 𝚷 (n + 2) Empty 0 :=
+    (sigmaReflectionFormulaAUQF T n).rew (Rew.subst ![↑m]) with hR;
+  have e : ((sigmaReflectionFormulaAUQF T n).val/[↑m] : ArithmeticSentence) = R.val :=
+    (Bounding.AUQF.val_rew _ _).symm;
   have h₁ : m < (⌜R.matrix.val⌝ : ℕ) := by
-    simp only [hR, sigmaReflectionFormulaPrenex, Bounding.Prenex.rew, Bounding.Semiformula.val_rew,
+    simp only [hR, sigmaReflectionFormulaAUQF, Bounding.AUQF.rew, Bounding.Semiformula.val_rew,
       LogicalConnective.HomClass.map_or, LogicalConnective.HomClass.map_neg, Sentence.quote_or];
     apply lt_trans' (lt_or_left _ _);
     simp only [Semiformula.Operator.eq_def, Semiformula.rew_rel_eq_comp, Matrix.comp₂, hb,
@@ -133,35 +133,35 @@ private lemma le_quote_sigmaReflectionFormulaPrenex (m : ℕ) :
     simp only [Semiterm.empty_quote_eq, Semiterm.empty_typed_quote_numeral_eq_numeral,
       natCast_nat, Bootstrapping.Arithmetic.val_numeral];
     exact (Arithmetic.le_numeral_self (V := ℕ) m).elim (·.le) (·.le);
-  rw [e, Bounding.Prenex.val, quote_toPrenex];
-  rcases le_qqToPrenex (V := ℕ) (Γ := 𝚷) (s := n + 2) (θ := ⌜R.matrix.val⌝) with e | e;
+  rw [e, Bounding.AUQF.val, quote_toAUQF];
+  rcases le_qqToAUQF (V := ℕ) (Γ := 𝚷) (s := n + 2) (θ := ⌜R.matrix.val⌝) with e | e;
   · exact e ▸ h₁.le;
   · exact (h₁.trans e).le;
 
 variable (T n) in
 private noncomputable def sigmaReflectionTheory : ArithmeticTheory :=
-  Set.range fun m : ℕ ↦ ((sigmaReflectionFormulaPrenex T n).val/[↑m] : ArithmeticSentence)
+  Set.range fun m : ℕ ↦ ((sigmaReflectionFormulaAUQF T n).val/[↑m] : ArithmeticSentence)
 
 variable [𝗜𝚺₁ ⪯ T] [𝗕𝚺(n + 1) ⪯ T]
 
-private lemma provable_sigmaReflectionFormulaPrenex_iff (m : ℕ) :
-    T ⊢ (sigmaReflectionFormulaPrenex T n).val/[↑m] 🡘 (sigmaReflectionFormula T n)/[↑m] :=
+private lemma provable_sigmaReflectionFormulaAUQF_iff (m : ℕ) :
+    T ⊢ (sigmaReflectionFormulaAUQF T n).val/[↑m] 🡘 (sigmaReflectionFormula T n)/[↑m] :=
   complete.{0} T _ fun V _ _ ↦ by
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* T);
     have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺(n + 1) := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* T);
-    have h (x : V) : V ⊧/![x] (sigmaReflectionFormulaPrenex T n).val ↔
+    have h (x : V) : V ⊧/![x] (sigmaReflectionFormulaAUQF T n).val ↔
         V ⊧/![x] (sigmaReflectionFormula T n) := by
-      set Q := (sigmaReflectionBody T n).sigma_prop.prenex;
+      set Q := (sigmaReflectionBody T n).sigma_prop.auqf;
       calc
         _ ↔ V ⊧/![x] Q.pi.val :=
-          eval_prenex_congr (fun e ↦ by simp [sigmaReflectionFormulaPrenex, Q]) _
-        _ ↔ ∀ u, V ⊧/![u, x] Q.val := by simp [-Bounding.Prenex.val_piInv]
+          eval_auqf_congr (fun e ↦ by simp [sigmaReflectionFormulaAUQF, Q]) _
+        _ ↔ ∀ u, V ⊧/![u, x] Q.val := by simp [-Bounding.AUQF.val_piInv]
         _ ↔ ∀ u, V ⊧/![u, x] (sigmaReflectionBody T n).val := by
           apply forall_congr';
           intro u;
           symm;
           have h := models_of_provable (M := V) inferInstance
-            ((sigmaReflectionBody T n).sigma_prop.provable_prenex (𝗕𝚺 (n + 1)));
+            ((sigmaReflectionBody T n).sigma_prop.provable_auqf (𝗕𝚺 (n + 1)));
           simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_iff,
             LogicalConnective.Prop.iff_eq] at h;
           apply h;
@@ -173,17 +173,17 @@ private lemma provable_sigmaReflectionFormulaPrenex_iff (m : ℕ) :
             Semiformula.eval_ex, LogicalConnective.Prop.iff_eq] at h;
           simp [sigmaReflectionBody, sigmaReflectionFormula, sigmaReflectionPremiseMatrix, h,
             imp_iff_not_or, forall_or_right];
-    simpa [models_iff, numeral_eq_natCast, -Bounding.Prenex.val_piInv] using h (m : V)
+    simpa [models_iff, numeral_eq_natCast, -Bounding.AUQF.val_piInv] using h (m : V)
 
 theorem exists_strict_axiomatization_localReflectionOn_Sigma :
     ∃ (U : ArithmeticTheory) (_ : U.Δ₁), (∀ σ ∈ U, ℬ[<, ℒₒᵣ].StrictHierarchy 𝚷 (n + 2) σ) ∧
       T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1)] T ≊ T ∪ U := by
-  use sigmaReflectionTheory T n, Theory.Δ₁.numeralInstances _ le_quote_sigmaReflectionFormulaPrenex;
+  use sigmaReflectionTheory T n, Theory.Δ₁.numeralInstances _ le_quote_sigmaReflectionFormulaAUQF;
   and_intros;
   · rintro _ ⟨m, rfl⟩;
     exact ⟨
-      (sigmaReflectionFormulaPrenex T n).rew (Rew.subst ![↑m]),
-      (Bounding.Prenex.val_rew _ _).symm
+      (sigmaReflectionFormulaAUQF T n).rew (Rew.subst ![↑m]),
+      (Bounding.AUQF.val_rew _ _).symm
     ⟩;
   · set U := sigmaReflectionTheory T n;
     set R := 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1)] T;
@@ -196,22 +196,22 @@ theorem exists_strict_axiomatization_localReflectionOn_Sigma :
     · apply WeakerThan.ofAxm!;
       rintro φ (hφ | ⟨σ, hσ, rfl⟩);
       · exact by_axm <| Set.mem_union_left _ hφ;
-      · set φ := Bounding.Hierarchy.prenex hσ;
-        have he : T ⊢ σ 🡘 φ.val := by simpa using Bounding.Hierarchy.provable_prenex T hσ;
-        have h₁ : T ∪ U ⊢ (sigmaReflectionFormulaPrenex T n).val/[↑(⌜φ.val⌝ : ℕ)] :=
+      · set φ := Bounding.Hierarchy.auqf hσ;
+        have he : T ⊢ σ 🡘 φ.val := by simpa using Bounding.Hierarchy.provable_auqf T hσ;
+        have h₁ : T ∪ U ⊢ (sigmaReflectionFormulaAUQF T n).val/[↑(⌜φ.val⌝ : ℕ)] :=
           by_axm <| Set.mem_union_right _ ⟨⌜φ.val⌝, rfl⟩;
-        cl_prover [h₁, provable_sigmaReflectionFormulaPrenex_iff (T := T) (n := n) ⌜φ.val⌝,
+        cl_prover [h₁, provable_sigmaReflectionFormulaAUQF_iff (T := T) (n := n) ⌜φ.val⌝,
           provable_sigmaReflectionFormula_iff (T := T) φ, T.standardProvability.ext he, he];
     · apply WeakerThan.ofAxm!;
       rintro φ (hφ | ⟨m, rfl⟩);
       · exact by_axm <| Set.mem_union_left _ hφ;
       · have h : T ∪ R ⊢ (sigmaReflectionFormula T n)/[↑m] := by
-          by_cases hm : ∃ φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) Empty 0, m = ⌜φ.val⌝;
+          by_cases hm : ∃ φ : ℬ[<, ℒₒᵣ].AUQF 𝚺 (n + 1) Empty 0, m = ⌜φ.val⌝;
           · obtain ⟨φ, rfl⟩ := hm;
             have h : T ∪ R ⊢ T.standardProvability φ.val 🡒 φ.val :=
-              by_axm <| Set.mem_union_right _ ⟨φ.val, Bounding.Prenex.val_hierarchy, rfl⟩;
+              by_axm <| Set.mem_union_right _ ⟨φ.val, Bounding.AUQF.val_hierarchy, rfl⟩;
             cl_prover [h, provable_sigmaReflectionFormula_iff (T := T) φ];
           · exact hR'.pbl <| provable_sigmaReflectionFormula_of_not_code fun φ e ↦ hm ⟨φ, e⟩;
-        cl_prover [h, provable_sigmaReflectionFormulaPrenex_iff (T := T) (n := n) m];
+        cl_prover [h, provable_sigmaReflectionFormulaAUQF_iff (T := T) (n := n) m];
 
 end FFL.FirstOrder.Arithmetic

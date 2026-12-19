@@ -1,6 +1,6 @@
 module
 
-public import Foundation.FirstOrder.Arithmetic.ISigma1.Prenex
+public import Foundation.FirstOrder.Arithmetic.ISigma1.AUQF
 public import Foundation.FirstOrder.Arithmetic.R0.Representation
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Theory
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Iteration
