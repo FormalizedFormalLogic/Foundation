@@ -25,16 +25,16 @@ open FFL.Entailment Bootstrapping
 
 section truncatedTruth
 
-variable (T U Y : ArithmeticTheory) [T.Δ₁] [U.Δ₁] [Y.Δ₁] (n : ℕ)
+variable (T U Y : ArithmeticTheory) [T.Numeration] [U.Numeration] [Y.Numeration] (n : ℕ)
 
 private noncomputable def truncatedTruthFormula : Polarity → ArithmeticSemisentence 1
-  | 𝚷 => “v. ∀ y, ((!U.Δ₁ch.sigma.val y ∧ !(isSemiformula ℒₒᵣ).sigma.val 0 y ∧
-        ∀ z < y, ∀ u < y, (!Y.Δ₁ch.pi.val z →
+  | 𝚷 => “v. ∀ y, ((!U.numeration.sigma.val y ∧ !(isSemiformula ℒₒᵣ).sigma.val 0 y ∧
+        ∀ z < y, ∀ u < y, (!Y.numeration.pi.val z →
           ∃ w, !(impGraph ℒₒᵣ).val w v z ∧ ¬!(proof T).pi.val u w))
       → !(partialTrue 𝚷 n).val y)”
-  | 𝚺 => “v. ∃ y, ((∃ z < y, ∃ u < y, !Y.Δ₁ch.sigma.val z ∧
+  | 𝚺 => “v. ∃ y, ((∃ z < y, ∃ u < y, !Y.numeration.sigma.val z ∧
         ∃ w, !(impGraph ℒₒᵣ).val w v z ∧ !(proof T).sigma.val u w) ∧
-      ∀ z < y, ((!U.Δ₁ch.pi.val z ∧ !(isSemiformula ℒₒᵣ).pi.val 0 z)
+      ∀ z < y, ((!U.numeration.pi.val z ∧ !(isSemiformula ℒₒᵣ).pi.val 0 z)
         → !(partialTrue 𝚺 n).val z))”
 
 private noncomputable def truncatedTruthSentence (Γ : Polarity) : ArithmeticSentence :=
@@ -42,17 +42,17 @@ private noncomputable def truncatedTruthSentence (Γ : Polarity) : ArithmeticSen
 
 end truncatedTruth
 
-variable {T : ArithmeticTheory} [T.Δ₁] {n : ℕ} {Γ : Polarity}
+variable {T : ArithmeticTheory} [T.Numeration] {n : ℕ} {Γ : Polarity}
 
 section
-variable {U Y : ArithmeticTheory} [U.Δ₁] [Y.Δ₁]
+variable {U Y : ArithmeticTheory} [U.Numeration] [Y.Numeration]
 
 section
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-lemma mem_Δ₁Class_natCast_iff {m : ℕ} : m ∈ U.Δ₁Class ↔ (m : V) ∈ U.Δ₁Class := by
-  simpa using Defined.shigmaOne_absolute V (φ := U.Δ₁ch)
-    (R := fun v ↦ v 0 ∈ U.Δ₁Class) (R' := fun v ↦ v 0 ∈ U.Δ₁Class)
+lemma mem_Δ₁Class_natCast_iff {m : ℕ} : m ∈ U.axiomClass ↔ (m : V) ∈ U.axiomClass := by
+  simpa using Defined.shigmaOne_absolute V (φ := U.numeration)
+    (R := fun v ↦ v 0 ∈ U.axiomClass) (R' := fun v ↦ v 0 ∈ U.axiomClass)
     Δ₁Class.defined Δ₁Class.defined ![m];
 
 lemma isSemiformula_natCast_iff {m : ℕ} :
@@ -61,11 +61,11 @@ lemma isSemiformula_natCast_iff {m : ℕ} :
     (R := fun v ↦ IsSemiformula ℒₒᵣ (v 0) (v 1)) (R' := fun v ↦ IsSemiformula ℒₒᵣ (v 0) (v 1))
     IsSemiformula.defined IsSemiformula.defined ![0, m];
 
-lemma exists_mem_eq_quote {m : ℕ} (hmem : (m : V) ∈ U.Δ₁Class)
+lemma exists_mem_eq_quote {m : ℕ} (hmem : (m : V) ∈ U.axiomClass)
     (hsemi : IsSemiformula ℒₒᵣ (0 : V) (m : V)) : ∃ σ ∈ U, (m : V) = (⌜σ⌝ : V) := by
   obtain ⟨F, hF⟩ :=
     IsSemiformula.sound (L := ℒₒᵣ) (isSemiformula_natCast_iff (V := V) |>.mpr hsemi);
-  have : (⌜F⌝ : ℕ) ∈ U.Δ₁Class := hF ▸ mem_Δ₁Class_natCast_iff.mpr hmem;
+  have : (⌜F⌝ : ℕ) ∈ U.axiomClass := hF ▸ mem_Δ₁Class_natCast_iff.mpr hmem;
   obtain ⟨σ, hσ, rfl⟩ := Δ₁Class.mem_iff_s.mp this;
   exact ⟨σ, hσ, by rw [← hF]; simp [Sentence.quote_def, Semiformula.coe_quote_eq_quote]⟩;
 
@@ -75,7 +75,7 @@ private lemma quote_imply_eq_imp (σ ψ : ArithmeticSentence) :
 
 private lemma partialTrue_natCast_of_mem_Δ₁Class (hU : V↓[ℒₒᵣ] ⊧* U)
     (hΓ : ∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy Γ (n + 1) σ) {m : ℕ}
-    (hmem : (m : V) ∈ U.Δ₁Class) (hsemi : IsSemiformula ℒₒᵣ (0 : V) (m : V)) :
+    (hmem : (m : V) ∈ U.axiomClass) (hsemi : IsSemiformula ℒₒᵣ (0 : V) (m : V)) :
     PartialTrue Γ (n + 1) (m : V) := by
   obtain ⟨σ, hσ, hmσ⟩ := exists_mem_eq_quote hmem hsemi;
   obtain ⟨φ, rfl⟩ := hΓ σ hσ;
@@ -83,8 +83,8 @@ private lemma partialTrue_natCast_of_mem_Δ₁Class (hU : V↓[ℒₒᵣ] ⊧* U
 
 private lemma models_truncatedTruthSentence_pi_iff :
     V↓[ℒₒᵣ] ⊧ truncatedTruthSentence T U Y n 𝚷 ↔
-      ∀ y ∈ U.Δ₁Class, IsSemiformula ℒₒᵣ (0 : V) y →
-        (∀ z < y, ∀ u < y, z ∈ Y.Δ₁Class →
+      ∀ y ∈ U.axiomClass, IsSemiformula ℒₒᵣ (0 : V) y →
+        (∀ z < y, ∀ u < y, z ∈ Y.axiomClass →
           ¬Proof T u (imp ℒₒᵣ ⌜fixedpoint (truncatedTruthFormula T U Y n 𝚷)⌝ z)) →
           PartialTrue 𝚷 (n + 1) y := by
   have h : V↓[ℒₒᵣ] ⊧ truncatedTruthSentence T U Y n 𝚷 ↔
@@ -104,9 +104,9 @@ private lemma models_truncatedTruthSentence_pi_iff :
 
 private lemma models_truncatedTruthSentence_sigma_iff :
     V↓[ℒₒᵣ] ⊧ truncatedTruthSentence T U Y n 𝚺 ↔
-      ∃ y : V, (∃ z < y, ∃ u < y, z ∈ Y.Δ₁Class ∧
+      ∃ y : V, (∃ z < y, ∃ u < y, z ∈ Y.axiomClass ∧
           Proof T u (imp ℒₒᵣ ⌜fixedpoint (truncatedTruthFormula T U Y n 𝚺)⌝ z)) ∧
-        ∀ z < y, z ∈ U.Δ₁Class → IsSemiformula ℒₒᵣ (0 : V) z → PartialTrue 𝚺 (n + 1) z := by
+        ∀ z < y, z ∈ U.axiomClass → IsSemiformula ℒₒᵣ (0 : V) z → PartialTrue 𝚺 (n + 1) z := by
   have h : V↓[ℒₒᵣ] ⊧ truncatedTruthSentence T U Y n 𝚺 ↔
       V ⊧/![(⌜fixedpoint (truncatedTruthFormula T U Y n 𝚺)⌝ : V)]
         (truncatedTruthFormula T U Y n 𝚺) := by
@@ -179,7 +179,7 @@ private lemma provable_union_of_truncatedTruthSentence_imp_sigma
 private lemma not_proof_natCast_fixedpoint_imp
     {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
     (hY : ∀ ψ ∈ Y, T ⊬ truncatedTruthSentence T U Y n Γ 🡒 ψ) {m j : ℕ}
-    (hm : (m : V) ∈ Y.Δ₁Class) :
+    (hm : (m : V) ∈ Y.axiomClass) :
     ¬Proof T (j : V) (imp ℒₒᵣ ⌜fixedpoint (truncatedTruthFormula T U Y n Γ)⌝ (m : V)) := by
   intro hp;
   obtain ⟨ψ, hψ, hmψ⟩ := exists_mem_eq_quote hm
@@ -225,7 +225,7 @@ private lemma truncatedTruthSentence_imp_of_mem_sigma
 
 end
 
-variable {U U' Y : ArithmeticTheory} [U'.Δ₁] [Y.Δ₁] [𝗜𝚺₁ ⪯ T]
+variable {U U' Y : ArithmeticTheory} [U'.Numeration] [Y.Numeration] [𝗜𝚺₁ ⪯ T]
 
 /-- - [Lin97, Theorem 4.3] -/
 theorem exists_sentence_weakerThan_of_unprovable
@@ -254,16 +254,16 @@ theorem exists_sentence_weakerThan_of_unprovable
     | sigma =>
       simpa [
         truncatedTruthFormula,
-        Y.Δ₁ch.sigma.sigma_prop.mono h,
+        Y.numeration.sigma.sigma_prop.mono h,
         (impGraph ℒₒᵣ).sigma_prop.mono h,
         (proof T).sigma.sigma_prop.mono h,
-        U'.Δ₁ch.pi.pi_prop.mono h, (isSemiformula ℒₒᵣ).pi.pi_prop.mono h
+        U'.numeration.pi.pi_prop.mono h, (isSemiformula ℒₒᵣ).pi.pi_prop.mono h
       ] using (partialTrue 𝚺 n).sigma_prop;
     | pi =>
       simpa [
-        truncatedTruthFormula, U'.Δ₁ch.sigma.sigma_prop.mono h,
+        truncatedTruthFormula, U'.numeration.sigma.sigma_prop.mono h,
         (isSemiformula ℒₒᵣ).sigma.sigma_prop.mono h,
-        Y.Δ₁ch.pi.pi_prop.mono h,
+        Y.numeration.pi.pi_prop.mono h,
         (impGraph ℒₒᵣ).sigma_prop.mono h,
         (proof T).pi.pi_prop.mono h
       ] using (partialTrue 𝚷 n).pi_prop;

@@ -321,7 +321,7 @@ end ParameterizedDiagonalization
 
 end FFL.FirstOrder.Arithmetic
 
-namespace FFL.FirstOrder.Theory.Δ₁
+namespace FFL.FirstOrder.Theory.Numeration
 
 open Arithmetic Bounding.HierarchySymbol.Semiformula Arithmetic.Bootstrapping
   Arithmetic.Bootstrapping.Arithmetic
@@ -334,7 +334,7 @@ noncomputable def numeralInstancesCh : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
 
 noncomputable abbrev numeralInstances
     (hφ : ∀ n : ℕ, n ≤ (⌜(φ/[↑n] : ArithmeticSentence)⌝ : ℕ)) :
-    Theory.Δ₁ (Set.range fun n : ℕ ↦ (φ/[↑n] : ArithmeticSentence)) where
+    Theory.Numeration (Set.range fun n : ℕ ↦ (φ/[↑n] : ArithmeticSentence)) where
   ch := numeralInstancesCh φ
   mem_iff ψ := by
     have h (n : ℕ) : substNumeral (⌜φ⌝ : ℕ) n = ⌜(φ/[↑n] : ArithmeticSentence)⌝ := by
@@ -355,4 +355,4 @@ noncomputable abbrev numeralInstances
     intro v;
     simp [numeralInstancesCh];
 
-end FFL.FirstOrder.Theory.Δ₁
+end FFL.FirstOrder.Theory.Numeration

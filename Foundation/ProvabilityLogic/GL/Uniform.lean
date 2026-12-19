@@ -86,7 +86,7 @@ open Entailment FirstOrder FirstOrder.ProvabilityAbstraction FirstOrder.Arithmet
 
 variable {α : Type u} [Encodable α]
 
-variable (T : ArithmeticTheory) [T.Δ₁]
+variable (T : ArithmeticTheory) [T.Numeration]
 
 noncomputable def uniformRealization : Realization α ℒₒᵣ :=
   ⟨fun a ↦ (atomDef T)/[↑(Encodable.encode a)]⟩

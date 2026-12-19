@@ -19,7 +19,7 @@ variable {L : Language} [L.Encodable] [L.LORDefinable]
 
 section
 
-variable (T : Theory L) [T.Δ₁] (V)
+variable (T : Theory L) [T.Numeration] (V)
 
 def _root_.FFL.FirstOrder.Theory.Consistent : Prop := ¬Provable T (⌜(⊥ : Sentence L)⌝ : V)
 
@@ -65,13 +65,13 @@ noncomputable abbrev _root_.FFL.FirstOrder.Theory.Con : ArithmeticTheory := {T.c
 
 noncomputable abbrev _root_.FFL.FirstOrder.Theory.Incon : ArithmeticTheory := {∼T.consistent.val}
 
-noncomputable instance : T.Con.Δ₁ := Theory.Δ₁.singleton _
+noncomputable instance : T.Con.Numeration := Theory.Numeration.singleton _
 
-noncomputable instance : T.Incon.Δ₁ := Theory.Δ₁.singleton _
+noncomputable instance : T.Incon.Numeration := Theory.Numeration.singleton _
 
 end
 
-variable (T : ArithmeticTheory) [T.Δ₁] (V)
+variable (T : ArithmeticTheory) [T.Numeration] (V)
 
 theorem consistent_eq : T.consistent = T.standardProvability.con := rfl
 
@@ -86,7 +86,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open _root_.FFL.FirstOrder.Entailment
 
-variable (T : ArithmeticTheory) [𝗜𝚺₁ ⪯ T] [T.Δ₁]
+variable (T : ArithmeticTheory) [𝗜𝚺₁ ⪯ T] [T.Numeration]
 
 instance [ℕ↓[ℒₒᵣ] ⊧* T] : ℕ↓[ℒₒᵣ] ⊧* T ∪ T.Con := by
   have : 𝗥₀ ⪯ 𝗜𝚺₁ := inferInstance

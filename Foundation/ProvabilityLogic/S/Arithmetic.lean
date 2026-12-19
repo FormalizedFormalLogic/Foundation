@@ -45,7 +45,7 @@ end
 universe u
 
 variable {α : Type u} {A : Formula α}
-         {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] [ℕ↓[ℒₒᵣ] ⊧* T]
+         {T : ArithmeticTheory} [T.Numeration] [𝗜𝚺₁ ⪯ T] [ℕ↓[ℒₒᵣ] ⊧* T]
 
 open Arithmetic.Bootstrapping.SolovaySentences in
 /-- - [Sol76]

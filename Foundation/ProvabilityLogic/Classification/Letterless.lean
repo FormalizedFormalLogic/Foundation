@@ -55,9 +55,9 @@ end Logic.GL
 
 namespace LetterlessFormula
 
-variable {T : ArithmeticTheory} [T.Δ₁] {A B : LetterlessFormula} {n : ℕ}
+variable {T : ArithmeticTheory} [T.Numeration] {A B : LetterlessFormula} {n : ℕ}
 
-def Regular (T : ArithmeticTheory) [T.Δ₁] (A : LetterlessFormula) : Prop :=
+def Regular (T : ArithmeticTheory) [T.Numeration] (A : LetterlessFormula) : Prop :=
   ℕ↓[ℒₒᵣ] ⊧ A.interpret ⟨Empty.elim⟩ T.standardProvability
 
 lemma regular_neg : (∼A).Regular T ↔ ¬A.Regular T := by
@@ -98,7 +98,7 @@ end LetterlessFormula
 
 namespace LetterlessFormulaSet
 
-def Regular (T : ArithmeticTheory) [T.Δ₁] (X : LetterlessFormulaSet) : Prop :=
+def Regular (T : ArithmeticTheory) [T.Numeration] (X : LetterlessFormulaSet) : Prop :=
   ∀ A ∈ X, A.Regular T
 
 end LetterlessFormulaSet
@@ -106,7 +106,7 @@ end LetterlessFormulaSet
 namespace Logic.GL
 
 variable {α : Type*} {X : LetterlessFormulaSet}
-         {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] [ℕ↓[ℒₒᵣ] ⊧* T]
+         {T : ArithmeticTheory} [T.Numeration] [𝗜𝚺₁ ⪯ T] [ℕ↓[ℒₒᵣ] ⊧* T]
 
 /-- - [Bek90] -/
 theorem sumQuasiNormal_classification :

@@ -15,7 +15,7 @@ open FirstOrder
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
-variable {T : Theory L} [T.Δ₁]
+variable {T : Theory L} [T.Numeration]
 
 open Classical in
 lemma derivable_quote {Γ : Finset (Proposition L)} (d : T ⟹₂ Γ) : Derivable T (⌜Γ⌝ : V) :=
@@ -37,7 +37,7 @@ open Classical in
   ⟨by simpa [TProvable.iff_provable] using! Provable.sound, internal_provable_of_outer_provable⟩
 
 open Classical in
-@[simp] lemma provable_iff_provable {T : Theory L} [T.Δ₁] {φ : Sentence L} :
+@[simp] lemma provable_iff_provable {T : Theory L} [T.Numeration] {φ : Sentence L} :
     Provable T (⌜φ⌝ : ℕ) ↔ T ⊢ φ := by simpa [TProvable.iff_provable] using! Provable.complete
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

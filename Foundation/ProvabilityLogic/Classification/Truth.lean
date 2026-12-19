@@ -21,7 +21,7 @@ namespace FFL.ProvabilityLogic
 
 open Entailment FirstOrder ProvabilityAbstraction Formula
 
-variable {α : Type*} {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {n : ℕ} {a : α}
+variable {α : Type*} {T : ArithmeticTheory} [T.Numeration] [𝗜𝚺₁ ⪯ T] {n : ℕ} {a : α}
 
 /-! ### Truth provability logics -/
 

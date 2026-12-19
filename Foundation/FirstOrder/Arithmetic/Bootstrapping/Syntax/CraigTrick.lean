@@ -310,7 +310,7 @@ instance : T.craig.Primrec :=
 
 section
 
-noncomputable instance : (T.craig).Δ₁ where
+noncomputable instance : (T.craig).Numeration where
   ch := T.craigCh
   mem_iff φ := (Theory.IsCraigAxiom.defined (V := ℕ) (T := T)).iff.trans
     (Theory.isCraigAxiom_quote_iff φ)

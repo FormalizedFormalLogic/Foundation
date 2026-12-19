@@ -23,8 +23,8 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 /-! ## `𝗣𝗔⁻` is `Δ₁` -/
 
-noncomputable instance PeanoMinus.delta1 : (𝗣𝗔⁻ : ArithmeticTheory).Δ₁ :=
-  Theory.Δ₁.ofFinite _ PeanoMinus.finite
+noncomputable instance PeanoMinus.delta1 : (𝗣𝗔⁻ : ArithmeticTheory).Numeration :=
+  Theory.Numeration.ofFinite _ PeanoMinus.finite
 
 /-! ## The code of `succInd` as a function of the code of its body -/
 
@@ -199,7 +199,7 @@ section presentation
 noncomputable abbrev InductionScheme.delta1_of {C : ArithmeticSemiproposition 1 → Prop}
     {cond : 𝚫ᴬ₁.Semisentence 1} {S : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁], V → Prop}
     (hS : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁], 𝚫ᴬ₁-Predicate[V] S V via cond)
-    (hC : ∀ γ, S ℕ ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Δ₁ where
+    (hC : ∀ γ, S ℕ ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Numeration where
   ch := chInd cond
   mem_iff φ := by
     have := hS ℕ;
@@ -208,36 +208,36 @@ noncomputable abbrev InductionScheme.delta1_of {C : ArithmeticSemiproposition 1 
     Bounding.HierarchySymbol.Semiformula.ProvablyProperOn.arithmetic_ofProperOn.{0} _
       fun V _ _ ↦ (InductionR.defined (hcond := hS V)).proper
 
-noncomputable instance InductionScheme.delta1_univ : (InductionScheme ℒₒᵣ fun _ ↦ True).Δ₁ :=
+noncomputable instance InductionScheme.delta1_univ : (InductionScheme ℒₒᵣ fun _ ↦ True).Numeration :=
   InductionScheme.delta1_of (cond := ⊤) (S := fun _ _ _ _ ↦ True)
     (fun _ _ _ ↦ ⟨by simp, by intro v; simp⟩) fun _ ↦ Iff.rfl
 
 noncomputable instance InductionScheme.delta1_hierarchy (Γ : Polarity) (s : ℕ) :
-    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).Δ₁ :=
+    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).Numeration :=
   InductionScheme.delta1_of (fun _ _ _ ↦ IsHierarchy.defined Γ s) isHierarchy_quote_iff_s
 
 noncomputable instance InductionScheme.delta1_prenexHierarchy (Γ : Polarity) (s : ℕ) :
-    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s)).Δ₁ :=
+    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s)).Numeration :=
   InductionScheme.delta1_of (fun _ _ _ ↦ IsPrenexHierarchy.defined Γ s)
     isPrenexHierarchy_quote_iff_s
 
 variable {Γ : Polarity} {s : ℕ} {p : V}
 
-lemma Peano.mem_Δ₁Class_iff :
-    p ∈ 𝗣𝗔.Δ₁Class ↔ p ∈ 𝗣𝗔⁻.Δ₁Class ∨ InductionR (fun _ ↦ True) p :=
+lemma Peano.mem_axiomClass_iff :
+    p ∈ 𝗣𝗔.axiomClass ↔ p ∈ 𝗣𝗔⁻.axiomClass ∨ InductionR (fun _ ↦ True) p :=
   Δ₁Class.mem_union.trans <| .or .rfl <|
     (InductionR.defined (hcond := ⟨by simp, fun _ ↦ by simp⟩)).df ![p]
 
-lemma InductionOnHierarchy.mem_Δ₁Class_iff :
-    p ∈ (𝗜𝗡𝗗⁺ Γ s).Δ₁Class ↔ p ∈ 𝗣𝗔⁻.Δ₁Class ∨ InductionR (IsHierarchy Γ s) p :=
+lemma InductionOnHierarchy.mem_axiomClass_iff :
+    p ∈ (𝗜𝗡𝗗⁺ Γ s).axiomClass ↔ p ∈ 𝗣𝗔⁻.axiomClass ∨ InductionR (IsHierarchy Γ s) p :=
   Δ₁Class.mem_union.trans <| .or .rfl <| InductionR.defined.df ![p]
 
-lemma InductionOnPrenexHierarchy.mem_Δ₁Class_iff :
-    p ∈ (𝗜𝗡𝗗 Γ s).Δ₁Class ↔ p ∈ 𝗣𝗔⁻.Δ₁Class ∨ InductionR (IsPrenexHierarchy Γ s) p :=
+lemma InductionOnPrenexHierarchy.mem_axiomClass_iff :
+    p ∈ (𝗜𝗡𝗗 Γ s).axiomClass ↔ p ∈ 𝗣𝗔⁻.axiomClass ∨ InductionR (IsPrenexHierarchy Γ s) p :=
   Δ₁Class.mem_union.trans <| .or .rfl <| InductionR.defined.df ![p]
 
-lemma _root_.FFL.FirstOrder.Theory.RE.of_delta1 (T : ArithmeticTheory) [T.Δ₁] : T.RE := ⟨by
-  have h : REPred (· ∈ T.Δ₁Class (V := ℕ)) :=
+lemma _root_.FFL.FirstOrder.Theory.RE.of_delta1 (T : ArithmeticTheory) [T.Numeration] : T.RE := ⟨by
+  have h : REPred (· ∈ T.axiomClass (V := ℕ)) :=
     rePred_iff_sigma1.mpr <| Bounding.HierarchySymbol.Definable.of_deltaOne Δ₁Class.definable
   exact (h.comp Computable.encode).of_eq fun σ ↦ by simp [← Sentence.quote_eq_encode_nat]⟩
 
