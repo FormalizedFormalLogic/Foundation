@@ -95,7 +95,9 @@ theorem ehrenfeucht_mycielski_speedup [L.Primcodable]
     ∃ π : Sentence L, T ⊢ π ∧ f ((insert σ T).minProof π) < T.minProof π := by
   contrapose! hU;
   have hc : Computable₂ fun s p : ℕ ↦
-      orIntro (insert (s ^⋎ p) ∅) s p (axm (insert s (insert p (insert (s ^⋎ p) ∅))) s) :=
+      orIntro (insert (s ^⋎ p) ∅) s p
+        (axm (insert s (insert p (insert (s ^⋎ p) ∅))) s
+          (Theory.axiomWitness (T := insert σ T) σ (by simp))) :=
     computable₂_iff_sigma1.mpr (by definability);
   have hq : Computable fun π ↦ (⌜speedupProof T σ π⌝ : ℕ) :=
     (hc.comp (Computable.const ⌜σ⌝) Sentence.primrec_quote_natCast.to_comp).of_eq fun π ↦ by
