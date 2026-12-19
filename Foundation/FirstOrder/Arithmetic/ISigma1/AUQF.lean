@@ -20,7 +20,7 @@ variable {n : ℕ} {φ : ArithmeticSemisentence n} {σ : ArithmeticSentence}
 
 lemma hasAUQF (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
     ∃ φ' : ℬ[<, ℒₒᵣ].AUQF 𝚺 1 Empty n, 𝗜𝚺₁ ⊢ ∀¹* (φ 🡘 φ'.val) :=
-  exists_auqf_of_hierarchy 𝗜𝚺₁ h
+  exists_AUQF_of_hierarchy 𝗜𝚺₁ h
 
 lemma exists_matrix_provable (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
     ∃ θ : ℬ[<, ℒₒᵣ].Semisentence (n + 1), 𝗜𝚺₁ ⊢ ∀¹* (φ 🡘 ∃¹ θ.val) := by
@@ -29,7 +29,7 @@ lemma exists_matrix_provable (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
 
 lemma exists_matrix_provable_pi (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 φ) :
     ∃ θ : ℬ[<, ℒₒᵣ].Semisentence (n + 1), 𝗜𝚺₁ ⊢ ∀¹* (φ 🡘 ∀¹ θ.val) := by
-  obtain ⟨φ', hφ'⟩ := exists_auqf_of_hierarchy 𝗜𝚺₁ h
+  obtain ⟨φ', hφ'⟩ := exists_AUQF_of_hierarchy 𝗜𝚺₁ h
   exact ⟨φ'.piInv.matrix, Bounding.AUQF.provable_iff_piInv hφ'⟩
 
 lemma exists_matrix_provable_of_sentence (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :

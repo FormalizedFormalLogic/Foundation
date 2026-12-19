@@ -21,7 +21,7 @@ variable {Γ : Polarity} {s n : ℕ} {φ : ArithmeticSemisentence n} {σ : Arith
 
 lemma hasAUQF (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
     ∃ φ' : ℬ[<, ℒₒᵣ].AUQF Γ s Empty n, 𝗣𝗔 ⊢ ∀¹* (φ 🡘 φ'.val) :=
-  exists_auqf_of_hierarchy 𝗣𝗔 h
+  exists_AUQF_of_hierarchy 𝗣𝗔 h
 
 lemma exists_matrix_provable (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
     ∃ φ₀ : ℬ[<, ℒₒᵣ].Semisentence (n + s), 𝗣𝗔 ⊢ ∀¹* (φ 🡘 φ₀.val.toAUQF Γ s) := by

@@ -362,7 +362,7 @@ private lemma models_all [V↓[ℒₒᵣ] ⊧* 𝗕𝚷s] (φ : ℬ[<, ℒₒᵣ
   rw [hval];
   grind [val_neg, LogicalConnective.Prop.neg_eq];
 
-theorem models_exists_auqf {Γ Γ' : Polarity} {s n : ℕ} {φ : ArithmeticSemiformula ξ n}
+theorem models_exists_AUQF {Γ Γ' : Polarity} {s n : ℕ} {φ : ArithmeticSemiformula ξ n}
     (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
   ∃ φ' : ℬ[<, ℒₒᵣ].AUQF Γ s ξ n,
     ∀ (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗕 Γ' s],
@@ -461,17 +461,17 @@ open Arithmetic
 
 variable {Γ : Polarity} {s n : ℕ}
 
-noncomputable def auqf {ξ : Type*} {φ : ArithmeticSemiformula ξ n}
+noncomputable def AUQF {ξ : Type*} {φ : ArithmeticSemiformula ξ n}
     (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) : ℬ[<, ℒₒᵣ].AUQF Γ s ξ n :=
-  (AUQF.models_exists_auqf.{_, 0} (Γ' := 𝚺) h).choose
+  (AUQF.models_exists_AUQF.{_, 0} (Γ' := 𝚺) h).choose
 
-lemma provable_auqf (T : ArithmeticTheory) [𝗕𝚺s ⪯ T] {φ : ArithmeticSemisentence n}
-    (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) : T ⊢ ∀¹* (φ 🡘 h.auqf.val) := by
+lemma provable_AUQF (T : ArithmeticTheory) [𝗕𝚺s ⪯ T] {φ : ArithmeticSemisentence n}
+    (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) : T ⊢ ∀¹* (φ 🡘 h.AUQF.val) := by
   have : 𝗘𝗤 ℒₒᵣ ⪯ T := eq_weakerThan_of_BSigma (n := s);
   apply provable_iff_of_models_iff.{0};
   intro V _ _ e;
   have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 s := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* T);
-  exact (AUQF.models_exists_auqf (Γ' := 𝚺) h).choose_spec V e Empty.elim;
+  exact (AUQF.models_exists_AUQF (Γ' := 𝚺) h).choose_spec V e Empty.elim;
 
 end Bounding.Hierarchy
 
@@ -482,17 +482,17 @@ section
 variable {Γ : Polarity} {s : ℕ} (T : ArithmeticTheory) [𝗕𝚺s ⪯ T]
          {n : ℕ} {φ : ArithmeticSemisentence n}
 
-theorem exists_auqf_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
-  ∃ φ' : ℬ[<, ℒₒᵣ].AUQF Γ s Empty n, T ⊢ ∀¹* (φ 🡘 φ'.val) := ⟨_, h.provable_auqf T⟩
+theorem exists_AUQF_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
+  ∃ φ' : ℬ[<, ℒₒᵣ].AUQF Γ s Empty n, T ⊢ ∀¹* (φ 🡘 φ'.val) := ⟨_, h.provable_AUQF T⟩
 
 theorem exists_matrix_provable (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
   ∃ φ₀ : ℬ[<, ℒₒᵣ].Semisentence (n + s), T ⊢ ∀¹* (φ 🡘 φ₀.val.toAUQF Γ s) := by
-  obtain ⟨_, hφ'⟩ := exists_auqf_of_hierarchy T h;
+  obtain ⟨_, hφ'⟩ := exists_AUQF_of_hierarchy T h;
   exact ⟨_, by simpa [Bounding.AUQF.val] using hφ'⟩;
 
 theorem exists_strictHierarchy_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
   ∃ ψ : ArithmeticSemisentence n, ℬ[<, ℒₒᵣ].StrictHierarchy Γ s ψ ∧ T ⊢ ∀¹* (φ 🡘 ψ) := by
-  obtain ⟨φ', hφ'⟩ := exists_auqf_of_hierarchy T h;
+  obtain ⟨φ', hφ'⟩ := exists_AUQF_of_hierarchy T h;
   exact ⟨φ'.val, Bounding.AUQF.val_strictHierarchy, hφ'⟩;
 
 end
@@ -501,7 +501,7 @@ lemma StrictDefinable.of_definable {V : Type*} [ORingStructure V] {Γ Γ' : Pola
     [V↓[ℒₒᵣ] ⊧* 𝗕 Γ' s] {P : (Fin k → V) → Prop} (hP : Γᴬ_[s].Definable P) :
     StrictDefinable Γ s P := by
   obtain ⟨φ, hφ⟩ := hP;
-  obtain ⟨θ, hθ⟩ := Bounding.AUQF.models_exists_auqf (Γ' := Γ') φ.polarity_prop;
+  obtain ⟨θ, hθ⟩ := Bounding.AUQF.models_exists_AUQF (Γ' := Γ') φ.polarity_prop;
   exact ⟨θ.val, Bounding.AUQF.val_strictHierarchy, fun v ↦ (hθ V v id).symm.trans hφ.iff⟩;
 
 end Arithmetic

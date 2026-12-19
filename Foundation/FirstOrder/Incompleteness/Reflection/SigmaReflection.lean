@@ -33,7 +33,7 @@ variable (T n) in
 private noncomputable def sigmaReflectionPremiseMatrix : ℬ[<, ℒₒᵣ].Semisentence 2 :=
   (ISigma1.exists_matrix_provable (φ := (sigmaReflectionPremise T n).val) (by simp)).choose
 
-private lemma eval_auqf_congr {V : Type*} [ORingStructure V] :
+private lemma eval_AUQF_congr {V : Type*} [ORingStructure V] :
     ∀ {Γ : Polarity} {s k : ℕ} {φ ψ : ℬ[<, ℒₒᵣ].AUQF Γ s Empty k},
       (∀ e : Fin (k + s) → V, V ⊧/e φ.matrix.val ↔ V ⊧/e ψ.matrix.val) →
         ∀ e : Fin k → V, V ⊧/e φ.val ↔ V ⊧/e ψ.val
@@ -41,11 +41,11 @@ private lemma eval_auqf_congr {V : Type*} [ORingStructure V] :
   | 𝚺, s + 1, _, φ, ψ, h, e => by
     rw [φ.models_sigmaInv, ψ.models_sigmaInv];
     exact exists_congr fun x ↦
-      eval_auqf_congr (fun e ↦ by simp [Bounding.AUQF.sigmaInv, h]) (x :> e)
+      eval_AUQF_congr (fun e ↦ by simp [Bounding.AUQF.sigmaInv, h]) (x :> e)
   | 𝚷, s + 1, _, φ, ψ, h, e => by
     rw [φ.models_piInv, ψ.models_piInv];
     exact forall_congr' fun x ↦
-      eval_auqf_congr (fun e ↦ by simp [Bounding.AUQF.piInv, h]) (x :> e)
+      eval_AUQF_congr (fun e ↦ by simp [Bounding.AUQF.piInv, h]) (x :> e)
 
 variable (T n) in
 private noncomputable def sigmaReflectionFormula : ArithmeticSemisentence 1 :=
@@ -103,8 +103,8 @@ private noncomputable def sigmaReflectionBody : 𝚺ᴬ_[n + 1].Semisentence 2 :
 variable (T n) in
 private noncomputable def sigmaReflectionFormulaAUQF : ℬ[<, ℒₒᵣ].AUQF 𝚷 (n + 2) Empty 1 :=
   ⟨⟨“!!(#⟨n + 2, by omega⟩) ≠ !!(#⟨n + 2, by omega⟩)” ⋎
-      (sigmaReflectionBody T n).sigma_prop.auqf.pi.matrix.val,
-    by simp [(sigmaReflectionBody T n).sigma_prop.auqf.pi.matrix.bounded,
+      (sigmaReflectionBody T n).sigma_prop.AUQF.pi.matrix.val,
+    by simp [(sigmaReflectionBody T n).sigma_prop.AUQF.pi.matrix.bounded,
       Semiformula.Operator.eq_def]⟩⟩
 
 private lemma le_quote_sigmaReflectionFormulaAUQF (m : ℕ) :
@@ -151,17 +151,17 @@ private lemma provable_sigmaReflectionFormulaAUQF_iff (m : ℕ) :
     have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺(n + 1) := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* T);
     have h (x : V) : V ⊧/![x] (sigmaReflectionFormulaAUQF T n).val ↔
         V ⊧/![x] (sigmaReflectionFormula T n) := by
-      set Q := (sigmaReflectionBody T n).sigma_prop.auqf;
+      set Q := (sigmaReflectionBody T n).sigma_prop.AUQF;
       calc
         _ ↔ V ⊧/![x] Q.pi.val :=
-          eval_auqf_congr (fun e ↦ by simp [sigmaReflectionFormulaAUQF, Q]) _
+          eval_AUQF_congr (fun e ↦ by simp [sigmaReflectionFormulaAUQF, Q]) _
         _ ↔ ∀ u, V ⊧/![u, x] Q.val := by simp [-Bounding.AUQF.val_piInv]
         _ ↔ ∀ u, V ⊧/![u, x] (sigmaReflectionBody T n).val := by
           apply forall_congr';
           intro u;
           symm;
           have h := models_of_provable (M := V) inferInstance
-            ((sigmaReflectionBody T n).sigma_prop.provable_auqf (𝗕𝚺 (n + 1)));
+            ((sigmaReflectionBody T n).sigma_prop.provable_AUQF (𝗕𝚺 (n + 1)));
           simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_iff,
             LogicalConnective.Prop.iff_eq] at h;
           apply h;
@@ -196,8 +196,8 @@ theorem exists_strict_axiomatization_localReflectionOn_Sigma :
     · apply WeakerThan.ofAxm!;
       rintro φ (hφ | ⟨σ, hσ, rfl⟩);
       · exact by_axm <| Set.mem_union_left _ hφ;
-      · set φ := Bounding.Hierarchy.auqf hσ;
-        have he : T ⊢ σ 🡘 φ.val := by simpa using Bounding.Hierarchy.provable_auqf T hσ;
+      · set φ := Bounding.Hierarchy.AUQF hσ;
+        have he : T ⊢ σ 🡘 φ.val := by simpa using Bounding.Hierarchy.provable_AUQF T hσ;
         have h₁ : T ∪ U ⊢ (sigmaReflectionFormulaAUQF T n).val/[↑(⌜φ.val⌝ : ℕ)] :=
           by_axm <| Set.mem_union_right _ ⟨⌜φ.val⌝, rfl⟩;
         cl_prover [h₁, provable_sigmaReflectionFormulaAUQF_iff (T := T) (n := n) ⌜φ.val⌝,
