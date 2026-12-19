@@ -18,6 +18,8 @@ according as all of its axioms are true in `ℕ` or not.
 
 @[expose] public section
 
+open scoped FFL.FirstOrder.Arithmetic
+
 namespace FFL.ProvabilityLogic
 
 open FirstOrder FirstOrder.ProvabilityAbstraction LetterlessFormula
@@ -55,9 +57,9 @@ end Logic.GL
 
 namespace LetterlessFormula
 
-variable {T : ArithmeticTheory} [T.Numerable] {A B : LetterlessFormula} {n : ℕ}
+variable {T : ArithmeticTheory} [𝚺ᴬ₁-Numerable T] {A B : LetterlessFormula} {n : ℕ}
 
-def Regular (T : ArithmeticTheory) [T.Numerable] (A : LetterlessFormula) : Prop :=
+def Regular (T : ArithmeticTheory) [𝚺ᴬ₁-Numerable T] (A : LetterlessFormula) : Prop :=
   ℕ↓[ℒₒᵣ] ⊧ A.interpret ⟨Empty.elim⟩ T.standardProvability
 
 lemma regular_neg : (∼A).Regular T ↔ ¬A.Regular T := by
@@ -98,7 +100,7 @@ end LetterlessFormula
 
 namespace LetterlessFormulaSet
 
-def Regular (T : ArithmeticTheory) [T.Numerable] (X : LetterlessFormulaSet) : Prop :=
+def Regular (T : ArithmeticTheory) [𝚺ᴬ₁-Numerable T] (X : LetterlessFormulaSet) : Prop :=
   ∀ A ∈ X, A.Regular T
 
 end LetterlessFormulaSet
@@ -106,7 +108,7 @@ end LetterlessFormulaSet
 namespace Logic.GL
 
 variable {α : Type*} {X : LetterlessFormulaSet}
-         {T : ArithmeticTheory} [T.Numerable] [𝗜𝚺₁ ⪯ T] [ℕ↓[ℒₒᵣ] ⊧* T]
+         {T : ArithmeticTheory} [𝚺ᴬ₁-Numerable T] [𝗜𝚺₁ ⪯ T] [ℕ↓[ℒₒᵣ] ⊧* T]
 
 /-- - [Bek90] -/
 theorem sumQuasiNormal_classification :

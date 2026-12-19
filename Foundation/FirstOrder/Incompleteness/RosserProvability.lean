@@ -19,7 +19,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-variable (T : Theory L) [T.Numerable]
+variable (T : Theory L) [𝚺ᴬ₁-Numerable T]
 
 def _root_.FFL.FirstOrder.Theory.RosserProvable (φ : V) : Prop :=
   T.ProvabilityComparisonLE φ (neg L φ)
@@ -111,7 +111,7 @@ section
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-variable {T : Theory L} [T.Numerable] [Consistent T]
+variable {T : Theory L} [𝚺ᴬ₁-Numerable T] [Consistent T]
 
 local prefix:90 "𝗥" => T.rosserPred
 
@@ -131,7 +131,7 @@ open ProvabilityAbstraction
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-variable {T : Theory L} [T.Numerable] [Consistent T]
+variable {T : Theory L} [𝚺ᴬ₁-Numerable T] [Consistent T]
 
 variable (T)
 
@@ -151,7 +151,7 @@ instance : T.rosserProvability.SoundOn ℕ :=
 end rosserProvability
 
 /-- Gödel-Rosser incompleteness theorem -/
-theorem incomplete_GR (T : ArithmeticTheory) [T.Numerable] [𝗜𝚺₁ ⪯ T] [Consistent T] :
+theorem incomplete_GR (T : ArithmeticTheory) [𝚺ᴬ₁-Numerable T] [𝗜𝚺₁ ⪯ T] [Consistent T] :
     Incomplete T :=
   ProvabilityAbstraction.rosser_first_incompleteness T.rosserProvability
 

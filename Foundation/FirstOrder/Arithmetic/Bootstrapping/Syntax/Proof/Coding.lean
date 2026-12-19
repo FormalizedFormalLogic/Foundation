@@ -15,7 +15,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 variable {L : Language} [L.DecidableEq] [L.Encodable] [L.LORDefinable]
 
-variable {T : Theory L} [T.Numerable]
+variable {T : Theory L} [𝚺ᴬ₁-Numerable T]
 
 namespace LK2.Derivation
 

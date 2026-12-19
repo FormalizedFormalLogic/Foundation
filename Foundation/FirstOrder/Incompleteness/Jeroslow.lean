@@ -34,13 +34,13 @@ variable {L : Language}
 section
 
 variable [L.Encodable] [L.LORDefinable]
-         {T : Theory L} [T.Numerable]
+         {T : Theory L} [𝚺ᴬ₁-Numerable T]
 
 def Refutable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-    (T : Theory L) [T.Numerable] (φ : V) : Prop :=
+    (T : Theory L) [𝚺ᴬ₁-Numerable T] (φ : V) : Prop :=
   Provable T (neg L φ)
 
-noncomputable def refutable (T : Theory L) [T.Numerable] : 𝚺ᴬ₁.Semisentence 1
+noncomputable def refutable (T : Theory L) [𝚺ᴬ₁-Numerable T] : 𝚺ᴬ₁.Semisentence 1
   := .mkSigma “φ. ∃ nφ, !(negGraph L) nφ φ ∧ !(provable T) nφ”
 
 section
@@ -62,15 +62,15 @@ end
 
 section
 
-variable {T U : ArithmeticTheory} [T.Numerable]
+variable {T U : ArithmeticTheory} [𝚺ᴬ₁-Numerable T]
 
-noncomputable abbrev standardRefutability (T : ArithmeticTheory) [T.Numerable] :
+noncomputable abbrev standardRefutability (T : ArithmeticTheory) [𝚺ᴬ₁-Numerable T] :
     Refutability 𝗜𝚺₁ T where
   refu := T.refutable.val
   refu_def {σ} h := complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     simpa [models_iff, Refutable.quote_iff] using internalize_provability h (V := V)
 
-noncomputable abbrev jeroslow (T : ArithmeticTheory) [T.Numerable] : ArithmeticSentence :=
+noncomputable abbrev jeroslow (T : ArithmeticTheory) [𝚺ᴬ₁-Numerable T] : ArithmeticSentence :=
   fixedpoint T.refutable
 
 lemma def_jeroslow [𝗜𝚺₁ ⪯ U] : U ⊢ T.jeroslow 🡘 (T.refutable)/[⌜T.jeroslow⌝] := diagonal _
@@ -107,7 +107,7 @@ end Theory
 namespace Arithmetic
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
-variable {T : ArithmeticTheory} [T.Numerable]
+variable {T : ArithmeticTheory} [𝚺ᴬ₁-Numerable T]
 
 /-- Jeroslow sentence of `T` is not provable in `T` itself. -/
 theorem unprovable_jeroslow [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1]

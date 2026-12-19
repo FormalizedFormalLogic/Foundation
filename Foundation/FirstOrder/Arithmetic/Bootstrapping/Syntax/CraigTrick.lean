@@ -117,7 +117,7 @@ lemma reCh_of_mem (σ : Sentence L) (hσ : σ ∈ T) : ℕ ⊧/![⌜σ⌝] T.reC
   (codeOfREPred_spec (rePred_codes_of_RE T)).mpr
     ((Set.mem_image ..).mpr ⟨σ, hσ, by simp [Sentence.quote_def, Semiformula.quote_eq_encode_nat]⟩)
 
-noncomputable abbrev RE.numerable : T.Numerable where
+noncomputable abbrev RE.numerable : 𝚺ᴬ₁-Numerable T where
   numeration := T.reCh
   mem_iff σ := ⟨T.mem_of_reCh σ, T.reCh_of_mem σ⟩
 
