@@ -50,7 +50,8 @@ lemma FirstOrder.Arithmetic.dense (T : ArithmeticTheory) [𝗜𝚺₁ ⪯ T] [T.
       (Axiomatized.le_of_subset (Set.subset_insert _ _))
   simpa using! Arithmetic.incomplete_GR (insert σ T)
 
-instance (T : ArithmeticTheory) [𝗜𝚺₁ ⪯ T] [T.Numeration] : DenselyOrdered (LindenbaumAlgebra T) where
+instance (T : ArithmeticTheory) [𝗜𝚺₁ ⪯ T] [T.Numeration] :
+    DenselyOrdered (LindenbaumAlgebra T) where
   dense _ _ := FirstOrder.Arithmetic.dense T
 
 theorem lindenbaum_iso (T U : ArithmeticTheory)

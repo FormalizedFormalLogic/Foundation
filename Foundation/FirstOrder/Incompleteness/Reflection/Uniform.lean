@@ -19,7 +19,8 @@ namespace FFL.FirstOrder.Arithmetic
 open Bootstrapping.Arithmetic
 
 noncomputable def _root_.FFL.FirstOrder.Theory.uniformReflectionSchema
-    (T : ArithmeticTheory) [T.Numeration] {k : ℕ} (φ : ArithmeticSemisentence k) : ArithmeticSentence :=
+    (T : ArithmeticTheory) [T.Numeration] {k : ℕ} (φ : ArithmeticSemisentence k) :
+    ArithmeticSentence :=
   ∀¹* ∀¹ ((Rew.subst (#0 :> (↑(Encodable.encode φ) : Semiterm ℒₒᵣ Empty (k + 1)) :>
       fun i : Fin k ↦ #i.succ) ▹ (ssnums (k := k)).val) 🡒
     (Rew.subst ![#0] ▹ T.standardProvability.prov 🡒 Rew.bShift ▹ φ))

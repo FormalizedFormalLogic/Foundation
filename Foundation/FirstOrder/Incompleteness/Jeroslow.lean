@@ -36,8 +36,9 @@ section
 variable [L.Encodable] [L.LORDefinable]
          {T : Theory L} [T.Numeration]
 
-def Refutable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (T : Theory L) [T.Numeration] (φ : V) : Prop
-  := Provable T (neg L φ)
+def Refutable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+    (T : Theory L) [T.Numeration] (φ : V) : Prop :=
+  Provable T (neg L φ)
 
 noncomputable def refutable (T : Theory L) [T.Numeration] : 𝚺ᴬ₁.Semisentence 1
   := .mkSigma “φ. ∃ nφ, !(negGraph L) nφ φ ∧ !(provable T) nφ”
@@ -63,7 +64,8 @@ section
 
 variable {T U : ArithmeticTheory} [T.Numeration]
 
-noncomputable abbrev standardRefutability (T : ArithmeticTheory) [T.Numeration] : Refutability 𝗜𝚺₁ T where
+noncomputable abbrev standardRefutability (T : ArithmeticTheory) [T.Numeration] :
+    Refutability 𝗜𝚺₁ T where
   refu := T.refutable.val
   refu_def {σ} h := complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     simpa [models_iff, Refutable.quote_iff] using internalize_provability h (V := V)

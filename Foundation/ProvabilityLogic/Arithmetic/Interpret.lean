@@ -28,10 +28,11 @@ def interpret (f : Realization α L) (𝔅 : Provability T₀ T) : Formula α �
   | A 🡒 B => A.interpret f 𝔅 🡒 B.interpret f 𝔅
   | □A    => 𝔅 (A.interpret f 𝔅)
 
--- `T` and `[T.Numeration]` are bound after `f` so that the coercion below can be `standardInterpret`
--- itself: routing it through a lambda leaves a beta-redex in every statement written as `f T A`.
-noncomputable abbrev standardInterpret (f : Realization α ℒₒᵣ) (T : ArithmeticTheory) [T.Numeration] :
-    Formula α → Sentence ℒₒᵣ :=
+-- `T` and `[T.Numeration]` are bound after `f` so that the coercion below can be
+-- `standardInterpret` itself: routing it through a lambda leaves a beta-redex in every statement
+-- written as `f T A`.
+noncomputable abbrev standardInterpret (f : Realization α ℒₒᵣ)
+    (T : ArithmeticTheory) [T.Numeration] : Formula α → Sentence ℒₒᵣ :=
   interpret f T.standardProvability
 
 /-- `f T A` is the standard interpretation `A.standardInterpret f T`. -/
@@ -104,8 +105,8 @@ def _root_.FFL.FirstOrder.ArithmeticTheory.provabilityLogicRelativeTo
     (T U : ArithmeticTheory) [T.Numeration] : Logic α :=
   { A | ∀ f : Realization α ℒₒᵣ, U ⊢ f T A }
 
-abbrev _root_.FFL.FirstOrder.ArithmeticTheory.provabilityLogic (T : ArithmeticTheory) [T.Numeration] :
-    Logic α :=
+abbrev _root_.FFL.FirstOrder.ArithmeticTheory.provabilityLogic
+    (T : ArithmeticTheory) [T.Numeration] : Logic α :=
   T.provabilityLogicRelativeTo T
 
 section

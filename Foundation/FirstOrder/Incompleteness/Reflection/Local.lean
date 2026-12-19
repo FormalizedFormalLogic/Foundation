@@ -21,7 +21,8 @@ namespace FFL.FirstOrder.Arithmetic
 open FFL.Entailment ProvabilityAbstraction
 
 noncomputable abbrev _root_.FFL.FirstOrder.Theory.localReflectionOn
-    (T : ArithmeticTheory) [T.Numeration] (Γ : ArithmeticSentence → Prop) : Set ArithmeticSentence :=
+    (T : ArithmeticTheory) [T.Numeration] (Γ : ArithmeticSentence → Prop) :
+    Set ArithmeticSentence :=
   T.standardProvability.reflOn Γ
 
 notation "𝗥𝗳𝗻[" Γ "] " T:max => Theory.localReflectionOn T Γ
