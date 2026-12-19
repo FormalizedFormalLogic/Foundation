@@ -7,7 +7,7 @@ public import Foundation.FirstOrder.Incompleteness.ProvabilityAbstraction.Height
 # A prenex $\Pi_1$ axiomatization of $T_\omega$
 
 `T.Conω` is the set of all iterated consistency statements $\neg\Box_T^n\bot$. The extension
-$T_\omega$ = `T ∪ T.Conω` is equivalent to an extension of `T` by a $\Delta_1$-definable set of
+$T_\omega$ = `T ∪ T.Conω` is equivalent to an extension of `T` by a $\Sigma_1$-definable set of
 prenex $\Pi_1$ sentences.
 
 ## References

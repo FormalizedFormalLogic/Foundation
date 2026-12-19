@@ -55,8 +55,6 @@ private noncomputable def truncatedTruthSentence (Γ : Polarity) : ArithmeticSen
 end truncatedTruth
 
 section
-
-section
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 private instance ProvesAxiomBelow.defined :
@@ -72,12 +70,6 @@ private lemma ProvesAxiomBelow.mono {p b c : V} (hbc : b ≤ c) :
   rintro ⟨z, hz, v, hv, u, hu, h⟩;
   exact ⟨z, hz.trans_le hbc, v, hv.trans_le hbc, u, hu.trans_le hbc, h⟩;
 
-lemma exists_mem_quote_eq_of_isAxiomWitness_natCast {w m : ℕ} (hm : (ℒₒᵣ).IsSentence (m : V))
-    (hw : U.IsAxiomWitness (w : V) m) : ∃ σ ∈ U, (⌜σ⌝ : ℕ) = m := by
-  obtain ⟨σ, rfl⟩ := Language.IsSemisentence.sound_natCast (n := 0) (by simpa using hm);
-  exact ⟨σ, Theory.quote_mem_axiomClass_iff.mp <| Theory.mem_axiomClass_iff.mpr
-    ⟨w, Theory.isAxiomWitness_natCast_iff.mp hw⟩, rfl⟩;
-
 private lemma quote_imply_eq_imp (σ ψ : ArithmeticSentence) :
     (⌜σ 🡒 ψ⌝ : V) = imp ℒₒᵣ ⌜σ⌝ ⌜ψ⌝ := by
   simp [Sentence.quote_eq];
@@ -88,7 +80,7 @@ private lemma partialTrue_of_isAxiomWitness_of_lt_natCast (hU : V↓[ℒₒᵣ] 
     PartialTrue Γ (n + 1) y := by
   obtain ⟨m, rfl⟩ := eq_nat_of_lt_nat hyN;
   obtain ⟨k, rfl⟩ := eq_nat_of_lt_nat hwN;
-  obtain ⟨σ, hσ, rfl⟩ := exists_mem_quote_eq_of_isAxiomWitness_natCast hy hw;
+  obtain ⟨σ, hσ, rfl⟩ := Theory.exists_mem_quote_eq_of_isAxiomWitness_natCast hy hw;
   obtain ⟨φ, rfl⟩ := hΓ σ hσ;
   simpa only [Sentence.coe_quote_eq_quote] using (partialTrue_quote_iff φ).mpr (hU.models_set hσ);
 
@@ -107,7 +99,7 @@ private lemma ProvesAxiomBelow.exists_provable {σ : ArithmeticSentence} {N : �
   obtain ⟨m, rfl⟩ := eq_nat_of_lt_nat hz;
   obtain ⟨k, rfl⟩ := eq_nat_of_lt_nat hv;
   obtain ⟨j, rfl⟩ := eq_nat_of_lt_nat hu;
-  obtain ⟨ψ, hψ, rfl⟩ := exists_mem_quote_eq_of_isAxiomWitness_natCast hzs hvz;
+  obtain ⟨ψ, hψ, rfl⟩ := Theory.exists_mem_quote_eq_of_isAxiomWitness_natCast hzs hvz;
   exact ⟨ψ, hψ, provable_of_standard_proof (V := V) <| by
     rwa [quote_imply_eq_imp, ← Sentence.coe_quote_eq_quote ψ]⟩;
 
@@ -135,8 +127,6 @@ private lemma models_truncatedTruthSentence_sigma_iff :
   apply models_truncatedTruthSentence_iff.trans;
   simp [truncatedTruthFormula, Bounding.HierarchySymbol.Semiformula.val_sigma,
     (PartialTrue.sigma_defined (V := V) n).df];
-
-end
 
 private lemma hierarchy_truncatedTruthSentence :
     ℬ[<, ℒₒᵣ].Hierarchy Γ (n + 1) (truncatedTruthSentence T U Y n Γ) := by

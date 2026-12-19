@@ -126,6 +126,12 @@ lemma isAxiomWitness_axiomWitness (h : σ ∈ T) :
 lemma quote_mem_axiomClass (h : σ ∈ T) : (⌜σ⌝ : V) ∈ T.axiomClass :=
   mem_axiomClass_iff.mpr ⟨_, isAxiomWitness_axiomWitness h⟩
 
+lemma exists_mem_quote_eq_of_isAxiomWitness_natCast {w m : ℕ} (hm : L.IsSentence (m : V))
+    (hw : T.IsAxiomWitness (w : V) m) : ∃ σ ∈ T, (⌜σ⌝ : ℕ) = m := by
+  obtain ⟨σ, rfl⟩ := Language.IsSemisentence.sound_natCast (n := 0) (by simpa using hm)
+  exact ⟨σ, quote_mem_axiomClass_iff.mp <| mem_axiomClass_iff.mpr
+    ⟨w, isAxiomWitness_natCast_iff.mp hw⟩, rfl⟩
+
 end
 
 namespace Numeration
@@ -147,10 +153,6 @@ instance empty : Numeration (∅ : Theory L) where
 abbrev singleton (φ : Sentence L) : Numeration {φ} where
   τ := .mkSigma “x. x = ↑(Encodable.encode φ)”
   mem_iff σ := by simp [Sentence.quote_eq_encode]
-
-@[simp] lemma singleton_numeration_val (φ : Sentence L) :
-    letI := Numeration.singleton φ
-    ({φ} : Theory L).numeration.val = “x. x = ↑(Encodable.encode φ)” := by rfl
 
 abbrev ofList (l : List (Sentence L)) : Numeration {φ | φ ∈ l} :=
   match l with

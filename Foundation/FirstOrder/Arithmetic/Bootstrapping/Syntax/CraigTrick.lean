@@ -101,15 +101,6 @@ noncomputable def reCh (T : Theory L) [T.RE] : 𝚺ᴬ₁.Semisentence 1 :=
 
 variable (T : Theory L) [T.RE]
 
-noncomputable def reWitness : 𝚺ᴬ₀.Semisentence 2 :=
-  .mkSigma (ISigma1.exists_matrix_provable T.reCh.sigma_prop).choose.val
-
-lemma reWitness_spec (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (e : Fin 1 → V) :
-    V ⊧/e T.reCh.val ↔ ∃ w, V ⊧/(w :> e) T.reWitness.val :=
-  (models_iff_of_provable_iff
-    (ISigma1.exists_matrix_provable T.reCh.sigma_prop).choose_spec V e).trans
-    Semiformula.eval_ex
-
 @[simp, grind .]
 lemma rePred_codes_of_RE : REPred (· ∈ Encodable.encode '' T) :=
   ((Theory.RE.re.comp Computable.snd).and (PrimrecPred.computablePred
@@ -131,9 +122,12 @@ noncomputable abbrev RE.numeration : T.Numeration where
   mem_iff σ := ⟨T.mem_of_reCh σ, T.reCh_of_mem σ⟩
 
 def craig : Theory L :=
-  { φ | ∃ (σ : Sentence L) (s : ℕ), ℕ ⊧/![(s : ℕ), ⌜σ⌝] T.reWitness.val ∧ φ = σ.padding s}
+  letI := RE.numeration T
+  { φ | ∃ (σ : Sentence L) (s : ℕ), T.IsAxiomWitness s ⌜σ⌝ ∧ φ = σ.padding s}
 
 end
+
+attribute [local instance] RE.numeration
 
 open Arithmetic.Bootstrapping FFL.Entailment Encodable
 
@@ -144,7 +138,7 @@ lemma mem_craig_codes_iff (n : ℕ) :
       ∃ s < n, ∃ m < n, (decode₂ (Sentence L) m).isSome ∧
         n = Nat.pair 4 (Nat.pair m
           (encode (Semiformula.weight s : Sentence L))) + 1 ∧
-        ℕ ⊧/![s, m] T.reWitness.val := by
+        T.IsAxiomWitness s m := by
   constructor
   · rintro ⟨φ, ⟨σ, s, hs, rfl⟩, rfl⟩;
     use s, Semiformula.lt_encode_padding σ s, encode σ, Semiformula.encode_lt_encode_padding σ s;
@@ -163,12 +157,11 @@ lemma mem_craig_codes_iff (n : ℕ) :
       · rfl;
     · exact (Semiformula.encode_padding σ s).trans <| by simpa [hσm] using hn.symm;
 
-omit [L.LORDefinable] in
 @[primrec]
-lemma primrecPred_reWitness {α : Type*} [Primcodable α] {s m : α → ℕ}
+lemma primrecPred_isAxiomWitness {α : Type*} [Primcodable α] {s m : α → ℕ}
     (hs : Primrec s) (hm : Primrec m) :
-    PrimrecPred fun a ↦ ℕ ⊧/![s a, m a] T.reWitness.val :=
-  ((Arithmetic.delta0_primrec Empty.elim T.reWitness.sigma_prop).comp
+    PrimrecPred fun a ↦ T.IsAxiomWitness (s a) (m a) :=
+  ((Arithmetic.delta0_primrec Empty.elim T.axiomMatrix.sigma_prop).comp
     (by primrec : Primrec fun a ↦ (s a ::ᵥ m a ::ᵥ List.Vector.nil : List.Vector ℕ 2))).of_eq
     fun a ↦ by simp [List.Vector.cons_get]
 
@@ -180,7 +173,6 @@ instance : T.craig.Primrec :=
 
 /-- The theorems of an r.e. theory form an r.e. set. -/
 lemma rePred_theory : REPred (· ∈ T.theory) := by
-  let _ := RE.numeration T;
   have : REPred fun n : ℕ ↦ Provable T n := Arithmetic.rePred_iff_sigma1.mpr (by definability);
   exact (this.comp Computable.encode).of_eq fun σ ↦ by simp [← Sentence.quote_eq_encode_nat];
 
@@ -188,16 +180,14 @@ variable [L.DecidableEq]
 
 instance : T.craig ⪯ T := WeakerThan.ofAxm! <| by
   rintro σ ⟨ρ, s, hρ, rfl⟩;
-  have hρ' : ℕ ⊧/![⌜ρ⌝] T.reCh.val := (reWitness_spec T ℕ ![⌜ρ⌝]).mpr ⟨s, hρ⟩
-  have hρT : ρ ∈ T := T.mem_of_reCh ρ hρ'
-  exact mdp (C_of_E_mpr (Entailment.padding_iff ρ s)) (by_axm hρT)
+  exact mdp (C_of_E_mpr (Entailment.padding_iff ρ s))
+    (by_axm (Theory.quote_mem_axiomClass_iff.mp (Theory.mem_axiomClass_iff.mpr ⟨s, hρ⟩)))
 
 instance : T ⪯ T.craig := WeakerThan.ofAxm! <| by
   intro σ hσ;
-  have hσ' : ℕ ⊧/![⌜σ⌝] T.reCh.val := T.reCh_of_mem σ hσ
-  rcases (reWitness_spec T ℕ ![⌜σ⌝]).mp hσ' with ⟨s, hs⟩
-  have hpadding : σ.padding s ∈ T.craig := ⟨σ, s, hs, rfl⟩
-  exact mdp (C_of_E_mp (Entailment.padding_iff σ s)) (by_axm hpadding)
+  obtain ⟨s, hs⟩ := exists_isAxiomWitness (T := T) hσ
+  have : σ.padding s ∈ T.craig := ⟨σ, s, hs, rfl⟩
+  exact mdp (C_of_E_mp (Entailment.padding_iff σ s)) (by_axm this)
 
 instance : T ≊ T.craig :=
   Equiv.antisymm_iff.mpr ⟨inferInstance, inferInstance⟩

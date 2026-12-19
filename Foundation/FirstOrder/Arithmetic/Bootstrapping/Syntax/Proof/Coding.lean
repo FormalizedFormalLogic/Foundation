@@ -404,7 +404,7 @@ lemma Derivation.sound {d : ℕ} (h : Derivation T d) : ∃ Γ, ⌜Γ⌝ = fstId
     refine ⟨LK2.Derivation.cut b₁ b₂⟩
   · rcases by simpa using hΓ
     rcases Language.IsSemisentence.sound hφ with ⟨σ, rfl⟩
-    refine ⟨LK2.Derivation.axm σ
+    exact ⟨LK2.Derivation.axm σ
       (Theory.quote_mem_axiomClass_iff.mp (Theory.mem_axiomClass_iff.mpr ⟨w, hw⟩))
       (Sequent.mem_quote_iff.mp hs)⟩
 
