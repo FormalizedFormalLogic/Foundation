@@ -124,7 +124,7 @@ end ToString
 
 @[simp] lemma neg_ex (φ : Semiformula L ξ (n + 1)) : ∼(∃¹ φ) = ∀¹ ∼φ := rfl
 
-/-- `φ.toAUQF Γ s` prefixes `φ` with `s` alternating quantifiers, the outermost one being `Γ`. -/
+/-- The formula in AUQF with matrix `φ` and `s` quantifiers, the outermost one being `Γ`. -/
 abbrev toAUQF (Γ : Polarity) (s : ℕ) (φ : Semiformula L ξ (n + s)) : Semiformula L ξ n :=
   Polarity.quantItr Γ s φ
 

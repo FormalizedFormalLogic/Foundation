@@ -4,7 +4,7 @@ public import Foundation.FirstOrder.Arithmetic.Collection.Equiv
 public import Foundation.FirstOrder.Arithmetic.LeastNumber.Basic
 
 /-!
-# Induction over strict formulas and over the broad hierarchy agree
+# Induction over formulas in AUQF and over the broad hierarchy agree
 
 `𝗜𝗡𝗗 Γ n` and `𝗜𝗡𝗗⁺ Γ n` are the same theory, and so are the least number schemata `𝗟 Γ n` and
 `𝗟⁺ Γ n`.
@@ -40,7 +40,7 @@ lemma strictDefinableRel_of_models_IBroadSigma [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺
   · have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 (k + 1) := IBroadSigma.models_BSigma_succ
     exact StrictDefinable.of_definable (Γ' := 𝚺) hR
 
-/-! ### Successor induction over strict formulas -/
+/-! ### Successor induction over formulas in AUQF -/
 
 lemma succ_induction_forall_sigma [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 𝚷 (n + 1)] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n]
     (hQ : 𝚺ᴬ_[n].DefinableRel Q) (hPQ : ∀ x, P x ↔ ∀ w, Q x w)
@@ -105,7 +105,7 @@ lemma succ_induction_exists_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡�
     intro x
     simpa using h x
 
-/-! ### Collection from induction over strict formulas -/
+/-! ### Collection from induction over formulas in AUQF -/
 
 /-- - [HP98, Lemma I.2.11] -/
 lemma exists_bound_of_definable_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ (n + 1)] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n]
@@ -235,7 +235,7 @@ theorem ISigma_weakerThan_BSigma_succ : 𝗜𝚺 n ⪯ 𝗕𝚺 (n + 1) :=
   WeakerThan.trans (InductionOnStrictHierarchy_weakerThan_InductionOnHierarchy 𝚺 n)
     IBroadSigma_weakerThan_BSigma_succ
 
-/-! ### The least number schemata over strict formulas -/
+/-! ### The least number schemata over formulas in AUQF -/
 
 section leastNumber
 

@@ -7,8 +7,7 @@ public import Foundation.FirstOrder.Syntax.Classical.Padding
 # Hierarchies over a bounding
 
 `ℬ.Hierarchy Γ s` is the `s`th level of the `Γ` side of the hierarchy using `ℬ` to bound
-quantifiers, and `ℬ.StrictHierarchy Γ s` is its subclass of formulas in alternating
-unbounded quantifier form `ℬ.AUQF Γ s`.
+quantifiers, and `ℬ.StrictHierarchy Γ s` is its subclass of formulas in AUQF.
 
 We may insert bounded quantifiers wherever we like in a `ℬ.Hierarchy Γ s` formula, however
 this is not allowed for `ℬ.StrictHierarchy Γ s` formulas.

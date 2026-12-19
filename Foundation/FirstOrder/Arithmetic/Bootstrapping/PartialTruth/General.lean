@@ -6,7 +6,7 @@ public import Foundation.FirstOrder.Arithmetic.AUQF
 import Foundation.Meta.ClProver
 
 /-!
-# Satisfaction and partial truth for formulas in alternating unbounded quantifier form
+# Satisfaction and partial truth for formulas in AUQF
 
 `AUQFSatisfied Γ s e p` says that `Q₀ x₀ ⋯ Q_{s-1} x_{s-1} θ` holds under the
 assignment `e`, where `p` codes the $\Delta_0$ matrix `θ` and the quantifiers alternate starting

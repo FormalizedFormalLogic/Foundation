@@ -6,7 +6,7 @@ public import Foundation.FirstOrder.Arithmetic.TA.Basic
 /-!
 # Induction and least number schemata of Arithmetic
 
-The plain schemata are taken over strict formulas `ℬ[<, ℒₒᵣ].StrictHierarchy Γ n`, the `⁺` ones
+The plain schemata are taken over formulas in AUQF `ℬ[<, ℒₒᵣ].StrictHierarchy Γ n`, the `⁺` ones
 over the broad hierarchy `ℬ[<, ℒₒᵣ].Hierarchy Γ n`.
 
 ## References
@@ -348,7 +348,7 @@ end InductionScheme
 
 namespace InductionOnStrictHierarchy
 
-/-! ### Induction over strict formulas -/
+/-! ### Induction over formulas in AUQF -/
 
 variable (Γ : Polarity) (n : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ n]
 

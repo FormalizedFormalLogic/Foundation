@@ -3,11 +3,9 @@ module
 public import Foundation.FirstOrder.Arithmetic.AUQF
 
 /-!
-# Alternating unbounded quantifier form over $\mathsf{PA}$
+# AUQF over $\mathsf{PA}$
 
-Every `ℬ[<, ℒₒᵣ].Hierarchy Γ s` formula is `𝗣𝗔`-provably equivalent to an alternating
-quantifier prefix
-over a bounded matrix.
+Every `ℬ[<, ℒₒᵣ].Hierarchy Γ s` formula is `𝗣𝗔`-provably equivalent to a formula in AUQF.
 -/
 
 @[expose] public section

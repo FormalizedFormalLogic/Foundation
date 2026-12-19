@@ -3,7 +3,7 @@ module
 public import Foundation.FirstOrder.Arithmetic.Definability.Definable
 
 /-!
-# Definability by strict formulas
+# Definability by formulas in AUQF
 -/
 
 @[expose] public section

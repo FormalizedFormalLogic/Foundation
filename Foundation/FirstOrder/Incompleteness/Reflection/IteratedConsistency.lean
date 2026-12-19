@@ -8,7 +8,7 @@ public import Foundation.FirstOrder.Incompleteness.ProvabilityAbstraction.Height
 
 `T.Conω` is the set of all iterated consistency statements $\neg\Box_T^n\bot$. The extension
 $T_\omega$ = `T ∪ T.Conω` is equivalent to an extension of `T` by a $\Delta_1$-definable set of
-strict $\Pi_1$ sentences.
+$\Pi_1$ sentences in AUQF.
 
 ## References
 

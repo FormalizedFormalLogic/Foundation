@@ -3,7 +3,7 @@ module
 public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 
 /-!
-# Alternating unbounded quantifier form over $\mathsf{I\Sigma_1}$
+# AUQF over $\mathsf{I\Sigma_1}$
 
 Every `ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1` formula is `𝗜𝚺₁`-provably equivalent to a formula of the form `∃¹ θ`
 with `θ` bounded, and dually for `ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1` and `∀¹ θ`.

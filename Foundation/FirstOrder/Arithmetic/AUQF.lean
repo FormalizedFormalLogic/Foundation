@@ -4,7 +4,7 @@ public import Foundation.FirstOrder.Arithmetic.Collection.Basic
 public import Foundation.FirstOrder.Arithmetic.Definability.Hierarchy
 
 /-!
-# Alternating unbounded quantifier form for the arithmetical hierarchy
+# AUQF for the arithmetical hierarchy
 
 For `𝗕𝚺 s ⪯ T`, every `ℬ[<, ℒₒᵣ].Hierarchy Γ s` formula `φ` is `T`-provably
 equivalent to `φ₀.toAUQF Γ s` for some `φ₀ : ℬ[<, ℒₒᵣ].Semisentence (n + s)`.

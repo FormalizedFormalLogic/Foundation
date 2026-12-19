@@ -6,7 +6,7 @@ public import Foundation.FirstOrder.Incompleteness.Reflection.Local
 /-!
 # Unboundedness of local reflection
 
-No consistent extension of `T` by a $\Delta_1$-definable set of strict `Γ (n + 1)` sentences
+No consistent extension of `T` by a $\Delta_1$-definable set of `Γ (n + 1)` sentences in AUQF
 proves the local reflection of `T` on `Γ.alt (n + 1)` sentences.
 
 ## References

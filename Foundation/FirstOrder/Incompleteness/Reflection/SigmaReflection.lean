@@ -6,7 +6,7 @@ public import Foundation.FirstOrder.Incompleteness.Reflection.Unboundedness
 # A strict $\Pi_{n+1}$ axiomatization of local $\Sigma_n$ reflection
 
 If `T` contains `𝗜𝚺₁` and `𝗕𝚺 n`, the extension of `T` by local $\Sigma_n$ reflection is
-equivalent to an extension of `T` by a $\Delta_1$-definable set of strict $\Pi_{n+1}$ sentences.
+equivalent to an extension of `T` by a $\Delta_1$-definable set of $\Pi_{n+1}$ sentences in AUQF.
 
 ## References
 
