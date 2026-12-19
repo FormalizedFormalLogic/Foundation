@@ -117,17 +117,17 @@ lemma reCh_of_mem (σ : Sentence L) (hσ : σ ∈ T) : ℕ ⊧/![⌜σ⌝] T.reC
   (codeOfREPred_spec (rePred_codes_of_RE T)).mpr
     ((Set.mem_image ..).mpr ⟨σ, hσ, by simp [Sentence.quote_def, Semiformula.quote_eq_encode_nat]⟩)
 
-noncomputable abbrev RE.numeration : T.Numeration where
+noncomputable abbrev RE.numerable : T.Numerable where
   τ := T.reCh
   mem_iff σ := ⟨T.mem_of_reCh σ, T.reCh_of_mem σ⟩
 
 def craig : Theory L :=
-  letI := RE.numeration T
+  letI := RE.numerable T
   { φ | ∃ (σ : Sentence L) (s : ℕ), T.IsAxiomWitness s ⌜σ⌝ ∧ φ = σ.padding s}
 
 end
 
-attribute [local instance] RE.numeration
+attribute [local instance] RE.numerable
 
 open Arithmetic.Bootstrapping FFL.Entailment Encodable
 

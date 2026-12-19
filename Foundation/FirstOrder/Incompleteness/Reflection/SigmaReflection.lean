@@ -21,7 +21,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open FFL.Entailment Bootstrapping
 
-variable (T : ArithmeticTheory) [T.Numeration] (n : ℕ)
+variable (T : ArithmeticTheory) [T.Numerable] (n : ℕ)
 
 private noncomputable def sigmaReflectionPremise : 𝚺ᴬ₁.Semisentence 1 := .mkSigma
   “x. !(isSentence ℒₒᵣ).sigma x ∧ !(isPrenexHierarchy 𝚺 (n + 1)).sigma x ∧ !(provable T) x”
@@ -114,10 +114,10 @@ private lemma provable_sigmaReflectionFormulaPrenex_iff (m : ℕ) :
     simpa [models_iff, numeral_eq_natCast, -Bounding.Prenex.val_piInv] using h (m : V)
 
 theorem exists_prenex_axiomatization_localReflectionOn_Sigma :
-    ∃ (U : ArithmeticTheory) (_ : U.Numeration),
+    ∃ (U : ArithmeticTheory) (_ : U.Numerable),
       (∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 2) σ) ∧
       T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1)] T ≊ T ∪ U := by
-  use sigmaReflectionTheory T n, Theory.Numeration.numeralInstances _;
+  use sigmaReflectionTheory T n, Theory.Numerable.numeralInstances _;
   and_intros;
   · rintro _ ⟨m, rfl⟩;
     exact ⟨

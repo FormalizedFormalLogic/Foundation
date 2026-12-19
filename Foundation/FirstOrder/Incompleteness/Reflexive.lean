@@ -24,7 +24,7 @@ namespace FFL.FirstOrder
 
 def ArithmeticTheory.Reflexive (T : ArithmeticTheory) : Prop :=
   ∀ U, U ⊆ T → (U_fin : U.Finite) →
-    let _ : U.Numeration := Theory.Numeration.ofFinite _ U_fin
+    let _ : U.Numerable := Theory.Numerable.ofFinite _ U_fin
     T ⊢ U.consistent.val
 
 def ArithmeticTheory.EssentiallyReflexive (T : ArithmeticTheory) : Prop :=
@@ -42,7 +42,7 @@ theorem not_finiteAxiomatizable_of_reflexive [𝗜𝚺₁ ⪯ T] [Consistent T] 
     ¬FiniteAxiomatizable T := by
   by_contra hfa
   obtain ⟨F, hFT, hfin, hequiv⟩ := Theory.finiteAxiomatizable_iff_exists_finite_subset.mp hfa
-  let : F.Numeration := Theory.Numeration.ofFinite F hfin
+  let : F.Numerable := Theory.Numerable.ofFinite F hfin
   have : 𝗜𝚺₁ ⪯ F := WeakerThan.trans inferInstance hequiv.le
   have : Consistent F := Consistent.of_le inferInstance hequiv.symm.le
   exact consistent_unprovable F (hequiv.le.wk <| h F hFT hfin)

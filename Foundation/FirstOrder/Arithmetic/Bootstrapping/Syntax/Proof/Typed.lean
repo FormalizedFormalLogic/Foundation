@@ -101,21 +101,21 @@ section typed_derivation
 /-- Auxiliary theories for the typed internal proof. -/
 structure InternalTheory (V : Type*) (L : Language) [L.Encodable] [L.LORDefinable] where
   theory : Theory L
-  numeration : theory.Numeration
+  numerable : theory.Numerable
 
 instance : CoeOut (InternalTheory V L) (Theory L) := ⟨InternalTheory.theory⟩
 
-instance (T : InternalTheory V L) : T.theory.Numeration := T.numeration
+instance (T : InternalTheory V L) : T.theory.Numerable := T.numerable
 
 variable (V)
 
-def _root_.FFL.FirstOrder.Theory.internalize (T : Theory L) [T.Numeration] : InternalTheory V L :=
+def _root_.FFL.FirstOrder.Theory.internalize (T : Theory L) [T.Numerable] : InternalTheory V L :=
   ⟨T, inferInstance⟩
 
 variable {V}
 
 omit [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
-@[simp] lemma internalize_theory (T : Theory L) [T.Numeration] : (T.internalize V).theory = T := rfl
+@[simp] lemma internalize_theory (T : Theory L) [T.Numerable] : (T.internalize V).theory = T := rfl
 
 structure TDerivation (T : InternalTheory V L) (Γ : Sequent V L) where
   val : V
@@ -157,13 +157,13 @@ alias ⟨toProvable, _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.Provable.toT
 
 def proof_to_tDerivation {σ : Formula V L} : T ⊢! σ → T ⊢!ᵈᵉʳ insert σ ∅ := fun x ↦ x
 
-lemma tprovable_iff_provable {T : Theory L} [T.Numeration] {σ : Formula V L} :
+lemma tprovable_iff_provable {T : Theory L} [T.Numerable] {σ : Formula V L} :
     T.internalize V ⊢ σ ↔ Provable T σ.val := TProvable.iff_provable
 
-lemma tprovable_tquote_iff_provable_quote {T : Theory L} [T.Numeration] {φ : Proposition L} :
+lemma tprovable_tquote_iff_provable_quote {T : Theory L} [T.Numerable] {φ : Proposition L} :
     T.internalize V ⊢ ⌜φ⌝ ↔ Provable T (⌜φ⌝ : V) := TProvable.iff_provable
 
-lemma tprovable_tquote_iff_provable_quote_sentence {T : Theory L} [T.Numeration] {σ : Sentence L} :
+lemma tprovable_tquote_iff_provable_quote_sentence {T : Theory L} [T.Numerable] {σ : Sentence L} :
     T.internalize V ⊢ ⌜σ⌝ ↔ Provable T (⌜σ⌝ : V) := TProvable.iff_provable
 
 def TDerivation.toTProof {φ} (d : T ⊢!ᵈᵉʳ insert φ ∅) : T ⊢! φ := d

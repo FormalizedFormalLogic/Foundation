@@ -31,7 +31,7 @@ local infix:40 " ⤕ " => Semiterm.subst
 
 local infix:40 " ⤔ " => Semiformula.subst
 
-variable (T : ArithmeticTheory) [T.Numeration] [𝗣𝗔⁻ ⪯ T]
+variable (T : ArithmeticTheory) [T.Numerable] [𝗣𝗔⁻ ⪯ T]
 
 variable {T}
 

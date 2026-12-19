@@ -28,7 +28,7 @@ namespace ProvabilityLogic
 
 open FirstOrder FirstOrder.Arithmetic Formula LetterlessFormula
 
-variable {α : Type*} {T U : ArithmeticTheory} [T.Numeration] {N : Set ℕ} {A : Formula α}
+variable {α : Type*} {T U : ArithmeticTheory} [T.Numerable] {N : Set ℕ} {A : Formula α}
 
 section
 
@@ -160,7 +160,7 @@ end
 
 section
 
-variable [U.Numeration] [𝗜𝚺₁ ⪯ T]
+variable [U.Numerable] [𝗜𝚺₁ ⪯ T]
 
 variable (hTU : ∀ σ, 𝗜𝚺₁ ⊢ T.standardProvability σ 🡒 U.standardProvability σ)
   (hU : U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T)

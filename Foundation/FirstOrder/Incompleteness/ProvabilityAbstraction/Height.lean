@@ -82,19 +82,19 @@ end ProvabilityAbstraction
 
 open ProvabilityAbstraction
 
-noncomputable abbrev ArithmeticTheory.height (T : ArithmeticTheory) [T.Numeration] : ℕ∞ :=
+noncomputable abbrev ArithmeticTheory.height (T : ArithmeticTheory) [T.Numerable] : ℕ∞ :=
   T.standardProvability.height
 
 namespace Arithmetic
 
 @[grind =]
-lemma height_eq_top_of_sigma1_sound (T : ArithmeticTheory) [T.Numeration]
+lemma height_eq_top_of_sigma1_sound (T : ArithmeticTheory) [T.Numerable]
     [ArithmeticTheory.SoundOnHierarchy T 𝚺 1] : T.height = ⊤ :=
   T.standardProvability.height_eq_top_of_sound_and_consistent
 
 section
 
-variable {T : ArithmeticTheory} [T.Numeration] [𝗜𝚺₁ ⪯ T] {n : ℕ}
+variable {T : ArithmeticTheory} [T.Numerable] [𝗜𝚺₁ ⪯ T] {n : ℕ}
 
 lemma models_boxBot_iff : ℕ↓[ℒₒᵣ] ⊧ T.standardProvability^[n + 1] ⊥ ↔ T.height ≤ n := by
   simpa [Function.iterate_succ_apply', models_standardProvability_iff] using

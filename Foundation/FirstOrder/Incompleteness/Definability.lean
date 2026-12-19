@@ -4,7 +4,7 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Hier
 public import Foundation.FirstOrder.Arithmetic.R0.Representation
 
 /-!
-# Numerations and r.e. presentations of arithmetic theories
+# Numerables and r.e. presentations of arithmetic theories
 
 The induction schemata over all formulas, over `ℬ[<, ℒₒᵣ].Hierarchy Γ s` and over the
 prenex classes are numerated by `𝚺₁`-formulas, hence so are `𝗣𝗔`, `𝗜𝗡𝗗⁺ Γ s` (in particular
@@ -21,8 +21,8 @@ open FFL.FirstOrder.Theory Bootstrapping
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-noncomputable instance PeanoMinus.numeration : (𝗣𝗔⁻ : ArithmeticTheory).Numeration :=
-  Theory.Numeration.ofFinite _ PeanoMinus.finite
+noncomputable instance PeanoMinus.numerable : (𝗣𝗔⁻ : ArithmeticTheory).Numerable :=
+  Theory.Numerable.ofFinite _ PeanoMinus.finite
 
 /-! ## The code of `succInd` as a function of the code of its body -/
 
@@ -171,13 +171,13 @@ lemma inductionR_quote_iff {S : ℕ → Prop} {C : ArithmeticSemiproposition 1 �
 
 end InductionR
 
-/-! ## Numerations and r.e. presentations -/
+/-! ## Numerable and r.e. presentations -/
 
 section presentation
 
-noncomputable abbrev InductionScheme.numeration_of {C : ArithmeticSemiproposition 1 → Prop}
+noncomputable abbrev InductionScheme.numerable_of {C : ArithmeticSemiproposition 1 → Prop}
     {S : ℕ → Prop} (cond : 𝚺ᴬ₁.Semisentence 1) [𝚺ᴬ₁-Predicate S via cond]
-    (hC : ∀ γ, S ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Numeration where
+    (hC : ∀ γ, S ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Numerable where
   τ := chInd cond
   mem_iff σ := by simpa using inductionR_quote_iff hC σ
 
@@ -191,17 +191,17 @@ instance IsPrenexHierarchy.defined_sigma (Γ : Polarity) (s : ℕ) :
     𝚺ᴬ₁-Predicate[V] IsPrenexHierarchy Γ s via (isPrenexHierarchy Γ s).sigma := .mk fun _ ↦ by
   simp [Bounding.HierarchySymbol.Semiformula.val_sigma]
 
-noncomputable instance InductionScheme.numeration_univ :
-    (InductionScheme ℒₒᵣ fun _ ↦ True).Numeration :=
-  InductionScheme.numeration_of (S := fun _ ↦ True) ⊤ fun _ ↦ Iff.rfl
+noncomputable instance InductionScheme.numerable_univ :
+    (InductionScheme ℒₒᵣ fun _ ↦ True).Numerable :=
+  InductionScheme.numerable_of (S := fun _ ↦ True) ⊤ fun _ ↦ Iff.rfl
 
-noncomputable instance InductionScheme.numeration_hierarchy (Γ : Polarity) (s : ℕ) :
-    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).Numeration :=
-  InductionScheme.numeration_of (isHierarchy Γ s).sigma isHierarchy_quote_iff_s
+noncomputable instance InductionScheme.numerable_hierarchy (Γ : Polarity) (s : ℕ) :
+    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).Numerable :=
+  InductionScheme.numerable_of (isHierarchy Γ s).sigma isHierarchy_quote_iff_s
 
-noncomputable instance InductionScheme.numeration_prenexHierarchy (Γ : Polarity) (s : ℕ) :
-    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s)).Numeration :=
-  InductionScheme.numeration_of (isPrenexHierarchy Γ s).sigma isPrenexHierarchy_quote_iff_s
+noncomputable instance InductionScheme.numerable_prenexHierarchy (Γ : Polarity) (s : ℕ) :
+    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s)).Numerable :=
+  InductionScheme.numerable_of (isPrenexHierarchy Γ s).sigma isPrenexHierarchy_quote_iff_s
 
 variable {Γ : Polarity} {s : ℕ} {p : V}
 
@@ -217,19 +217,19 @@ lemma InductionOnPrenexHierarchy.mem_axiomClass_iff :
     p ∈ (𝗜𝗡𝗗 Γ s).axiomClass ↔ p ∈ 𝗣𝗔⁻.axiomClass ∨ InductionR (IsPrenexHierarchy Γ s) p :=
   mem_axiomClass_union.trans <| .or .rfl <| InductionR.defined.df ![p]
 
-lemma _root_.FFL.FirstOrder.Theory.RE.of_numeration (T : ArithmeticTheory) [T.Numeration] :
+lemma _root_.FFL.FirstOrder.Theory.RE.of_numerable (T : ArithmeticTheory) [T.Numerable] :
     T.RE := ⟨by
   have h : REPred (· ∈ T.axiomClass (V := ℕ)) := rePred_iff_sigma1.mpr axiomClass.definable
   exact (h.comp Computable.encode).of_eq fun σ ↦ by simp [← Sentence.quote_eq_encode_nat]⟩
 
-instance : (InductionScheme ℒₒᵣ fun _ ↦ True).RE := .of_numeration _
+instance : (InductionScheme ℒₒᵣ fun _ ↦ True).RE := .of_numerable _
 
 instance (Γ : Polarity) (s : ℕ) : (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).RE :=
-  .of_numeration _
+  .of_numerable _
 
-instance : 𝗣𝗔.RE := .of_numeration _
+instance : 𝗣𝗔.RE := .of_numerable _
 
-instance (Γ : Polarity) (s : ℕ) : (𝗜𝗡𝗗⁺ Γ s).RE := .of_numeration _
+instance (Γ : Polarity) (s : ℕ) : (𝗜𝗡𝗗⁺ Γ s).RE := .of_numerable _
 
 end presentation
 

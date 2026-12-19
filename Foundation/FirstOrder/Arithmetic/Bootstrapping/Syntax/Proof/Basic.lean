@@ -14,7 +14,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-variable {T U : Theory L} [T.Numeration] [U.Numeration]
+variable {T U : Theory L} [T.Numerable] [U.Numerable]
 
 namespace FirstOrder.Arithmetic.Bootstrapping
 
