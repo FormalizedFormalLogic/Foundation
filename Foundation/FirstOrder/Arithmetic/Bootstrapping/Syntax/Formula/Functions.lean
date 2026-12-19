@@ -566,48 +566,46 @@ lemma substs_not_uformula {w x : V} (h : ¬IsUFormula L x) :
 
 lemma substs_neg {p} (hp : IsSemiformula L n p) :
     IsSemitermVec L n m w → subst L w (neg L p) = neg L (subst L w p) := by
-  revert m w
-  induction hp using IsSemiformula.pi1_structural_induction with
+  induction hp using IsSemiformula.pi1_structural_induction generalizing m w with
   | definable => definability
   | rel n k R v hR hv =>
-    intro m w hw
+    intro hw
     rw [neg_rel hR hv.isUTerm, substs_nrel hR hv.isUTerm, substs_rel hR hv.isUTerm,
         neg_rel hR (hw.termSubstVec hv).isUTerm]
   | nrel n k R v hR hv =>
-    intro m w hw
+    intro hw
     rw [neg_nrel hR hv.isUTerm, substs_rel hR hv.isUTerm, substs_nrel hR hv.isUTerm,
         neg_nrel hR (hw.termSubstVec hv).isUTerm]
   | and n p q hp hq ihp ihq =>
-    intro m w hw
+    intro hw
     rw [neg_and hp.isUFormula hq.isUFormula,
       substs_or hp.neg.isUFormula hq.neg.isUFormula,
       substs_and hp.isUFormula hq.isUFormula,
       neg_and (hp.subst hw).isUFormula (hq.subst hw).isUFormula,
       ihp hw, ihq hw]
   | or n p q hp hq ihp ihq =>
-    intro m w hw
+    intro hw
     rw [neg_or hp.isUFormula hq.isUFormula,
       substs_and hp.neg.isUFormula hq.neg.isUFormula,
       substs_or hp.isUFormula hq.isUFormula,
       neg_or (hp.subst hw).isUFormula (hq.subst hw).isUFormula,
       ihp hw, ihq hw]
   | all n p hp ih =>
-    intro m w hw
+    intro hw
     rw [neg_all hp.isUFormula, substs_ex hp.neg.isUFormula,
       substs_all hp.isUFormula, neg_all (hp.subst hw.qVec).isUFormula, ih hw.qVec]
   | exs n p hp ih =>
-    intro m w hw
+    intro hw
     rw [neg_ex hp.isUFormula, substs_all hp.neg.isUFormula,
       substs_ex hp.isUFormula, neg_ex (hp.subst hw.qVec).isUFormula, ih hw.qVec]
   | _ => simp_all
 
 lemma shift_substs {p} (hp : IsSemiformula L n p) :
     IsSemitermVec L n m w → shift L (subst L w p) = subst L (termShiftVec L n w) (shift L p) := by
-  revert m w
-  induction hp using IsSemiformula.pi1_structural_induction with
+  induction hp using IsSemiformula.pi1_structural_induction generalizing m w with
   | definable => definability
   | rel n k R v hR hv =>
-    intro m w hw
+    intro hw
     rw [substs_rel hR hv.isUTerm,
       shift_rel hR (hw.termSubstVec hv).isUTerm,
       shift_rel hR hv.isUTerm,
@@ -623,7 +621,7 @@ lemma shift_substs {p} (hp : IsSemiformula L n p) :
       nth_termShiftVec hv.isUTerm hi,
       termShift_termSubsts (hv.nth hi) hw]
   | nrel n k R v hR hv =>
-    intro m w hw
+    intro hw
     rw [substs_nrel hR hv.isUTerm,
       shift_nrel hR (hw.termSubstVec hv).isUTerm,
       shift_nrel hR hv.isUTerm,
@@ -639,21 +637,21 @@ lemma shift_substs {p} (hp : IsSemiformula L n p) :
       nth_termShiftVec hv.isUTerm hi,
       termShift_termSubsts (hv.nth hi) hw]
   | and n p q hp hq ihp ihq =>
-    intro m w hw
+    intro hw
     rw [substs_and hp.isUFormula hq.isUFormula,
       shift_and (hp.subst hw).isUFormula (hq.subst hw).isUFormula,
       shift_and hp.isUFormula hq.isUFormula,
       substs_and hp.shift.isUFormula hq.shift.isUFormula,
       ihp hw, ihq hw]
   | or n p q hp hq ihp ihq =>
-    intro m w hw
+    intro hw
     rw [substs_or hp.isUFormula hq.isUFormula,
       shift_or (hp.subst hw).isUFormula (hq.subst hw).isUFormula,
       shift_or hp.isUFormula hq.isUFormula,
       substs_or hp.shift.isUFormula hq.shift.isUFormula,
       ihp hw, ihq hw]
   | all n p hp ih =>
-    intro m w hw
+    intro hw
     rw [substs_all hp.isUFormula,
       shift_all (hp.subst hw.qVec).isUFormula,
       shift_all hp.isUFormula,
@@ -661,7 +659,7 @@ lemma shift_substs {p} (hp : IsSemiformula L n p) :
       ih hw.qVec,
       termShift_qVec hw]
   | exs n p hp ih =>
-    intro m w hw
+    intro hw
     rw [substs_ex hp.isUFormula,
       shift_exs (hp.subst hw.qVec).isUFormula,
       shift_exs hp.isUFormula,
@@ -733,29 +731,23 @@ lemma substs_substs {p} (hp : IsSemiformula L l p) :
 lemma subst_eq_self {n w : V} (hp : IsSemiformula L n p) (hw : IsSemitermVec L n n w)
     (H : ∀ i < n, w.[i] = ^#i) :
     subst L w p = p := by
-  revert w
-  induction hp using IsSemiformula.pi1_structural_induction with
+  induction hp using IsSemiformula.pi1_structural_induction generalizing w with
   | definable => definability
   | rel n k R v hR hv =>
-    intro w _ H
     simp only [substs_rel, qqRel_inj, true_and, hR, hv.isUTerm]
     apply nth_ext' k (by simp [*, hv.isUTerm]) (by simp [hv.lh])
     intro i hi
     rw [nth_termSubstVec hv.isUTerm hi, termSubst_eq_self (hv.nth hi) H]
   | nrel n k R v hR hv =>
-    intro w _ H
     simp only [substs_nrel, qqNRel_inj, true_and, hR, hv.isUTerm]
     apply nth_ext' k (by simp [*, hv.isUTerm]) (by simp [hv.lh])
     intro i hi
     rw [nth_termSubstVec hv.isUTerm hi, termSubst_eq_self (hv.nth hi) H]
   | and n p q hp hq ihp ihq =>
-    intro w hw H
     simp [*, hp.isUFormula, hq.isUFormula, ihp hw H, ihq hw H]
   | or n p q hp hq ihp ihq =>
-    intro w hw H
     simp [*, hp.isUFormula, hq.isUFormula, ihp hw H, ihq hw H]
   | all n p hp ih =>
-    intro w hw H
     have H : ∀ i < n + 1, (qVec L w).[i] = ^#i := by
       intro i hi
       rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
@@ -766,7 +758,6 @@ lemma subst_eq_self {n w : V} (hp : IsSemiformula L n p) (hw : IsSemitermVec L n
         simp [H i hi]
     simp [*, hp.isUFormula, ih hw.qVec H]
   | exs n p hp ih =>
-    intro w hw H
     have H : ∀ i < n + 1, (qVec L w).[i] = ^#i := by
       intro i hi
       rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
@@ -967,43 +958,42 @@ lemma formulaComplexity_not_uformula {x : V} (h : ¬IsUFormula L x) :
 
 lemma fomulaComplexity_substs {n p : V} (hp : IsSemiformula L n p) {m w : V} :
     IsSemitermVec L n m w → formulaComplexity L (subst L w p) = formulaComplexity L p := by
-  revert m w
-  induction hp using IsSemiformula.pi1_structural_induction with
+  induction hp using IsSemiformula.pi1_structural_induction generalizing m w with
   | definable => definability
   | rel n k R v hR hv =>
-    intro m w hw
+    intro hw
     rw [formulaComplexity_rel hR hv.isUTerm, substs_rel hR hv.isUTerm,
         formulaComplexity_rel hR (hw.termSubstVec hv).isUTerm]
   | nrel n k R v hR hv =>
-    intro m w hw
+    intro hw
     rw [formulaComplexity_nrel hR hv.isUTerm, substs_nrel hR hv.isUTerm,
         formulaComplexity_nrel hR (hw.termSubstVec hv).isUTerm]
   | verum n =>
-    intro m w hw
+    intro hw
     rw [substs_verum]
   | falsum n =>
-    intro m w hw
+    intro hw
     rw [substs_falsum]
   | and n p q hp hq ihp ihq =>
-    intro m w hw
+    intro hw
     rw [substs_and hp.isUFormula hq.isUFormula,
       formulaComplexity_and (hp.subst hw).isUFormula (hq.subst hw).isUFormula,
       ihp hw, ihq hw,
       formulaComplexity_and hp.isUFormula hq.isUFormula]
   | or n p q hp hq ihp ihq =>
-    intro m w hw
+    intro hw
     rw [substs_or hp.isUFormula hq.isUFormula,
       formulaComplexity_or (hp.subst hw).isUFormula (hq.subst hw).isUFormula,
       ihp hw, ihq hw,
       formulaComplexity_or hp.isUFormula hq.isUFormula]
   | all n p hp ihp =>
-    intro m w hw
+    intro hw
     rw [substs_all hp.isUFormula,
      formulaComplexity_all (hp.subst hw.qVec).isUFormula,
      ihp (hw.qVec),
      formulaComplexity_all hp.isUFormula]
   | exs n p hp ihp =>
-    intro m w hw
+    intro hw
     rw [substs_ex hp.isUFormula,
      formulaComplexity_ex (hp.subst hw.qVec).isUFormula,
      ihp (hw.qVec),

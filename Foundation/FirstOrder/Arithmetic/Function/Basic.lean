@@ -49,7 +49,7 @@ lemma provable_iff_exists_minimalGraphMatrix (T : ArithmeticTheory) [𝗕𝚺₁
 
 lemma evalb_iff_exists_minimalGraphMatrix [V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁] (φ : 𝚺ᴬ₁.Semisentence (k + 1))
     (v : Fin (k + 1) → V) : φ.val.Evalb v ↔ ∃ z, (minimalGraphMatrix φ).val.Evalb (z :> v) := by
-  have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗕𝚺₁ := eq_weakerThan_of_BSigma (s := 1)
+  have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗕𝚺₁ := eq_weakerThan_of_BSigma (n := 1)
   have : ∀ v : Fin (k + 1) → V,
       φ.val.Evalb v ↔ ∃ z, (minimalGraphMatrix φ).val.Evalb (z :> v) := by
     simpa [models_iff] using consequence_iff'.mp
@@ -203,7 +203,7 @@ lemma exists_minimalGraph {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* �
 
 lemma of_provable_totality [𝗕𝚺₁ ⪯ T] (hf : HierarchySymbol.DefinedFunction (V := ℕ) f φ)
     (h : T ⊢ totality φ) : T.IsProvablyTotalFunctionVia f (minimalGraph φ) := by
-  have : 𝗘𝗤 ℒₒᵣ ⪯ T := eq_weakerThan_of_BSigma (s := 1)
+  have : 𝗘𝗤 ℒₒᵣ ⪯ T := eq_weakerThan_of_BSigma (n := 1)
   have hforce : ∀ {y} {x : Fin k → ℕ}, (minimalGraph φ).val.Evalb (y :> x) → y = f x := by
     intro y x hy
     obtain ⟨_, ⟨z, _, _, hθ⟩, _, _⟩ := (eval_minimalPairGraph _ _).mp hy
@@ -312,7 +312,7 @@ lemma provablyTotalFunctions_subset_of_Pi2_conservative [𝗘𝗤 ℒₒᵣ ⪯ 
 theorem isProvablyTotalFunction_iff [𝗕𝚺₁ ⪯ T] :
     T.IsProvablyTotalFunction f ↔ ∃ φ : 𝚺ᴬ₁.Semisentence (k + 1),
       HierarchySymbol.DefinedFunction (V := ℕ) f φ ∧ T ⊢ totality φ :=
-  have : 𝗘𝗤 ℒₒᵣ ⪯ T := eq_weakerThan_of_BSigma (s := 1)
+  have : 𝗘𝗤 ℒₒᵣ ⪯ T := eq_weakerThan_of_BSigma (n := 1)
   ⟨fun ⟨_, h⟩ ↦ ⟨_, h.defined, h.provable_totality⟩,
     fun ⟨_, hf, h⟩ ↦ ⟨_, .of_provable_totality hf h⟩⟩
 

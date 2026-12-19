@@ -533,63 +533,68 @@ lemma remove_exists [Small ℬ ξ] {φ : Semiformula L ξ (n + 1)} :
     ℬ.Hierarchy Γ s (Finset.udisj φ) ↔ ∀ i, ℬ.Hierarchy Γ s (φ i) := by
   simp [Finset.udisj]
 
+@[elab_as_elim]
 lemma sigma₁_induction [Small ℬ ξ]
-    {P : (n : ℕ) → Semiformula L ξ n → Prop}
-    (hVerum : ∀ n, P n ⊤)
-    (hFalsum : ∀ n, P n ⊥)
-    (hRel : ∀ n k (r : L.Rel k) (v : Fin k → Semiterm L ξ n), P n (.rel r v))
-    (hNRel : ∀ n k (r : L.Rel k) (v : Fin k → Semiterm L ξ n), P n (.nrel r v))
-    (hAnd : ∀ n φ ψ, ℬ.Hierarchy 𝚺 1 φ → ℬ.Hierarchy 𝚺 1 ψ → P n φ → P n ψ → P n (φ ⋏ ψ))
-    (hOr : ∀ n φ ψ, ℬ.Hierarchy 𝚺 1 φ → ℬ.Hierarchy 𝚺 1 ψ → P n φ → P n ψ → P n (φ ⋎ ψ))
-    (hBall : ∀ R (_hR : R ∈ ℬ) n t φ, ℬ.Hierarchy 𝚺 1 φ → P (n + 1) φ →
-      P n (∀¹[R.operator ![#0, Rew.bShift t]] φ))
-    (hExs : ∀ n φ, ℬ.Hierarchy 𝚺 1 φ → P (n + 1) φ → P n (∃¹ φ))
-    (hOperator : ∀ R (_hR : R ∈ ℬ) n t, P (n + 1) (R.operator ![#0, Rew.bShift t]))
-    (n φ) : ℬ.Hierarchy 𝚺 1 φ → P n φ
+    {motive : (n : ℕ) → (φ : Semiformula L ξ n) → ℬ.Hierarchy 𝚺 1 φ → Prop}
+    (verum : ∀ n, motive n ⊤ (.verum _ _ _))
+    (falsum : ∀ n, motive n ⊥ (.falsum _ _ _))
+    (rel : ∀ n k (r : L.Rel k) (v : Fin k → Semiterm L ξ n), motive n (.rel r v) (.rel _ _ r v))
+    (nrel : ∀ n k (r : L.Rel k) (v : Fin k → Semiterm L ξ n),
+      motive n (.nrel r v) (.nrel _ _ r v))
+    (and : ∀ n φ ψ (hφ : ℬ.Hierarchy 𝚺 1 φ) (hψ : ℬ.Hierarchy 𝚺 1 ψ),
+      motive n φ hφ → motive n ψ hψ → motive n (φ ⋏ ψ) (.and hφ hψ))
+    (or : ∀ n φ ψ (hφ : ℬ.Hierarchy 𝚺 1 φ) (hψ : ℬ.Hierarchy 𝚺 1 ψ),
+      motive n φ hφ → motive n ψ hψ → motive n (φ ⋎ ψ) (.or hφ hψ))
+    (ball : ∀ R (hR : R ∈ ℬ) n t φ (hφ : ℬ.Hierarchy 𝚺 1 φ), motive (n + 1) φ hφ →
+      motive n (∀¹[R.operator ![#0, Rew.bShift t]] φ)
+        (.ball hR (Rew.positive_iff.mpr ⟨t, rfl⟩) hφ))
+    (exs : ∀ n φ (hφ : ℬ.Hierarchy 𝚺 1 φ), motive (n + 1) φ hφ → motive n (∃¹ φ) hφ.exs)
+    (operator : ∀ R (hR : R ∈ ℬ) n t,
+      motive (n + 1) (R.operator ![#0, Rew.bShift t]) (Small.operator hR _))
+    {n : ℕ} {φ : Semiformula L ξ n} : (h : ℬ.Hierarchy 𝚺 1 φ) → motive n φ h
   | Hierarchy.bounded _ _ _ h => by
     rename_i φ₀;
     clear φ₀;
     induction h with
-    | verum n => exact hVerum n;
-    | falsum n => exact hFalsum n;
-    | rel r v => exact hRel _ _ r v;
-    | nrel r v => exact hNRel _ _ r v;
+    | verum n => exact verum n;
+    | falsum n => exact falsum n;
+    | rel r v => exact rel _ _ r v;
+    | nrel r v => exact nrel _ _ r v;
     | and hp hq ihp ihq =>
-      exact hAnd _ _ _ (.bounded _ _ _ hp) (.bounded _ _ _ hq) ihp ihq;
+      exact and _ _ _ (.bounded _ _ _ hp) (.bounded _ _ _ hq) ihp ihq;
     | or hp hq ihp ihq =>
-      exact hOr _ _ _ (.bounded _ _ _ hp) (.bounded _ _ _ hq) ihp ihq;
+      exact or _ _ _ (.bounded _ _ _ hp) (.bounded _ _ _ hq) ihp ihq;
     | ball hR ht hp ih =>
       obtain ⟨t, rfl⟩ := Rew.positive_iff.mp ht;
-      exact hBall _ hR _ t _ (.bounded _ _ _ hp) ih;
+      exact ball _ hR _ t _ (.bounded _ _ _ hp) ih;
     | bexs hR ht hp ih =>
       obtain ⟨t, rfl⟩ := Rew.positive_iff.mp ht;
-      exact hExs _ _ (and_iff.mpr ⟨Small.operator hR _, .bounded _ _ _ hp⟩)
-        (hAnd _ _ _ (Small.operator hR _) (.bounded _ _ _ hp) (hOperator _ hR _ t) ih);
+      exact exs _ _ (and_iff.mpr ⟨Small.operator hR _, .bounded _ _ _ hp⟩)
+        (and _ _ _ (Small.operator hR _) (.bounded _ _ _ hp) (operator _ hR _ t) ih);
   |                 Hierarchy.and hp hq =>
-    hAnd _ _ _ hp hq
-      (sigma₁_induction hVerum hFalsum hRel hNRel hAnd hOr hBall hExs hOperator _ _ hp)
-      (sigma₁_induction hVerum hFalsum hRel hNRel hAnd hOr hBall hExs hOperator _ _ hq)
+    and _ _ _ hp hq
+      (sigma₁_induction verum falsum rel nrel and or ball exs operator hp)
+      (sigma₁_induction verum falsum rel nrel and or ball exs operator hq)
   |                  Hierarchy.or hp hq =>
-    hOr _ _ _ hp hq
-      (sigma₁_induction hVerum hFalsum hRel hNRel hAnd hOr hBall hExs hOperator _ _ hp)
-      (sigma₁_induction hVerum hFalsum hRel hNRel hAnd hOr hBall hExs hOperator _ _ hq)
+    or _ _ _ hp hq
+      (sigma₁_induction verum falsum rel nrel and or ball exs operator hp)
+      (sigma₁_induction verum falsum rel nrel and or ball exs operator hq)
   |                Hierarchy.ball hR pt hp => by
     rcases Rew.positive_iff.mp pt with ⟨t, rfl⟩
-    exact hBall _ hR _ t _ hp
-      (sigma₁_induction hVerum hFalsum hRel hNRel hAnd hOr hBall hExs hOperator _ _ hp)
+    exact ball _ hR _ t _ hp
+      (sigma₁_induction verum falsum rel nrel and or ball exs operator hp)
   |                 Hierarchy.bexs hR pt hp => by
-    apply hExs
-    · exact and_iff.mpr ⟨Small.operator hR _, hp⟩
-    · rcases Rew.positive_iff.mp pt with ⟨t, rfl⟩
-      apply hAnd _ _ _ (Small.operator hR _) hp (hOperator _ hR _ t)
-        (sigma₁_induction hVerum hFalsum hRel hNRel hAnd hOr hBall hExs hOperator _ _ hp)
+    rcases Rew.positive_iff.mp pt with ⟨t, rfl⟩
+    exact exs _ _ (and_iff.mpr ⟨Small.operator hR _, hp⟩)
+      (and _ _ _ (Small.operator hR _) hp (operator _ hR _ t)
+        (sigma₁_induction verum falsum rel nrel and or ball exs operator hp))
   |         Hierarchy.sigma (φ := φ) hp =>
     have : ℬ.Hierarchy 𝚺 1 φ := hp.accum _
-    hExs _ _ this
-      (sigma₁_induction hVerum hFalsum hRel hNRel hAnd hOr hBall hExs hOperator _ _ this)
+    exs _ _ this
+      (sigma₁_induction verum falsum rel nrel and or ball exs operator this)
   |                    Hierarchy.exs hp =>
-    hExs _ _ hp
-      (sigma₁_induction hVerum hFalsum hRel hNRel hAnd hOr hBall hExs hOperator _ _ hp)
+    exs _ _ hp
+      (sigma₁_induction verum falsum rel nrel and or ball exs operator hp)
 
 lemma toPrenex {j : ℕ} {φ : Semiformula L ξ (n + s)}
     (h : ℬ.Hierarchy (Γ.altItr s) j φ) :

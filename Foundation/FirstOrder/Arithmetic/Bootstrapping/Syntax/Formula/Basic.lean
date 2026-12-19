@@ -1553,32 +1553,25 @@ lemma IsSemiformula.pi1_structural_induction
       motive (n + 1) p hp → motive n (^∃ p) (by simp [hp]))
     {n p : V} (hp : IsSemiformula L n p) : motive n p hp := by
   have hu := hp.isUFormula
-  revert n
-  induction hu using IsUFormula.ISigma1.pi1_succ_induction with
+  induction hu using IsUFormula.ISigma1.pi1_succ_induction generalizing n with
   | definable => definability
   | rel k R v hR _ =>
-    intro n h
-    exact rel _ _ _ _ hR (by simpa [hR] using h)
+    exact rel _ _ _ _ hR (by simpa [hR] using hp)
   | nrel k R v hR _ =>
-    intro n h
-    exact nrel _ _ _ _ hR (by simpa [hR] using h)
-  | verum => intro n _; exact verum n
-  | falsum => intro n _; exact falsum n
+    exact nrel _ _ _ _ hR (by simpa [hR] using hp)
+  | verum => exact verum n
+  | falsum => exact falsum n
   | and p q _ _ ihp ihq =>
-    intro n h
-    have : IsSemiformula L n p ∧ IsSemiformula L n q := by simpa using h
+    have : IsSemiformula L n p ∧ IsSemiformula L n q := by simpa using hp
     exact and _ _ _ this.1 this.2 (ihp this.1) (ihq this.2)
   | or p q _ _ ihp ihq =>
-    intro n h
-    have : IsSemiformula L n p ∧ IsSemiformula L n q := by simpa using h
+    have : IsSemiformula L n p ∧ IsSemiformula L n q := by simpa using hp
     exact or _ _ _ this.1 this.2 (ihp this.1) (ihq this.2)
   | all p _ ihp =>
-    intro n h
-    have : IsSemiformula L (n + 1) p := by simpa using h
+    have : IsSemiformula L (n + 1) p := by simpa using hp
     exact all _ _ this (ihp this)
   | exs p _ ihp =>
-    intro n h
-    have : IsSemiformula L (n + 1) p := by simpa using h
+    have : IsSemiformula L (n + 1) p := by simpa using hp
     exact exs _ _ this (ihp this)
 
 @[elab_as_elim]
