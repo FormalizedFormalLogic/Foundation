@@ -15,7 +15,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 variable {L : Language} [L.DecidableEq] [L.Encodable] [L.LORDefinable]
 
-variable {T : Theory L} [T.Δ₁]
+variable {T : Theory L} [T.Numeration]
 
 namespace LK2.Derivation
 
@@ -177,10 +177,10 @@ variable (V)
 noncomputable def typedQuote {Γ : Finset (Proposition L)} : T ⟹₂ Γ → T.internalize V ⊢!ᵈᵉʳ ⌜Γ⌝
   |   closed Δ φ h hn =>
     TDerivation.em ⌜φ⌝ (by simpa) (by simpa using! Sequent.quote_mem_quote.mpr hn)
-  |       axm φ hT hΓ => TDerivation.byAxm ⌜φ⌝ (by
-    simp only [tmem, internalize_theory]
-    exact (Δ₁Class.mem_iff'' (T := T) (φ := φ)).mpr hT) (by
-      simpa using! Sequent.quote_mem_quote.mpr hΓ)
+  |       axm φ hT hΓ =>
+    TDerivation.byAxm ⌜φ⌝ (Theory.axiomWitness φ hT : V) (by simp [← Sentence.quote_eq])
+      (by simpa using! Theory.isAxiomWitness_axiomWitness hT)
+      (by simpa using! Sequent.quote_mem_quote.mpr hΓ)
   |           verum h => TDerivation.verum (by simpa using! Sequent.quote_mem_quote.mpr h)
   |       and (φ := φ) (ψ := ψ) h bp bq =>
     TDerivation.and' (show ⌜φ⌝ ⋏ ⌜ψ⌝ ∈ ⌜Γ⌝ by simpa using! Sequent.quote_mem_quote.mpr h)
@@ -222,7 +222,7 @@ lemma quote_closed (h : φ ∈ Γ) (hn : ∼φ ∈ Γ) :
   simp [quote_def, typedQuote]
 
 lemma quote_axm (σ : Sentence L) (hT : σ ∈ T) (hΓ : (σ : Proposition L) ∈ Γ) :
-    (⌜axm (Γ := Γ) σ hT hΓ⌝ : V) = Bootstrapping.axm ⌜Γ⌝ ⌜σ⌝ := by
+    (⌜axm (Γ := Γ) σ hT hΓ⌝ : V) = Bootstrapping.axm ⌜Γ⌝ ⌜σ⌝ (Theory.axiomWitness σ hT : V) := by
   simp [quote_def, typedQuote]
 
 lemma quote_verum (h : ⊤ ∈ Γ) : (⌜verum (T := T) h⌝ : V) = verumIntro ⌜Γ⌝ := by
@@ -312,10 +312,8 @@ lemma quote_proof_def {φ : Sentence L} (b : T.Proof φ) : (⌜b⌝ : V) = ⌜b.
     DerivationOf T (⌜b⌝ : V) ⌜Γ.toFinset⌝ := by
   let x := LK2.Derivation.typedQuote V (LK.Derivation.toDerivation2 (∅ : Theory L) b)
   suffices DerivationOf T x.val ⌜Γ.toFinset⌝ from this
-  exact ⟨x.derivationOf.1, x.derivationOf.2.of_ss (by
-    intro p hp
-    change V ⊧/![p] (⊥ : 𝚫ᴬ₁.Semisentence 1).val at hp
-    simp at hp)⟩
+  exact ⟨x.derivationOf.1, x.derivationOf.2.of_ss fun _ _ hw ↦
+    (Theory.not_isAxiomWitness_empty hw).elim⟩
 
 @[simp] lemma proof_of_quote_proof2 {φ : Sentence L} (d : T ⊢₂! (φ : Proposition L)) :
     Proof T (⌜d⌝ : V) ⌜φ⌝ := by
@@ -343,7 +341,7 @@ lemma Derivation.sound {d : ℕ} (h : Derivation T d) : ∃ Γ, ⌜Γ⌝ = fstId
     ⟨s, φ, ψ, dp, dq, rfl, hpq, ⟨hφ, hdφ⟩, ⟨hψ, hdq⟩⟩ | ⟨s, φ, ψ, d, rfl, hpq, ⟨h, hd⟩⟩ |
     ⟨s, φ, d, rfl, hps, hd, dd⟩ | ⟨s, φ, t, d, rfl, hps, ht, hd, dd⟩ |
     ⟨s, d, rfl, hs, dd⟩ | ⟨s, d, rfl, rfl, dd⟩ |
-    ⟨s, φ, d₁, d₂, rfl, ⟨h₁, dd₁⟩, ⟨h₂, dd₂⟩⟩ | ⟨s, φ, rfl, hs, hT⟩)
+    ⟨s, φ, d₁, d₂, rfl, ⟨h₁, dd₁⟩, ⟨h₂, dd₂⟩⟩ | ⟨s, φ, w, rfl, hs, hφ, hw⟩)
   · rcases (hs φ (by simp [hφ])).sound with ⟨φ, rfl⟩
     refine ⟨LK2.Derivation.closed Γ φ
       (by simp [←Sequent.mem_quote_iff (V := ℕ), hΓ, hφ])
@@ -405,10 +403,10 @@ lemma Derivation.sound {d : ℕ} (h : Derivation T d) : ∃ Γ, ⌜Γ⌝ = fstId
     rcases this
     refine ⟨LK2.Derivation.cut b₁ b₂⟩
   · rcases by simpa using hΓ
-    rcases Sequent.mem_quote hs with ⟨φ, hφ, rfl⟩
-    have : ∃ σ ∈ T, φ = ↑σ := by simpa using hT
-    rcases this with ⟨σ, hσ, rfl⟩
-    refine ⟨LK2.Derivation.axm σ (by simp [hσ]) hφ⟩
+    rcases Language.IsSemisentence.sound hφ with ⟨σ, rfl⟩
+    refine ⟨LK2.Derivation.axm σ
+      (Theory.quote_mem_axiomClass_iff.mp (Theory.mem_axiomClass_iff.mpr ⟨w, hw⟩))
+      (Sequent.mem_quote_iff.mp hs)⟩
 
 noncomputable def Provable.sound2 {φ : Proposition L} (h : Provable T (⌜φ⌝ : ℕ)) : T ⊢₂! φ := by
   let d := Classical.choose h
