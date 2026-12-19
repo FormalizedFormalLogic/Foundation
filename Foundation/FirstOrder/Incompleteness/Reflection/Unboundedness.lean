@@ -28,19 +28,19 @@ variable {n : ℕ} {Γ : Polarity}
 
 section truncatedTruth
 
-/-- `T` proves that the sentence coded by `p` implies some axiom of `Y`, where the axiom, its
+/-- `T` proves that the sentence coded by `p` implies some axiom of `U`, where the axiom, its
 witness and the proof are all coded below `b`. -/
 private def ProvesAxiomBelow {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-    (T Y : ArithmeticTheory) [𝚺ᴬ₁-Numerable T] [𝚺ᴬ₁-Numerable Y] (p b : V) : Prop :=
+    (T U : ArithmeticTheory) [𝚺ᴬ₁-Numerable T] [𝚺ᴬ₁-Numerable U] (p b : V) : Prop :=
   ∃ z < b, ∃ v < b, ∃ u < b,
-    (ℒₒᵣ).IsSentence z ∧ Y.IsAxiomWitness v z ∧ Proof T u (imp ℒₒᵣ p z)
+    (ℒₒᵣ).IsSentence z ∧ U.IsAxiomWitness v z ∧ Proof T u (imp ℒₒᵣ p z)
 
 variable (T U Y n)
 
 private noncomputable def provesAxiomBelow : 𝚫ᴬ₁.Semisentence 2 := .mkDelta
-  (.mkSigma “p b. ∃ z < b, ∃ v < b, ∃ u < b, !(isSentence ℒₒᵣ).sigma z ∧ !Y.isAxiomWitness v z ∧
+  (.mkSigma “p b. ∃ z < b, ∃ v < b, ∃ u < b, !(isSentence ℒₒᵣ).sigma z ∧ !U.isAxiomWitness v z ∧
     ∃ q, !(impGraph ℒₒᵣ) q p z ∧ !(proof T).sigma u q”)
-  (.mkPi “p b. ∃ z < b, ∃ v < b, ∃ u < b, !(isSentence ℒₒᵣ).pi z ∧ !Y.isAxiomWitness v z ∧
+  (.mkPi “p b. ∃ z < b, ∃ v < b, ∃ u < b, !(isSentence ℒₒᵣ).pi z ∧ !U.isAxiomWitness v z ∧
     ∀ q, !(impGraph ℒₒᵣ) q p z → !(proof T).pi u q”)
 
 private noncomputable def truncatedTruthFormula : Polarity → ArithmeticSemisentence 1
@@ -58,7 +58,7 @@ section
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 private instance ProvesAxiomBelow.defined :
-    𝚫ᴬ₁-Relation[V] ProvesAxiomBelow T Y via provesAxiomBelow T Y := .mk <| by
+    𝚫ᴬ₁-Relation[V] ProvesAxiomBelow T U via provesAxiomBelow T U := .mk <| by
   constructor;
   · intro v;
     simp [provesAxiomBelow, Bounding.HierarchySymbol.Semiformula.val_sigma];
@@ -66,7 +66,7 @@ private instance ProvesAxiomBelow.defined :
     simp [provesAxiomBelow, ProvesAxiomBelow, Bounding.HierarchySymbol.Semiformula.val_sigma];
 
 private lemma ProvesAxiomBelow.mono {p b c : V} (hbc : b ≤ c) :
-    ProvesAxiomBelow T Y p b → ProvesAxiomBelow T Y p c := by
+    ProvesAxiomBelow T U p b → ProvesAxiomBelow T U p c := by
   rintro ⟨z, hz, v, hv, u, hu, h⟩;
   exact ⟨z, hz.trans_le hbc, v, hv.trans_le hbc, u, hu.trans_le hbc, h⟩;
 
@@ -84,8 +84,8 @@ private lemma partialTrue_of_isAxiomWitness_of_lt_natCast (hU : V↓[ℒₒᵣ] 
   obtain ⟨φ, rfl⟩ := hΓ σ hσ;
   simpa only [Sentence.coe_quote_eq_quote] using (partialTrue_quote_iff φ).mpr (hU.models_set hσ);
 
-private lemma exists_provesAxiomBelow_natCast {σ ψ : ArithmeticSentence} (hψ : ψ ∈ Y)
-    (h : T ⊢ σ 🡒 ψ) : ∃ N : ℕ, ProvesAxiomBelow T Y (⌜σ⌝ : V) N := by
+private lemma exists_provesAxiomBelow_natCast {σ ψ : ArithmeticSentence} (hψ : ψ ∈ U)
+    (h : T ⊢ σ 🡒 ψ) : ∃ N : ℕ, ProvesAxiomBelow T U (⌜σ⌝ : V) N := by
   obtain ⟨d⟩ := h;
   use max (max ⌜ψ⌝ (Theory.axiomWitness ψ hψ)) ⌜d⌝ + 1;
   use ⌜ψ⌝, by rw [← Sentence.coe_quote_eq_quote]; simp;
@@ -94,7 +94,7 @@ private lemma exists_provesAxiomBelow_natCast {σ ψ : ArithmeticSentence} (hψ 
   simp [Theory.isAxiomWitness_axiomWitness, ← quote_imply_eq_imp, coe_quote_proof_eq];
 
 private lemma ProvesAxiomBelow.exists_provable {σ : ArithmeticSentence} {N : ℕ}
-    (h : ProvesAxiomBelow T Y (⌜σ⌝ : V) N) : ∃ ψ ∈ Y, T ⊢ σ 🡒 ψ := by
+    (h : ProvesAxiomBelow T U (⌜σ⌝ : V) N) : ∃ ψ ∈ U, T ⊢ σ 🡒 ψ := by
   obtain ⟨z, hz, v, hv, u, hu, hzs, hvz, hp⟩ := h;
   obtain ⟨m, rfl⟩ := eq_nat_of_lt_nat hz;
   obtain ⟨k, rfl⟩ := eq_nat_of_lt_nat hv;
@@ -116,7 +116,7 @@ private lemma models_truncatedTruthSentence_pi_iff :
           PartialTrue 𝚷 (n + 1) y := by
   apply models_truncatedTruthSentence_iff.trans;
   simp [truncatedTruthFormula, Bounding.HierarchySymbol.Semiformula.val_sigma,
-    (ProvesAxiomBelow.defined (T := T) (Y := Y) (V := V)).proper.iff',
+    (ProvesAxiomBelow.defined (T := T) (U := Y) (V := V)).proper.iff',
     (PartialTrue.pi_defined (V := V) n).df];
 
 private lemma models_truncatedTruthSentence_sigma_iff :
