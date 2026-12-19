@@ -17,14 +17,6 @@ variable {L : Language} [L.Encodable] [L.LORDefinable]
 
 namespace FirstOrder.Arithmetic.Bootstrapping
 
-section typed_theory
-
-abbrev tmem (φ : Formula V L) (T : Theory L) [T.Δ₁] : Prop := φ.val ∈ T.Δ₁Class
-
-scoped infix:50 " ∈' " => tmem
-
-end typed_theory
-
 section typed_sequent
 
 variable (V L)
@@ -109,21 +101,23 @@ section typed_derivation
 /-- Auxiliary theories for the typed internal proof. -/
 structure InternalTheory (V : Type*) (L : Language) [L.Encodable] [L.LORDefinable] where
   theory : Theory L
-  Δ₁ : theory.Δ₁
+  numerable : 𝚺ᴬ₁-Numerable theory
 
 instance : CoeOut (InternalTheory V L) (Theory L) := ⟨InternalTheory.theory⟩
 
-instance (T : InternalTheory V L) : T.theory.Δ₁ := T.Δ₁
+instance (T : InternalTheory V L) : 𝚺ᴬ₁-Numerable T.theory := T.numerable
 
 variable (V)
 
-def _root_.FFL.FirstOrder.Theory.internalize (T : Theory L) [T.Δ₁] : InternalTheory V L :=
+def _root_.FFL.FirstOrder.Theory.internalize (T : Theory L) [𝚺ᴬ₁-Numerable T] :
+    InternalTheory V L :=
   ⟨T, inferInstance⟩
 
 variable {V}
 
 omit [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
-@[simp] lemma internalize_theory (T : Theory L) [T.Δ₁] : (T.internalize V).theory = T := rfl
+@[simp] lemma internalize_theory (T : Theory L) [𝚺ᴬ₁-Numerable T] :
+    (T.internalize V).theory = T := rfl
 
 structure TDerivation (T : InternalTheory V L) (Γ : Sequent V L) where
   val : V
@@ -140,7 +134,7 @@ scoped infix:45 " ⊢! " => TProof
 instance : Entailment (InternalTheory V L) (Formula V L) := ⟨fun T φ ↦ Nonempty (T ⊢! φ)⟩
 
 instance : HasSubset (InternalTheory V L) :=
-  ⟨fun T U ↦ T.theory.Δ₁Class (V := V) ⊆ U.theory.Δ₁Class⟩
+  ⟨fun T U ↦ T.theory.axiomClass (V := V) ⊆ U.theory.axiomClass⟩
 
 variable {T U : InternalTheory V L}
 
@@ -165,13 +159,14 @@ alias ⟨toProvable, _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.Provable.toT
 
 def proof_to_tDerivation {σ : Formula V L} : T ⊢! σ → T ⊢!ᵈᵉʳ insert σ ∅ := fun x ↦ x
 
-lemma tprovable_iff_provable {T : Theory L} [T.Δ₁] {σ : Formula V L} :
+lemma tprovable_iff_provable {T : Theory L} [𝚺ᴬ₁-Numerable T] {σ : Formula V L} :
     T.internalize V ⊢ σ ↔ Provable T σ.val := TProvable.iff_provable
 
-lemma tprovable_tquote_iff_provable_quote {T : Theory L} [T.Δ₁] {φ : Proposition L} :
+lemma tprovable_tquote_iff_provable_quote {T : Theory L} [𝚺ᴬ₁-Numerable T] {φ : Proposition L} :
     T.internalize V ⊢ ⌜φ⌝ ↔ Provable T (⌜φ⌝ : V) := TProvable.iff_provable
 
-lemma tprovable_tquote_iff_provable_quote_sentence {T : Theory L} [T.Δ₁] {σ : Sentence L} :
+lemma tprovable_tquote_iff_provable_quote_sentence
+    {T : Theory L} [𝚺ᴬ₁-Numerable T] {σ : Sentence L} :
     T.internalize V ⊢ ⌜σ⌝ ↔ Provable T (⌜σ⌝ : V) := TProvable.iff_provable
 
 def TDerivation.toTProof {φ} (d : T ⊢!ᵈᵉʳ insert φ ∅) : T ⊢! φ := d
@@ -191,11 +186,13 @@ protected noncomputable def cast {Γ Δ : Bootstrapping.Sequent V L} (e : Γ = �
 @[simp] lemma cast_val {Γ Δ : Bootstrapping.Sequent V L} (e : Γ = Δ) (d : T ⊢!ᵈᵉʳ Γ) :
     (TDerivation.cast e d).val = d.val := by rcases e; simp [TDerivation.cast]
 
-noncomputable def byAxm (φ) (h : φ ∈' T.theory) (hΓ : φ ∈ Γ) : T ⊢!ᵈᵉʳ Γ :=
-  ⟨Bootstrapping.axm Γ.val φ.val, by simp, Derivation.axm (by simp) (by simpa) h⟩
+noncomputable def byAxm (φ) (w : V) (hσ : L.IsSentence φ.val)
+    (hw : T.theory.IsAxiomWitness w φ.val) (hΓ : φ ∈ Γ) : T ⊢!ᵈᵉʳ Γ :=
+  ⟨Bootstrapping.axm Γ.val φ.val w, by simp, Derivation.axm (by simp) (by simpa) hσ hw⟩
 
-@[simp] lemma byAxm_val (φ) (h : φ ∈' T.theory) (hΓ : φ ∈ Γ) :
-    (byAxm φ h hΓ).val = Bootstrapping.axm Γ.val φ.val := rfl
+@[simp] lemma byAxm_val (φ) (w : V) (hσ : L.IsSentence φ.val)
+    (hw : T.theory.IsAxiomWitness w φ.val) (hΓ : φ ∈ Γ) :
+    (byAxm φ w hσ hw hΓ).val = Bootstrapping.axm Γ.val φ.val w := rfl
 
 noncomputable def em (φ) (h : φ ∈ Γ := by simp) (hn : ∼φ ∈ Γ := by simp) : T ⊢!ᵈᵉʳ Γ :=
   ⟨axL Γ.val φ.val, by simp, Derivation.axL (by simp) h hn⟩
@@ -278,9 +275,8 @@ noncomputable def exs {φ : Semiformula V L 1} (t : Term V L)
   Derivable.toTDerivation _ <| by
     simpa using! Derivable.exs (by simp) t.isSemiterm (by simpa using! dp.toDerivable)
 
-def ofSubset (h : T ⊆ U) (d : T ⊢!ᵈᵉʳ Γ) : U ⊢!ᵈᵉʳ Γ where
-  val := d.val
-  derivationOf := ⟨d.derivationOf.1, d.derivationOf.2.of_ss h⟩
+noncomputable def ofSubset (h : T ⊆ U) (d : T ⊢!ᵈᵉʳ Γ) : U ⊢!ᵈᵉʳ Γ :=
+  Derivable.toTDerivation _ (d.toDerivable.of_ss h)
 
 noncomputable def cut' (d₁ : T ⊢!ᵈᵉʳ insert φ Γ) (d₂ : T ⊢!ᵈᵉʳ insert (∼φ) Δ) : T ⊢!ᵈᵉʳ Γ ∪ Δ :=
   cut (φ := φ) (d₁.wk (by intro x; simp; tauto)) (d₂.wk (by intro x; simp; tauto))
@@ -329,9 +325,6 @@ variable {T U : InternalTheory V L} {φ ψ : Formula V L}
 
 /-- Condition D2 -/
 noncomputable def modusPonens (d : T ⊢! φ 🡒 ψ) (b : T ⊢! φ) : T ⊢! ψ := TDerivation.modusPonens d b
-
-noncomputable def byAxm {φ : Formula V L} (h : φ ∈' T.theory) : T ⊢! φ :=
-  TDerivation.byAxm φ h (by simp)
 
 noncomputable def ofSubset (h : T ⊆ U) {φ : Formula V L} : T ⊢! φ → U ⊢! φ := TDerivation.ofSubset h
 

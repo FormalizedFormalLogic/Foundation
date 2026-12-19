@@ -4,6 +4,9 @@ public import Foundation.FirstOrder.Incompleteness.Examples
 public import Foundation.Vorspiel.ENat
 
 @[expose] public section
+
+open scoped FFL.FirstOrder.Arithmetic
+
 namespace FFL.FirstOrder
 
 variable {L : Language} [L.ReferenceableBy L] {T₀ T : Theory L}
@@ -82,19 +85,19 @@ end ProvabilityAbstraction
 
 open ProvabilityAbstraction
 
-noncomputable abbrev ArithmeticTheory.height (T : ArithmeticTheory) [T.Δ₁] : ℕ∞ :=
+noncomputable abbrev ArithmeticTheory.height (T : ArithmeticTheory) [𝚺ᴬ₁-Numerable T] : ℕ∞ :=
   T.standardProvability.height
 
 namespace Arithmetic
 
 @[grind =]
-lemma height_eq_top_of_sigma1_sound (T : ArithmeticTheory) [T.Δ₁]
+lemma height_eq_top_of_sigma1_sound (T : ArithmeticTheory) [𝚺ᴬ₁-Numerable T]
     [ArithmeticTheory.SoundOnHierarchy T 𝚺 1] : T.height = ⊤ :=
   T.standardProvability.height_eq_top_of_sound_and_consistent
 
 section
 
-variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {n : ℕ}
+variable {T : ArithmeticTheory} [𝚺ᴬ₁-Numerable T] [𝗜𝚺₁ ⪯ T] {n : ℕ}
 
 lemma models_boxBot_iff : ℕ↓[ℒₒᵣ] ⊧ T.standardProvability^[n + 1] ⊥ ↔ T.height ≤ n := by
   simpa [Function.iterate_succ_apply', models_standardProvability_iff] using
@@ -108,8 +111,8 @@ lemma height_union_incon_eq_one [Consistent T] : (T ∪ T.Incon).height = 1 := b
     have h₁ : T ∪ T.Incon ⊢ T.standardProvability ⊥ :=
       of_NN (by_axm (by simp) : T ∪ T.Incon ⊢ ∼T.consistent.val)
     have h₂ : T ∪ T.Incon ⊢ T.standardProvability ⊥ 🡒 (T ∪ T.Incon).standardProvability ⊥ :=
-      WeakerThan.pbl <| provable_standardProvability_imp_of_Δ₁Class_subset
-        (fun _ _ _ _ hp ↦ Theory.Δ₁Class.mem_union.mpr (.inl hp)) ⊥
+      WeakerThan.pbl <| provable_standardProvability_imp_of_axiomClass_subset
+        (fun _ _ _ _ hp ↦ Theory.mem_axiomClass_union.mpr (.inl hp)) ⊥
     exact h₂ ⨀ h₁
   have hne : (T ∪ T.Incon).height ≠ 0 := fun h ↦ consistent_unprovable T <| by
     have : T ∪ T.Incon ⊢ ⊥ := Provability.height_le_iff_boxBot (n := 0) |>.mp h.le

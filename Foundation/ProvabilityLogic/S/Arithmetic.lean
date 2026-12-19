@@ -14,6 +14,8 @@ public import Foundation.ProvabilityLogic.GL.Arithmetic
 
 @[expose] public section
 
+open scoped FFL.FirstOrder.Arithmetic
+
 namespace FFL.ProvabilityLogic
 
 open Entailment FirstOrder FirstOrder.ProvabilityAbstraction Kripke Kripke.Model Kripke.Model.World
@@ -45,7 +47,7 @@ end
 universe u
 
 variable {α : Type u} {A : Formula α}
-         {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] [ℕ↓[ℒₒᵣ] ⊧* T]
+         {T : ArithmeticTheory} [𝚺ᴬ₁-Numerable T] [𝗜𝚺₁ ⪯ T] [ℕ↓[ℒₒᵣ] ⊧* T]
 
 open Arithmetic.Bootstrapping.SolovaySentences in
 /-- - [Sol76]

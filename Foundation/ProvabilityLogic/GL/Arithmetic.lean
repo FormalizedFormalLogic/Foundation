@@ -14,6 +14,8 @@ public import Foundation.FirstOrder.Incompleteness.Löb
 
 @[expose] public section
 
+open scoped FFL.FirstOrder.Arithmetic
+
 namespace FFL.ProvabilityLogic
 
 open Entailment FirstOrder FirstOrder.ProvabilityAbstraction Kripke Kripke.Model Kripke.Model.World
@@ -42,7 +44,7 @@ end
 universe u
 
 variable {α : Type u} {A : Formula α}
-         {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T]
+         {T : ArithmeticTheory} [𝚺ᴬ₁-Numerable T] [𝗜𝚺₁ ⪯ T]
 
 theorem arithmetical_completeness_of_height_eq_top (height : T.height = ⊤) :
     (∀ f : Realization α ℒₒᵣ, T ⊢ f T A) → 𝐆𝐋 ⊢ A := by

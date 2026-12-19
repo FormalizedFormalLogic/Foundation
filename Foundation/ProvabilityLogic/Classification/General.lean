@@ -28,7 +28,7 @@ namespace ProvabilityLogic
 
 open FirstOrder FirstOrder.Arithmetic Formula LetterlessFormula
 
-variable {α : Type*} {T U : ArithmeticTheory} [T.Δ₁] {N : Set ℕ} {A : Formula α}
+variable {α : Type*} {T U : ArithmeticTheory} [𝚺ᴬ₁-Numerable T] {N : Set ℕ} {A : Formula α}
 
 section
 
@@ -160,7 +160,7 @@ end
 
 section
 
-variable [U.Δ₁] [𝗜𝚺₁ ⪯ T]
+variable [𝚺ᴬ₁-Numerable U] [𝗜𝚺₁ ⪯ T]
 
 variable (hTU : ∀ σ, 𝗜𝚺₁ ⊢ T.standardProvability σ 🡒 U.standardProvability σ)
   (hU : U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T)
@@ -298,8 +298,9 @@ theorem provabilityLogic_add_localReflectionOn_Sigma_eq_D :
   apply Logic.weakerThan_antisymm;
   · by_contra h;
     obtain ⟨-, A, hAD, hA⟩ := strictlyWeakerThan_iff.mp ⟨hD, h⟩;
+    obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n);
     obtain ⟨U, _, hU, e⟩ := exists_prenex_axiomatization_localReflectionOn_Sigma (T := T) (n := n);
-    have hrfn : T' ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1)] T := by
+    have hrfn : T' ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1 + 1)] T := by
       rintro _ ⟨σ, -, rfl⟩;
       exact provable_reflection_of_not_D
         (trace_provabilityLogic_eq_univ_of_provable_localReflectionOn_Sigma1 hR) hA hAD;

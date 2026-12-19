@@ -25,7 +25,7 @@ noncomputable instance : Diagonalization 𝗜𝚺₁ where
 
 section
 
-variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Δ₁]
+variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [𝚺ᴬ₁-Numerable T]
 
 local prefix:90 "□" => provabilityPred T
 
@@ -57,7 +57,7 @@ end
 
 section arithmetic
 
-variable {T U : ArithmeticTheory} [T.Δ₁]
+variable {T U : ArithmeticTheory} [𝚺ᴬ₁-Numerable T]
 
 local prefix:90 "□" => provabilityPred T
 
@@ -115,9 +115,10 @@ lemma provable_sigma_one_complete_of_E {σ π} [𝗜𝚺₁ ⪯ T]
   · apply T.standardProvability.mono'
     cl_prover [hσπ];
 
-variable [U.Δ₁] in
-lemma provable_standardProvability_imp_of_Δ₁Class_subset
-    (h : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (p : V), p ∈ T.Δ₁Class → p ∈ U.Δ₁Class)
+variable [𝚺ᴬ₁-Numerable U] in
+lemma provable_standardProvability_imp_of_axiomClass_subset
+    (h : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (p : V),
+      p ∈ T.axiomClass → p ∈ U.axiomClass)
     (σ : ArithmeticSentence) :
     𝗜𝚺₁ ⊢ T.standardProvability σ 🡒 U.standardProvability σ :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
@@ -131,20 +132,22 @@ variable {Γ : Polarity} {m n : ℕ}
 lemma InductionOnPrenexHierarchy.provable_standardProvability_imp_Peano (m : ℕ)
     (σ : ArithmeticSentence) :
     𝗜𝚺₁ ⊢ (𝗜𝗡𝗗 Γ m).standardProvability σ 🡒 𝗣𝗔.standardProvability σ :=
-  provable_standardProvability_imp_of_Δ₁Class_subset (fun _ _ _ _ hp ↦ Peano.mem_Δ₁Class_iff.mpr <|
-    (mem_Δ₁Class_iff.mp hp).imp_right <| InductionR.mono fun _ _ ↦ trivial) σ
+  provable_standardProvability_imp_of_axiomClass_subset (fun _ _ _ _ hp ↦
+    Peano.mem_axiomClass_iff.mpr <|
+    (mem_axiomClass_iff.mp hp).imp_right <| InductionR.mono fun _ _ ↦ trivial) σ
 
 lemma InductionOnHierarchy.provable_standardProvability_imp_of_le (h : m ≤ n)
     (σ : ArithmeticSentence) :
     𝗜𝚺₁ ⊢ (𝗜𝗡𝗗⁺ Γ m).standardProvability σ 🡒 (𝗜𝗡𝗗⁺ Γ n).standardProvability σ :=
-  provable_standardProvability_imp_of_Δ₁Class_subset (fun _ _ _ _ hp ↦ mem_Δ₁Class_iff.mpr <|
-    (mem_Δ₁Class_iff.mp hp).imp_right <| InductionR.mono fun _ ↦ IsHierarchy.mono h) σ
+  provable_standardProvability_imp_of_axiomClass_subset (fun _ _ _ _ hp ↦ mem_axiomClass_iff.mpr <|
+    (mem_axiomClass_iff.mp hp).imp_right <| InductionR.mono fun _ ↦ IsHierarchy.mono h) σ
 
 lemma InductionOnHierarchy.provable_standardProvability_imp_Peano (m : ℕ)
     (σ : ArithmeticSentence) :
     𝗜𝚺₁ ⊢ (𝗜𝗡𝗗⁺ Γ m).standardProvability σ 🡒 𝗣𝗔.standardProvability σ :=
-  provable_standardProvability_imp_of_Δ₁Class_subset (fun _ _ _ _ hp ↦ Peano.mem_Δ₁Class_iff.mpr <|
-    (mem_Δ₁Class_iff.mp hp).imp_right <| InductionR.mono fun _ _ ↦ trivial) σ
+  provable_standardProvability_imp_of_axiomClass_subset (fun _ _ _ _ hp ↦
+    Peano.mem_axiomClass_iff.mpr <|
+    (mem_axiomClass_iff.mp hp).imp_right <| InductionR.mono fun _ _ ↦ trivial) σ
 
 end
 

@@ -19,7 +19,7 @@ section WitnessComparisons
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-variable (T : Theory L) [T.Δ₁]
+variable (T : Theory L) [𝚺ᴬ₁-Numerable T]
 
 def _root_.FFL.FirstOrder.Theory.ProvabilityComparisonLE (φ ψ : V) : Prop :=
   ∃ b, Proof T b φ ∧ ∀ b' < b, ¬Proof T b' ψ
@@ -66,7 +66,7 @@ instance _root_.FFL.FirstOrder.Theory.provability_comparison_lt_definable' :
 
 end
 
-variable {T : Theory L} [T.Δ₁]
+variable {T : Theory L} [𝚺ᴬ₁-Numerable T]
 
 namespace ProvabilityComparison
 
