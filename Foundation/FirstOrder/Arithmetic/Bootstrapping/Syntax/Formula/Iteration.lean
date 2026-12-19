@@ -492,25 +492,8 @@ lemma qqAlls_all (p k : V) : qqAlls (^∀ p) k = ^∀ (qqAlls p k) := by
 lemma qqAlls_succ' (p k : V) : qqAlls p (k + 1) = qqAlls (^∀ p) k := by
   rw [qqAlls_succ, qqAlls_all]
 
-@[simp]
-lemma le_qqAlls (p k : V) : p ≤ qqAlls p k := by
-  induction k using ISigma1.sigma1_succ_induction
-  · definability
-  case zero => simp
-  case succ k ih =>
-    rw [qqAlls_succ]
-    exact ih.trans (le_qqAll _)
-
 lemma succ_le_qqAll (p : V) : p + 1 ≤ ^∀ p := by
   simp only [qqAll]; exact add_le_add (le_pair_right _ _) (le_refl 1)
-
-@[simp] lemma index_le_qqAlls (p k : V) : k ≤ qqAlls p k := by
-  induction k using ISigma1.sigma1_succ_induction
-  · definability
-  case zero => simp
-  case succ k ih =>
-    rw [qqAlls_succ]
-    exact le_trans (add_le_add ih (le_refl 1)) (succ_le_qqAll _)
 
 @[simp] lemma isUFormula_qqAlls {p k : V} : IsUFormula L (qqAlls p k) ↔ IsUFormula L p := by
   induction k using ISigma1.sigma1_succ_induction

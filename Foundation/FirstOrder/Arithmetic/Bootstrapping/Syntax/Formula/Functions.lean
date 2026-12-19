@@ -1252,9 +1252,6 @@ notation:78 x:78 " ^≮ " y:79 => qqNLT x y
 @[simp] lemma lt_qqLT_right (x y : V) : y < x ^< y := by
   simpa using! nth_lt_qqRel_of_lt (i := 1) (k := 2) (r := (ltIndex : V)) (v := ?[x, y]) (by simp)
 
-@[simp] lemma lt_qqNEQ_left (x y : V) : x < x ^≠ y := by
-  simpa using! nth_lt_qqNRel_of_lt (i := 0) (k := 2) (r := (eqIndex : V)) (v := ?[x, y]) (by simp)
-
 @[simp] lemma lt_qqNEQ_right (x y : V) : y < x ^≠ y := by
   simpa using! nth_lt_qqNRel_of_lt (i := 1) (k := 2) (r := (eqIndex : V)) (v := ?[x, y]) (by simp)
 
