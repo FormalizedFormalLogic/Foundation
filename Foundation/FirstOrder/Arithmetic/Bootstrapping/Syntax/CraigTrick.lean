@@ -96,7 +96,7 @@ variable [L.Primcodable]
 
 -- `[T.RE]` is spelled out instead of taken from a `variable`: the body does not use it, so Lean
 -- would drop it from the signature and let the Craig companion be built for an arbitrary theory.
-noncomputable def reCh (T : Theory L) [T.RE] : 𝚺ᴬ₁.Semisentence 1 :=
+noncomputable def RE.numeration (T : Theory L) [T.RE] : 𝚺ᴬ₁.Semisentence 1 :=
   .mkSigma (codeOfREPred (· ∈ Encodable.encode '' T)) <| by simp [codeOfREPred, codeOfPartrec']
 
 variable (T : Theory L) [T.RE]
@@ -109,17 +109,10 @@ lemma rePred_codes_of_RE : REPred (· ∈ Encodable.encode '' T) :=
 
 variable [L.LORDefinable]
 
-lemma mem_of_reCh (σ : Sentence L) (h : ℕ ⊧/![⌜σ⌝] T.reCh.val) : σ ∈ T := by
-  rcases (Set.mem_image ..).mp ((codeOfREPred_spec (rePred_codes_of_RE T)).mp h) with ⟨ρ, hρ, hρσ⟩;
-  rwa [Encodable.encode_inj.mp (hρσ.trans (Sentence.quote_eq_encode_nat σ))] at hρ;
-
-lemma reCh_of_mem (σ : Sentence L) (hσ : σ ∈ T) : ℕ ⊧/![⌜σ⌝] T.reCh.val :=
-  (codeOfREPred_spec (rePred_codes_of_RE T)).mpr
-    ((Set.mem_image ..).mpr ⟨σ, hσ, by simp [Sentence.quote_def, Semiformula.quote_eq_encode_nat]⟩)
-
 noncomputable abbrev RE.numerable : 𝚺ᴬ₁-Numerable T where
-  numeration := T.reCh
-  mem_iff σ := ⟨T.mem_of_reCh σ, T.reCh_of_mem σ⟩
+  numeration := RE.numeration T
+  mem_iff σ := (codeOfREPred_spec (rePred_codes_of_RE T)).trans <| by
+    simp [Sentence.quote_eq_encode_nat]
 
 def craig : Theory L :=
   letI := RE.numerable T
