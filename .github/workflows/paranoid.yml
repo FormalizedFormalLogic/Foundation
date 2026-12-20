@@ -23,8 +23,10 @@ env:
 jobs:
   paranoid:
     name: Check with external kernels
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
+    # A billed larger runner: `con-leche` peaks at about 20 GB, and standard runners have 16 GB.
+    runs-on: ubuntu-8core
+    if: github.ref == 'refs/heads/master'
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
         with:
