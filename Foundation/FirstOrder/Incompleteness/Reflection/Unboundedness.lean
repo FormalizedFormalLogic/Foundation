@@ -31,11 +31,11 @@ private noncomputable def truncatedTruthFormula : Polarity → ArithmeticSemisen
   | 𝚷 => “v. ∀ y, ((!U.Δ₁ch.sigma.val y ∧ !(isSemiformula ℒₒᵣ).sigma.val 0 y ∧
         ∀ z < y, ∀ u < y, (!Y.Δ₁ch.pi.val z →
           ∃ w, !(impGraph ℒₒᵣ).val w v z ∧ ¬!(proof T).pi.val u w))
-      → !(partialTrue 𝚷 (n + 1)).val y)”
+      → !(partialTrue 𝚷 n).val y)”
   | 𝚺 => “v. ∃ y, ((∃ z < y, ∃ u < y, !Y.Δ₁ch.sigma.val z ∧
         ∃ w, !(impGraph ℒₒᵣ).val w v z ∧ !(proof T).sigma.val u w) ∧
       ∀ z < y, ((!U.Δ₁ch.pi.val z ∧ !(isSemiformula ℒₒᵣ).pi.val 0 z)
-        → !(partialTrue 𝚺 (n + 1)).val z))”
+        → !(partialTrue 𝚺 n).val z))”
 
 private noncomputable def truncatedTruthSentence (Γ : Polarity) : ArithmeticSentence :=
   (truncatedTruthFormula T U Y n Γ)/[⌜fixedpoint (truncatedTruthFormula T U Y n Γ)⌝]
@@ -100,7 +100,7 @@ private lemma models_truncatedTruthSentence_pi_iff :
     (imp.defined (L := ℒₒᵣ) (V := V)).df,
     (Proof.defined (T := T) (V := V)).proper.iff',
     (Proof.defined (T := T) (V := V)).df,
-    (PartialTrue.pi_defined (V := V) (n + 1)).df];
+    (PartialTrue.pi_defined (V := V) n).df];
 
 private lemma models_truncatedTruthSentence_sigma_iff :
     V↓[ℒₒᵣ] ⊧ truncatedTruthSentence T U Y n 𝚺 ↔
@@ -120,7 +120,7 @@ private lemma models_truncatedTruthSentence_sigma_iff :
     (IsSemiformula.defined (L := ℒₒᵣ) (V := V)).df,
     (imp.defined (L := ℒₒᵣ) (V := V)).df,
     (Proof.defined (T := T) (V := V)).df,
-    (PartialTrue.sigma_defined (V := V) (n + 1)).df];
+    (PartialTrue.sigma_defined (V := V) n).df];
 
 end
 
@@ -258,7 +258,7 @@ theorem exists_sentence_weakerThan_of_unprovable
         (impGraph ℒₒᵣ).sigma_prop.mono h,
         (proof T).sigma.sigma_prop.mono h,
         U'.Δ₁ch.pi.pi_prop.mono h, (isSemiformula ℒₒᵣ).pi.pi_prop.mono h
-      ] using (partialTrue 𝚺 (n + 1)).sigma_prop;
+      ] using (partialTrue 𝚺 n).sigma_prop;
     | pi =>
       simpa [
         truncatedTruthFormula, U'.Δ₁ch.sigma.sigma_prop.mono h,
@@ -266,7 +266,7 @@ theorem exists_sentence_weakerThan_of_unprovable
         Y.Δ₁ch.pi.pi_prop.mono h,
         (impGraph ℒₒᵣ).sigma_prop.mono h,
         (proof T).pi.pi_prop.mono h
-      ] using (partialTrue 𝚷 (n + 1)).pi_prop;
+      ] using (partialTrue 𝚷 n).pi_prop;
   · apply e.le.trans;
     apply WeakerThan.ofAxm!;
     rintro φ (hφ | hφ);

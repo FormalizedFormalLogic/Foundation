@@ -17,35 +17,37 @@ few indices.
 
 namespace FFL.FirstOrder.Arithmetic
 
-instance : 𝗕𝚺 1 ⪯ 𝗜𝚺 1 := BSigma_weakerThan_ISigma (s := 0)
+instance : 𝗕𝚺 1 ⪯ 𝗜𝚺 1 := BSigma_weakerThan_ISigma (n := 0)
 
-instance : 𝗕𝚺 2 ⪯ 𝗜𝚺 2 := BSigma_weakerThan_ISigma (s := 1)
+instance : 𝗕𝚺 2 ⪯ 𝗜𝚺 2 := BSigma_weakerThan_ISigma (n := 1)
 
 instance : 𝗕𝚺 0 ≊ 𝗕𝚺 1 := by
-  rw [BSigmaZero_eq_BPiZero]
-  exact (BSigma_succ_equiv_BPi (s := 0)).symm
+  rw [show 𝗕𝚺 0 = 𝗕𝚷 0 from CollectionOnPrenexHierarchy_zero_eq 𝚺 𝚷]
+  exact (BSigma_succ_equiv_BPi (n := 0)).symm
 
-instance : 𝗕𝚺 1 ≊ 𝗕𝚷 0 := BSigma_succ_equiv_BPi (s := 0)
+instance : 𝗕𝚺 1 ≊ 𝗕𝚷 0 := BSigma_succ_equiv_BPi (n := 0)
 
-instance : 𝗕𝚺 2 ≊ 𝗕𝚷 1 := BSigma_succ_equiv_BPi (s := 1)
+instance : 𝗕𝚺 2 ≊ 𝗕𝚷 1 := BSigma_succ_equiv_BPi (n := 1)
 
-instance : 𝗜𝚺 1 ≊ 𝗜𝚷 1 := ISigma_equiv_IPi 1
+instance : 𝗜𝚺₀ ≊ 𝗜𝚺⁺₀ := InductionOnPrenexHierarchy_equiv_InductionOnHierarchy 𝚺 0
 
-instance : 𝗜𝚺 1 ≊ 𝗜𝚺⁺ 1 := ISigma_equiv_IBroadSigma 1
+instance : 𝗜𝚺 1 ≊ 𝗜𝚷 1 := InductionOnPrenexHierarchy_equiv_InductionOnPrenexHierarchy 𝚺 𝚷 1
 
-instance : 𝗜𝚺 2 ≊ 𝗜𝚷 2 := ISigma_equiv_IPi 2
+instance : 𝗜𝚺 1 ≊ 𝗜𝚺⁺ 1 := InductionOnPrenexHierarchy_equiv_InductionOnHierarchy 𝚺 1
 
-instance : 𝗟𝚺 1 ≊ 𝗜𝚺 1 := LSigma_equiv_ISigma 1
+instance : 𝗜𝚺 2 ≊ 𝗜𝚷 2 := InductionOnPrenexHierarchy_equiv_InductionOnPrenexHierarchy 𝚺 𝚷 2
 
-instance : 𝗟𝚷 1 ≊ 𝗜𝚺 1 := LPi_equiv_ISigma 1
+instance : 𝗟𝚺 1 ≊ 𝗜𝚺 1 := LeastNumberOnPrenexHierarchy_equiv_InductionOnPrenexHierarchy 𝚺 𝚺 1
 
-instance : 𝗟𝚺 2 ≊ 𝗜𝚺 2 := LSigma_equiv_ISigma 2
+instance : 𝗟𝚷 1 ≊ 𝗜𝚺 1 := LeastNumberOnPrenexHierarchy_equiv_InductionOnPrenexHierarchy 𝚷 𝚺 1
 
-instance : 𝗜𝚺 1 ⪯ 𝗜𝚺 2 := ISigma_weakerThan_of_le (by decide)
+instance : 𝗟𝚺 2 ≊ 𝗜𝚺 2 := LeastNumberOnPrenexHierarchy_equiv_InductionOnPrenexHierarchy 𝚺 𝚺 2
 
-instance : 𝗜𝚺 0 ⪯ 𝗕𝚺 1 := ISigma_weakerThan_BSigma_succ (s := 0)
+instance : 𝗜𝚺 1 ⪯ 𝗜𝚺 2 := InductionOnPrenexHierarchy_weakerThan_of_le (by decide)
 
-instance : 𝗜𝚺 1 ⪯ 𝗕𝚺 2 := ISigma_weakerThan_BSigma_succ (s := 1)
+instance : 𝗜𝚺 0 ⪯ 𝗕𝚺 1 := ISigma_weakerThan_BSigma_succ (n := 0)
+
+instance : 𝗜𝚺 1 ⪯ 𝗕𝚺 2 := ISigma_weakerThan_BSigma_succ (n := 1)
 
 instance : 𝗜𝚺₀ ⪯ 𝗜𝚫₁ := ISigma_weakerThan_IDelta_succ 0
 
