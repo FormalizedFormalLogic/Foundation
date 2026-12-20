@@ -35,6 +35,12 @@ instance standardModel : Tarski.Structure ℒₒᵣ M where
     | ORing.Rel.eq => fun v ↦ v 0 = v 1
     | ORing.Rel.lt => fun v ↦ v 0 < v 1
 
+@[simp] lemma rel_eq_iff (v : Fin 2 → M) :
+    Tarski.Structure.rel (L := ℒₒᵣ) ORing.Rel.eq v ↔ v 0 = v 1 := Iff.rfl
+
+@[simp] lemma rel_lt_iff (v : Fin 2 → M) :
+    Tarski.Structure.rel (L := ℒₒᵣ) ORing.Rel.lt v ↔ v 0 < v 1 := Iff.rfl
+
 instance : Tarski.Structure.Eq ℒₒᵣ M where
   eq a b := by
     unfold standardModel

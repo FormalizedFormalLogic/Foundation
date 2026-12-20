@@ -226,7 +226,7 @@ variable (m : ℕ) [Fact (1 ≤ m)] [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 𝚺 m]
 lemma sigma_or_pi_succ_induction {P Q : V → Prop} (hP : 𝚺ᴬ_[m]-Predicate P)
     (hQ : 𝚷ᴬ_[m]-Predicate Q)
     (zero : P 0 ∨ Q 0) (succ : ∀ x, P x ∨ Q x → P (x + 1) ∨ Q (x + 1)) : ∀ x, P x ∨ Q x := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (show 1 ≤ m from Fact.out)
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (show 1 ≤ m from Fact.out)
   intro a
   have : ∃ p < Exp.exp (a + 1), ∀ x ≤ a, x ∈ p ↔ P x := by
     simpa [lt_succ_iff_le] using finset_comprehension hP (a + 1)
@@ -250,7 +250,7 @@ lemma sigma_or_pi_succ_induction {P Q : V → Prop} (hP : 𝚺ᴬ_[m]-Predicate 
 lemma sigma_or_pi_order_induction {P Q : V → Prop} (hP : 𝚺ᴬ_[m]-Predicate P)
     (hQ : 𝚷ᴬ_[m]-Predicate Q)
     (ind : ∀ x, (∀ y < x, P y ∨ Q y) → P x ∨ Q x) : ∀ x, P x ∨ Q x := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := mod_ISigma_of_le (show 1 ≤ m from Fact.out)
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (show 1 ≤ m from Fact.out)
   intro a
   have : ∃ p < Exp.exp (a + 1), ∀ x ≤ a, x ∈ p ↔ P x := by
     simpa [lt_succ_iff_le] using finset_comprehension hP (a + 1)

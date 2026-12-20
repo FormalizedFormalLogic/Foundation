@@ -63,83 +63,14 @@ namespace PeanoMinus
 open FirstOrder Arithmetic Language
 
 @[simp] lemma finite : Set.Finite 𝗣𝗔⁻ := by
-  have : 𝗣𝗔⁻ =
-    𝗘𝗤 ℒₒᵣ ∪
-    { Axiom.addZero,
-      Axiom.addAssoc,
-      Axiom.addComm,
-      Axiom.addEqOfLt,
-      Axiom.zeroLe,
-      Axiom.zeroLtOne,
-      Axiom.oneLeOfZeroLt,
-      Axiom.addLtAdd,
-      Axiom.mulZero,
-      Axiom.mulOne,
-      Axiom.mulAssoc,
-      Axiom.mulComm,
-      Axiom.mulLtMul,
-      Axiom.distr,
-      Axiom.ltIrrefl,
-      Axiom.ltTrans,
-      Axiom.ltTri } := by
-    ext φ; constructor
-    · rintro ⟨⟩
-      case equal => left; assumption
-      case addZero => tauto
-      case addAssoc => tauto
-      case addComm => tauto
-      case addEqOfLt => tauto
-      case zeroLe => tauto
-      case zeroLtOne => tauto
-      case oneLeOfZeroLt => tauto
-      case addLtAdd => tauto
-      case mulZero => tauto
-      case mulOne => tauto
-      case mulAssoc => tauto
-      case mulComm => tauto
-      case mulLtMul => tauto
-      case distr => tauto
-      case ltIrrefl => tauto
-      case ltTrans => tauto
-      case ltTri => tauto
-    · rintro (h | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-        rfl | rfl | rfl | rfl)
-      · exact IsPeanoMinusAxiom.equal _ h
-      · exact IsPeanoMinusAxiom.addZero
-      · exact IsPeanoMinusAxiom.addAssoc
-      · exact IsPeanoMinusAxiom.addComm
-      · exact IsPeanoMinusAxiom.addEqOfLt
-      · exact IsPeanoMinusAxiom.zeroLe
-      · exact IsPeanoMinusAxiom.zeroLtOne
-      · exact IsPeanoMinusAxiom.oneLeOfZeroLt
-      · exact IsPeanoMinusAxiom.addLtAdd
-      · exact IsPeanoMinusAxiom.mulZero
-      · exact IsPeanoMinusAxiom.mulOne
-      · exact IsPeanoMinusAxiom.mulAssoc
-      · exact IsPeanoMinusAxiom.mulComm
-      · exact IsPeanoMinusAxiom.mulLtMul
-      · exact IsPeanoMinusAxiom.distr
-      · exact IsPeanoMinusAxiom.ltIrrefl
-      · exact IsPeanoMinusAxiom.ltTrans
-      · exact IsPeanoMinusAxiom.ltTri
-  rw [this]; simp only [Set.finite_union, FirstOrder.Theory.Eq.finite, true_and]
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.Finite.insert
-  apply Set.finite_singleton
+  apply ((Theory.Eq.finite (L := ℒₒᵣ)).union <| Set.toFinite
+    {Axiom.addZero, Axiom.addAssoc, Axiom.addComm, Axiom.addEqOfLt, Axiom.zeroLe,
+      Axiom.zeroLtOne, Axiom.oneLeOfZeroLt, Axiom.addLtAdd, Axiom.mulZero, Axiom.mulOne,
+      Axiom.mulAssoc, Axiom.mulComm, Axiom.mulLtMul, Axiom.distr, Axiom.ltIrrefl, Axiom.ltTrans,
+      Axiom.ltTri}).subset
+  rintro σ ⟨⟩ <;> first | exact .inl ‹_› | exact .inr (by tauto)
+
+lemma finiteAxiomatizable : Entailment.FiniteAxiomatizable 𝗣𝗔⁻ := .of_finite finite
 
 lemma equiv_singleton_finiteConj :
     𝗣𝗔⁻ ≊ ({finite.toFinset.conj} : ArithmeticTheory) := by
@@ -536,7 +467,7 @@ scoped instance : CovariantClass M M (Function.swap (· * ·)) (· ≤ ·) :=
   ⟨by intro; exact mul_le_mul_right⟩
 
 @[simp] lemma one_lt_mul_self_iff {a : M} : 1 < a * a ↔ 1 < a :=
-  ⟨(fun h ↦ by push Not at h ⊢; exact mul_le_one' h h).mtr, fun h ↦ one_lt_mul'' h h⟩
+  ⟨(fun h ↦ by push Not at h ⊢; exact mul_le_one h h).mtr, fun h ↦ one_lt_mul'' h h⟩
 
 @[simp] lemma opos_lt_sq_pos_iff {a : M} : 0 < a^2 ↔ 0 < a := by simp [sq, pos_iff_ne_zero]
 

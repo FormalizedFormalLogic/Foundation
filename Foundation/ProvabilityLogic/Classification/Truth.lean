@@ -186,7 +186,7 @@ theorem provabilityLogic_TA_classification : [
   · by_cases hs : ℕ↓[ℒₒᵣ] ⊧* T;
     · disj 1; exact ⟨hs, Logic.S.eq_provabilityLogicRelativeTo_TA.symm⟩;
     by_cases hs₁ : T.SoundOnHierarchy 𝚺 1;
-    · disj 2; exact ⟨hs₁, hs, provabilityLogic_TA_eq_D_iff.mpr ⟨hs₁, hs⟩⟩;
+    · disj 2; exact ⟨hs₁, hs, provabilityLogic_TA_eq_D_iff (T := T) |>.mpr ⟨hs₁, hs⟩⟩;
     by_cases h : T.height = ⊤;
     · disj 3; exact ⟨hs₁, h, provabilityLogic_TA_eq_A_iff.mpr ⟨hs₁, h⟩⟩;
     · obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp h;
@@ -200,6 +200,35 @@ theorem provabilityLogic_TA_classification_equiv : [
     ∃ n : ℕ, T.height = n ∧ T.provabilityLogicRelativeTo 𝗧𝗔 (α := α) ≊ 𝐆𝐋β {n}ᶜ (by simp)
   ].OAOO := by
   simpa only [Logic.equiv_iff] using provabilityLogic_TA_classification
+
+/-! ### No uniform arithmetical completeness -/
+
+omit [𝗜𝚺₁ ⪯ T] in
+/-- `PL(T, 𝗧𝗔)` admits no uniform arithmetical completeness. -/
+theorem provabilityLogic_TA_not_uniform_arithmetical_completeness (f : Realization α ℒₒᵣ) :
+    ∃ A : Formula α, ¬(ℕ↓[ℒₒᵣ] ⊧ f T A ↔ A ∈ T.provabilityLogicRelativeTo 𝗧𝗔) := by
+  obtain ⟨a⟩ := ‹Nonempty α›;
+  by_cases h : ℕ↓[ℒₒᵣ] ⊧ f T #a;
+  · use #a;
+    intro H;
+    simpa [standardInterpret] using Arithmetic.TA.provable_iff.mp <| H.mp h ⟨fun _ ↦ ⊥⟩;
+  · use ∼#a;
+    intro H;
+    replace h : ℕ↓[ℒₒᵣ] ⊧ f T (∼#a) := by
+      simpa [standardInterpret, Semantics.Imp.models_imply] using h;
+    simpa [standardInterpret] using Arithmetic.TA.provable_iff.mp <| H.mp h ⟨fun _ ↦ ⊤⟩;
+
+theorem Logic.S.not_uniform_arithmetical_completeness [ℕ↓[ℒₒᵣ] ⊧* T]
+    (f : Realization α ℒₒᵣ) : ∃ A : Formula α, ¬(ℕ↓[ℒₒᵣ] ⊧ f T A ↔ 𝐒 ⊢ A) := by
+  simpa [Logic.S.eq_provabilityLogicRelativeTo_TA (T := T), Logic.provable_iff_mem] using
+    provabilityLogic_TA_not_uniform_arithmetical_completeness f
+
+theorem Logic.D.not_uniform_arithmetical_completeness [T.SoundOnHierarchy 𝚺 1]
+    (hT : ¬ℕ↓[ℒₒᵣ] ⊧* T) (f : Realization α ℒₒᵣ) :
+    ∃ A : Formula α, ¬(ℕ↓[ℒₒᵣ] ⊧ f T A ↔ 𝐃 ⊢ A) := by
+  have h := provabilityLogic_TA_eq_D_iff (T := T) (α := α) |>.mpr ⟨inferInstance, hT⟩;
+  simpa [h, Logic.provable_iff_mem] using
+    provabilityLogic_TA_not_uniform_arithmetical_completeness (T := T) f
 
 end FFL.ProvabilityLogic
 

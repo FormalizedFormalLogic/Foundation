@@ -465,7 +465,7 @@ variable {L : Language} [L.DecidableEq] {F : Set (Σ k, L.Func k)} {V : Set ℕ}
 
 lemma replaceTerm (hΓ : ∀ φ ∈ Γ, φ.Pure F) (ht : t.Foreign F V) (u : SyntacticTerm L) :
     LK.Derivable Γ → LK.Derivable (Γ.map (·.replaceTerm t u)) := fun ⟨d⟩ ↦
-  (LK.Derivation.Canonical.hauptsatz d).2.derivable_replaceTerm hΓ ht u
+  (LK.Derivation.Canonical.hauptsatz d).property.derivable_replaceTerm hΓ ht u
 
 lemma all_abstractTerm (hΓ : ∀ ψ ∈ Γ, ψ.Pure F) (hφ : φ.Pure F) (ht : t.Foreign F V)
     (hΓt : ∀ ψ ∈ Γ, ¬ψ.Occurs t) :

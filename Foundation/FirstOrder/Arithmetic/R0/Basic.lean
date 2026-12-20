@@ -1,11 +1,18 @@
 module
 
 public import Foundation.FirstOrder.Arithmetic.Basic
+public import Foundation.FirstOrder.LK.FiniteModel
 
 @[expose] public section
 /-!
 # Cobham's theory $\mathsf{R_0}$
 
+$\mathsf{R_0}$ is locally finitely satisfiable but has no finite model, hence it is not finitely
+axiomatizable.
+
+## References
+
+- [Vis14]
 -/
 
 noncomputable section
@@ -97,29 +104,36 @@ lemma val_numeral {n : ℕ} {ξ : Type*} (bv : Fin n → ℕ) (fv : ξ → ℕ) 
 lemma bold_sigma_one_completeness {ξ : Type*} {n : ℕ} {φ : ArithmeticSemiformula ξ n}
     (hp : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) {bv : Fin n → ℕ} {fv : ξ → ℕ} :
     φ.Eval bv fv → φ.Eval (M := M) (numeral ∘ bv) (numeral ∘ fv) := by
-  revert bv
-  apply Bounding.Hierarchy.arithmetic_sigma₁_induction' hp
-  case hVerum => simp
-  case hFalsum => simp
-  case hEQ => intro n t₁ t₂ e; simp [val_numeral]
-  case hNEQ => intro n t₁ t₂ e; simp [val_numeral]
-  case hLT => intro n t₁ t₂ e; simp [val_numeral]
-  case hNLT => intro n t₁ t₂ e; simp [val_numeral]
-  case hAnd => simp; grind
-  case hOr => simp; grind
-  case hBall =>
-    intro n t φ _ ihp bv
+  induction hp using Bounding.Hierarchy.sigma₁_induction with
+  | verum => simp
+  | falsum => simp
+  | rel _ _ r v =>
+    cases r <;>
+      obtain ⟨t₁, t₂, rfl⟩ : ∃ t₁ t₂, v = ![t₁, t₂] := ⟨v 0, v 1, Matrix.fun_eq_vec_two v⟩ <;>
+      intro e <;> simp_all [val_numeral]
+  | nrel _ _ r v =>
+    cases r <;>
+      obtain ⟨t₁, t₂, rfl⟩ : ∃ t₁ t₂, v = ![t₁, t₂] := ⟨v 0, v 1, Matrix.fun_eq_vec_two v⟩ <;>
+      intro e <;> simp_all [val_numeral]
+  | and _ _ _ _ _ ihφ ihψ => simp; grind
+  | or _ _ _ _ _ ihφ ihψ => simp; grind
+  | ball R hR n t φ _ ihp =>
+    obtain rfl := Set.mem_singleton_iff.mp hR
     suffices
       (∀ x < t.val bv fv, (φ.Eval (x :> bv) fv)) →
        ∀ x < numeral (t.val bv fv), (φ.Eval (x :> numeral ∘ bv) (numeral ∘ fv)) by
-      simpa [val_numeral]
+      simpa [Semiformula.Operator.lt_def, val_numeral]
     intro hp x hx
     rcases lt_numeral_iff.mp hx with ⟨x, rfl⟩
     simpa [Matrix.comp_vecCons''] using ihp (hp x (by simp))
-  case hExs =>
+  | exs n φ _ ihp =>
     simp only [Semiformula.eval_ex, Nat.succ_eq_add_one, forall_exists_index]
-    intro n φ _ ihp e x hp
+    intro x hp
     exact ⟨numeral x, by simpa [Matrix.comp_vecCons''] using ihp hp⟩
+  | operator R hR n t =>
+    obtain rfl := Set.mem_singleton_iff.mp hR
+    intro e
+    simp_all [Semiformula.Operator.lt_def, val_numeral]
 
 lemma R0.model_complete {σ : ArithmeticSentence} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
     ℕ↓[ℒₒᵣ] ⊧ σ → M↓[ℒₒᵣ] ⊧ σ := by
@@ -349,6 +363,63 @@ lemma unprovable_comparable_zero : 𝗥₀ ⊬ “∀ x, x ≤ 0 ∨ 0 ≤ x” 
         ¬(⊤ : Countermodel.NatIsolated) < 0 ∧ ¬0 < (⊤ : Countermodel.NatIsolated))⟩
 
 end R0
+
+section finiteAxiomatizability
+
+namespace R0
+
+private lemma val_numeral {N : ℕ} :
+    (n : ℕ) → (ORingStructure.numeral n : Fin (N + 1)).val = n % (N + 1)
+  | 0 => by simp [ORingStructure.numeral]
+  | 1 => by simp [ORingStructure.numeral]
+  | n + 2 => by
+    rw [ORingStructure.numeral, Fin.val_add, val_numeral (n + 1), Fin.val_one', ← Nat.add_mod]
+
+lemma eventually_models {σ : ArithmeticSentence} (hσ : σ ∈ 𝗥₀) :
+    ∀ᶠ N in Filter.atTop, (Fin (N + 1))↓[ℒₒᵣ] ⊧ σ := by
+  cases hσ
+  case equal h =>
+    exact .of_forall fun N ↦ Theory.models (Fin (N + 1)) (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) h
+  case Ω₁ n m =>
+    exact .of_forall fun N ↦ by
+      simp [models_iff, Fin.ext_iff, Fin.val_add, val_numeral, Nat.add_mod]
+  case Ω₂ n m =>
+    exact .of_forall fun N ↦ by
+      simp [models_iff, Fin.ext_iff, Fin.val_mul, val_numeral, Nat.mul_mod]
+  case Ω₃ n =>
+    filter_upwards [Filter.eventually_ge_atTop n] with N hN
+    suffices ∀ x : Fin (N + 1), ↑x < n ↔ ∃ i < n, ↑x = i % (N + 1) by
+      simpa [models_iff, Fin.ext_iff, Fin.lt_def, val_numeral,
+        Nat.mod_eq_of_lt (Nat.lt_succ_of_le hN)]
+    intro x
+    constructor
+    · intro hx
+      exact ⟨x, hx, (Nat.mod_eq_of_lt x.isLt).symm⟩
+    · rintro ⟨i, hi, hx⟩
+      rw [hx, Nat.mod_eq_of_lt (by omega)]
+      exact hi
+
+theorem locallyFinitelySatisfiable : (𝗥₀ : ArithmeticTheory).LocallyFinitelySatisfiable :=
+  Theory.LocallyFinitelySatisfiable.of_eventually (fun N ↦ Fin (N + 1)) fun _ hσ ↦
+    eventually_models hσ
+
+lemma provable_numeral_ne {n m : ℕ} (h : n ≠ m) : 𝗥₀ ⊢ “↑n ≠ ↑m” :=
+  complete.{0} _ _ fun W _ _ ↦ by simpa [models_iff] using numeral_ne_numeral_of_ne (M := W) h
+
+lemma not_hasFiniteModel : ¬(𝗥₀ : ArithmeticTheory).HasFiniteModel := by
+  intro h
+  obtain ⟨V, _, _, _, _, hV⟩ := h.exists_eq
+  apply not_injective_infinite_finite fun n : ℕ ↦ (Semiterm.Operator.numeral ℒₒᵣ n).val (M := V) ![]
+  intro n m hnm
+  by_contra h
+  simpa [models_iff, hnm] using models_of_provable hV (provable_numeral_ne h)
+
+theorem not_finiteAxiomatizable : ¬Entailment.FiniteAxiomatizable (𝗥₀ : ArithmeticTheory) :=
+  locallyFinitelySatisfiable.{0}.not_finiteAxiomatizable not_hasFiniteModel
+
+end R0
+
+end finiteAxiomatizability
 
 end FFL.FirstOrder.Arithmetic
 

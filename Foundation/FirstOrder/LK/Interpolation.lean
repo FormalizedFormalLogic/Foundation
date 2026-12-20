@@ -415,7 +415,7 @@ noncomputable def interpolant : Proposition L :=
   abstractForeign {f | f ∈ φ.functionSymbols} {f | f ∈ ψ.functionSymbols}
     {x | φ.FVar? x} {x | ψ.FVar? x} (fun _ ↦ True) <|
     interpolantOf {f | f ∈ φ.functionSymbols} {f | f ∈ ψ.functionSymbols} ⦃∼φ⦄ ⦃ψ⦄
-      (Derivation.Canonical.hauptsatz (LK.Proof.provable_imp_iff.mp h).some).1
+      (Derivation.Canonical.hauptsatz (LK.Proof.provable_imp_iff.mp h).some).val
 
 lemma isInterpolant_interpolant :
     IsInterpolant {f | f ∈ φ.functionSymbols} {f | f ∈ ψ.functionSymbols} ⦃∼φ⦄ ⦃ψ⦄
@@ -424,8 +424,8 @@ lemma isInterpolant_interpolant :
     simpa using Semiformula.pure_of_functionSymbols_subset subset_rfl
   have h₂ : ∀ χ ∈ (⦃ψ⦄ : LK.Sequent L), χ.Pure {f | f ∈ ψ.functionSymbols} := by
     simpa using Semiformula.pure_of_functionSymbols_subset subset_rfl
-  (isInterpolant_interpolantOf (Derivation.Canonical.hauptsatz _).2 (by simp) h₁ h₂).abstractForeign
-    (by simp) h₁ h₂
+  (isInterpolant_interpolantOf (Derivation.Canonical.hauptsatz _).property
+    (by simp) h₁ h₂).abstractForeign (by simp) h₁ h₂
     (fun _ _ _ ht ↦ by
       simpa using Semiformula.not_occurs_of_foreign (φ := ∼φ) (by simp) (by simp) ht)
     (fun _ _ _ ht ↦ by simpa using Semiformula.not_occurs_of_foreign subset_rfl subset_rfl ht)
