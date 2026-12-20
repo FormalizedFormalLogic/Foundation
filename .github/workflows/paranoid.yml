@@ -6,6 +6,13 @@ on:
   push:
     branches:
       - master
+    paths:
+      - "Foundation/**"
+      - "Foundation.lean"
+      - "lean-toolchain"
+      - "lake-manifest.json"
+      - "lakefile.*"
+      - ".github/workflows/paranoid.yml"
   workflow_dispatch:
 
 concurrency:
