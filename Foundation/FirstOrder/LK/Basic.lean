@@ -308,68 +308,6 @@ def generalizeByNewVar {φ : Semiproposition L 1} (hp : ¬φ.FVar? m)
 
 end LK.Derivation
 
-namespace LK.Sequent
-
-attribute [local grind =] Multiset.mem_atom_iff Multiset.subset_iff Multiset.mem_map
-
-variable {Γ Δ : LK.Sequent L} {φ : Proposition L} {x : ℕ} {f : Σ k, L.Func k}
-  {r : Σ k, L.Rel k}
-
-def fv (Γ : LK.Sequent L) : Multiset ℕ := Γ.bind (·.freeVariables.val)
-
-def funcs (Γ : LK.Sequent L) : Multiset (Σ k, L.Func k) := Γ.bind (·.functionSymbols)
-
-section fv
-
-@[simp, grind =] lemma mem_fv : x ∈ Γ.fv ↔ ∃ φ ∈ Γ, φ.FVar? x := by
-  simp [fv]
-
-@[simp, grind =] lemma fv_zero : (0 : LK.Sequent L).fv = 0 := by
-  simp [fv]
-
-@[simp, grind =] lemma fv_add : (Γ + Δ).fv = Γ.fv + Δ.fv := by
-  simp [fv]
-
-@[simp, grind =] lemma fv_singleton : fv (⦃φ⦄ : LK.Sequent L) = φ.freeVariables.val := by
-  simp [fv, Multiset.atom_eq_singleton]
-
-lemma freeVariables_subset_fv (h : φ ∈ Γ) : φ.freeVariables.val ⊆ Γ.fv :=
-  fun _ hx ↦ mem_fv.mpr ⟨φ, h, hx⟩
-
-@[simp, grind =] lemma fv_shifts : fv Γ⁺ = Γ.fv.map (· + 1) := by
-  have (φ : Proposition L) :
-      (Rewriting.shift φ).freeVariables.val = φ.freeVariables.val.map (· + 1) := by
-    rw [← Finset.image_val_of_injOn (fun _ _ _ _ h ↦ Nat.succ_injective h)]
-    congr 1
-    ext x; cases x <;> simp
-  simp [fv, Rewriting.shifts, this, Multiset.map_bind, Multiset.bind_map]
-
-end fv
-
-section funcs
-
-@[simp, grind =] lemma mem_funcs : f ∈ Γ.funcs ↔ ∃ φ ∈ Γ, f ∈ φ.functionSymbols := by
-  simp [funcs]
-
-@[simp, grind =] lemma funcs_zero : (0 : LK.Sequent L).funcs = 0 := by
-  simp [funcs]
-
-@[simp, grind =] lemma funcs_add : (Γ + Δ).funcs = Γ.funcs + Δ.funcs := by
-  simp [funcs]
-
-@[simp, grind =] lemma funcs_singleton : funcs (⦃φ⦄ : LK.Sequent L) = φ.functionSymbols := by
-  simp [funcs, Multiset.atom_eq_singleton]
-
-lemma functionSymbols_subset_funcs (h : φ ∈ Γ) : φ.functionSymbols ⊆ Γ.funcs :=
-  fun _ hf ↦ mem_funcs.mpr ⟨φ, h, hf⟩
-
-@[simp, grind =] lemma funcs_shifts : funcs Γ⁺ = Γ.funcs := by
-  simp [funcs, Rewriting.shifts, Multiset.bind_map]
-
-end funcs
-
-end LK.Sequent
-
 variable {Γ Δ : LK.Sequent L}
 
 def LK.Derivation.unshift (d : ⊢ᴸᴷ¹ Γ⁺) : ⊢ᴸᴷ¹ Γ :=
@@ -411,16 +349,6 @@ lemma exs (t : SyntacticTerm L) :
 end
 
 lemma unshift : LK.Derivable Γ⁺ → LK.Derivable Γ := fun ⟨d⟩ ↦ ⟨d.unshift⟩
-
-lemma all_abstract {x : ℕ} (hx : x ∉ Γ.fv) :
-    LK.Derivable (Γ + ⦃χ⦄) → LK.Derivable (Γ + ⦃∀¹ χ.abstract x⦄) := fun ⟨d⟩ ↦
-  ⟨LK.Derivation.generalizeByNewVar (m := x) (by simp)
-    (fun ψ hψ h ↦ hx (LK.Sequent.mem_fv.mpr ⟨ψ, hψ, h⟩)) (d.cast (by simp))⟩
-
-lemma exs_abstract (x : ℕ) :
-    LK.Derivable (Γ + ⦃∼χ⦄) → LK.Derivable (Γ + ⦃∼(∀¹ χ.abstract x)⦄) := fun ⟨d⟩ ↦
-  ⟨(LK.Derivation.exs (Γ := Γ) (φ := ∼χ.abstract x) (t := &x) (d.cast (by simp))).cast
-    (by simp)⟩
 
 end LK.Derivable
 

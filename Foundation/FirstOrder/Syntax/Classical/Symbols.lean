@@ -165,16 +165,6 @@ lemma functionSymbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = 0)
 
 end functionSymbols
 
-section abstract
-
-variable {x : ℕ} {φ : Proposition L}
-
-@[simp, grind =] lemma functionSymbols_abstract :
-    (φ.abstract x).functionSymbols = φ.functionSymbols :=
-  functionSymbols_rew_eq_of (fun i ↦ i.elim0) (fun y ↦ by by_cases e : y = x <;> simp [e]) φ
-
-end abstract
-
 end Semiformula
 
 end FFL.FirstOrder

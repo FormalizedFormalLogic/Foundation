@@ -433,30 +433,29 @@ def freeVariables {n} : Semiformula L ξ n → Finset ξ
   |     ∀¹ φ => freeVariables φ
   |     ∃¹ φ => freeVariables φ
 
-@[grind =] lemma freeVariables_rel {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) :
+lemma freeVariables_rel {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) :
     (rel r v).freeVariables = .biUnion .univ fun i ↦ (v i).freeVariables := rfl
 
-@[grind =] lemma freeVariables_nrel {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) :
+lemma freeVariables_nrel {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) :
     (nrel r v).freeVariables = .biUnion .univ fun i ↦ (v i).freeVariables := rfl
 
-@[simp, grind =] lemma freeVariables_verum : (⊤ : Semiformula L ξ n).freeVariables = ∅ := rfl
+@[simp] lemma freeVariables_verum : (⊤ : Semiformula L ξ n).freeVariables = ∅ := rfl
 
-@[simp, grind =] lemma freeVariables_falsum : (⊥ : Semiformula L ξ n).freeVariables = ∅ := rfl
+@[simp] lemma freeVariables_falsum : (⊥ : Semiformula L ξ n).freeVariables = ∅ := rfl
 
-@[simp, grind =] lemma freeVariables_and (φ ψ : Semiformula L ξ n) :
+@[simp] lemma freeVariables_and (φ ψ : Semiformula L ξ n) :
     (φ ⋏ ψ).freeVariables = φ.freeVariables ∪ ψ.freeVariables := rfl
 
-@[simp, grind =] lemma freeVariables_or (φ ψ : Semiformula L ξ n) :
+@[simp] lemma freeVariables_or (φ ψ : Semiformula L ξ n) :
     (φ ⋎ ψ).freeVariables = φ.freeVariables ∪ ψ.freeVariables := rfl
 
-@[simp, grind =] lemma freeVariables_all (φ : Semiformula L ξ (n + 1)) :
+@[simp] lemma freeVariables_all (φ : Semiformula L ξ (n + 1)) :
     (∀¹ φ).freeVariables = φ.freeVariables := rfl
 
-@[simp, grind =] lemma freeVariables_exs (φ : Semiformula L ξ (n + 1)) :
+@[simp] lemma freeVariables_exs (φ : Semiformula L ξ (n + 1)) :
     (∃¹ φ).freeVariables = φ.freeVariables := rfl
 
-@[simp, grind =] lemma freeVariables_not (φ : Semiformula L ξ n) :
-    (∼φ).freeVariables = φ.freeVariables := by
+@[simp] lemma freeVariables_not (φ : Semiformula L ξ n) : (∼φ).freeVariables = φ.freeVariables := by
   induction φ using rec' <;> simp [*, freeVariables_rel, freeVariables_nrel]
 
 @[simp] lemma freeVariables_imp (φ ψ : Semiformula L ξ n) :

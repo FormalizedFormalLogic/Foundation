@@ -460,19 +460,19 @@ end FFL.FirstOrder.LK.Derivation
 
 namespace FFL.FirstOrder.LK.Derivable
 
-variable {L : Language} [L.DecidableEq] {S : Set (Σ k, L.Func k)} {Γ : LK.Sequent L}
-  {χ : Proposition L} {t : SyntacticTerm L}
+variable {L : Language} [L.DecidableEq] {F : Set (Σ k, L.Func k)} {V : Set ℕ} {Γ : LK.Sequent L}
+  {φ : Proposition L} {t : SyntacticTerm L}
 
-lemma replaceTerm (hΓ : ∀ φ ∈ Γ, φ.Pure S) (ht : t.Foreign S) (u : SyntacticTerm L) :
+lemma replaceTerm (hΓ : ∀ φ ∈ Γ, φ.Pure F) (ht : t.Foreign F V) (u : SyntacticTerm L) :
     LK.Derivable Γ → LK.Derivable (Γ.map (·.replaceTerm t u)) := fun ⟨d⟩ ↦
   (LK.Derivation.Canonical.hauptsatz d).2.derivable_replaceTerm hΓ ht u
 
-lemma all_abstractTerm (hΓ : ∀ φ ∈ Γ, φ.Pure S) (hχ : χ.Pure S) (ht : t.Foreign S)
-    (hΓt : ∀ φ ∈ Γ, ¬φ.Occurs t) :
-    LK.Derivable (Γ + ⦃χ⦄) → LK.Derivable (Γ + ⦃∀¹ χ.abstractTerm t⦄) := by
+lemma all_abstractTerm (hΓ : ∀ ψ ∈ Γ, ψ.Pure F) (hφ : φ.Pure F) (ht : t.Foreign F V)
+    (hΓt : ∀ ψ ∈ Γ, ¬ψ.Occurs t) :
+    LK.Derivable (Γ + ⦃φ⦄) → LK.Derivable (Γ + ⦃∀¹ φ.abstractTerm t⦄) := by
   intro h;
-  set m := (Γ + ⦃χ⦄).newVar;
-  obtain ⟨d⟩ := h.replaceTerm (by simpa [or_imp, forall_and] using ⟨hΓ, hχ⟩) ht &m;
+  set m := (Γ + ⦃φ⦄).newVar;
+  obtain ⟨d⟩ := h.replaceTerm (by simpa [or_imp, forall_and] using ⟨hΓ, hφ⟩) ht &m;
   have hΓ' : Γ.map (·.replaceTerm t &m) = Γ :=
     (Multiset.map_congr (g := id) rfl fun ψ hψ ↦
       Semiformula.replaceTerm_of_not_occurs (hΓt ψ hψ)).trans Γ.map_id;
@@ -481,7 +481,7 @@ lemma all_abstractTerm (hΓ : ∀ φ ∈ Γ, φ.Pure S) (hχ : χ.Pure S) (ht : 
     (fun ψ hψ ↦ LK.Sequent.not_fvar?_newVar (by simp [hψ])) (d.cast (by simp [hΓ']))⟩
 
 lemma exs_abstractTerm (t : SyntacticTerm L) :
-    LK.Derivable (Γ + ⦃∼χ⦄) → LK.Derivable (Γ + ⦃∼(∀¹ χ.abstractTerm t)⦄) := fun h ↦ by
-  simpa using LK.Derivable.exs (Γ := Γ) (φ := ∼χ.abstractTerm t) t (by simpa using h)
+    LK.Derivable (Γ + ⦃∼φ⦄) → LK.Derivable (Γ + ⦃∼(∀¹ φ.abstractTerm t)⦄) := fun h ↦ by
+  simpa using LK.Derivable.exs (Γ := Γ) (φ := ∼φ.abstractTerm t) t (by simpa using h)
 
 end FFL.FirstOrder.LK.Derivable

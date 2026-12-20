@@ -118,10 +118,10 @@ set_option backward.isDefEq.respectTransparency false in
     (hΔ : ∀ ψ ∈ Δ, ¬ψ.FVar? m) (d : ⊢ᴸᴷ¹ Δ + ⦃φ/[&m]⦄) :
     IsCutFree (generalizeByNewVar hp hΔ d) ↔ IsCutFree d := by simp [generalizeByNewVar]
 
-lemma IsCutFree.derivable_replaceTerm [L.DecidableEq] {S : Set (Σ k, L.Func k)} {d : ⊢ᴸᴷ¹ Δ}
-    (hd : IsCutFree d) (hΔ : ∀ φ ∈ Δ, φ.Pure S) {t : SyntacticTerm L} (ht : t.Foreign S)
-    (u : SyntacticTerm L) : LK.Derivable (Δ.map (·.replaceTerm t u)) := by
-  induction hd generalizing t u with
+lemma IsCutFree.derivable_replaceTerm [L.DecidableEq] {F : Set (Σ k, L.Func k)} {V : Set ℕ}
+    {d : ⊢ᴸᴷ¹ Δ} (hd : IsCutFree d) (hΔ : ∀ φ ∈ Δ, φ.Pure F) {t : SyntacticTerm L}
+    (ht : t.Foreign F V) (u : SyntacticTerm L) : LK.Derivable (Δ.map (·.replaceTerm t u)) := by
+  induction hd generalizing t u V with
   | identity r v => exact ⟨(LK.Derivation.identity r fun i ↦ (v i).replaceTerm t u).cast (by simp)⟩
   | verum => exact ⟨LK.Derivation.verum.cast (by simp)⟩
   | @or Γ φ ψ _ _ ih =>
@@ -138,11 +138,11 @@ lemma IsCutFree.derivable_replaceTerm [L.DecidableEq] {S : Set (Σ k, L.Func k)}
     have : LK.Derivable ((Γ.map (·.replaceTerm t u))⁺ +
         ⦃(φ.replaceTerm (Rew.bShift t) (Rew.bShift u)).free⦄) := by
       simpa [Rewriting.shifts, Multiset.map_map] using
-        ih (t := Rew.shift t) (by simp_all [Rewriting.shifts, or_imp, forall_and])
+        ih (t := Rew.shift t) (V := ∅) (by simp_all [Rewriting.shifts, or_imp, forall_and])
           (by cases t <;> simp_all) (Rew.shift u);
     simpa using this.all;
   | @exs Γ φ s _ _ ih =>
-    have hφ : φ.Pure S := hΔ (∃¹ φ) (by simp);
+    have hφ : φ.Pure F := hΔ (∃¹ φ) (by simp);
     have : LK.Derivable (Γ.map (·.replaceTerm t u) +
         ⦃(φ.replaceTerm (Rew.bShift t) (Rew.bShift u))/[s.replaceTerm t u]⦄) := by
       simpa [Semiformula.replaceTerm_subst hφ ht] using ih (by simp_all [or_imp]) ht u;
