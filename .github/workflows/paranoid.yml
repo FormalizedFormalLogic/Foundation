@@ -6,6 +6,11 @@ on:
   push:
     branches:
       - master
+  pull_request:
+    branches:
+      - master
+    paths:
+      - ".github/workflows/paranoid.yml"
   workflow_dispatch:
 
 concurrency:
@@ -36,4 +41,13 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      # With four threads `con-leche` peaks at about 20 GB, more than the 16 GB of the runner.
+      - name: Add swap
+        run: |
+          sudo fallocate -l 12G /swapfile-paranoid
+          sudo chmod 600 /swapfile-paranoid
+          sudo mkswap /swapfile-paranoid
+          sudo swapon /swapfile-paranoid
+          free -h
+          df -h /
       - run: lake check --paranoid
