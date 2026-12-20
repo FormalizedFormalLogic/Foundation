@@ -6,11 +6,6 @@ on:
   push:
     branches:
       - master
-  pull_request:
-    branches:
-      - master
-    paths:
-      - ".github/workflows/paranoid.yml"
   workflow_dispatch:
 
 concurrency:
@@ -28,8 +23,10 @@ env:
 jobs:
   paranoid:
     name: Check with external kernels
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
+    # A billed larger runner: `con-leche` peaks at about 20 GB, and standard runners have 16 GB.
+    runs-on: ubuntu-8core
+    if: github.ref == 'refs/heads/master'
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,13 +38,4 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      # With four threads `con-leche` peaks at about 20 GB, more than the 16 GB of the runner.
-      - name: Add swap
-        run: |
-          sudo fallocate -l 12G /swapfile-paranoid
-          sudo chmod 600 /swapfile-paranoid
-          sudo mkswap /swapfile-paranoid
-          sudo swapon /swapfile-paranoid
-          free -h
-          df -h /
       - run: lake check --paranoid
