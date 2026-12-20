@@ -1,0 +1,39 @@
+name: Paranoid kernel check
+
+# Replays the library through every external checker bundled with Lean. It needs far more time and
+# memory than `just kernel-check` in `ci.yml`, so it runs on `master` rather than on every PR.
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  LAKE_ARTIFACT_CACHE: true
+  LAKE_RESTORE_ARTIFACTS: true
+  LAKE_NO_CACHE: true
+
+jobs:
+  paranoid:
+    name: Check with external kernels
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 100
+      - uses: ./.github/actions/setup-lean
+
+      - run: lake build Foundation
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: lake check --paranoid
