@@ -457,31 +457,3 @@ def hauptsatz {Γ : LK.Sequent L} :
 end Canonical
 
 end FFL.FirstOrder.LK.Derivation
-
-namespace FFL.FirstOrder.LK.Derivable
-
-variable {L : Language} [L.DecidableEq] {F : Set (Σ k, L.Func k)} {V : Set ℕ} {Γ : LK.Sequent L}
-  {φ : Proposition L} {t : SyntacticTerm L}
-
-lemma replaceTerm (hΓ : ∀ φ ∈ Γ, φ.Pure F) (ht : t.Foreign F V) (u : SyntacticTerm L) :
-    LK.Derivable Γ → LK.Derivable (Γ.map (·.replaceTerm t u)) := fun ⟨d⟩ ↦
-  (LK.Derivation.Canonical.hauptsatz d).property.derivable_replaceTerm hΓ ht u
-
-lemma all_abstractTerm (hΓ : ∀ ψ ∈ Γ, ψ.Pure F) (hφ : φ.Pure F) (ht : t.Foreign F V)
-    (hΓt : ∀ ψ ∈ Γ, ¬ψ.Occurs t) :
-    LK.Derivable (Γ + ⦃φ⦄) → LK.Derivable (Γ + ⦃∀¹ φ.abstractTerm t⦄) := by
-  intro h;
-  set m := (Γ + ⦃φ⦄).newVar;
-  obtain ⟨d⟩ := h.replaceTerm (by simpa [or_imp, forall_and] using ⟨hΓ, hφ⟩) ht &m;
-  have hΓ' : Γ.map (·.replaceTerm t &m) = Γ :=
-    (Multiset.map_congr (g := id) rfl fun ψ hψ ↦
-      Semiformula.replaceTerm_of_not_occurs (hΓt ψ hψ)).trans Γ.map_id;
-  exact ⟨LK.Derivation.generalizeByNewVar (m := m)
-    (fun h ↦ LK.Sequent.not_fvar?_newVar (by simp) (Semiformula.fvar?_of_fvar?_abstractTerm h))
-    (fun ψ hψ ↦ LK.Sequent.not_fvar?_newVar (by simp [hψ])) (d.cast (by simp [hΓ']))⟩
-
-lemma exs_abstractTerm (t : SyntacticTerm L) :
-    LK.Derivable (Γ + ⦃∼φ⦄) → LK.Derivable (Γ + ⦃∼(∀¹ φ.abstractTerm t)⦄) := fun h ↦ by
-  simpa using LK.Derivable.exs (Γ := Γ) (φ := ∼φ.abstractTerm t) t (by simpa using h)
-
-end FFL.FirstOrder.LK.Derivable
