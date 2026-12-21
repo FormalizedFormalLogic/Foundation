@@ -392,24 +392,37 @@ end semantics
 
 end DirectTranslation
 
-class DirectInterpretation {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq]
+structure DirectInterpretation {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq]
     (T : Theory L₁) [𝗘𝗤 _ ⪯ T] (U : Theory L₂) where
   trln : DirectTranslation T L₂
   interpret_theory : ∀ φ ∈ U, T ⊢ trln.translate φ
 
 infix:50 " ⊳ " => DirectInterpretation
 
+/-- `T` directly interprets `U`, without specifying an interpretation. -/
+abbrev DirectInterpretable {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] (T : Theory L₁) [𝗘𝗤 _ ⪯ T]
+    (U : Theory L₂) : Prop := Nonempty (T ⊳ U)
+
+@[inherit_doc]
+infix:50 " ⊳! " => DirectInterpretable
+
 abbrev InterpretedBy {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] (U : Theory L₂) (T : Theory L₁)
     [𝗘𝗤 _ ⪯ T] := T ⊳ U
 
 infix:50 " ⊲ " => InterpretedBy
 
-class MutualDirectInterpretation {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] (T : Theory L₁) [𝗘𝗤 _ ⪯ T]
+structure MutualDirectInterpretation {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] (T : Theory L₁) [𝗘𝗤 _ ⪯ T]
     (U : Theory L₂) [𝗘𝗤 _ ⪯ U] where
   r : T ⊳ U
   l : T ⊲ U
 
 infix:50 " ⋈ " => MutualDirectInterpretation
+
+abbrev MutuallyDirectInterpretable {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] (T : Theory L₁)
+    [𝗘𝗤 _ ⪯ T] (U : Theory L₂) [𝗘𝗤 _ ⪯ U] : Prop := Nonempty (T ⋈ U)
+
+@[inherit_doc]
+infix:50 " ⋈! " => MutuallyDirectInterpretable
 
 namespace DirectInterpretation
 
@@ -452,7 +465,7 @@ abbrev ofWeakerThan {L : Language} [L.Eq] (T U : Theory L) [𝗘𝗤 _ ⪯ T] [U
       have : T ⊢ φ := Entailment.weakerThan_iff.mp this (Entailment.by_axm (by simp [hφ]))
       exact models_of_provable hT this
 
-protected instance refl {L : Language} [L.Eq] (T : Theory L) [𝗘𝗤 _ ⪯ T] : T ⊳ T := ofWeakerThan T T
+protected abbrev refl {L : Language} [L.Eq] (T : Theory L) [𝗘𝗤 _ ⪯ T] : T ⊳ T := ofWeakerThan T T
 
 section composition
 
@@ -638,7 +651,7 @@ namespace MutualDirectInterpretation
 variable {L₁ L₂ L₃ : Language} [L₁.Eq] [L₂.Eq] [L₃.Eq] {T₁ : Theory L₁} {T₂ : Theory L₂}
     {T₃ : Theory L₃} [𝗘𝗤 _ ⪯ T₁] [𝗘𝗤 _ ⪯ T₂] [𝗘𝗤 _ ⪯ T₃]
 
-protected instance refl (T : Theory L₁) [𝗘𝗤 _ ⪯ T] : T ⋈ T :=
+protected abbrev refl (T : Theory L₁) [𝗘𝗤 _ ⪯ T] : T ⋈ T :=
   ⟨DirectInterpretation.refl T, DirectInterpretation.refl T⟩
 
 protected abbrev symm (π : T₁ ⋈ T₂) : T₂ ⋈ T₁ := ⟨π.l, π.r⟩
@@ -646,5 +659,27 @@ protected abbrev symm (π : T₁ ⋈ T₂) : T₂ ⋈ T₁ := ⟨π.l, π.r⟩
 protected abbrev trans (π : T₁ ⋈ T₂) (τ : T₂ ⋈ T₃) : T₁ ⋈ T₃ := ⟨τ.r.comp π.r, π.l.comp τ.l⟩
 
 end MutualDirectInterpretation
+
+section NotInterprets
+
+/-- `T` does not directly interpret `U`. -/
+abbrev NotInterprets {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] (T : Theory L₁) [𝗘𝗤 _ ⪯ T]
+    (U : Theory L₂) : Prop := IsEmpty (T ⊳ U)
+
+@[inherit_doc]
+infix:50 " ⋫ " => NotInterprets
+
+namespace NotInterprets
+
+variable {L₁ L₂ L₃ : Language} [L₁.Eq] [L₂.Eq] [L₃.Eq] {T : Theory L₁} [𝗘𝗤 _ ⪯ T]
+  {U : Theory L₂} [𝗘𝗤 _ ⪯ U] {S : Theory L₃}
+
+lemma of_left (h : T ⋫ S) (π : T ⊳ U) : U ⋫ S := ⟨fun τ ↦ h.false (τ.comp π)⟩
+
+lemma of_right (h : T ⋫ S) (π : U ⊳ S) : T ⋫ U := ⟨fun τ ↦ h.false (π.comp τ)⟩
+
+end NotInterprets
+
+end NotInterprets
 
 end FFL.FirstOrder
