@@ -172,6 +172,7 @@ public import Foundation.FirstOrder.Syntax.Classical.Polarity
 public import Foundation.FirstOrder.Syntax.Classical.PrimrecCoding
 public import Foundation.FirstOrder.Syntax.Classical.ReplaceTerm
 public import Foundation.FirstOrder.Syntax.Classical.Rew
+public import Foundation.FirstOrder.Syntax.Classical.Subterm
 public import Foundation.FirstOrder.Syntax.Classical.Symbols
 public import Foundation.FirstOrder.Syntax.Intuitionistic.Formula
 public import Foundation.FirstOrder.Syntax.Intuitionistic.Rew
