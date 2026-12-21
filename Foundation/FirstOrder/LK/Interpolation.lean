@@ -75,12 +75,13 @@ lemma occurs_bvar_iff_mem_bv {x : Fin n} : s.Occurs #x ↔ x ∈ s.bv := by
 lemma occurs_fvar_iff_fvar? [DecidableEq ξ] {x : ξ} : s.Occurs &x ↔ s.FVar? x := by
   induction s <;> simp_all [occurs_func, eq_comm]
 
-def subterms : Semiterm L ξ n → List (Semiterm L ξ n)
-  |       #x => [#x]
-  |       &x => [&x]
-  | func f v => func f v :: (List.ofFn fun i ↦ (v i).subterms).flatten
+def subterms [L.DecidableEq] [DecidableEq ξ] : Semiterm L ξ n → Finset (Semiterm L ξ n)
+  |       #x => {#x}
+  |       &x => {&x}
+  | func f v => insert (func f v) (Finset.univ.biUnion fun i ↦ (v i).subterms)
 
-@[simp, grind =] lemma mem_subterms : t ∈ s.subterms ↔ s.Occurs t := by
+@[simp, grind =] lemma mem_subterms [L.DecidableEq] [DecidableEq ξ] :
+    t ∈ s.subterms ↔ s.Occurs t := by
   induction s <;> simp_all [subterms, occurs_func, eq_comm]
 
 section rew
@@ -149,15 +150,15 @@ def Occurs : {n : ℕ} → Semiformula L ξ n → Semiterm L ξ n → Prop
   | _,     ∀¹ φ, t => φ.Occurs (Rew.bShift t)
   | _,     ∃¹ φ, t => φ.Occurs (Rew.bShift t)
 
-def subterms : {n : ℕ} → Semiformula L ξ n → List (Semiterm L ξ n)
-  | _,  rel _ v => (List.ofFn fun i ↦ (v i).subterms).flatten
-  | _, nrel _ v => (List.ofFn fun i ↦ (v i).subterms).flatten
-  | _,        ⊤ => []
-  | _,        ⊥ => []
-  | _,    φ ⋏ ψ => φ.subterms ++ ψ.subterms
-  | _,    φ ⋎ ψ => φ.subterms ++ ψ.subterms
-  | _,     ∀¹ φ => φ.subterms.filterMap Semiterm.unbShift?
-  | _,     ∃¹ φ => φ.subterms.filterMap Semiterm.unbShift?
+def subterms [L.DecidableEq] [DecidableEq ξ] : {n : ℕ} → Semiformula L ξ n → Finset (Semiterm L ξ n)
+  | _,  rel _ v => Finset.univ.biUnion fun i ↦ (v i).subterms
+  | _, nrel _ v => Finset.univ.biUnion fun i ↦ (v i).subterms
+  | _,        ⊤ => ∅
+  | _,        ⊥ => ∅
+  | _,    φ ⋏ ψ => φ.subterms ∪ ψ.subterms
+  | _,    φ ⋎ ψ => φ.subterms ∪ ψ.subterms
+  | _,     ∀¹ φ => φ.subterms.filterMap Semiterm.unbShift? (fun _ _ _ h h' ↦ by simp_all)
+  | _,     ∃¹ φ => φ.subterms.filterMap Semiterm.unbShift? (fun _ _ _ h h' ↦ by simp_all)
 
 section
 
@@ -216,7 +217,8 @@ lemma Occurs.symbols_subset :
 lemma occurs_fvar_iff_fvar? [DecidableEq ξ] {x : ξ} : φ.Occurs &x ↔ φ.FVar? x := by
   induction φ using rec' <;> simp_all [Semiterm.occurs_fvar_iff_fvar?]
 
-@[simp, grind =] lemma mem_subterms : t ∈ φ.subterms ↔ φ.Occurs t := by
+@[simp, grind =] lemma mem_subterms [L.DecidableEq] [DecidableEq ξ] :
+    t ∈ φ.subterms ↔ φ.Occurs t := by
   induction φ using rec' <;> simp_all [subterms]
 
 lemma occurs_rew_iff {ω : Rew L ξ₁ n₁ ξ₂ n₂} {ω' : Rew L ξ₂ n₂ ξ₁ n₁}
@@ -997,24 +999,24 @@ section
 variable (F₁ F₂ V₁ V₂) [DecidablePred (· ∈ F₁)] [DecidablePred (· ∈ F₂)]
   [DecidablePred (· ∈ V₁)] [DecidablePred (· ∈ V₂)]
 
-def abstractForeign (P : SyntacticTerm L → Prop) [DecidablePred P] (φ : Proposition L) :
-    Proposition L :=
-  match _h : (φ.subterms.filter fun t ↦ t.Foreign (F₁ ∩ F₂) (V₁ ∩ V₂) ∧ P t).argmax
+noncomputable def abstractForeign (P : SyntacticTerm L → Prop) [DecidablePred P]
+    (φ : Proposition L) : Proposition L :=
+  match _h : (φ.subterms.filter fun t ↦ t.Foreign (F₁ ∩ F₂) (V₁ ∩ V₂) ∧ P t).toList.argmax
     (·.complexity) with
   | none => φ
   | some t =>
     abstractForeign P (if t.Foreign F₁ V₁ then ∀¹ φ.abstractTerm t else ∃¹ φ.abstractTerm t)
-termination_by φ.subterms.toFinset.card
+termination_by φ.subterms.card
 decreasing_by
-  have ht : φ.Occurs t := by simpa using (List.mem_filter.mp (List.argmax_mem _h)).1;
+  have ht : φ.Occurs t := by simpa using (by simpa using List.argmax_mem _h : _ ∧ _).1;
   split <;> exact Finset.card_lt_card
     ⟨fun s hs ↦ by simpa using (Semiformula.occurs_abstractTerm (by simpa using hs)).1,
       fun h ↦ (Semiformula.occurs_abstractTerm (by simpa using h (by simpa using ht))).2 (by simp)⟩
 
 end
 
-def interpolantOf (F₁ F₂ : Set (Σ k, L.Func k)) [DecidablePred (· ∈ F₁)] [DecidablePred (· ∈ F₂)]
-    (Γ₁ Γ₂ : LK.Sequent L) : {Δ : LK.Sequent L} → ⊢ᴸᴷ¹ Δ → Proposition L
+noncomputable def interpolantOf (F₁ F₂ : Set (Σ k, L.Func k)) [DecidablePred (· ∈ F₁)]
+    [DecidablePred (· ∈ F₂)] (Γ₁ Γ₂ : LK.Sequent L) : {Δ : LK.Sequent L} → ⊢ᴸᴷ¹ Δ → Proposition L
   | _, .identity r v =>
     if .rel r v ∈ Γ₁ then if .nrel r v ∈ Γ₁ then ⊥ else .nrel r v
     else if .nrel r v ∈ Γ₂ then ⊤ else .rel r v
@@ -1052,7 +1054,7 @@ lemma not_of_occurs_abstractForeign (h : (abstractForeign F₁ F₂ V₁ V₂ P 
   fun_induction LK.abstractForeign F₁ F₂ V₁ V₂ P φ with
   | case1 φ hn =>
     have : ∀ t, φ.Occurs t → t.Foreign (F₁ ∩ F₂) (V₁ ∩ V₂) → ¬P t := by
-      simpa [List.argmax_eq_none, List.filter_eq_nil_iff] using hn;
+      simpa [List.argmax_eq_none, Finset.filter_eq_empty_iff] using hn;
     exact this t h ht;
   | case2 φ t ht ih => exact ih h;
 
