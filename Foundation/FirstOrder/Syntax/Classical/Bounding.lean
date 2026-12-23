@@ -12,7 +12,7 @@ structure Bounding (L : Language) where
 
 namespace Bounding
 
-def strict (L : Language) : Bounding L := ⟨∅⟩
+def empty (L : Language) : Bounding L := ⟨∅⟩
 
 def lt (L : Language) [L.LT] : Bounding L :=
   ⟨{Semiformula.Operator.LT.lt}⟩
@@ -20,7 +20,7 @@ def lt (L : Language) [L.LT] : Bounding L :=
 def mem (L : Language) [L.Mem] : Bounding L :=
   ⟨{Semiformula.Operator.Mem.mem}⟩
 
-notation "ℬ[" L "]" => strict L
+notation "ℬ[" L "]" => empty L
 notation "ℬ[<, " L "]" => lt L
 notation "ℬ[∈, " L "]" => mem L
 
@@ -164,11 +164,11 @@ lemma operator_preimage [SymbolLike ℬ ξ₁ ξ₂]
 
 end Closure
 
-@[simp] lemma strict_closure_iff_open {φ : Semiformula L ξ n} :
+@[simp] lemma empty_closure_iff_open {φ : Semiformula L ξ n} :
     ℬ[L].Closure φ ↔ φ.Open := by
   constructor
   · intro h
-    induction h <;> simp_all [Bounding.strict]
+    induction h <;> simp_all [Bounding.empty]
     case ball R φ t hR ht hp ih =>
       change R ∈ (∅ : Set (Semiformula.Operator L 2)) at hR
       simp at hR

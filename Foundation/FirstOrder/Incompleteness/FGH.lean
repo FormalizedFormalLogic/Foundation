@@ -1,7 +1,7 @@
 module
 
 public import Foundation.FirstOrder.Incompleteness.Consistency
-public import Foundation.FirstOrder.Arithmetic.ISigma1.Prenex
+public import Foundation.FirstOrder.Arithmetic.ISigma1.AUQF
 
 /-!
 # The Friedman–Goldfarb–Harrington theorem

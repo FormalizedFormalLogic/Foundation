@@ -1,6 +1,6 @@
 module
 
-public import Foundation.FirstOrder.Arithmetic.ISigma1.Prenex
+public import Foundation.FirstOrder.Arithmetic.ISigma1.AUQF
 public import Foundation.FirstOrder.Incompleteness.Consistency
 public import Foundation.ProvabilityLogic.Arithmetic.SolovaySentences
 

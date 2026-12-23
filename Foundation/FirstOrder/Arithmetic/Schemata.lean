@@ -6,7 +6,7 @@ public import Foundation.FirstOrder.Arithmetic.TA.Basic
 /-!
 # Induction and least number schemata of Arithmetic
 
-The plain schemata are taken over prenex formulas `ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n`, the `⁺` ones
+The plain schemata are taken over formulas in AUQF `ℬ[<, ℒₒᵣ].StrictHierarchy Γ n`, the `⁺` ones
 over the broad hierarchy `ℬ[<, ℒₒᵣ].Hierarchy Γ n`.
 
 ## References
@@ -53,10 +53,10 @@ abbrev IOpen : ArithmeticTheory := 𝗣𝗔⁻ ∪ InductionScheme ℒₒᵣ Sem
 
 notation "𝗜𝗢𝗽𝗲𝗻" => IOpen
 
-abbrev InductionOnPrenexHierarchy (Γ : Polarity) (n : ℕ) : ArithmeticTheory :=
-  𝗣𝗔⁻ ∪ InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n)
+abbrev InductionOnStrictHierarchy (Γ : Polarity) (n : ℕ) : ArithmeticTheory :=
+  𝗣𝗔⁻ ∪ InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].StrictHierarchy Γ n)
 
-prefix:max "𝗜𝗡𝗗 " => InductionOnPrenexHierarchy
+prefix:max "𝗜𝗡𝗗 " => InductionOnStrictHierarchy
 
 abbrev ISigma (n : ℕ) : ArithmeticTheory := 𝗜𝗡𝗗 𝚺 n
 
@@ -107,10 +107,10 @@ variable {L}
 def LeastNumberScheme (Γ : ArithmeticSemiformula ℕ 1 → Prop) : ArithmeticTheory :=
   { ψ | ∃ φ : ArithmeticSemiformula ℕ 1, Γ φ ∧ ψ = .univCl (leastNumber φ) }
 
-abbrev LeastNumberOnPrenexHierarchy (Γ : Polarity) (n : ℕ) : ArithmeticTheory :=
-  𝗣𝗔⁻ ∪ LeastNumberScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n)
+abbrev LeastNumberOnStrictHierarchy (Γ : Polarity) (n : ℕ) : ArithmeticTheory :=
+  𝗣𝗔⁻ ∪ LeastNumberScheme (ℬ[<, ℒₒᵣ].StrictHierarchy Γ n)
 
-prefix:max "𝗟 " => LeastNumberOnPrenexHierarchy
+prefix:max "𝗟 " => LeastNumberOnStrictHierarchy
 
 abbrev LSigma (n : ℕ) : ArithmeticTheory := 𝗟 𝚺 n
 
@@ -139,10 +139,10 @@ prefix:max "𝗟𝚷⁺" => LBroadPi
 def CollectionScheme (Γ : ArithmeticSemiformula ℕ 2 → Prop) : Set ArithmeticSentence :=
   { ψ | ∃ φ : ArithmeticSemiformula ℕ 2, Γ φ ∧ ψ = .univCl (collectionAxiom φ) }
 
-abbrev CollectionOnPrenexHierarchy (Γ : Polarity) (n : ℕ) : ArithmeticTheory :=
-  𝗜𝚺₀ ∪ CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n)
+abbrev CollectionOnStrictHierarchy (Γ : Polarity) (n : ℕ) : ArithmeticTheory :=
+  𝗜𝚺₀ ∪ CollectionScheme (ℬ[<, ℒₒᵣ].StrictHierarchy Γ n)
 
-prefix:max "𝗕 " => CollectionOnPrenexHierarchy
+prefix:max "𝗕 " => CollectionOnStrictHierarchy
 
 abbrev BSigma (n : ℕ) : ArithmeticTheory := 𝗕 𝚺 n
 
@@ -185,20 +185,20 @@ lemma InductionOnHierarchy_subset_mono (h : n ≤ m) : 𝗜𝗡𝗗⁺ Γ n ⊆ 
 lemma InductionOnHierarchy_weakerThan_of_le (h : n ≤ m) : 𝗜𝗡𝗗⁺ Γ n ⪯ 𝗜𝗡𝗗⁺ Γ m :=
   Entailment.WeakerThan.ofSubset (InductionOnHierarchy_subset_mono h)
 
-lemma InductionOnPrenexHierarchy_subset_InductionOnHierarchy : 𝗜𝗡𝗗 Γ n ⊆ 𝗜𝗡𝗗⁺ Γ n :=
+lemma InductionOnStrictHierarchy_subset_InductionOnHierarchy : 𝗜𝗡𝗗 Γ n ⊆ 𝗜𝗡𝗗⁺ Γ n :=
   Set.union_subset_union_right _ (InductionScheme_subset (·.hierarchy))
 
-lemma InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero (Γ Γ' : Polarity) :
+lemma InductionOnStrictHierarchy_zero_eq_InductionOnHierarchy_zero (Γ Γ' : Polarity) :
     𝗜𝗡𝗗 Γ 0 = 𝗜𝗡𝗗⁺ Γ' 0 :=
   Set.Subset.antisymm
     (Set.union_subset_union_right _
-      (InductionScheme_subset fun H ↦ (Bounding.PrenexHierarchy.zero_iff.mp H).of_zero))
+      (InductionScheme_subset fun H ↦ (Bounding.StrictHierarchy.zero_iff.mp H).of_zero))
     (Set.union_subset_union_right _
-      (InductionScheme_subset fun H ↦ Bounding.PrenexHierarchy.zero_iff.mpr H.of_zero))
+      (InductionScheme_subset fun H ↦ Bounding.StrictHierarchy.zero_iff.mpr H.of_zero))
 
 lemma ISigmaZero_subset_IBroadSigma : 𝗜𝚺₀ ⊆ 𝗜𝚺⁺ n :=
   Set.union_subset_union_right _
-    (InductionScheme_subset fun H ↦ (Bounding.PrenexHierarchy.zero_iff.mp H).of_zero)
+    (InductionScheme_subset fun H ↦ (Bounding.StrictHierarchy.zero_iff.mp H).of_zero)
 
 end
 
@@ -222,7 +222,7 @@ lemma LeastNumberOnHierarchy_subset_mono (h : n ≤ m) : 𝗟⁺ Γ n ⊆ 𝗟�
 lemma LeastNumberOnHierarchy_weakerThan_of_le (h : n ≤ m) : 𝗟⁺ Γ n ⪯ 𝗟⁺ Γ m :=
   Entailment.WeakerThan.ofSubset (LeastNumberOnHierarchy_subset_mono h)
 
-lemma LeastNumberOnPrenexHierarchy_subset_LeastNumberOnHierarchy : 𝗟 Γ n ⊆ 𝗟⁺ Γ n :=
+lemma LeastNumberOnStrictHierarchy_subset_LeastNumberOnHierarchy : 𝗟 Γ n ⊆ 𝗟⁺ Γ n :=
   Set.union_subset_union_right _ (LeastNumberScheme_subset (·.hierarchy))
 
 end
@@ -243,7 +243,7 @@ lemma mem_CollectionScheme_of_mem {φ : ArithmeticSemiformula ℕ 2} (hφ : C φ
 
 variable {Γ : Polarity}
 
-lemma CollectionOnPrenexHierarchy_subset_CollectionOnHierarchy : 𝗕 Γ n ⊆ 𝗕⁺ Γ n :=
+lemma CollectionOnStrictHierarchy_subset_CollectionOnHierarchy : 𝗕 Γ n ⊆ 𝗕⁺ Γ n :=
   Set.union_subset_union_right _ (CollectionScheme_subset (·.hierarchy))
 
 end
@@ -266,9 +266,9 @@ instance : 𝗜𝗢𝗽𝗲𝗻 ⪯ 𝗜𝗡𝗗⁺ Γ n :=
   Entailment.WeakerThan.ofSubset <| Set.union_subset_union_right _ <|
     InductionScheme_subset Bounding.Hierarchy.of_open
 
-instance InductionOnPrenexHierarchy_weakerThan_InductionOnHierarchy (Γ : Polarity) (n : ℕ) :
+instance InductionOnStrictHierarchy_weakerThan_InductionOnHierarchy (Γ : Polarity) (n : ℕ) :
     𝗜𝗡𝗗 Γ n ⪯ 𝗜𝗡𝗗⁺ Γ n :=
-  Entailment.WeakerThan.ofSubset InductionOnPrenexHierarchy_subset_InductionOnHierarchy
+  Entailment.WeakerThan.ofSubset InductionOnStrictHierarchy_subset_InductionOnHierarchy
 
 instance : 𝗜𝚺⁺₀ ⪯ 𝗜𝚺⁺₁ := InductionOnHierarchy_weakerThan_of_le (by decide)
 
@@ -301,9 +301,9 @@ instance (Γ : Polarity) (n : ℕ) : 𝗣𝗔⁻ ⪯ 𝗟⁺ Γ n :=
 instance (Γ : Polarity) (n : ℕ) : 𝗘𝗤 ℒₒᵣ ⪯ 𝗟⁺ Γ n :=
   Entailment.WeakerThan.trans (inferInstance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗣𝗔⁻) inferInstance
 
-instance LeastNumberOnPrenexHierarchy_weakerThan_LeastNumberOnHierarchy (Γ : Polarity) (n : ℕ) :
+instance LeastNumberOnStrictHierarchy_weakerThan_LeastNumberOnHierarchy (Γ : Polarity) (n : ℕ) :
     𝗟 Γ n ⪯ 𝗟⁺ Γ n :=
-  Entailment.WeakerThan.ofSubset LeastNumberOnPrenexHierarchy_subset_LeastNumberOnHierarchy
+  Entailment.WeakerThan.ofSubset LeastNumberOnStrictHierarchy_subset_LeastNumberOnHierarchy
 
 instance (Γ : Polarity) (n : ℕ) : 𝗜𝚺₀ ⪯ 𝗕 Γ n :=
   Entailment.WeakerThan.ofSubset Set.subset_union_left
@@ -312,9 +312,9 @@ instance (Γ : Polarity) (n : ℕ) : 𝗘𝗤 ℒₒᵣ ⪯ 𝗕 Γ n :=
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗜𝚺₀ := inferInstance
   Entailment.WeakerThan.trans this inferInstance
 
-instance CollectionOnPrenexHierarchy_weakerThan_CollectionOnHierarchy (Γ : Polarity) (n : ℕ) :
+instance CollectionOnStrictHierarchy_weakerThan_CollectionOnHierarchy (Γ : Polarity) (n : ℕ) :
     𝗕 Γ n ⪯ 𝗕⁺ Γ n :=
-  Entailment.WeakerThan.ofSubset CollectionOnPrenexHierarchy_subset_CollectionOnHierarchy
+  Entailment.WeakerThan.ofSubset CollectionOnStrictHierarchy_subset_CollectionOnHierarchy
 
 -- This is stated as a `lemma`, not an `instance`, since `n` does not occur in the conclusion
 -- `𝗘𝗤 ℒₒᵣ ⪯ T`, so instance search cannot infer it.
@@ -346,24 +346,24 @@ lemma succ_induction {P : V → Prop}
 
 end InductionScheme
 
-namespace InductionOnPrenexHierarchy
+namespace InductionOnStrictHierarchy
 
-/-! ### Induction over prenex formulas -/
+/-! ### Induction over formulas in AUQF -/
 
 variable (Γ : Polarity) (n : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ n]
 
-instance : V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n) :=
+instance : V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].StrictHierarchy Γ n) :=
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ n := inferInstance
   models_of_subtheory this
 
 @[elab_as_elim]
 lemma succ_induction {P : V → Prop}
     (hP : ∃ e : ℕ → V, ∃ φ : ArithmeticSemiformula ℕ 1,
-      ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n φ ∧ ∀ x, P x ↔ φ.Eval ![x] e)
+      ℬ[<, ℒₒᵣ].StrictHierarchy Γ n φ ∧ ∀ x, P x ↔ φ.Eval ![x] e)
     (zero : P 0) (succ : ∀ x, P x → P (x + 1)) : ∀ x, P x :=
-  InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n) hP zero succ
+  InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].StrictHierarchy Γ n) hP zero succ
 
-end InductionOnPrenexHierarchy
+end InductionOnStrictHierarchy
 
 section
 
@@ -406,57 +406,57 @@ lemma CollectionScheme.models_of_exists_eval_iff {C C' : ArithmeticSemiformula �
   simpa [models_iff, Semiformula.eval_univCl, collectionAxiom, Semiformula.eval_ballLT,
     Semiformula.eval_bexsLT, Semiformula.eval_substs, H] using this
 
-/-! ### Monotonicity of the prenex schemata in models -/
+/-! ### Monotonicity of the strict schemata in models -/
 
 section
 
 variable {Γ Γ' : Polarity}
 
-lemma models_InductionOnPrenexHierarchy_of_le (hs : n ≤ m) [h : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ m] :
+lemma models_InductionOnStrictHierarchy_of_le (hs : n ≤ m) [h : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ m] :
     V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ n :=
   Semantics.ModelsSet.union_iff.mpr ⟨models_of_ss h Set.subset_union_left,
     InductionScheme.models_of_exists_eval_iff fun _ hφ ↦
       (hφ.exists_eval_iff_of_le hs).imp fun _ h ↦ ⟨h.1, h.2 V⟩⟩
 
-lemma models_InductionOnPrenexHierarchy_of_lt (hs : n < m) [h : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ' m] :
+lemma models_InductionOnStrictHierarchy_of_lt (hs : n < m) [h : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ' m] :
     V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ n :=
   Semantics.ModelsSet.union_iff.mpr ⟨models_of_ss h Set.subset_union_left,
     InductionScheme.models_of_exists_eval_iff fun _ hφ ↦
       (hφ.exists_eval_iff_of_lt Γ' hs).imp fun _ h ↦ ⟨h.1, h.2 V⟩⟩
 
-lemma models_ISigmaZero_of_models_InductionOnPrenexHierarchy (V : Type*) [ORingStructure V]
+lemma models_ISigmaZero_of_models_InductionOnStrictHierarchy (V : Type*) [ORingStructure V]
     (Γ : Polarity) (n : ℕ) [h : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ n] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
   Semantics.ModelsSet.union_iff.mpr ⟨models_of_ss h Set.subset_union_left,
     InductionScheme.models_of_exists_eval_iff fun _ hφ ↦
-      (Bounding.PrenexHierarchy.exists_eval_iff_of_deltaZero
-        (Bounding.PrenexHierarchy.zero_iff.mp hφ) Γ n).imp fun _ h ↦ ⟨h.1, h.2 V⟩⟩
+      (Bounding.StrictHierarchy.exists_eval_iff_of_deltaZero
+        (Bounding.StrictHierarchy.zero_iff.mp hφ) Γ n).imp fun _ h ↦ ⟨h.1, h.2 V⟩⟩
 
-lemma models_IOpen_of_models_InductionOnPrenexHierarchy [h : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ n] :
+lemma models_IOpen_of_models_InductionOnStrictHierarchy [h : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ n] :
     V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻 :=
   Semantics.ModelsSet.union_iff.mpr ⟨models_of_ss h Set.subset_union_left,
     InductionScheme.models_of_exists_eval_iff fun _ hφ ↦
-      (Bounding.PrenexHierarchy.exists_eval_iff_of_deltaZero (ℬ := ℬ[<, ℒₒᵣ])
+      (Bounding.StrictHierarchy.exists_eval_iff_of_deltaZero (ℬ := ℬ[<, ℒₒᵣ])
         (Bounding.Hierarchy.of_open hφ) Γ n).imp fun _ h ↦ ⟨h.1, h.2 V⟩⟩
 
-lemma models_LeastNumberOnPrenexHierarchy_of_le (hs : n ≤ m) [h : V↓[ℒₒᵣ] ⊧* 𝗟 Γ m] :
+lemma models_LeastNumberOnStrictHierarchy_of_le (hs : n ≤ m) [h : V↓[ℒₒᵣ] ⊧* 𝗟 Γ m] :
     V↓[ℒₒᵣ] ⊧* 𝗟 Γ n :=
-  have : V↓[ℒₒᵣ] ⊧* LeastNumberScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ m) :=
+  have : V↓[ℒₒᵣ] ⊧* LeastNumberScheme (ℬ[<, ℒₒᵣ].StrictHierarchy Γ m) :=
     models_of_ss h Set.subset_union_right
   Semantics.ModelsSet.union_iff.mpr ⟨models_of_ss h Set.subset_union_left,
     LeastNumberScheme.models_of_exists_eval_iff fun _ hφ ↦
       (hφ.exists_eval_iff_of_le hs).imp fun _ h ↦ ⟨h.1, h.2 V⟩⟩
 
-lemma models_CollectionOnPrenexHierarchy_of_le (hs : n ≤ m) [h : V↓[ℒₒᵣ] ⊧* 𝗕 Γ m] :
+lemma models_CollectionOnStrictHierarchy_of_le (hs : n ≤ m) [h : V↓[ℒₒᵣ] ⊧* 𝗕 Γ m] :
     V↓[ℒₒᵣ] ⊧* 𝗕 Γ n :=
-  have : V↓[ℒₒᵣ] ⊧* CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ m) :=
+  have : V↓[ℒₒᵣ] ⊧* CollectionScheme (ℬ[<, ℒₒᵣ].StrictHierarchy Γ m) :=
     models_of_ss h Set.subset_union_right
   Semantics.ModelsSet.union_iff.mpr ⟨models_of_ss h Set.subset_union_left,
     CollectionScheme.models_of_exists_eval_iff fun _ hφ ↦
       (hφ.exists_eval_iff_of_le hs).imp fun _ h ↦ ⟨h.1, h.2 V⟩⟩
 
-lemma models_CollectionOnPrenexHierarchy_of_lt (hs : n < m) [h : V↓[ℒₒᵣ] ⊧* 𝗕 Γ' m] :
+lemma models_CollectionOnStrictHierarchy_of_lt (hs : n < m) [h : V↓[ℒₒᵣ] ⊧* 𝗕 Γ' m] :
     V↓[ℒₒᵣ] ⊧* 𝗕 Γ n :=
-  have : V↓[ℒₒᵣ] ⊧* CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ' m) :=
+  have : V↓[ℒₒᵣ] ⊧* CollectionScheme (ℬ[<, ℒₒᵣ].StrictHierarchy Γ' m) :=
     models_of_ss h Set.subset_union_right
   Semantics.ModelsSet.union_iff.mpr ⟨models_of_ss h Set.subset_union_left,
     CollectionScheme.models_of_exists_eval_iff fun _ hφ ↦
@@ -465,7 +465,7 @@ lemma models_CollectionOnPrenexHierarchy_of_lt (hs : n < m) [h : V↓[ℒₒᵣ]
 end
 
 instance [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺₀ :=
-  models_of_ss inferInstance (InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero 𝚺 𝚺).ge
+  models_of_ss inferInstance (InductionOnStrictHierarchy_zero_eq_InductionOnHierarchy_zero 𝚺 𝚺).ge
 
 namespace InductionOnHierarchy
 
@@ -690,10 +690,10 @@ instance [V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻] : V↓[ℒₒᵣ] ⊧* 𝗣
   models_of_subtheory this
 
 instance [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] : V↓[ℒₒᵣ] ⊧* 𝗜𝗢𝗽𝗲𝗻 :=
-  models_IOpen_of_models_InductionOnPrenexHierarchy (Γ := 𝚺) (n := 0)
+  models_IOpen_of_models_InductionOnStrictHierarchy (Γ := 𝚺) (n := 0)
 
 instance [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
-  models_InductionOnPrenexHierarchy_of_le (show 0 ≤ 1 by simp)
+  models_InductionOnStrictHierarchy_of_le (show 0 ≤ 1 by simp)
 
 -- This is stated as a `lemma`, not an `instance`, since `n` does not occur in the conclusion
 -- `V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻`, so instance search cannot infer it.
@@ -715,45 +715,45 @@ instance [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺ n :=
 
 end models
 
-/-! ### Monotonicity of the prenex schemata -/
+/-! ### Monotonicity of the strict schemata -/
 
 section
 
 variable {Γ Γ' : Polarity}
 
-lemma InductionOnPrenexHierarchy_weakerThan_of_le (h : n ≤ m) : 𝗜𝗡𝗗 Γ n ⪯ 𝗜𝗡𝗗 Γ m :=
-  weakerThan_of_models.{0} _ _ fun _ _ _ ↦ models_InductionOnPrenexHierarchy_of_le h
+lemma InductionOnStrictHierarchy_weakerThan_of_le (h : n ≤ m) : 𝗜𝗡𝗗 Γ n ⪯ 𝗜𝗡𝗗 Γ m :=
+  weakerThan_of_models.{0} _ _ fun _ _ _ ↦ models_InductionOnStrictHierarchy_of_le h
 
-lemma InductionOnPrenexHierarchy_weakerThan_of_lt (h : n < m) : 𝗜𝗡𝗗 Γ n ⪯ 𝗜𝗡𝗗 Γ' m :=
-  weakerThan_of_models.{0} _ _ fun _ _ _ ↦ models_InductionOnPrenexHierarchy_of_lt (Γ' := Γ') h
+lemma InductionOnStrictHierarchy_weakerThan_of_lt (h : n < m) : 𝗜𝗡𝗗 Γ n ⪯ 𝗜𝗡𝗗 Γ' m :=
+  weakerThan_of_models.{0} _ _ fun _ _ _ ↦ models_InductionOnStrictHierarchy_of_lt (Γ' := Γ') h
 
-lemma LeastNumberOnPrenexHierarchy_weakerThan_of_le (h : n ≤ m) : 𝗟 Γ n ⪯ 𝗟 Γ m :=
-  weakerThan_of_models.{0} _ _ fun _ _ _ ↦ models_LeastNumberOnPrenexHierarchy_of_le h
+lemma LeastNumberOnStrictHierarchy_weakerThan_of_le (h : n ≤ m) : 𝗟 Γ n ⪯ 𝗟 Γ m :=
+  weakerThan_of_models.{0} _ _ fun _ _ _ ↦ models_LeastNumberOnStrictHierarchy_of_le h
 
-lemma CollectionOnPrenexHierarchy_weakerThan_of_le (h : n ≤ m) : 𝗕 Γ n ⪯ 𝗕 Γ m :=
-  weakerThan_of_models.{0} _ _ fun _ _ _ ↦ models_CollectionOnPrenexHierarchy_of_le h
+lemma CollectionOnStrictHierarchy_weakerThan_of_le (h : n ≤ m) : 𝗕 Γ n ⪯ 𝗕 Γ m :=
+  weakerThan_of_models.{0} _ _ fun _ _ _ ↦ models_CollectionOnStrictHierarchy_of_le h
 
-lemma CollectionOnPrenexHierarchy_weakerThan_of_lt (h : n < m) : 𝗕 Γ n ⪯ 𝗕 Γ' m :=
-  weakerThan_of_models.{0} _ _ fun _ _ _ ↦ models_CollectionOnPrenexHierarchy_of_lt (Γ' := Γ') h
+lemma CollectionOnStrictHierarchy_weakerThan_of_lt (h : n < m) : 𝗕 Γ n ⪯ 𝗕 Γ' m :=
+  weakerThan_of_models.{0} _ _ fun _ _ _ ↦ models_CollectionOnStrictHierarchy_of_lt (Γ' := Γ') h
 
-lemma CollectionOnPrenexHierarchy_zero_eq (Γ Γ' : Polarity) : 𝗕 Γ 0 = 𝗕 Γ' 0 := by
-  have : ℬ[<, ℒₒᵣ].PrenexHierarchy (ξ := ℕ) (n := 2) Γ 0 = ℬ[<, ℒₒᵣ].PrenexHierarchy Γ' 0 :=
+lemma CollectionOnStrictHierarchy_zero_eq (Γ Γ' : Polarity) : 𝗕 Γ 0 = 𝗕 Γ' 0 := by
+  have : ℬ[<, ℒₒᵣ].StrictHierarchy (ξ := ℕ) (n := 2) Γ 0 = ℬ[<, ℒₒᵣ].StrictHierarchy Γ' 0 :=
     funext fun _ ↦ propext <|
-      Bounding.PrenexHierarchy.zero_iff_bounded.trans Bounding.PrenexHierarchy.zero_iff_bounded.symm
-  simp [CollectionOnPrenexHierarchy, this]
+      Bounding.StrictHierarchy.zero_iff_bounded.trans Bounding.StrictHierarchy.zero_iff_bounded.symm
+  simp [CollectionOnStrictHierarchy, this]
 
 instance : 𝗜𝗢𝗽𝗲𝗻 ⪯ 𝗜𝗡𝗗 Γ n :=
   weakerThan_of_models.{0} _ _ fun _ _ _ ↦
-    models_IOpen_of_models_InductionOnPrenexHierarchy (Γ := Γ) (n := n)
+    models_IOpen_of_models_InductionOnStrictHierarchy (Γ := Γ) (n := n)
 
 instance : 𝗜𝗢𝗽𝗲𝗻 ⪯ 𝗜𝚺₀ := inferInstance
 
-instance : 𝗜𝚺₀ ⪯ 𝗜𝚺₁ := InductionOnPrenexHierarchy_weakerThan_of_le (by decide)
+instance : 𝗜𝚺₀ ⪯ 𝗜𝚺₁ := InductionOnStrictHierarchy_weakerThan_of_le (by decide)
 
 instance : 𝗜𝚺⁺₀ ⪯ 𝗜𝚺 n :=
   (Entailment.WeakerThan.ofSubset
-    (InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero 𝚺 𝚺).ge).trans
-    (InductionOnPrenexHierarchy_weakerThan_of_le (Nat.zero_le n))
+    (InductionOnStrictHierarchy_zero_eq_InductionOnHierarchy_zero 𝚺 𝚺).ge).trans
+    (InductionOnStrictHierarchy_weakerThan_of_le (Nat.zero_le n))
 
 end
 

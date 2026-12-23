@@ -4,7 +4,7 @@ public import Foundation.FirstOrder.Arithmetic.Collection.Equiv
 public import Foundation.FirstOrder.Arithmetic.LeastNumber.Basic
 
 /-!
-# Induction over prenex formulas and over the broad hierarchy agree
+# Induction over formulas in AUQF and over the broad hierarchy agree
 
 `𝗜𝗡𝗗 Γ n` and `𝗜𝗡𝗗⁺ Γ n` are the same theory, and so are the least number schemata `𝗟 Γ n` and
 `𝗟⁺ Γ n`.
@@ -27,25 +27,25 @@ open _root_.FFL.Entailment
 variable {V : Type*} [ORingStructure V] {Γ : Polarity} {n : ℕ}
          {P : V → Prop} {Q R : V → V → Prop}
 
-/-! ### Prenex definitions of definable relations -/
+/-! ### Strict definitions of definable relations -/
 
 /-- - [HP98, Lemma I.2.9] -/
-lemma prenexDefinableRel_of_models_IBroadSigma [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n]
-    (hR : Γᴬ_[n].DefinableRel R) : PrenexDefinableRel Γ n R := by
+lemma strictDefinableRel_of_models_IBroadSigma [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n]
+    (hR : Γᴬ_[n].DefinableRel R) : StrictDefinableRel Γ n R := by
   rcases n with _ | k
   · obtain ⟨φ, hφ⟩ := hR
-    exact ⟨φ.val, Bounding.PrenexHierarchy.zero_iff.mpr
+    exact ⟨φ.val, Bounding.StrictHierarchy.zero_iff.mpr
       (Bounding.Hierarchy.zero_iff (ℬ := ℬ[<, ℒₒᵣ]).mp φ.polarity_prop),
       fun v ↦ hφ.iff⟩
   · have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 (k + 1) := IBroadSigma.models_BSigma_succ
-    exact PrenexDefinable.of_definable (Γ' := 𝚺) hR
+    exact StrictDefinable.of_definable (Γ' := 𝚺) hR
 
-/-! ### Successor induction over prenex formulas -/
+/-! ### Successor induction over formulas in AUQF -/
 
 lemma succ_induction_forall_sigma [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 𝚷 (n + 1)] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n]
     (hQ : 𝚺ᴬ_[n].DefinableRel Q) (hPQ : ∀ x, P x ↔ ∀ w, Q x w)
     (zero : P 0) (succ : ∀ x, P x → P (x + 1)) : ∀ x, P x := by
-  obtain ⟨f, χ, hχ, hiff⟩ := (prenexDefinableRel_of_models_IBroadSigma (Γ := 𝚺) hQ).exists_eval_iff
+  obtain ⟨f, χ, hχ, hiff⟩ := (strictDefinableRel_of_models_IBroadSigma (Γ := 𝚺) hQ).exists_eval_iff
   have hP : ∀ x, P x ↔ (∀¹ (χ ⇜ ![#1, #0])).Eval ![x] f := by
     intro x
     rw [hPQ x, Semiformula.eval_all]
@@ -53,7 +53,7 @@ lemma succ_induction_forall_sigma [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 𝚷 (n + 1
     intro w
     apply Iff.trans (show Q x w ↔ χ.Eval ![x, w] f by simpa using hiff ![x, w])
     simp [Semiformula.eval_substs]
-  exact InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1))
+  exact InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].StrictHierarchy 𝚷 (n + 1))
     ⟨f, _, (hχ.rew _).all, hP⟩ zero succ
 
 /-- - [HP98, Lemma I.2.12(2)] -/
@@ -62,7 +62,7 @@ lemma succ_induction_exists_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡�
     (zero : P 0) (succ : ∀ x, P x → P (x + 1)) : ∀ x, P x := by
   rcases Γ with _ | _
   · obtain ⟨f, χ, hχ, hiff⟩ :=
-      (prenexDefinableRel_of_models_IBroadSigma (Γ := 𝚷) hQ).exists_eval_iff
+      (strictDefinableRel_of_models_IBroadSigma (Γ := 𝚷) hQ).exists_eval_iff
     have hP : ∀ x, P x ↔ (∃¹ (χ ⇜ ![#1, #0])).Eval ![x] f := by
       intro x
       rw [hPQ x, Semiformula.eval_ex]
@@ -70,14 +70,14 @@ lemma succ_induction_exists_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡�
       intro w
       apply Iff.trans (show Q x w ↔ χ.Eval ![x, w] f by simpa using hiff ![x, w])
       simp [Semiformula.eval_substs]
-    exact InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (n + 1))
+    exact InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].StrictHierarchy 𝚺 (n + 1))
       ⟨f, _, (hχ.rew _).exs, hP⟩ zero succ
   · have neg_succ_induction {P : V → Prop} {Q : V → V → Prop} (hQ : 𝚺ᴬ_[n].DefinableRel Q)
         (hPQ : ∀ x, P x ↔ ∀ w, Q x w) (nzero : ¬P 0) (nsucc : ∀ x, ¬P x → ¬P (x + 1)) :
         ∀ x, ¬P x := by
       have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
         models_of_ss (U := 𝗜𝗡𝗗 𝚷 (n + 1)) inferInstance Set.subset_union_left
-      have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_ISigmaZero_of_models_InductionOnPrenexHierarchy V 𝚷 (n + 1)
+      have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_ISigmaZero_of_models_InductionOnStrictHierarchy V 𝚷 (n + 1)
       by_contra A
       obtain ⟨a, ha⟩ : ∃ x, P x := by simpa using A
       have key : ∀ x, x ≤ a → P (a - x) := by
@@ -105,7 +105,7 @@ lemma succ_induction_exists_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡�
     intro x
     simpa using h x
 
-/-! ### Collection from induction over prenex formulas -/
+/-! ### Collection from induction over formulas in AUQF -/
 
 /-- - [HP98, Lemma I.2.11] -/
 lemma exists_bound_of_definable_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ (n + 1)] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n]
@@ -113,7 +113,7 @@ lemma exists_bound_of_definable_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜�
     (h : ∀ x < a, ∃ u, R x u) : ∃ w, ∀ x < a, ∃ u ≤ w, R x u := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
     models_of_ss (U := 𝗜𝗡𝗗 Γ (n + 1)) inferInstance Set.subset_union_left
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_ISigmaZero_of_models_InductionOnPrenexHierarchy V Γ (n + 1)
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_ISigmaZero_of_models_InductionOnStrictHierarchy V Γ (n + 1)
   have hbdd : 𝚷ᴬ_[n].DefinableRel fun y w ↦ ∀ x < y, x < a → ∃ u ≤ w, R x u := by
     have h₁ : 𝚷ᴬ_[n].Definable fun w : Fin 4 → V ↦ R (w 1) (w 0) := hR.retraction ![1, 0]
     have h₂ : 𝚷ᴬ_[n].Definable fun w : Fin 3 → V ↦ ∃ u ≤ w 2, R (w 0) u :=
@@ -149,9 +149,9 @@ lemma exists_bound_of_definable_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜�
   exact ⟨w, fun x hx ↦ hw x (lt_trans hx (lt_add_one a)) hx⟩
 
 /-- - [HP98, Lemma I.2.11] -/
-lemma models_BPi_of_models_InductionOnPrenexHierarchy (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ (n + 1)]
+lemma models_BPi_of_models_InductionOnStrictHierarchy (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ (n + 1)]
     [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n] : V↓[ℒₒᵣ] ⊧* 𝗕𝚷 n := by
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_ISigmaZero_of_models_InductionOnPrenexHierarchy V Γ (n + 1)
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := models_ISigmaZero_of_models_InductionOnStrictHierarchy V Γ (n + 1)
   apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · assumption
@@ -165,19 +165,19 @@ lemma models_BPi_of_models_InductionOnPrenexHierarchy (Γ : Polarity) [V↓[ℒ�
 /-! ### The two induction schemes agree -/
 
 /-- - [HP98, Theorem I.2.4] -/
-lemma models_IBroadSigma_of_models_InductionOnPrenexHierarchy (Γ : Polarity) (n : ℕ) (V : Type*)
+lemma models_IBroadSigma_of_models_InductionOnStrictHierarchy (Γ : Polarity) (n : ℕ) (V : Type*)
     [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ n] : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n := by
   rename_i hn
   induction n generalizing hn with
   | zero =>
-    exact models_of_ss hn (InductionOnPrenexHierarchy_zero_eq_InductionOnHierarchy_zero Γ 𝚺).ge
+    exact models_of_ss hn (InductionOnStrictHierarchy_zero_eq_InductionOnHierarchy_zero Γ 𝚺).ge
   | succ k ih =>
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ k :=
-      models_InductionOnPrenexHierarchy_of_le (m := k + 1) (h := hn) (by omega)
+      models_InductionOnStrictHierarchy_of_le (m := k + 1) (h := hn) (by omega)
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺k := ih
     have hPA : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
       models_of_ss (U := 𝗜𝗡𝗗 Γ (k + 1)) inferInstance Set.subset_union_left
-    have : V↓[ℒₒᵣ] ⊧* 𝗕𝚷 k := models_BPi_of_models_InductionOnPrenexHierarchy Γ
+    have : V↓[ℒₒᵣ] ⊧* 𝗕𝚷 k := models_BPi_of_models_InductionOnStrictHierarchy Γ
     suffices V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (k + 1)) from
       Semantics.ModelsSet.union_iff.mpr ⟨hPA, this⟩
     simp only [InductionScheme]
@@ -191,73 +191,73 @@ lemma models_IBroadSigma_of_models_InductionOnPrenexHierarchy (Γ : Polarity) (n
     obtain ⟨Q, hQ, hiff⟩ := exists_pi_definableRel_iff (Bounding.definablePred_of_hierarchy hφ f)
     exact succ_induction_exists_pi Γ hQ hiff
 
-instance models_InductionOnPrenexHierarchy_of_models_InductionOnHierarchy
+instance models_InductionOnStrictHierarchy_of_models_InductionOnHierarchy
     [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ n] : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ n :=
-  models_of_ss inferInstance InductionOnPrenexHierarchy_subset_InductionOnHierarchy
+  models_of_ss inferInstance InductionOnStrictHierarchy_subset_InductionOnHierarchy
 
-instance models_InductionOnHierarchy_of_models_InductionOnPrenexHierarchy
+instance models_InductionOnHierarchy_of_models_InductionOnStrictHierarchy
     [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ n] : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ n :=
-  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n := models_IBroadSigma_of_models_InductionOnPrenexHierarchy Γ n V
+  have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n := models_IBroadSigma_of_models_InductionOnStrictHierarchy Γ n V
   inferInstance
 
 /-- - [HP98, Theorem I.2.4] -/
 @[instance]
-theorem InductionOnHierarchy_weakerThan_InductionOnPrenexHierarchy (Γ : Polarity) (n : ℕ) :
+theorem InductionOnHierarchy_weakerThan_InductionOnStrictHierarchy (Γ : Polarity) (n : ℕ) :
     𝗜𝗡𝗗⁺ Γ n ⪯ 𝗜𝗡𝗗 Γ n :=
   weakerThan_of_models.{0} _ _ fun _ _ _ ↦ inferInstance
 
 /-- - [HP98, Theorem I.2.4] -/
-theorem InductionOnPrenexHierarchy_equiv_InductionOnHierarchy (Γ : Polarity) (n : ℕ) :
+theorem InductionOnStrictHierarchy_equiv_InductionOnHierarchy (Γ : Polarity) (n : ℕ) :
     𝗜𝗡𝗗 Γ n ≊ 𝗜𝗡𝗗⁺ Γ n :=
   Equiv.antisymm
-    ⟨inferInstance, InductionOnHierarchy_weakerThan_InductionOnPrenexHierarchy Γ n⟩
+    ⟨inferInstance, InductionOnHierarchy_weakerThan_InductionOnStrictHierarchy Γ n⟩
 
-theorem InductionOnPrenexHierarchy_equiv_InductionOnPrenexHierarchy (Γ Γ' : Polarity) (n : ℕ) :
+theorem InductionOnStrictHierarchy_equiv_InductionOnStrictHierarchy (Γ Γ' : Polarity) (n : ℕ) :
     𝗜𝗡𝗗 Γ n ≊ 𝗜𝗡𝗗 Γ' n :=
-  ((InductionOnPrenexHierarchy_equiv_InductionOnHierarchy Γ n).trans
+  ((InductionOnStrictHierarchy_equiv_InductionOnHierarchy Γ n).trans
     (InductionOnHierarchy_equiv_InductionOnHierarchy Γ Γ' n)).trans
-    (InductionOnPrenexHierarchy_equiv_InductionOnHierarchy Γ' n).symm
+    (InductionOnStrictHierarchy_equiv_InductionOnHierarchy Γ' n).symm
 
-/-! ### Collection below the prenex induction schemata -/
+/-! ### Collection below the strict induction schemata -/
 
 @[instance]
 theorem BSigma_weakerThan_ISigma : 𝗕𝚺 (n + 1) ⪯ 𝗜𝚺 (n + 1) :=
   WeakerThan.trans BSigma_weakerThan_IBroadSigma
-    (InductionOnHierarchy_weakerThan_InductionOnPrenexHierarchy 𝚺 (n + 1))
+    (InductionOnHierarchy_weakerThan_InductionOnStrictHierarchy 𝚺 (n + 1))
 
 @[instance]
 theorem BSigma_weakerThan_ISigma_succ : 𝗕𝚺 n ⪯ 𝗜𝚺 (n + 1) :=
-  WeakerThan.trans (CollectionOnPrenexHierarchy_weakerThan_of_le (Nat.le_succ n))
+  WeakerThan.trans (CollectionOnStrictHierarchy_weakerThan_of_le (Nat.le_succ n))
     BSigma_weakerThan_ISigma
 
 @[instance]
 theorem ISigma_weakerThan_BSigma_succ : 𝗜𝚺 n ⪯ 𝗕𝚺 (n + 1) :=
-  WeakerThan.trans (InductionOnPrenexHierarchy_weakerThan_InductionOnHierarchy 𝚺 n)
+  WeakerThan.trans (InductionOnStrictHierarchy_weakerThan_InductionOnHierarchy 𝚺 n)
     IBroadSigma_weakerThan_BSigma_succ
 
-/-! ### The least number schemata over prenex formulas -/
+/-! ### The least number schemata over formulas in AUQF -/
 
 section leastNumber
 
-lemma LeastNumberOnPrenexHierarchy.succ_induction (Γ : Polarity) (n : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗟 Γ n]
-    {φ : ArithmeticSemiformula ℕ 1} (hφ : ℬ[<, ℒₒᵣ].PrenexHierarchy Γ.alt n φ) (f : ℕ → V)
+lemma LeastNumberOnStrictHierarchy.succ_induction (Γ : Polarity) (n : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗟 Γ n]
+    {φ : ArithmeticSemiformula ℕ 1} (hφ : ℬ[<, ℒₒᵣ].StrictHierarchy Γ.alt n φ) (f : ℕ → V)
     (zero : φ.Eval ![0] f) (succ : ∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) :
     ∀ x, φ.Eval ![x] f := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_ss (U := 𝗟 Γ n) inferInstance Set.subset_union_left
-  have : V↓[ℒₒᵣ] ⊧* LeastNumberScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n) :=
+  have : V↓[ℒₒᵣ] ⊧* LeastNumberScheme (ℬ[<, ℒₒᵣ].StrictHierarchy Γ n) :=
     models_of_ss (U := 𝗟 Γ n) inferInstance Set.subset_union_right
   by_contra! hcon
   obtain ⟨a, ha⟩ := hcon
   obtain ⟨y, hy, hmin⟩ := LeastNumberScheme.least_number
-    (C := ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n) (P := fun x ↦ ¬φ.Eval ![x] f)
+    (C := ℬ[<, ℒₒᵣ].StrictHierarchy Γ n) (P := fun x ↦ ¬φ.Eval ![x] f)
     ⟨f, ∼φ, by simpa using hφ, by simp⟩ ha
   obtain ⟨z, rfl⟩ := Arithmetic.exists_succ_of_ne_zero <| show y ≠ 0 by rintro rfl; exact hy zero
   exact hy (succ z (by simpa using hmin z (by simp)))
 
-lemma models_InductionOnPrenexHierarchy_of_models_LeastNumberOnPrenexHierarchy (Γ : Polarity)
+lemma models_InductionOnStrictHierarchy_of_models_LeastNumberOnStrictHierarchy (Γ : Polarity)
     (n : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗟 Γ n] : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ.alt n := by
   have hPA : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_ss (U := 𝗟 Γ n) inferInstance Set.subset_union_left
-  suffices V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ.alt n) by
+  suffices V↓[ℒₒᵣ] ⊧* InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].StrictHierarchy Γ.alt n) by
     exact Semantics.ModelsSet.union_iff.mpr ⟨hPA, this⟩
   simp only [InductionScheme]
   apply Semantics.ModelsSet.setOf_iff.mpr
@@ -267,26 +267,26 @@ lemma models_InductionOnPrenexHierarchy_of_models_LeastNumberOnPrenexHierarchy (
     simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
       Matrix.constant_eq_singleton] using this
   intro f
-  exact LeastNumberOnPrenexHierarchy.succ_induction Γ n hφ f
+  exact LeastNumberOnStrictHierarchy.succ_induction Γ n hφ f
 
 /-- - [HP98, Theorem I.2.4] -/
-theorem LeastNumberOnPrenexHierarchy_equiv_InductionOnPrenexHierarchy (Γ Γ' : Polarity) (n : ℕ) :
+theorem LeastNumberOnStrictHierarchy_equiv_InductionOnStrictHierarchy (Γ Γ' : Polarity) (n : ℕ) :
     𝗟 Γ n ≊ 𝗜𝗡𝗗 Γ' n :=
   equiv_of_models.{0, 0}
     (fun V _ _ ↦
-      have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n := models_IBroadSigma_of_models_InductionOnPrenexHierarchy Γ' n V
+      have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n := models_IBroadSigma_of_models_InductionOnStrictHierarchy Γ' n V
       models_of_ss (models_LeastNumberOnHierarchy_of_IBroadSigma Γ n)
-        LeastNumberOnPrenexHierarchy_subset_LeastNumberOnHierarchy)
+        LeastNumberOnStrictHierarchy_subset_LeastNumberOnHierarchy)
     (fun V _ _ ↦
       have : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ.alt n :=
-        models_InductionOnPrenexHierarchy_of_models_LeastNumberOnPrenexHierarchy Γ n
-      have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n := models_IBroadSigma_of_models_InductionOnPrenexHierarchy Γ.alt n V
+        models_InductionOnStrictHierarchy_of_models_LeastNumberOnStrictHierarchy Γ n
+      have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n := models_IBroadSigma_of_models_InductionOnStrictHierarchy Γ.alt n V
       inferInstance)
 
-theorem LeastNumberOnPrenexHierarchy_equiv_LeastNumberOnHierarchy (Γ : Polarity) (n : ℕ) :
+theorem LeastNumberOnStrictHierarchy_equiv_LeastNumberOnHierarchy (Γ : Polarity) (n : ℕ) :
     𝗟 Γ n ≊ 𝗟⁺ Γ n :=
-  ((LeastNumberOnPrenexHierarchy_equiv_InductionOnPrenexHierarchy Γ Γ n).trans
-    (InductionOnPrenexHierarchy_equiv_InductionOnHierarchy Γ n)).trans
+  ((LeastNumberOnStrictHierarchy_equiv_InductionOnStrictHierarchy Γ Γ n).trans
+    (InductionOnStrictHierarchy_equiv_InductionOnHierarchy Γ n)).trans
     (LeastNumberOnHierarchy_equiv_InductionOnHierarchy Γ Γ n).symm
 
 end leastNumber

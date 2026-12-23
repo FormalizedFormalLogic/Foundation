@@ -40,12 +40,12 @@ lemma models_functionality (φ : 𝚺ᴬ₁.Semisentence (k + 1)) :
     Function.comp_def, Matrix.comp_vecCons', Empty.eq_elim]
 
 noncomputable def minimalGraphMatrix (φ : 𝚺ᴬ₁.Semisentence (k + 1)) : 𝚺ᴬ₀.Semisentence (k + 2) :=
-  .mkSigma φ.sigma_prop.prenex.matrix.val (by simp)
+  .mkSigma φ.sigma_prop.AUQF.matrix.val (by simp)
 
 lemma provable_iff_exists_minimalGraphMatrix (T : ArithmeticTheory) [𝗕𝚺₁ ⪯ T]
     (φ : 𝚺ᴬ₁.Semisentence (k + 1)) :
     T ⊢ ∀¹* (φ.val 🡘 ∃¹ (minimalGraphMatrix φ).val) := by
-  simpa [minimalGraphMatrix, Bounding.Prenex.val] using φ.sigma_prop.provable_prenex T
+  simpa [minimalGraphMatrix, Bounding.AUQF.val] using φ.sigma_prop.provable_AUQF T
 
 lemma evalb_iff_exists_minimalGraphMatrix [V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁] (φ : 𝚺ᴬ₁.Semisentence (k + 1))
     (v : Fin (k + 1) → V) : φ.val.Evalb v ↔ ∃ z, (minimalGraphMatrix φ).val.Evalb (z :> v) := by
