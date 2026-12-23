@@ -850,6 +850,11 @@ lemma numeral_succ_pos {n : V} (pos : 0 < n) : numeral (n + 1 : V) = numeral n ^
 
 @[simp] lemma numeral_uterm (x : V) : IsUTerm ℒₒᵣ (numeral x) := (numeral_semiterm 0 x).isUTerm
 
+@[simp] lemma le_numeral_self (n : V) : n ≤ numeral n := by
+  rcases zero_or_succ n with (rfl | ⟨n, rfl⟩)
+  · simp
+  · simp [numeral, succ_le_iff_lt]
+
 section
 
 instance numeral_defined : 𝚺ᴬ₁-Function₁ (numeral : V → V) via numeralGraph := .mk fun v ↦ by
