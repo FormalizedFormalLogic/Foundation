@@ -15,27 +15,39 @@ namespace FFL.FirstOrder.SetTheory
 
 /-! ### Basic set theory -/
 
+def BasicSetTheory.empty : SetTheorySentence := “∃ e, !isEmpty e”
+
+def BasicSetTheory.extensionality : SetTheorySentence := “∀ x y, x = y ↔ ∀ z, z ∈ x ↔ z ∈ y”
+
+def BasicSetTheory.pairing : SetTheorySentence := “∀ x y, ∃ z, ∀ w, w ∈ z ↔ w = x ∨ w = y”
+
+def BasicSetTheory.union : SetTheorySentence := “∀ x, ∃ y, ∀ z, z ∈ y ↔ ∃ w ∈ x, z ∈ w”
+
+def BasicSetTheory.power_set : SetTheorySentence := “∀ x, ∃ y, ∀ z, z ∈ y ↔ z ⊆ x”
+
+def BasicSetTheory.infinity : SetTheorySentence :=
+  “∃ I, (∀ e, !isEmpty e → e ∈ I) ∧ (∀ x ∈ I, ∀ x', !isSucc x' x → x' ∈ I)”
+
+def BasicSetTheory.foundation : SetTheorySentence := “∀ x, !isNonempty x → ∃ y ∈ x, ∀ z ∈ x, z ∉ y”
+
 /-- Basic set theory (Zermelo minus separation). -/
 inductive IsBasicSetTheoryAxiom : SetTheorySentence → Prop
   /-- Axiom of equality. -/
   | equality       : ∀ φ ∈ 𝗘𝗤 ℒₛₑₜ, IsBasicSetTheoryAxiom φ
   /-- Axiom of empty set. -/
-  | empty_set      : IsBasicSetTheoryAxiom “∃ e, !isEmpty e”
+  | empty_set      : IsBasicSetTheoryAxiom BasicSetTheory.empty
   /-- Axiom of extensionality. -/
-  | extensionality : IsBasicSetTheoryAxiom “∀ x y, x = y ↔ ∀ z, z ∈ x ↔ z ∈ y”
+  | extensionality : IsBasicSetTheoryAxiom BasicSetTheory.extensionality
   /-- Axiom of pairing. -/
-  | pairing        : IsBasicSetTheoryAxiom “∀ x y, ∃ z, ∀ w, w ∈ z ↔ w = x ∨ w = y”
+  | pairing        : IsBasicSetTheoryAxiom BasicSetTheory.pairing
   /-- Axiom of empty union. -/
-  | union          : IsBasicSetTheoryAxiom
-      “∀ x, ∃ y, ∀ z, z ∈ y ↔ ∃ w ∈ x, z ∈ w”
+  | union          : IsBasicSetTheoryAxiom BasicSetTheory.union
   /-- Axiom of power set. -/
-  | power_set      : IsBasicSetTheoryAxiom “∀ x, ∃ y, ∀ z, z ∈ y ↔ z ⊆ x”
+  | power_set      : IsBasicSetTheoryAxiom BasicSetTheory.power_set
   /-- Axiom of infinity. -/
-  | infinity       : IsBasicSetTheoryAxiom “∃ I, (∀ e, !isEmpty e → e ∈ I) ∧
-    (∀ x ∈ I, ∀ x', !isSucc x' x → x' ∈ I)”
+  | infinity       : IsBasicSetTheoryAxiom BasicSetTheory.infinity
   /-- Axiom of foundation. -/
-  | foundation     : IsBasicSetTheoryAxiom
-      “∀ x, !isNonempty x → ∃ y ∈ x, ∀ z ∈ x, z ∉ y”
+  | foundation     : IsBasicSetTheoryAxiom BasicSetTheory.foundation
 
 abbrev BasicSetTheory : SetTheory := Set.ofPred IsBasicSetTheoryAxiom
 
