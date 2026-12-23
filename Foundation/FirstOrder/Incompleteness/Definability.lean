@@ -177,8 +177,11 @@ section presentation
 
 noncomputable abbrev InductionScheme.sigma1_presentation_of {C : ArithmeticSemiproposition 1 → Prop}
     {S : ℕ → Prop} (cond : 𝚺ᴬ₁.Semisentence 1) [𝚺ᴬ₁-Predicate S via cond]
-    (hC : ∀ γ, S ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Presentation 𝚺 1 :=
-  .ofSigmaOne (chInd cond) fun σ ↦ by simpa using inductionR_quote_iff hC σ
+    (hC : ∀ γ, S ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Presentation 𝚺 1 where
+  prenex := (chInd cond).sigma_prop.prenex
+  mem_iff σ := by
+    simpa [models_iff, Bounding.Hierarchy.models_prenex, -Bounding.Prenex.val_sigmaInv]
+      using inductionR_quote_iff hC σ
 
 instance : 𝚺ᴬ₁-Predicate[V] (fun _ ↦ True) via ⊤ := .mk fun _ ↦ by simp
 

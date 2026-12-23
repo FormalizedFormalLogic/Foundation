@@ -185,14 +185,6 @@ noncomputable abbrev ofFinite (T : Theory L) (h : Set.Finite T) : T.Presentation
 instance insert {φ : Sentence L} [d : T.Presentation 𝚺 1] : (insert φ T).Presentation 𝚺 1 :=
   (d.add (singleton φ)).ofEq (by ext; simp)
 
-noncomputable abbrev ofSigmaOne (φ : 𝚺ᴬ₁.Semisentence 1)
-    (h : ∀ σ : Sentence L, ℕ ⊧/![⌜σ⌝] φ.val ↔ σ ∈ T) : T.Presentation 𝚺 1 where
-  prenex := φ.sigma_prop.prenex
-  mem_iff σ := by
-    simpa [models_iff, Bounding.Hierarchy.prenex, -Bounding.Prenex.val_sigmaInv] using
-      ((Bounding.Prenex.models_exists_prenex (Γ' := 𝚺) φ.sigma_prop).choose_spec
-        ℕ ![⌜σ⌝] Empty.elim).symm.trans (h σ)
-
 end Presentation
 
 section

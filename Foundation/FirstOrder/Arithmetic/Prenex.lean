@@ -465,6 +465,11 @@ noncomputable def prenex {ξ : Type*} {φ : ArithmeticSemiformula ξ n}
     (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) : ℬ[<, ℒₒᵣ].Prenex Γ s ξ n :=
   (Prenex.models_exists_prenex.{_, 0} (Γ' := 𝚺) h).choose
 
+lemma models_prenex {ξ : Type*} {φ : ArithmeticSemiformula ξ n}
+    (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) (e : Fin n → ℕ) (f : ξ → ℕ) :
+    Semiformula.Eval e f h.prenex.val ↔ Semiformula.Eval e f φ :=
+  ((Prenex.models_exists_prenex (Γ' := 𝚺) h).choose_spec ℕ e f).symm
+
 lemma provable_prenex (T : ArithmeticTheory) [𝗕𝚺s ⪯ T] {φ : ArithmeticSemisentence n}
     (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) : T ⊢ ∀¹* (φ 🡘 h.prenex.val) := by
   have : 𝗘𝗤 ℒₒᵣ ⪯ T := eq_weakerThan_of_BSigma (n := s);
