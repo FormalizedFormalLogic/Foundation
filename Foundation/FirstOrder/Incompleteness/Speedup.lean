@@ -21,10 +21,10 @@ namespace FFL.FirstOrder.Arithmetic.Bootstrapping
 
 variable
   {L : Language} [L.DecidableEq] [L.Encodable] [L.LORDefinable]
-  {T : Theory L} [𝚺ᴬ₁-Numerable T] {σ : Sentence L}
+  {T : Theory L} [𝚺ᴬ₁-Definable T] {σ : Sentence L}
 
 noncomputable def _root_.FFL.FirstOrder.Theory.minProof
-    (T : Theory L) [𝚺ᴬ₁-Numerable T] (σ : Sentence L) : ℕ :=
+    (T : Theory L) [𝚺ᴬ₁-Definable T] (σ : Sentence L) : ℕ :=
   sInf (Set.range fun d : T ⊢₂! (σ : Proposition L) ↦ (⌜d⌝ : ℕ))
 
 @[grind →]
@@ -112,7 +112,7 @@ theorem ehrenfeucht_mycielski_speedup [L.Primcodable]
 
 section Arithmetic
 
-variable {T : ArithmeticTheory} [𝚺ᴬ₁-Numerable T] [𝗥₀ ⪯ T] {σ : ArithmeticSentence}
+variable {T : ArithmeticTheory} [𝚺ᴬ₁-Definable T] [𝗥₀ ⪯ T] {σ : ArithmeticSentence}
 
 open FFL.Entailment in
 theorem ehrenfeucht_mycielski_speedup_arithmetic (hσ : T ⊬ σ) (f : ℕ → ℕ) (hf : Computable f) :

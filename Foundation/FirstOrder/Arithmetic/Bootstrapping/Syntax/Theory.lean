@@ -12,14 +12,14 @@ namespace FFL.FirstOrder.Theory
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-/-- A `Γ`-formula defining the codes of the axioms of `T` in `ℕ`. -/
-class NumerableOn (T : Theory L) (Γ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) where
+/-- The axioms of `T` are defined in `ℕ` by the `Γ`-formula `T.numeration Γ`. -/
+class DefinableOn (T : Theory L) (Γ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) where
   numeration (T Γ) : Γ.Semisentence 1
   mem_iff : ∀ σ : Sentence L, ℕ ⊧/![⌜σ⌝] numeration.val ↔ σ ∈ T
 
-@[inherit_doc] notation Γ "-Numerable " T => NumerableOn T Γ
+@[inherit_doc] notation Γ "-Definable " T => DefinableOn T Γ
 
-export NumerableOn (numeration)
+export DefinableOn (numeration)
 
 variable [L.Primcodable]
 
@@ -67,15 +67,15 @@ section
 
 variable {V : Type*} [ORingStructure V]
 
-def axiomClass (T : Theory L) [𝚺ᴬ₁-Numerable T] : Set V := {p | V ⊧/![p] (T.numeration 𝚺ᴬ₁).val}
+def axiomClass (T : Theory L) [𝚺ᴬ₁-Definable T] : Set V := {p | V ⊧/![p] (T.numeration 𝚺ᴬ₁).val}
 
-noncomputable def isAxiomWitness (T : Theory L) [𝚺ᴬ₁-Numerable T] : 𝚺ᴬ₀.Semisentence 2 :=
+noncomputable def isAxiomWitness (T : Theory L) [𝚺ᴬ₁-Definable T] : 𝚺ᴬ₀.Semisentence 2 :=
   .mkSigma (ISigma1.exists_matrix_provable (T.numeration 𝚺ᴬ₁).sigma_prop).choose.val
 
-def IsAxiomWitness (T : Theory L) [𝚺ᴬ₁-Numerable T] (w p : V) : Prop :=
+def IsAxiomWitness (T : Theory L) [𝚺ᴬ₁-Definable T] (w p : V) : Prop :=
   V ⊧/![w, p] T.isAxiomWitness.val
 
-variable [𝚺ᴬ₁-Numerable T]
+variable [𝚺ᴬ₁-Definable T]
 
 instance axiomClass.defined : 𝚺ᴬ₁-Predicate[V] (· ∈ T.axiomClass) via T.numeration 𝚺ᴬ₁ :=
   .mk fun v ↦ by simp [axiomClass, ← Matrix.fun_eq_vec_one]
@@ -98,7 +98,7 @@ end
 
 section
 
-variable [𝚺ᴬ₁-Numerable T] {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+variable [𝚺ᴬ₁-Definable T] {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 lemma mem_axiomClass_iff {p : V} : p ∈ T.axiomClass ↔ ∃ w, T.IsAxiomWitness w p :=
   (models_iff_of_provable_iff
@@ -112,7 +112,7 @@ lemma isAxiomWitness_natCast_iff {w p : ℕ} :
     ![w, p]).symm
 
 @[simp] lemma quote_mem_axiomClass_iff : (⌜σ⌝ : ℕ) ∈ T.axiomClass ↔ σ ∈ T :=
-  NumerableOn.mem_iff σ
+  DefinableOn.mem_iff σ
 
 lemma exists_isAxiomWitness (h : σ ∈ T) : ∃ w : ℕ, T.IsAxiomWitness w ⌜σ⌝ :=
   mem_axiomClass_iff.mp (quote_mem_axiomClass_iff.mpr h)
@@ -136,48 +136,48 @@ lemma exists_mem_quote_eq_of_isAxiomWitness_natCast {w m : ℕ} (hm : L.IsSenten
 
 end
 
-namespace NumerableOn
+namespace DefinableOn
 
 variable {Γ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]}
 
-abbrev add (dT : Γ-Numerable T) (dU : Γ-Numerable U) : Γ-Numerable (T ∪ U) where
+abbrev add (dT : Γ-Definable T) (dU : Γ-Definable U) : Γ-Definable (T ∪ U) where
   numeration := T.numeration Γ ⋎ U.numeration Γ
   mem_iff σ := by simp [dT.mem_iff, dU.mem_iff]
 
-instance [Γ-Numerable T] [Γ-Numerable U] : Γ-Numerable (T ∪ U) := add inferInstance inferInstance
+instance [Γ-Definable T] [Γ-Definable U] : Γ-Definable (T ∪ U) := add inferInstance inferInstance
 
-abbrev ofEq (dT : Γ-Numerable T) (h : T = U) : Γ-Numerable U where
+abbrev ofEq (dT : Γ-Definable T) (h : T = U) : Γ-Definable U where
   numeration := T.numeration Γ
   mem_iff := by rcases h; exact dT.mem_iff
 
-instance empty : Γ-Numerable (∅ : Theory L) where
+instance empty : Γ-Definable (∅ : Theory L) where
   numeration := ⊥
   mem_iff σ := by simp
 
-abbrev singleton (φ : Sentence L) : Γ-Numerable {φ} where
+abbrev singleton (φ : Sentence L) : Γ-Definable {φ} where
   numeration := .ofZero (.mkSigma “x. x = ↑(Encodable.encode φ)” : 𝚺ᴬ₀.Semisentence 1) Γ
   mem_iff σ := by simp [Sentence.quote_eq_encode]
 
-abbrev ofList (l : List (Sentence L)) : Γ-Numerable {φ | φ ∈ l} :=
+abbrev ofList (l : List (Sentence L)) : Γ-Definable {φ | φ ∈ l} :=
   match l with
   |     [] => empty.ofEq (by ext; simp)
   | φ :: l => ((singleton φ).add (ofList l)).ofEq (by ext; simp)
 
-noncomputable abbrev ofFinite (T : Theory L) (h : Set.Finite T) : Γ-Numerable T :=
+noncomputable abbrev ofFinite (T : Theory L) (h : Set.Finite T) : Γ-Definable T :=
   (ofList h.toFinset.toList).ofEq (by ext; simp)
 
-instance (φ : Sentence L) : Γ-Numerable {φ} := singleton φ
+instance (φ : Sentence L) : Γ-Definable {φ} := singleton φ
 
-instance insert {φ : Sentence L} [d : Γ-Numerable T] : Γ-Numerable (insert φ T) :=
+instance insert {φ : Sentence L} [d : Γ-Definable T] : Γ-Definable (insert φ T) :=
   (d.add (singleton φ)).ofEq (by ext; simp)
 
-end NumerableOn
+end DefinableOn
 
 section
 
 variable {V : Type*} [ORingStructure V]
 
-@[simp] lemma mem_axiomClass_union [𝚺ᴬ₁-Numerable T] [𝚺ᴬ₁-Numerable U] {p : V} :
+@[simp] lemma mem_axiomClass_union [𝚺ᴬ₁-Definable T] [𝚺ᴬ₁-Definable U] {p : V} :
     p ∈ (T ∪ U).axiomClass ↔ p ∈ T.axiomClass ∨ p ∈ U.axiomClass := by
   change V ⊧/![p] (T.numeration 𝚺ᴬ₁ ⋎ U.numeration 𝚺ᴬ₁).val ↔ _;
   simp

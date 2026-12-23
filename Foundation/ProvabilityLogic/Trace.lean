@@ -240,7 +240,7 @@ section
 
 open FirstOrder FirstOrder.ProvabilityAbstraction RootedModel LetterlessFormula
 
-variable {α : Type*} {T U : ArithmeticTheory} [𝚺ᴬ₁-Numerable T]
+variable {α : Type*} {T U : ArithmeticTheory} [𝚺ᴬ₁-Definable T]
 
 /-! ### Closure properties -/
 

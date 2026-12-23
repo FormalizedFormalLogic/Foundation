@@ -16,7 +16,7 @@ namespace FFL.FirstOrder.Arithmetic
 open FFL.Entailment Bootstrapping Bootstrapping.Arithmetic
 
 /-- Gödel's first incompleteness theorem -/
-theorem incomplete (T : ArithmeticTheory) [𝚺ᴬ₁-Numerable T] [𝗥₀ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
+theorem incomplete (T : ArithmeticTheory) [𝚺ᴬ₁-Definable T] [𝗥₀ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
     Incomplete T := by
   let D : ℕ → Prop := fun φ : ℕ ↦
     IsSemiformula ℒₒᵣ 1 φ ∧ Provable T (neg ℒₒᵣ <| subst ℒₒᵣ ?[numeral φ] φ)
@@ -44,14 +44,14 @@ theorem incomplete (T : ArithmeticTheory) [𝚺ᴬ₁-Numerable T] [𝗥₀ ⪯ 
   · exact fun h ↦ Consistent.not_bot (𝓢 := T) <| by cl_prover [h, this.mpr h]
 
 theorem exists_true_but_unprovable_sentence_of_sigma1sound
-    (T : ArithmeticTheory) [𝚺ᴬ₁-Numerable T] [𝗥₀ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
+    (T : ArithmeticTheory) [𝚺ᴬ₁-Definable T] [𝗥₀ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
     ∃ δ : ArithmeticSentence, ℕ↓[ℒₒᵣ] ⊧ δ ∧ T ⊬ δ :=
   exists_true_but_unprovable_sentence_of_incomplete (Arithmetic.incomplete T)
 
 /-- Gödel's first incompleteness theorem for r.e. theories -/
 theorem incomplete_of_RE (T : ArithmeticTheory) [T.RE] [𝗥₀ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
     Incomplete T :=
-  let _ := Theory.RE.numerable T
+  let _ := Theory.RE.definable T
   incomplete T
 
 theorem exists_true_but_unprovable_sentence_of_RE_of_sigma1sound
@@ -59,7 +59,7 @@ theorem exists_true_but_unprovable_sentence_of_RE_of_sigma1sound
     ∃ δ : ArithmeticSentence, ℕ↓[ℒₒᵣ] ⊧ δ ∧ T ⊬ δ :=
   exists_true_but_unprovable_sentence_of_incomplete (incomplete_of_RE T)
 
-instance {T : ArithmeticTheory} [ℕ↓[ℒₒᵣ] ⊧* T] [𝚺ᴬ₁-Numerable T] [𝗥₀ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
+instance {T : ArithmeticTheory} [ℕ↓[ℒₒᵣ] ⊧* T] [𝚺ᴬ₁-Definable T] [𝗥₀ ⪯ T] [T.SoundOnHierarchy 𝚺 1] :
     T ⪱ 𝗧𝗔 :=
   have ⟨δ, δTrue, δUnprov⟩ := exists_true_but_unprovable_sentence_of_sigma1sound T
   ⟨inferInstance, not_weakerThan_iff.mpr ⟨δ, TA.provable_iff.mpr δTrue, δUnprov⟩⟩

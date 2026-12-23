@@ -321,12 +321,12 @@ end ParameterizedDiagonalization
 
 end FFL.FirstOrder.Arithmetic
 
-namespace FFL.FirstOrder.Theory.NumerableOn
+namespace FFL.FirstOrder.Theory.DefinableOn
 
 open Arithmetic Arithmetic.Bootstrapping.Arithmetic
 
 noncomputable abbrev numeralInstances (φ : ArithmeticSemisentence 1) :
-    𝚺ᴬ₁-Numerable (Set.range fun n : ℕ ↦ (φ/[↑n] : ArithmeticSentence)) where
+    𝚺ᴬ₁-Definable (Set.range fun n : ℕ ↦ (φ/[↑n] : ArithmeticSentence)) where
   numeration := .mkSigma “x. ∃ n, !ssnum x ↑(⌜φ⌝ : ℕ) n”
   mem_iff σ := by
     have h (n : ℕ) : substNumeral (⌜φ⌝ : ℕ) n = ⌜(φ/[↑n] : ArithmeticSentence)⌝ := by
@@ -334,4 +334,4 @@ noncomputable abbrev numeralInstances (φ : ArithmeticSemisentence 1) :
         using substNumerals_app_quote (V := ℕ) φ ![n];
     simp [h, eq_comm];
 
-end FFL.FirstOrder.Theory.NumerableOn
+end FFL.FirstOrder.Theory.DefinableOn

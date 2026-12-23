@@ -15,7 +15,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-variable (T : Theory L) [𝚺ᴬ₁-Numerable T]
+variable (T : Theory L) [𝚺ᴬ₁-Definable T]
 
 /-- Hilbert–Bernays provability condition D2 -/
 theorem modus_ponens {φ ψ : Proposition L}

@@ -23,7 +23,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open FFL.Entailment Bootstrapping
 
-variable {T U Y : ArithmeticTheory} [𝚺ᴬ₁-Numerable T] [𝚺ᴬ₁-Numerable U] [𝚺ᴬ₁-Numerable Y]
+variable {T U Y : ArithmeticTheory} [𝚺ᴬ₁-Definable T] [𝚺ᴬ₁-Definable U] [𝚺ᴬ₁-Definable Y]
 variable {n : ℕ} {Γ : Polarity}
 
 section truncatedTruth
@@ -31,7 +31,7 @@ section truncatedTruth
 /-- `T` proves that the sentence coded by `p` implies some axiom of `U`, where the axiom, its
 witness and the proof are all coded below `b`. -/
 private def ProvesAxiomBelow {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-    (T U : ArithmeticTheory) [𝚺ᴬ₁-Numerable T] [𝚺ᴬ₁-Numerable U] (p b : V) : Prop :=
+    (T U : ArithmeticTheory) [𝚺ᴬ₁-Definable T] [𝚺ᴬ₁-Definable U] (p b : V) : Prop :=
   ∃ z < b, ∃ v < b, ∃ u < b,
     (ℒₒᵣ).IsSentence z ∧ U.IsAxiomWitness v z ∧ Proof T u (imp ℒₒᵣ p z)
 
@@ -203,7 +203,7 @@ private lemma truncatedTruthSentence_imp_of_mem
 
 end
 
-variable {U U' Y : ArithmeticTheory} [𝚺ᴬ₁-Numerable U'] [𝚺ᴬ₁-Numerable Y] [𝗜𝚺₁ ⪯ T]
+variable {U U' Y : ArithmeticTheory} [𝚺ᴬ₁-Definable U'] [𝚺ᴬ₁-Definable Y] [𝗜𝚺₁ ⪯ T]
 
 /-- - [Lin97, Theorem 4.3] -/
 theorem exists_sentence_weakerThan_of_unprovable

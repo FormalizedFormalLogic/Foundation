@@ -101,22 +101,22 @@ section typed_derivation
 /-- Auxiliary theories for the typed internal proof. -/
 structure InternalTheory (V : Type*) (L : Language) [L.Encodable] [L.LORDefinable] where
   theory : Theory L
-  numerable : 𝚺ᴬ₁-Numerable theory
+  definable : 𝚺ᴬ₁-Definable theory
 
 instance : CoeOut (InternalTheory V L) (Theory L) := ⟨InternalTheory.theory⟩
 
-instance (T : InternalTheory V L) : 𝚺ᴬ₁-Numerable T.theory := T.numerable
+instance (T : InternalTheory V L) : 𝚺ᴬ₁-Definable T.theory := T.definable
 
 variable (V)
 
-def _root_.FFL.FirstOrder.Theory.internalize (T : Theory L) [𝚺ᴬ₁-Numerable T] :
+def _root_.FFL.FirstOrder.Theory.internalize (T : Theory L) [𝚺ᴬ₁-Definable T] :
     InternalTheory V L :=
   ⟨T, inferInstance⟩
 
 variable {V}
 
 omit [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
-@[simp] lemma internalize_theory (T : Theory L) [𝚺ᴬ₁-Numerable T] :
+@[simp] lemma internalize_theory (T : Theory L) [𝚺ᴬ₁-Definable T] :
     (T.internalize V).theory = T := rfl
 
 structure TDerivation (T : InternalTheory V L) (Γ : Sequent V L) where
@@ -159,14 +159,14 @@ alias ⟨toProvable, _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.Provable.toT
 
 def proof_to_tDerivation {σ : Formula V L} : T ⊢! σ → T ⊢!ᵈᵉʳ insert σ ∅ := fun x ↦ x
 
-lemma tprovable_iff_provable {T : Theory L} [𝚺ᴬ₁-Numerable T] {σ : Formula V L} :
+lemma tprovable_iff_provable {T : Theory L} [𝚺ᴬ₁-Definable T] {σ : Formula V L} :
     T.internalize V ⊢ σ ↔ Provable T σ.val := TProvable.iff_provable
 
-lemma tprovable_tquote_iff_provable_quote {T : Theory L} [𝚺ᴬ₁-Numerable T] {φ : Proposition L} :
+lemma tprovable_tquote_iff_provable_quote {T : Theory L} [𝚺ᴬ₁-Definable T] {φ : Proposition L} :
     T.internalize V ⊢ ⌜φ⌝ ↔ Provable T (⌜φ⌝ : V) := TProvable.iff_provable
 
 lemma tprovable_tquote_iff_provable_quote_sentence
-    {T : Theory L} [𝚺ᴬ₁-Numerable T] {σ : Sentence L} :
+    {T : Theory L} [𝚺ᴬ₁-Definable T] {σ : Sentence L} :
     T.internalize V ⊢ ⌜σ⌝ ↔ Provable T (⌜σ⌝ : V) := TProvable.iff_provable
 
 def TDerivation.toTProof {φ} (d : T ⊢!ᵈᵉʳ insert φ ∅) : T ⊢! φ := d

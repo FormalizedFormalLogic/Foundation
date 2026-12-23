@@ -23,7 +23,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open FFL.Entailment Bootstrapping Bootstrapping.Arithmetic
 
-variable (T : ArithmeticTheory) [𝚺ᴬ₁-Numerable T]
+variable (T : ArithmeticTheory) [𝚺ᴬ₁-Definable T]
 
 noncomputable abbrev _root_.FFL.FirstOrder.Theory.Conω : ArithmeticTheory :=
   Set.range T.standardProvability.conItr
@@ -70,9 +70,9 @@ private noncomputable def notProvableIterateBotTheory : ArithmeticTheory :=
 variable [𝗜𝚺₁ ⪯ T]
 
 theorem exists_prenex_axiomatization_turingOmega :
-    ∃ (U : ArithmeticTheory) (_ : 𝚺ᴬ₁-Numerable U), (∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 σ) ∧
+    ∃ (U : ArithmeticTheory) (_ : 𝚺ᴬ₁-Definable U), (∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 σ) ∧
       T ∪ T.Conω ≊ T ∪ U := by
-  use notProvableIterateBotTheory T, Theory.NumerableOn.numeralInstances _;
+  use notProvableIterateBotTheory T, Theory.DefinableOn.numeralInstances _;
   and_intros;
   · rintro _ ⟨n, rfl⟩;
     exact ⟨(notProvableIterateBotPrenex T).rew (Rew.subst ![↑n]),

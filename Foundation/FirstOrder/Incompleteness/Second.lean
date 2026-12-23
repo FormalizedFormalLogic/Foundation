@@ -13,7 +13,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open FFL.Entailment ProvabilityAbstraction
 
-variable (T : ArithmeticTheory) [𝚺ᴬ₁-Numerable T] [𝗜𝚺₁ ⪯ T]
+variable (T : ArithmeticTheory) [𝚺ᴬ₁-Definable T] [𝗜𝚺₁ ⪯ T]
 
 /-- Gödel's second incompleteness theorem -/
 theorem consistent_unprovable [Consistent T] : T ⊬ T.consistent.val :=
@@ -21,9 +21,9 @@ theorem consistent_unprovable [Consistent T] : T ⊬ T.consistent.val :=
 
 /-- Gödel's second incompleteness theorem for r.e. theories -/
 theorem consistent_unprovable_of_RE (T : ArithmeticTheory) [T.RE] [𝗜𝚺₁ ⪯ T] [Consistent T] :
-    letI := Theory.RE.numerable T
+    letI := Theory.RE.definable T
     T ⊬ T.consistent.val :=
-  let _ := Theory.RE.numerable T
+  let _ := Theory.RE.definable T
   consistent_unprovable T
 
 theorem inconsistent_unprovable [ArithmeticTheory.SoundOnHierarchy T 𝚺 1] : T ⊬ ∼T.consistent.val :=

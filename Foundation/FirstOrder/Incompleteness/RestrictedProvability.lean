@@ -26,10 +26,10 @@ namespace Theory
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-variable {T U : Theory L} [𝚺ᴬ₁-Numerable T] [𝚺ᴬ₁-Numerable U]
+variable {T U : Theory L} [𝚺ᴬ₁-Definable T] [𝚺ᴬ₁-Definable U]
 
 /-- Provability with restriction of proof size -/
-def RestrictedProvable (f : V → V) (e : ℕ) (T : Theory L) [𝚺ᴬ₁-Numerable T] (φ : V) :=
+def RestrictedProvable (f : V → V) (e : ℕ) (T : Theory L) [𝚺ᴬ₁-Definable T] (φ : V) :=
   ∃ d < f (ORingStructure.numeral e), Arithmetic.Bootstrapping.Proof T d φ
 
 noncomputable def restrictedProvable (fDef : 𝚺ᴬ₁.Semisentence 2) (e : ℕ) :
@@ -47,12 +47,12 @@ instance RestrictedProvable.defined {f : V → V} {fDef : 𝚺ᴬ₁.Semisentenc
 
 /-- Gödel sentence by restricted provability -/
 noncomputable abbrev restrictedGödel (fDef : 𝚺ᴬ₁.Semisentence 2) (e : ℕ) (T : Theory L)
-    [𝚺ᴬ₁-Numerable T] :
+    [𝚺ᴬ₁-Definable T] :
     ArithmeticSentence := fixedpoint (∼(T.restrictedProvable fDef e))
 
 private noncomputable abbrev restrictedGödel' (fDef : 𝚺ᴬ₁.Semisentence 2) (e : ℕ)
     (T : Theory L)
-    [𝚺ᴬ₁-Numerable T] : ArithmeticSentence :=
+    [𝚺ᴬ₁-Definable T] : ArithmeticSentence :=
   ∼(T.restrictedProvable fDef e).val/[⌜restrictedGödel fDef e T⌝]
 
 private lemma restrictedGödel'_sigmaOne {fDef : 𝚺ᴬ₁.Semisentence 2} {e : ℕ} :
@@ -64,7 +64,7 @@ end Theory
 namespace Arithmetic
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-variable {T U : ArithmeticTheory} [𝚺ᴬ₁-Numerable T]
+variable {T U : ArithmeticTheory} [𝚺ᴬ₁-Definable T]
 variable {fDef : 𝚺ᴬ₁.Semisentence 2} {e : ℕ}
 
 lemma def_restrictedGödel [𝗜𝚺₁ ⪯ U] :
@@ -133,7 +133,7 @@ theorem two_pow_le_superexp {e : ℕ} (he : 1 ≤ e) : 2 ^ e ≤ Superexp.supere
     _ ≤ iterExp e e := h2 he
     _ = Superexp.superexp e := (superexp_eq e).symm
 
-variable {T : ArithmeticTheory} [𝚺ᴬ₁-Numerable T] [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1]
+variable {T : ArithmeticTheory} [𝚺ᴬ₁-Definable T] [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1]
 
 theorem provable_restrictedGödel_superexp {e : ℕ} : T ⊢ T.restrictedGödel superexpDef e :=
   provable_restrictedGödel Superexp.superexp
