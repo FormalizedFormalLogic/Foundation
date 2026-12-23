@@ -461,6 +461,16 @@ lemma provable_iff :
   · rintro ⟨Γ, hΓ, ⟨d⟩⟩
     exact ⟨Γ, hΓ, by simpa [OneSidedLK.Pullback, LK.Sequent.embed, Multiset.map_tilde_comm] using d⟩
 
+lemma lMap (Φ : L₁ →ᵥ L₂) {T : Theory L₁} {σ : Sentence L₁} (h : T ⊢ σ) :
+    T.lMap Φ ⊢ σ.lMap Φ := by
+  obtain ⟨Γ, hΓ, ⟨d⟩⟩ := provable_iff.mp h
+  apply provable_iff.mpr
+  use Γ.map (.lMap Φ)
+  and_intros
+  · simpa [Theory.lMap] using fun ψ hψ ↦ Set.mem_image_of_mem _ (hΓ ψ hψ)
+  · exact ⟨(d.lMap Φ).cast (by
+      simp [LK.Sequent.embed, Multiset.tilde_def, Semiformula.lMap_emb])⟩
+
 lemma inconsistent_iff :
     Entailment.Inconsistent T ↔ ∃ Γ : Multiset (Sentence L), (∀ ψ ∈ Γ, ψ ∈ T) ∧
       Nonempty (⊢ᴸᴷ¹ ∼LK.Sequent.embed Γ) := by
