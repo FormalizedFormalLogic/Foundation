@@ -117,7 +117,8 @@ theorem exists_prenex_axiomatization_localReflectionOn_Sigma :
     ∃ (U : ArithmeticTheory) (_ : U.Presentation 𝚺 1),
       (∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 2) σ) ∧
       T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1)] T ≊ T ∪ U := by
-  use sigmaReflectionTheory T n, Theory.Presentation.numeralInstances _;
+  have : (sigmaReflectionTheory T n).RE := .range_subst_numeral _;
+  use sigmaReflectionTheory T n, Theory.RE.sigma1_presentation _;
   and_intros;
   · rintro _ ⟨m, rfl⟩;
     exact ⟨

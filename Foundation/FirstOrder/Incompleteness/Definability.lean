@@ -227,6 +227,14 @@ lemma _root_.FFL.FirstOrder.Theory.RE.of_sigma1_presentation (T : ArithmeticTheo
   have h : REPred (· ∈ T.axiomClass (V := ℕ)) := rePred_iff_sigma1.mpr axiomClass.definable
   exact (h.comp Computable.encode).of_eq fun σ ↦ by simp [← Sentence.quote_eq_encode_nat]⟩
 
+lemma _root_.FFL.FirstOrder.Theory.RE.range_subst_numeral (φ : ArithmeticSemisentence 1) :
+    Theory.RE (Set.range fun n : ℕ ↦ (φ/[↑n] : ArithmeticSentence)) := ⟨by
+  have h₁ : REPred fun x : ℕ ↦ ∃ n, subst ℒₒᵣ ?[Arithmetic.numeral n] ⌜φ⌝ = x :=
+    rePred_iff_sigma1.mpr (by definability)
+  have h₂ (n : ℕ) : subst ℒₒᵣ ?[Arithmetic.numeral n] ⌜φ⌝ = ⌜(φ/[↑n] : ArithmeticSentence)⌝ := by
+    simp [Sentence.quote_def, Semiformula.quote_def, Rewriting.emb_subst_eq_subst_coe₁]
+  exact (h₁.comp Computable.encode).of_eq fun σ ↦ by simp [h₂, ← Sentence.quote_eq_encode_nat]⟩
+
 instance : (InductionScheme ℒₒᵣ fun _ ↦ True).RE := .of_sigma1_presentation _
 
 instance (Γ : Polarity) (s : ℕ) : (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).RE :=

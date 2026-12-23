@@ -72,7 +72,8 @@ variable [𝗜𝚺₁ ⪯ T]
 theorem exists_prenex_axiomatization_turingOmega :
     ∃ (U : ArithmeticTheory) (_ : U.Presentation 𝚺 1), (∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 σ) ∧
       T ∪ T.Conω ≊ T ∪ U := by
-  use notProvableIterateBotTheory T, Theory.Presentation.numeralInstances _;
+  have : (notProvableIterateBotTheory T).RE := .range_subst_numeral _;
+  use notProvableIterateBotTheory T, Theory.RE.sigma1_presentation _;
   and_intros;
   · rintro _ ⟨n, rfl⟩;
     exact ⟨(notProvableIterateBotPrenex T).rew (Rew.subst ![↑n]),
