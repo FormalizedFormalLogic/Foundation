@@ -1,6 +1,7 @@
 module
 
 public import Foundation.FirstOrder.Syntax.Classical.Symbols
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
@@ -8,6 +9,17 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 -/
 
 @[expose] public section
+
+namespace Multiset.Traversal
+
+variable {α : Type*}
+
+def sum : {k : ℕ} → {s : Fin k → Multiset α} → ((i : Fin k) → (s i).Traversal) →
+    (∑ i, s i).Traversal
+  |     0, _, _ => zero.cast (by simp)
+  | _ + 1, s, t => ((t 0).add (sum fun i ↦ t i.succ)).cast (Fin.sum_univ_succ s).symm
+
+end Multiset.Traversal
 
 namespace FFL.FirstOrder
 
@@ -82,14 +94,19 @@ lemma occurs_bvar_iff_mem_bv {x : Fin n} : s.Occurs #x ↔ x ∈ s.bv := by
 lemma occurs_fvar_iff_fvar? [DecidableEq ξ] {x : ξ} : s.Occurs &x ↔ s.FVar? x := by
   induction s <;> simp_all [occurs_func, eq_comm]
 
-def subsemiterms [L.DecidableEq] [DecidableEq ξ] : Semiterm L ξ n → Finset (Semiterm L ξ n)
-  |       #x => {#x}
-  |       &x => {&x}
-  | func f v => insert (func f v) (Finset.univ.biUnion fun i ↦ (v i).subsemiterms)
+/-- The occurrences of subsemiterms in `t`. -/
+def subsemiterms : Semiterm L ξ n → Multiset (Semiterm L ξ n)
+  |       #x => ⦃#x⦄
+  |       &x => ⦃&x⦄
+  | func f v => (∑ i, (v i).subsemiterms) + ⦃func f v⦄
 
-@[simp, grind =] lemma mem_subsemiterms [L.DecidableEq] [DecidableEq ξ] :
-    t ∈ s.subsemiterms ↔ s.Occurs t := by
-  induction s <;> simp_all [subsemiterms, occurs_func, eq_comm]
+def subsemitermsTraversal : (t : Semiterm L ξ n) → t.subsemiterms.Traversal
+  |       #x => .atom #x
+  |       &x => .atom &x
+  | func f v => (Multiset.Traversal.sum fun i ↦ (v i).subsemitermsTraversal).succ (func f v)
+
+@[simp, grind =] lemma mem_subsemiterms : t ∈ s.subsemiterms ↔ s.Occurs t := by
+  induction s <;> simp_all [subsemiterms, occurs_func, Multiset.mem_sum, eq_comm, or_comm]
 
 def toTerm? : Semiterm L ξ n → Option (Term L ξ)
   |       #_ => none
@@ -167,18 +184,26 @@ def Occurs : {n : ℕ} → Semiformula L ξ n → Semiterm L ξ n → Prop
   | _,     ∀¹ φ, t => φ.Occurs (Rew.bShift t)
   | _,     ∃¹ φ, t => φ.Occurs (Rew.bShift t)
 
-/-- The terms occurring in `φ`, i.e. its subsemiterms without bound variables. -/
-def subterms [L.DecidableEq] [DecidableEq ξ] : {n : ℕ} → Semiformula L ξ n → Finset (Term L ξ)
-  | _,  rel _ v => Finset.univ.biUnion fun i ↦
-    (v i).subsemiterms.filterMap Semiterm.toTerm? fun _ _ _ h h' ↦ by simp_all
-  | _, nrel _ v => Finset.univ.biUnion fun i ↦
-    (v i).subsemiterms.filterMap Semiterm.toTerm? fun _ _ _ h h' ↦ by simp_all
-  | _,        ⊤ => ∅
-  | _,        ⊥ => ∅
-  | _,    φ ⋏ ψ => φ.subterms ∪ ψ.subterms
-  | _,    φ ⋎ ψ => φ.subterms ∪ ψ.subterms
+/-- The occurrences of terms in `φ`, i.e. its subsemiterms without bound variables. -/
+def subterms : {n : ℕ} → Semiformula L ξ n → Multiset (Term L ξ)
+  | _,  rel _ v => ∑ i, (v i).subsemiterms.filterMap Semiterm.toTerm?
+  | _, nrel _ v => ∑ i, (v i).subsemiterms.filterMap Semiterm.toTerm?
+  | _,        ⊤ => 0
+  | _,        ⊥ => 0
+  | _,    φ ⋏ ψ => φ.subterms + ψ.subterms
+  | _,    φ ⋎ ψ => φ.subterms + ψ.subterms
   | _,     ∀¹ φ => φ.subterms
   | _,     ∃¹ φ => φ.subterms
+
+def subtermsTraversal : {n : ℕ} → (φ : Semiformula L ξ n) → φ.subterms.Traversal
+  | _,  rel _ v => .sum fun i ↦ (v i).subsemitermsTraversal.filterMap Semiterm.toTerm?
+  | _, nrel _ v => .sum fun i ↦ (v i).subsemitermsTraversal.filterMap Semiterm.toTerm?
+  | _,        ⊤ => .zero
+  | _,        ⊥ => .zero
+  | _,    φ ⋏ ψ => φ.subtermsTraversal.add ψ.subtermsTraversal
+  | _,    φ ⋎ ψ => φ.subtermsTraversal.add ψ.subtermsTraversal
+  | _,     ∀¹ φ => φ.subtermsTraversal
+  | _,     ∃¹ φ => φ.subtermsTraversal
 
 section
 
@@ -237,7 +262,7 @@ lemma Occurs.symbols_subset :
 lemma occurs_fvar_iff_fvar? [DecidableEq ξ] {x : ξ} : φ.Occurs &x ↔ φ.FVar? x := by
   induction φ using rec' <;> simp_all [Semiterm.occurs_fvar_iff_fvar?]
 
-@[simp, grind =] lemma mem_subterms [L.DecidableEq] [DecidableEq ξ] {t : Term L ξ} :
+@[simp, grind =] lemma mem_subterms {t : Term L ξ} :
     t ∈ φ.subterms ↔ φ.Occurs (Rew.castLE (Nat.zero_le n) t) := by
   induction φ using rec' <;> simp_all [subterms, Semiterm.bShift_castLE]
 

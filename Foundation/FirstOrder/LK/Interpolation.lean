@@ -20,64 +20,65 @@ variable {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ} {F F' F₁ F₂ : Set (Σ 
 
 namespace Semiterm
 
-def Foreign (F : Set (Σ k, L.Func k)) (V : Set ξ) : Semiterm L ξ n → Prop
+def IsForeign (F : Set (Σ k, L.Func k)) (V : Set ξ) : Semiterm L ξ n → Prop
   |       #_ => False
   |       &x => x ∉ V
   | func f _ => ⟨_, f⟩ ∉ F
 
-def Pure (F : Set (Σ k, L.Func k)) : Semiterm L ξ n → Prop
+def IsPure (F : Set (Σ k, L.Func k)) : Semiterm L ξ n → Prop
   |       #_ => True
   |       &_ => True
-  | func f v => (⟨_, f⟩ ∈ F ∨ (func f v).bv = ∅) ∧ ∀ i, (v i).Pure F
+  | func f v => (⟨_, f⟩ ∈ F ∨ (func f v).bv = ∅) ∧ ∀ i, (v i).IsPure F
 
 section
 
 variable {s t u w : Semiterm L ξ n} {k : ℕ} (f : L.Func k) (v : Fin k → Semiterm L ξ n)
 
-@[simp, grind .] lemma foreign_bvar (x : Fin n) : ¬(#x : Semiterm L ξ n).Foreign F V := id
+@[simp, grind .] lemma isForeign_bvar (x : Fin n) : ¬(#x : Semiterm L ξ n).IsForeign F V := id
 
-@[simp, grind =] lemma foreign_fvar (x : ξ) : (&x : Semiterm L ξ n).Foreign F V ↔ x ∉ V := Iff.rfl
+@[simp, grind =] lemma isForeign_fvar (x : ξ) : (&x : Semiterm L ξ n).IsForeign F V ↔ x ∉ V :=
+  Iff.rfl
 
-@[simp, grind =] lemma foreign_func : (func f v).Foreign F V ↔ ⟨k, f⟩ ∉ F := Iff.rfl
+@[simp, grind =] lemma isForeign_func : (func f v).IsForeign F V ↔ ⟨k, f⟩ ∉ F := Iff.rfl
 
-@[grind =] lemma foreign_inter :
-    t.Foreign (F₁ ∩ F₂) (V₁ ∩ V₂) ↔ t.Foreign F₁ V₁ ∨ t.Foreign F₂ V₂ := by
+@[grind =] lemma isForeign_inter :
+    t.IsForeign (F₁ ∩ F₂) (V₁ ∩ V₂) ↔ t.IsForeign F₁ V₁ ∨ t.IsForeign F₂ V₂ := by
   cases t <;> simp <;> tauto
 
-@[simp, grind .] lemma pure_bvar (x : Fin n) : (#x : Semiterm L ξ n).Pure F := trivial
+@[simp, grind .] lemma isPure_bvar (x : Fin n) : (#x : Semiterm L ξ n).IsPure F := trivial
 
-@[simp, grind .] lemma pure_fvar (x : ξ) : (&x : Semiterm L ξ n).Pure F := trivial
+@[simp, grind .] lemma isPure_fvar (x : ξ) : (&x : Semiterm L ξ n).IsPure F := trivial
 
-@[grind =] lemma pure_func :
-    (func f v).Pure F ↔ (⟨k, f⟩ ∈ F ∨ (func f v).bv = ∅) ∧ ∀ i, (v i).Pure F := Iff.rfl
+@[grind =] lemma isPure_func :
+    (func f v).IsPure F ↔ (⟨k, f⟩ ∈ F ∨ (func f v).bv = ∅) ∧ ∀ i, (v i).IsPure F := Iff.rfl
 
-lemma pure_of_bv_eq_empty (h : t.bv = ∅) : t.Pure F := by
-  induction t <;> simp_all [pure_func, bv_func, Finset.biUnion_eq_empty]
+lemma isPure_of_bv_eq_empty (h : t.bv = ∅) : t.IsPure F := by
+  induction t <;> simp_all [isPure_func, bv_func, Finset.biUnion_eq_empty]
 
-@[simp, grind .] lemma pure_term (t : Semiterm L ξ 0) : t.Pure F :=
-  pure_of_bv_eq_empty (Subsingleton.elim _ _)
+@[simp, grind .] lemma isPure_term (t : Semiterm L ξ 0) : t.IsPure F :=
+  isPure_of_bv_eq_empty (Subsingleton.elim _ _)
 
-lemma Pure.mono (h : F ⊆ F') : t.Pure F → t.Pure F' := by
-  induction t <;> simp_all [pure_func]; grind
+lemma IsPure.mono (h : F ⊆ F') : t.IsPure F → t.IsPure F' := by
+  induction t <;> simp_all [isPure_func]; grind
 
-lemma pure_of_symbols_subset (h : {f | f ∈ t.symbols} ⊆ F) : t.Pure F := by
-  induction t <;> simp_all [pure_func, symbols_func, Set.ofPred_subset]
+lemma isPure_of_symbols_subset (h : {f | f ∈ t.symbols} ⊆ F) : t.IsPure F := by
+  induction t <;> simp_all [isPure_func, symbols_func, Set.ofPred_subset]
   grind
 
-lemma Pure.bv_eq_empty_of_occurs (hs : s.Pure F) (h : s.Occurs t) (ht : t.Foreign F V) :
+lemma IsPure.bv_eq_empty_of_occurs (hs : s.IsPure F) (h : s.Occurs t) (ht : t.IsForeign F V) :
     t.bv = ∅ := by
   induction s <;> grind [bv_fvar]
 
-@[simp, grind =] lemma foreign_bShift : (Rew.bShift t).Foreign F V ↔ t.Foreign F V := by
+@[simp, grind =] lemma isForeign_bShift : (Rew.bShift t).IsForeign F V ↔ t.IsForeign F V := by
   cases t <;> simp
 
 instance [DecidablePred (· ∈ F)] [DecidablePred (· ∈ V)] :
-    DecidablePred (Foreign (n := n) F V)
+    DecidablePred (IsForeign (n := n) F V)
   |       #_ => isFalse id
   |       &x => inferInstanceAs (Decidable (x ∉ V))
   | func f _ => inferInstanceAs (Decidable (⟨_, f⟩ ∉ F))
 
-lemma symbols_subset_of_not_foreign (h : ∀ t, s.Occurs t → ¬t.Foreign F V) :
+lemma symbols_subset_of_not_isForeign (h : ∀ t, s.Occurs t → ¬t.IsForeign F V) :
     {f | f ∈ s.symbols} ⊆ F := by
   induction s with
   | bvar | fvar => simp
@@ -90,15 +91,15 @@ section rew
 
 variable {ω : Rew L ξ₁ n₁ ξ₂ n₂}
 
-lemma Pure.rew_of {V : Set ξ₁} (hb : ∀ i, (ω #i).Pure F) (hf : ∀ x, (ω &x).Pure F)
-    {t : Semiterm L ξ₁ n₁} (ht : t.Pure F)
-    (h : ∀ s, t.Occurs s → s.Foreign F V → ∀ x, s.Occurs &x → (ω &x).bv = ∅) :
-    (ω t).Pure F := by
+lemma IsPure.rew_of {V : Set ξ₁} (hb : ∀ i, (ω #i).IsPure F) (hf : ∀ x, (ω &x).IsPure F)
+    {t : Semiterm L ξ₁ n₁} (ht : t.IsPure F)
+    (h : ∀ s, t.Occurs s → s.IsForeign F V → ∀ x, s.Occurs &x → (ω &x).bv = ∅) :
+    (ω t).IsPure F := by
   induction t with
   | bvar i => exact hb i
   | fvar x => exact hf x
   | func f v ih =>
-    rw [Rew.func', pure_func, ← Rew.func'];
+    rw [Rew.func', isPure_func, ← Rew.func'];
     and_intros;
     · by_cases hF : ⟨_, f⟩ ∈ F
       · left; exact hF
@@ -106,12 +107,12 @@ lemma Pure.rew_of {V : Set ξ₁} (hb : ∀ i, (ω #i).Pure F) (hf : ∀ x, (ω 
     · intro i;
       exact ih i (ht.2 i) fun s hs ↦ h s (by grind)
 
-lemma Pure.rew (hb : ∀ i, (ω #i).Pure F) (hf : ∀ x, (ω &x).bv = ∅)
-    {t : Semiterm L ξ₁ n₁} : t.Pure F → (ω t).Pure F := fun ht ↦
-  ht.rew_of (V := ∅) hb (fun x ↦ pure_of_bv_eq_empty (hf x)) fun _ _ _ x _ ↦ hf x
+lemma IsPure.rew (hb : ∀ i, (ω #i).IsPure F) (hf : ∀ x, (ω &x).bv = ∅)
+    {t : Semiterm L ξ₁ n₁} : t.IsPure F → (ω t).IsPure F := fun ht ↦
+  ht.rew_of (V := ∅) hb (fun x ↦ isPure_of_bv_eq_empty (hf x)) fun _ _ _ x _ ↦ hf x
 
-lemma Pure.occurs_rew {V : Set ξ₂} {r : Semiterm L ξ₁ n₁} {t : Semiterm L ξ₂ n₂} (hr : r.Pure F)
-    (ht : t.Foreign F V) (h : (ω r).Occurs t) :
+lemma IsPure.occurs_rew {V : Set ξ₂} {r : Semiterm L ξ₁ n₁} {t : Semiterm L ξ₂ n₂} (hr : r.IsPure F)
+    (ht : t.IsForeign F V) (h : (ω r).Occurs t) :
     (∃ w, r.Occurs w ∧ w.bv = ∅ ∧ ω w = t) ∨ (∃ i, (ω #i).Occurs t) ∨ ∃ x, (ω &x).Occurs t := by
   induction r with
   | bvar i => right; left; exact ⟨i, h⟩
@@ -133,16 +134,17 @@ section replaceTerm
 
 variable [L.DecidableEq] [DecidableEq ξ]
 
-lemma Pure.replaceTerm (hs : s.Pure F) (hu : u.Pure F)
-    (h : ∀ w, s.Occurs w → w.Foreign F V → w ≠ t → ¬w.Occurs t) : (s.replaceTerm t u).Pure F := by
+lemma IsPure.replaceTerm (hs : s.IsPure F) (hu : u.IsPure F)
+    (h : ∀ w, s.Occurs w → w.IsForeign F V → w ≠ t → ¬w.Occurs t) :
+    (s.replaceTerm t u).IsPure F := by
   induction s <;> grind [replaceTerm_of_not_occurs]
 
-lemma Pure.replaceTerm_rew [DecidableEq ξ₁] [DecidableEq ξ₂] {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂}
+lemma IsPure.replaceTerm_rew [DecidableEq ξ₁] [DecidableEq ξ₂] {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂}
     {V₁ : Set ξ₁} {V₂ : Set ξ₂} {t₁ u₁ : Semiterm L ξ₁ n₁} {t₂ u₂ : Semiterm L ξ₂ n₂}
     (hb : ∀ i, (ω #i).replaceTerm t₂ u₂ = ω' #i)
     (hf : ∀ x, &x ≠ t₁ → (ω &x).replaceTerm t₂ u₂ = ω' &x)
     (hu : ω' u₁ = u₂) (ht : ω t₁ = t₂) (ht' : ∀ w, w.bv = ∅ → ω w = t₂ → w = t₁)
-    (ht₁ : t₁.Foreign F V₁) (ht₂ : t₂.Foreign F V₂) {r : Semiterm L ξ₁ n₁} (hr : r.Pure F) :
+    (ht₁ : t₁.IsForeign F V₁) (ht₂ : t₂.IsForeign F V₂) {r : Semiterm L ξ₁ n₁} (hr : r.IsPure F) :
     (ω r).replaceTerm t₂ u₂ = ω' (r.replaceTerm t₁ u₁) := by
   induction r with
   | bvar i =>
@@ -168,138 +170,139 @@ end Semiterm
 
 namespace Semiformula
 
-def Pure (F : Set (Σ k, L.Func k)) : {n : ℕ} → Semiformula L ξ n → Prop
-  | _,  rel _ v => ∀ i, (v i).Pure F
-  | _, nrel _ v => ∀ i, (v i).Pure F
+def IsPure (F : Set (Σ k, L.Func k)) : {n : ℕ} → Semiformula L ξ n → Prop
+  | _,  rel _ v => ∀ i, (v i).IsPure F
+  | _, nrel _ v => ∀ i, (v i).IsPure F
   | _,        ⊤ => True
   | _,        ⊥ => True
-  | _,    φ ⋏ ψ => φ.Pure F ∧ ψ.Pure F
-  | _,    φ ⋎ ψ => φ.Pure F ∧ ψ.Pure F
-  | _,     ∀¹ φ => φ.Pure F
-  | _,     ∃¹ φ => φ.Pure F
+  | _,    φ ⋏ ψ => φ.IsPure F ∧ ψ.IsPure F
+  | _,    φ ⋎ ψ => φ.IsPure F ∧ ψ.IsPure F
+  | _,     ∀¹ φ => φ.IsPure F
+  | _,     ∃¹ φ => φ.IsPure F
 
 section
 
 variable {t u : Semiterm L ξ n} (φ ψ : Semiformula L ξ n) {k : ℕ} (r : L.Rel k)
   (v : Fin k → Semiterm L ξ n)
 
-@[simp, grind =] lemma pure_rel : (rel r v).Pure F ↔ ∀ i, (v i).Pure F := Iff.rfl
+@[simp, grind =] lemma isPure_rel : (rel r v).IsPure F ↔ ∀ i, (v i).IsPure F := Iff.rfl
 
-@[simp, grind =] lemma pure_nrel : (nrel r v).Pure F ↔ ∀ i, (v i).Pure F := Iff.rfl
+@[simp, grind =] lemma isPure_nrel : (nrel r v).IsPure F ↔ ∀ i, (v i).IsPure F := Iff.rfl
 
-@[simp] lemma pure_verum : (⊤ : Semiformula L ξ n).Pure F := trivial
+@[simp] lemma isPure_verum : (⊤ : Semiformula L ξ n).IsPure F := trivial
 
-@[simp] lemma pure_falsum : (⊥ : Semiformula L ξ n).Pure F := trivial
+@[simp] lemma isPure_falsum : (⊥ : Semiformula L ξ n).IsPure F := trivial
 
-@[simp, grind =] lemma pure_and : (φ ⋏ ψ).Pure F ↔ φ.Pure F ∧ ψ.Pure F := Iff.rfl
+@[simp, grind =] lemma isPure_and : (φ ⋏ ψ).IsPure F ↔ φ.IsPure F ∧ ψ.IsPure F := Iff.rfl
 
-@[simp, grind =] lemma pure_or : (φ ⋎ ψ).Pure F ↔ φ.Pure F ∧ ψ.Pure F := Iff.rfl
+@[simp, grind =] lemma isPure_or : (φ ⋎ ψ).IsPure F ↔ φ.IsPure F ∧ ψ.IsPure F := Iff.rfl
 
-@[simp, grind =] lemma pure_all (φ : Semiformula L ξ (n + 1)) :
-    (∀¹ φ).Pure F ↔ φ.Pure F := Iff.rfl
+@[simp, grind =] lemma isPure_all (φ : Semiformula L ξ (n + 1)) :
+    (∀¹ φ).IsPure F ↔ φ.IsPure F := Iff.rfl
 
-@[simp, grind =] lemma pure_exs (φ : Semiformula L ξ (n + 1)) :
-    (∃¹ φ).Pure F ↔ φ.Pure F := Iff.rfl
+@[simp, grind =] lemma isPure_exs (φ : Semiformula L ξ (n + 1)) :
+    (∃¹ φ).IsPure F ↔ φ.IsPure F := Iff.rfl
 
-@[simp, grind =] lemma pure_neg : (∼φ).Pure F ↔ φ.Pure F := by
+@[simp, grind =] lemma isPure_neg : (∼φ).IsPure F ↔ φ.IsPure F := by
   induction φ using rec' <;> simp [*]
 
 end
 
-section pure
+section isPure
 
 variable {φ : Semiformula L ξ n}
 
-lemma Pure.mono (h : F ⊆ F') : φ.Pure F → φ.Pure F' := by
-  induction φ using rec' <;> simp_all [Semiterm.Pure.mono h]
+lemma IsPure.mono (h : F ⊆ F') : φ.IsPure F → φ.IsPure F' := by
+  induction φ using rec' <;> simp_all [Semiterm.IsPure.mono h]
 
-lemma pure_of_functionSymbols_subset (h : {f | f ∈ φ.functionSymbols} ⊆ F) :
-    φ.Pure F := by
+lemma isPure_of_functionSymbols_subset (h : {f | f ∈ φ.functionSymbols} ⊆ F) :
+    φ.IsPure F := by
   induction φ using rec' with
   | hrel r v | hnrel r v =>
-    exact fun i ↦ Semiterm.pure_of_symbols_subset fun f hf ↦ h (functionSymbols_rel_ss r v i hf)
+    exact fun i ↦ Semiterm.isPure_of_symbols_subset fun f hf ↦ h (functionSymbols_rel_ss r v i hf)
   | _ => simp_all [Set.ofPred_subset]
 
-lemma Pure.bv_eq_empty_of_occurs {t : Semiterm L ξ n} (hφ : φ.Pure F) (h : φ.Occurs t)
-    (ht : t.Foreign F V) : t.bv = ∅ := by
+lemma IsPure.bv_eq_empty_of_occurs {t : Semiterm L ξ n} (hφ : φ.IsPure F) (h : φ.Occurs t)
+    (ht : t.IsForeign F V) : t.bv = ∅ := by
   induction φ using rec' with
-  | hrel r v | hnrel r v => grind [Semiterm.Pure.bv_eq_empty_of_occurs]
+  | hrel r v | hnrel r v => grind [Semiterm.IsPure.bv_eq_empty_of_occurs]
   | hall φ ih | hexs φ ih => simpa using ih hφ h (by simpa using ht)
   | hverum | hfalsum => simp_all
   | _ => grind
 
-lemma Pure.exists_bShift_of_occurs {φ : Semiformula L ξ (n + 1)} {t : Semiterm L ξ (n + 1)}
-    (hφ : φ.Pure F) (h : φ.Occurs t) (ht : t.Foreign F V) : ∃ t', t = Rew.bShift t' := by
+lemma IsPure.exists_bShift_of_occurs {φ : Semiformula L ξ (n + 1)} {t : Semiterm L ξ (n + 1)}
+    (hφ : φ.IsPure F) (h : φ.Occurs t) (ht : t.IsForeign F V) : ∃ t', t = Rew.bShift t' := by
   obtain ⟨t', rfl, -⟩ := Semiterm.exists_bShift_of_bv_eq_empty (hφ.bv_eq_empty_of_occurs h ht);
   exact ⟨t', rfl⟩
 
-lemma Pure.rew_of {ω : Rew L ξ₁ n₁ ξ₂ n₂} {V : Set ξ₁} (hb : ∀ i, (ω #i).Pure F)
-    (hf : ∀ x, (ω &x).Pure F) {φ : Semiformula L ξ₁ n₁} (hφ : φ.Pure F)
-    (h : ∀ s, φ.Occurs s → s.Foreign F V → ∀ x, s.Occurs &x → (ω &x).bv = ∅) :
-    (ω ▹ φ).Pure F := by
+lemma IsPure.rew_of {ω : Rew L ξ₁ n₁ ξ₂ n₂} {V : Set ξ₁} (hb : ∀ i, (ω #i).IsPure F)
+    (hf : ∀ x, (ω &x).IsPure F) {φ : Semiformula L ξ₁ n₁} (hφ : φ.IsPure F)
+    (h : ∀ s, φ.Occurs s → s.IsForeign F V → ∀ x, s.Occurs &x → (ω &x).bv = ∅) :
+    (ω ▹ φ).IsPure F := by
   induction φ using rec' generalizing n₂ with
   | hrel r v | hnrel r v =>
     simpa using fun i ↦ (hφ i).rew_of hb hf fun s hs ↦ h s ⟨i, hs⟩
   | hverum | hfalsum => simp
   | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ => grind
   | hall φ ih | hexs φ ih =>
-    have hb' : ∀ i, (ω.q #i).Pure F := fun i ↦ by
+    have hb' : ∀ i, (ω.q #i).IsPure F := fun i ↦ by
       cases i using Fin.cases with
       | zero => simp
       | succ i => simpa using (hb i).rew (ω := Rew.bShift) (by simp) (by simp)
-    have hf' : ∀ x, (ω.q &x).Pure F := fun x ↦ by
+    have hf' : ∀ x, (ω.q &x).IsPure F := fun x ↦ by
       simpa using (hf x).rew (ω := Rew.bShift) (by simp) (by simp)
-    have h' : ∀ s, φ.Occurs s → s.Foreign F V → ∀ x, s.Occurs &x → (ω.q &x).bv = ∅ := by
+    have h' : ∀ s, φ.Occurs s → s.IsForeign F V → ∀ x, s.Occurs &x → (ω.q &x).bv = ∅ := by
       intro s hs hsf x hx;
       obtain ⟨s, rfl⟩ := hφ.exists_bShift_of_occurs hs hsf;
       simpa using h s hs (by simpa using hsf) x ((Semiterm.occurs_bShift_iff (t := &x)).mp hx)
     simpa using ih hb' hf' hφ h'
 
-lemma Pure.rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, (ω #i).Pure F) (hf : ∀ x, (ω &x).bv = ∅)
-    {φ : Semiformula L ξ₁ n₁} : φ.Pure F → (ω ▹ φ).Pure F := fun hφ ↦
-  hφ.rew_of (V := ∅) hb (fun x ↦ Semiterm.pure_of_bv_eq_empty (hf x)) fun _ _ _ x _ ↦ hf x
+lemma IsPure.rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} (hb : ∀ i, (ω #i).IsPure F) (hf : ∀ x, (ω &x).bv = ∅)
+    {φ : Semiformula L ξ₁ n₁} : φ.IsPure F → (ω ▹ φ).IsPure F := fun hφ ↦
+  hφ.rew_of (V := ∅) hb (fun x ↦ Semiterm.isPure_of_bv_eq_empty (hf x)) fun _ _ _ x _ ↦ hf x
 
-@[simp, grind ←] lemma Pure.shift {φ : Semiproposition L n} : φ.Pure F → (shift φ).Pure F :=
-  Pure.rew (by simp) (by simp)
+@[simp, grind ←] lemma IsPure.shift {φ : Semiproposition L n} : φ.IsPure F → (shift φ).IsPure F :=
+  IsPure.rew (by simp) (by simp)
 
-@[simp, grind ←] lemma Pure.free {φ : Semiproposition L (n + 1)} : φ.Pure F → (free φ).Pure F :=
-  Pure.rew (fun i ↦ by cases i using Fin.lastCases <;> simp) (by simp)
+@[simp, grind ←] lemma IsPure.free {φ : Semiproposition L (n + 1)} :
+    φ.IsPure F → (free φ).IsPure F :=
+  IsPure.rew (fun i ↦ by cases i using Fin.lastCases <;> simp) (by simp)
 
-@[simp, grind ←] lemma Pure.subst {φ : Semiformula L ξ 1} {t : Semiterm L ξ n} (ht : t.Pure F) :
-    φ.Pure F → (φ/[t]).Pure F :=
-  Pure.rew (fun i ↦ by simpa [Fin.fin_one_eq_zero i] using ht) (by simp)
+@[simp, grind ←] lemma IsPure.subst {φ : Semiformula L ξ 1} {t : Semiterm L ξ n} (ht : t.IsPure F) :
+    φ.IsPure F → (φ/[t]).IsPure F :=
+  IsPure.rew (fun i ↦ by simpa [Fin.fin_one_eq_zero i] using ht) (by simp)
 
-end pure
+end isPure
 
 section occurs
 
 variable {φ : Semiformula L ξ n} {t : Semiterm L ξ n}
 
-lemma not_occurs_of_foreign [DecidableEq ξ] (hF : {f | f ∈ φ.functionSymbols} ⊆ F)
-    (hV : {x | φ.FVar? x} ⊆ V) (ht : t.Foreign F V) : ¬φ.Occurs t := by
+lemma not_occurs_of_isForeign [DecidableEq ξ] (hF : {f | f ∈ φ.functionSymbols} ⊆ F)
+    (hV : {x | φ.FVar? x} ⊆ V) (ht : t.IsForeign F V) : ¬φ.Occurs t := by
   cases t with
   | bvar => exact ht.elim;
   | fvar x => exact fun hocc ↦ ht <| hV <| occurs_fvar_iff_fvar?.mp hocc;
   | func f v => exact fun hocc ↦ ht <| hF <| hocc.symbols_subset (by simp);
 
-lemma functionSymbols_subset_of_pure (hφ : φ.Pure F)
-    (h : ∀ t, φ.Occurs t → ¬t.Foreign F V) : {f | f ∈ φ.functionSymbols} ⊆ F := by
+lemma functionSymbols_subset_of_isPure (hφ : φ.IsPure F)
+    (h : ∀ t, φ.Occurs t → ¬t.IsForeign F V) : {f | f ∈ φ.functionSymbols} ⊆ F := by
   induction φ using rec' with
   | hrel r v | hnrel r v =>
     simp only [functionSymbols_rel, functionSymbols_nrel, Set.ofPred_subset, Multiset.mem_sum,
       Finset.mem_univ, true_and, forall_exists_index]
-    exact fun f i hf ↦ Semiterm.symbols_subset_of_not_foreign (fun t ht ↦ h t ⟨i, ht⟩) hf
+    exact fun f i hf ↦ Semiterm.symbols_subset_of_not_isForeign (fun t ht ↦ h t ⟨i, ht⟩) hf
   | hverum | hfalsum => simp
   | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ => grind
   | hall φ ih | hexs φ ih =>
-    have h' : ∀ t, φ.Occurs t → ¬t.Foreign F V := by
+    have h' : ∀ t, φ.Occurs t → ¬t.IsForeign F V := by
       intro t ht hf;
       obtain ⟨t, rfl⟩ := hφ.exists_bShift_of_occurs ht hf;
       exact h t ht (by simpa using hf)
     simpa using ih hφ h'
 
-lemma Pure.occurs_rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} {V : Set ξ₂} {φ : Semiformula L ξ₁ n₁}
-    {t : Semiterm L ξ₂ n₂} (hφ : φ.Pure F) (ht : t.Foreign F V) (h : (ω ▹ φ).Occurs t) :
+lemma IsPure.occurs_rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} {V : Set ξ₂} {φ : Semiformula L ξ₁ n₁}
+    {t : Semiterm L ξ₂ n₂} (hφ : φ.IsPure F) (ht : t.IsForeign F V) (h : (ω ▹ φ).Occurs t) :
     (∃ w, φ.Occurs w ∧ w.bv = ∅ ∧ ω w = t) ∨ (∃ i, (ω #i).Occurs t) ∨ ∃ x, (ω &x).Occurs t := by
   induction φ using rec' generalizing n₂ with
   | hrel r v | hnrel r v =>
@@ -321,8 +324,8 @@ lemma Pure.occurs_rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} {V : Set ξ₂} {φ : S
       | succ i => right; left; exact ⟨i, by simpa using hi⟩
     · right; right; exact ⟨x, by simpa using hx⟩
 
-lemma not_occurs_free_of_pure {φ : Semiproposition L 1} {t : SyntacticTerm L} (hφ : φ.Pure F)
-    (ht : t.Foreign F Set.univ) (h₀ : t.FVar? 0) : ¬(free φ).Occurs t := by
+lemma not_occurs_free_of_isPure {φ : Semiproposition L 1} {t : SyntacticTerm L} (hφ : φ.IsPure F)
+    (ht : t.IsForeign F Set.univ) (h₀ : t.FVar? 0) : ¬(free φ).Occurs t := by
   intro h;
   rcases hφ.occurs_rew ht h with ⟨w, hw, hb, rfl⟩ | ⟨i, hi⟩ | ⟨x, hx⟩;
   · obtain ⟨w, rfl, -⟩ := Semiterm.exists_bShift_of_bv_eq_empty hb;
@@ -342,14 +345,15 @@ section replaceTerm
 variable [L.DecidableEq] [DecidableEq ξ] {t u : Semiterm L ξ n} (φ ψ : Semiformula L ξ n)
   {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n)
 
-lemma Pure.replaceTerm {φ : Semiformula L ξ n} (hφ : φ.Pure F) (hu : u.Pure F)
-    (h : ∀ w, φ.Occurs w → w.Foreign F V → w ≠ t → ¬w.Occurs t) : (φ.replaceTerm t u).Pure F := by
+lemma IsPure.replaceTerm {φ : Semiformula L ξ n} (hφ : φ.IsPure F) (hu : u.IsPure F)
+    (h : ∀ w, φ.Occurs w → w.IsForeign F V → w ≠ t → ¬w.Occurs t) :
+    (φ.replaceTerm t u).IsPure F := by
   induction φ using rec' with
   | hrel r v | hnrel r v => exact fun i ↦ (hφ i).replaceTerm hu fun w hw ↦ h w ⟨i, hw⟩
   | hverum | hfalsum => simp
   | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ => grind
   | hall φ ih | hexs φ ih =>
-    have h' : ∀ w, φ.Occurs w → w.Foreign F V → w ≠ Rew.bShift t → ¬w.Occurs (Rew.bShift t) := by
+    have h' : ∀ w, φ.Occurs w → w.IsForeign F V → w ≠ Rew.bShift t → ¬w.Occurs (Rew.bShift t) := by
       intro w hw hf hne;
       obtain ⟨w, rfl⟩ := hφ.exists_bShift_of_occurs hw hf;
       simpa using h w hw (by simpa using hf) (by rintro rfl; exact hne rfl)
@@ -359,16 +363,17 @@ section rew
 
 variable [DecidableEq ξ₁] [DecidableEq ξ₂]
 
-lemma Pure.replaceTerm_rew {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂} {V₁ : Set ξ₁} {V₂ : Set ξ₂}
+lemma IsPure.replaceTerm_rew {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂} {V₁ : Set ξ₁} {V₂ : Set ξ₂}
     {t₁ u₁ : Semiterm L ξ₁ n₁} {t₂ u₂ : Semiterm L ξ₂ n₂}
     (hb : ∀ i, (ω #i).replaceTerm t₂ u₂ = ω' #i)
     (hf : ∀ x, &x ≠ t₁ → (ω &x).replaceTerm t₂ u₂ = ω' &x)
     (hu : ω' u₁ = u₂) (ht : ω t₁ = t₂) (ht' : ∀ w, w.bv = ∅ → ω w = t₂ → w = t₁)
-    (ht₁ : t₁.Foreign F V₁) (ht₂ : t₂.Foreign F V₂) {φ : Semiformula L ξ₁ n₁} (hφ : φ.Pure F) :
+    (ht₁ : t₁.IsForeign F V₁) (ht₂ : t₂.IsForeign F V₂) {φ : Semiformula L ξ₁ n₁}
+    (hφ : φ.IsPure F) :
     (ω ▹ φ).replaceTerm t₂ u₂ = ω' ▹ φ.replaceTerm t₁ u₁ := by
   induction φ using rec' generalizing n₂ with
   | hrel r v | hnrel r v =>
-    simp [Function.comp_def, Semiterm.Pure.replaceTerm_rew hb hf hu ht ht' ht₁ ht₂ (hφ _)]
+    simp [Function.comp_def, Semiterm.IsPure.replaceTerm_rew hb hf hu ht ht' ht₁ ht₂ (hφ _)]
   | hall φ ih | hexs φ ih =>
     have hb' : ∀ i, (ω.q #i).replaceTerm (Rew.bShift t₂) (Rew.bShift u₂) = ω'.q #i := by
       intro i;
@@ -389,8 +394,8 @@ lemma Pure.replaceTerm_rew {ω ω' : Rew L ξ₁ n₁ ξ₂ n₂} {V₁ : Set ξ
 
 end rew
 
-lemma replaceTerm_subst {φ : Semiformula L ξ 1} {t : Semiterm L ξ 0} (hφ : φ.Pure F)
-    (ht : t.Foreign F V) (s u : Semiterm L ξ 0) :
+lemma replaceTerm_subst {φ : Semiformula L ξ 1} {t : Semiterm L ξ 0} (hφ : φ.IsPure F)
+    (ht : t.IsForeign F V) (s u : Semiterm L ξ 0) :
     (φ/[s]).replaceTerm t u =
       (φ.replaceTerm (Rew.bShift t) (Rew.bShift u))/[s.replaceTerm t u] := by
   have hf : ∀ x, &x ≠ Rew.bShift t → (&x : Semiterm L ξ 0).replaceTerm t u = &x := fun x hx ↦ by
@@ -412,10 +417,10 @@ variable [L.DecidableEq]
 
 variable {φ : Proposition L} {s t : SyntacticTerm L}
 
-lemma Pure.abstractTerm {V : Set ℕ} (hφ : φ.Pure F)
-    (h : ∀ s, φ.Occurs s → s.Foreign F V → s ≠ t → ¬s.Occurs t) :
-    (φ.abstractTerm t).Pure F := by
-  have hφ' : (Rew.bShift ▹ φ).Pure F := hφ.rew (by simp) (by simp);
+lemma IsPure.abstractTerm {V : Set ℕ} (hφ : φ.IsPure F)
+    (h : ∀ s, φ.Occurs s → s.IsForeign F V → s ≠ t → ¬s.Occurs t) :
+    (φ.abstractTerm t).IsPure F := by
+  have hφ' : (Rew.bShift ▹ φ).IsPure F := hφ.rew (by simp) (by simp);
   apply hφ'.replaceTerm (V := V) (by simp);
   intro w hw hf hne;
   obtain ⟨w, rfl⟩ := hφ'.exists_bShift_of_occurs hw hf;
@@ -430,75 +435,65 @@ end
 
 /-! ### Replacing foreign terms in derivations -/
 
-namespace LK
+namespace LK.Derivation
 
-variable [L.DecidableEq] {F : Set (Σ k, L.Func k)} {V : Set ℕ} {Δ : LK.Sequent L}
+variable [L.DecidableEq] {F : Set (Σ k, L.Func k)} {V : Set ℕ} {Γ : LK.Sequent L}
+  {φ : Proposition L} {t : SyntacticTerm L}
 
-lemma Derivation.IsCutFree.derivable_replaceTerm
-    {d : ⊢ᴸᴷ¹ Δ} (hd : IsCutFree d) (hΔ : ∀ φ ∈ Δ, φ.Pure F) {t : SyntacticTerm L}
-    (ht : t.Foreign F V) (u : SyntacticTerm L) : LK.Derivable (Δ.map (·.replaceTerm t u)) := by
-  induction hd generalizing t u V with
-  | identity r v => exact ⟨(LK.Derivation.identity r fun i ↦ (v i).replaceTerm t u).cast (by simp)⟩
-  | verum => exact ⟨LK.Derivation.verum.cast (by simp)⟩
-  | @or Γ φ ψ _ _ ih =>
-    have : LK.Derivable (Γ.map (·.replaceTerm t u) + ⦃φ.replaceTerm t u, ψ.replaceTerm t u⦄) := by
-      simpa using ih (by simp_all [or_imp, forall_and]) ht u;
-    simpa using this.or;
-  | @and Γ φ ψ _ _ _ _ ih₁ ih₂ =>
-    have h₁ : LK.Derivable (Γ.map (·.replaceTerm t u) + ⦃φ.replaceTerm t u⦄) := by
-      simpa using ih₁ (by simp_all [or_imp, forall_and]) ht u;
-    have h₂ : LK.Derivable (Γ.map (·.replaceTerm t u) + ⦃ψ.replaceTerm t u⦄) := by
-      simpa using ih₂ (by simp_all [or_imp, forall_and]) ht u;
-    simpa using h₁.and h₂;
-  | @all Γ φ _ _ ih =>
-    have : LK.Derivable ((Γ.map (·.replaceTerm t u))⁺ +
-        ⦃(φ.replaceTerm (Rew.bShift t) (Rew.bShift u)).free⦄) := by
-      simpa [Rewriting.shifts, Multiset.map_map] using
-        ih (t := Rew.shift t) (V := ∅) (by simp_all [Rewriting.shifts, or_imp, forall_and])
-          (by cases t <;> simp_all) (Rew.shift u);
-    simpa using this.all;
-  | @exs Γ φ s _ _ ih =>
-    have hφ : φ.Pure F := hΔ (∃¹ φ) (by simp);
-    have : LK.Derivable (Γ.map (·.replaceTerm t u) +
-        ⦃(φ.replaceTerm (Rew.bShift t) (Rew.bShift u))/[s.replaceTerm t u]⦄) := by
-      simpa [Semiformula.replaceTerm_subst hφ ht] using ih (by simp_all [or_imp]) ht u;
-    simpa using this.exs;
-  | @contraction Γ φ _ _ ih =>
-    obtain ⟨d⟩ := ih (by simp_all [or_imp, forall_and]) ht u;
-    exact ⟨(LK.Derivation.contraction (Γ := Γ.map (·.replaceTerm t u))
-      (φ := φ.replaceTerm t u) (d.cast (by simp))).cast (by simp)⟩
-  | @weakening Γ φ _ _ ih =>
-    obtain ⟨d⟩ := ih (by simp_all [or_imp, forall_and]) ht u;
-    exact ⟨(d.weakening (φ := φ.replaceTerm t u)).cast (by simp)⟩
+/-- Replaces a foreign term `t` by `u` throughout a cut-free derivation. -/
+def replaceTerm : {Δ : LK.Sequent L} → (d : ⊢ᴸᴷ¹ Δ) → d.IsCutFree → (∀ φ ∈ Δ, φ.IsPure F) →
+    {V : Set ℕ} → {t : SyntacticTerm L} → t.IsForeign F V → (u : SyntacticTerm L) →
+      ⊢ᴸᴷ¹ Δ.map (·.replaceTerm t u)
+  | _, .identity r v, _, _, _, t, _, u => (identity r fun i ↦ (v i).replaceTerm t u).cast (by simp)
+  | _, .verum, _, _, _, _, _, _ => verum.cast (by simp)
+  | _, .or (Γ := Γ) (φ := φ) (ψ := ψ) d, hd, hΔ, _, t, ht, u =>
+    (or (Γ := Γ.map (·.replaceTerm t u)) (φ := φ.replaceTerm t u) (ψ := ψ.replaceTerm t u)
+      ((d.replaceTerm (by simpa using hd) (by simp_all [or_imp, forall_and]) ht u).cast
+        (by simp))).cast (by simp)
+  | _, .and (Γ := Γ) (φ := φ) (ψ := ψ) d₁ d₂, hd, hΔ, _, t, ht, u =>
+    (and (Γ := Γ.map (·.replaceTerm t u)) (φ := φ.replaceTerm t u) (ψ := ψ.replaceTerm t u)
+      ((d₁.replaceTerm (isCutFree_and_iff.mp hd).1 (by simp_all [or_imp, forall_and]) ht u).cast
+        (by simp))
+      ((d₂.replaceTerm (isCutFree_and_iff.mp hd).2 (by simp_all [or_imp, forall_and]) ht u).cast
+        (by simp))).cast (by simp)
+  | _, .all (Γ := Γ) (φ := φ) d, hd, hΔ, _, t, ht, u =>
+    (all (Γ := Γ.map (·.replaceTerm t u)) (φ := φ.replaceTerm (Rew.bShift t) (Rew.bShift u))
+      ((d.replaceTerm (V := ∅) (t := Rew.shift t) (by simpa using hd)
+        (by simp_all [Rewriting.shifts, or_imp, forall_and]) (by cases t <;> simp_all)
+        (Rew.shift u)).cast (by simp [Rewriting.shifts, Multiset.map_map]))).cast (by simp)
+  | _, .exs (Γ := Γ) (φ := φ) (t := s) d, hd, hΔ, _, t, ht, u =>
+    (exs (Γ := Γ.map (·.replaceTerm t u)) (φ := φ.replaceTerm (Rew.bShift t) (Rew.bShift u))
+      (t := s.replaceTerm t u)
+      ((d.replaceTerm (by simpa using hd) (by simp_all [or_imp]) ht u).cast
+        (by simp [Semiformula.replaceTerm_subst (hΔ (∃¹ φ) (by simp)) ht]))).cast (by simp)
+  | _, .contraction (Γ := Γ) (φ := φ) d, hd, hΔ, _, t, ht, u =>
+    (contraction (Γ := Γ.map (·.replaceTerm t u)) (φ := φ.replaceTerm t u)
+      ((d.replaceTerm (by simpa using hd) (by simp_all [or_imp, forall_and]) ht u).cast
+        (by simp))).cast (by simp)
+  | _, .weakening (φ := φ) d, hd, hΔ, _, t, ht, u =>
+    ((d.replaceTerm (by simpa using hd) (by simp_all [or_imp, forall_and]) ht u).weakening
+      (φ := φ.replaceTerm t u)).cast (by simp)
+  | _, .cut _ _, hd, _, _, _, _, _ => absurd hd (by simp)
 
-namespace Derivable
-
-variable {Γ : LK.Sequent L} {φ : Proposition L} {t : SyntacticTerm L}
-
-lemma replaceTerm (hΓ : ∀ φ ∈ Γ, φ.Pure F) (ht : t.Foreign F V) (u : SyntacticTerm L) :
-    LK.Derivable Γ → LK.Derivable (Γ.map (·.replaceTerm t u)) := fun ⟨d⟩ ↦
-  (LK.Derivation.Canonical.hauptsatz d).property.derivable_replaceTerm hΓ ht u
-
-lemma all_abstractTerm (hΓ : ∀ ψ ∈ Γ, ψ.Pure F) (hφ : φ.Pure F) (ht : t.Foreign F V)
-    (hΓt : ∀ ψ ∈ Γ, ¬ψ.Occurs t) :
-    LK.Derivable (Γ + ⦃φ⦄) → LK.Derivable (Γ + ⦃∀¹ φ.abstractTerm t⦄) := by
-  intro h;
-  set m := (Γ + ⦃φ⦄).newVar;
-  obtain ⟨d⟩ := h.replaceTerm (by simpa [or_imp, forall_and] using ⟨hΓ, hφ⟩) ht &m;
+/-- Generalizes a foreign term `t` not occurring in `Γ`. -/
+def allAbstractTerm (hΓ : ∀ ψ ∈ Γ, ψ.IsPure F) (hφ : φ.IsPure F) (ht : t.IsForeign F V)
+    (hΓt : ∀ ψ ∈ Γ, ¬ψ.Occurs t) (d : ⊢ᴸᴷ¹ Γ + ⦃φ⦄) : ⊢ᴸᴷ¹ Γ + ⦃∀¹ φ.abstractTerm t⦄ :=
+  let m := (Γ + ⦃φ⦄).newVar
+  let e := Canonical.hauptsatz d
   have hΓ' : Γ.map (·.replaceTerm t &m) = Γ :=
     (Multiset.map_congr (g := id) rfl fun ψ hψ ↦
-      Semiformula.replaceTerm_of_not_occurs (hΓt ψ hψ)).trans Γ.map_id;
-  exact ⟨LK.Derivation.generalizeByNewVar (m := m)
+      Semiformula.replaceTerm_of_not_occurs (hΓt ψ hψ)).trans Γ.map_id
+  generalizeByNewVar (m := m)
     (fun h ↦ LK.Sequent.not_fvar?_newVar (by simp) (Semiformula.fvar?_of_fvar?_abstractTerm h))
-    (fun ψ hψ ↦ LK.Sequent.not_fvar?_newVar (by simp [hψ])) (d.cast (by simp [hΓ']))⟩
+    (fun ψ hψ ↦ LK.Sequent.not_fvar?_newVar (by simp [hψ]))
+    ((e.val.replaceTerm e.property (by simpa [or_imp, forall_and] using ⟨hΓ, hφ⟩) ht &m).cast
+      (by simp [hΓ']))
 
-lemma exs_abstractTerm (t : SyntacticTerm L) :
-    LK.Derivable (Γ + ⦃∼φ⦄) → LK.Derivable (Γ + ⦃∼(∀¹ φ.abstractTerm t)⦄) := fun h ↦ by
-  simpa using LK.Derivable.exs (Γ := Γ) (φ := ∼φ.abstractTerm t) t (by simpa using h)
+def exsAbstractTerm (t : SyntacticTerm L) (d : ⊢ᴸᴷ¹ Γ + ⦃∼φ⦄) :
+    ⊢ᴸᴷ¹ Γ + ⦃∼(∀¹ φ.abstractTerm t)⦄ :=
+  (exs (Γ := Γ) (φ := ∼φ.abstractTerm t) (t := t) (d.cast (by simp))).cast (by simp)
 
-end Derivable
-
-end LK
+end LK.Derivation
 
 /-! ### Positive and negative relation symbols -/
 
@@ -666,9 +661,9 @@ variable [L.DecidableEq]
 
 structure Interpolant (F₁ F₂ : Set (Σ k, L.Func k)) (Γ₁ Γ₂ : LK.Sequent L) where
   formula : Proposition L
-  left : LK.Derivable (Γ₁ + ⦃formula⦄)
-  right : LK.Derivable (Γ₂ + ⦃∼formula⦄)
-  pure : formula.Pure (F₁ ∩ F₂)
+  left : ⊢ᴸᴷ¹ Γ₁ + ⦃formula⦄
+  right : ⊢ᴸᴷ¹ Γ₂ + ⦃∼formula⦄
+  isPure : formula.IsPure (F₁ ∩ F₂)
   posRel : formula.posRels ⊆ Γ₁.negRels ∩ Γ₂.posRels
   negRel : formula.negRels ⊆ Γ₁.posRels ∩ Γ₂.negRels
 
@@ -684,68 +679,67 @@ attribute [grind! .] posRel negRel
 def swap (I : Interpolant F₂ F₁ Γ₂ Γ₁) : Interpolant F₁ F₂ Γ₁ Γ₂ where
   formula := ∼I.formula
   left := I.right
-  right := by simpa using I.left
-  pure := by simpa [Set.inter_comm] using I.pure
+  right := I.left.cast (by simp)
+  isPure := by simpa [Set.inter_comm] using I.isPure
   posRel := by simpa [Multiset.subset_iff, and_comm] using I.negRel
   negRel := by simpa [Multiset.subset_iff, and_comm] using I.posRel
 
 @[simps formula]
-def allAbstractTerm (I : Interpolant F₁ F₂ Γ₁ Γ₂) (h₁ : ∀ φ ∈ Γ₁, φ.Pure F₁)
-    (ht : t.Foreign F₁ V₁) (hΓ : ∀ φ ∈ Γ₁, ¬φ.Occurs t)
-    (hmax : ∀ s, I.formula.Occurs s → s.Foreign (F₁ ∩ F₂) (V₁ ∩ V₂) → s ≠ t → ¬s.Occurs t) :
+def allAbstractTerm (I : Interpolant F₁ F₂ Γ₁ Γ₂) (h₁ : ∀ φ ∈ Γ₁, φ.IsPure F₁)
+    (ht : t.IsForeign F₁ V₁) (hΓ : ∀ φ ∈ Γ₁, ¬φ.Occurs t)
+    (hmax : ∀ s, I.formula.Occurs s → s.IsForeign (F₁ ∩ F₂) (V₁ ∩ V₂) → s ≠ t → ¬s.Occurs t) :
     Interpolant F₁ F₂ Γ₁ Γ₂ where
   formula := ∀¹ I.formula.abstractTerm t
-  left := I.left.all_abstractTerm h₁ (I.pure.mono Set.inter_subset_left) ht hΓ
-  right := I.right.exs_abstractTerm t
-  pure := I.pure.abstractTerm hmax
+  left := I.left.allAbstractTerm h₁ (I.isPure.mono Set.inter_subset_left) ht hΓ
+  right := I.right.exsAbstractTerm t
+  isPure := I.isPure.abstractTerm hmax
   posRel := by grind
   negRel := by grind
 
 @[simps formula]
-def exsAbstractTerm (I : Interpolant F₁ F₂ Γ₁ Γ₂) (h₂ : ∀ φ ∈ Γ₂, φ.Pure F₂)
-    (ht : t.Foreign F₂ V₂) (hΓ : ∀ φ ∈ Γ₂, ¬φ.Occurs t)
-    (hmax : ∀ s, I.formula.Occurs s → s.Foreign (F₁ ∩ F₂) (V₁ ∩ V₂) → s ≠ t → ¬s.Occurs t) :
+def exsAbstractTerm (I : Interpolant F₁ F₂ Γ₁ Γ₂) (h₂ : ∀ φ ∈ Γ₂, φ.IsPure F₂)
+    (ht : t.IsForeign F₂ V₂) (hΓ : ∀ φ ∈ Γ₂, ¬φ.Occurs t)
+    (hmax : ∀ s, I.formula.Occurs s → s.IsForeign (F₁ ∩ F₂) (V₁ ∩ V₂) → s ≠ t → ¬s.Occurs t) :
     Interpolant F₁ F₂ Γ₁ Γ₂ where
   formula := ∃¹ I.formula.abstractTerm t
-  left := by simpa using LK.Derivable.exs_abstractTerm (φ := ∼I.formula) t (by simpa using I.left)
-  right := by
-    simpa using
-      I.right.all_abstractTerm h₂ (by simpa using I.pure.mono Set.inter_subset_right) ht hΓ
-  pure := I.pure.abstractTerm hmax
+  left := (LK.Derivation.exsAbstractTerm (Γ := Γ₁) (φ := ∼I.formula) t
+    (I.left.cast (by simp))).cast (by simp)
+  right := (I.right.allAbstractTerm h₂ (by simpa using I.isPure.mono Set.inter_subset_right) ht
+    hΓ).cast (by simp)
+  isPure := I.isPure.abstractTerm hmax
   posRel := by grind
   negRel := by grind
 
-def orLeft (hφ : φ ⋎ ψ ∈ Γ₁) (I : Interpolant F₁ F₂ (Γ₁ + ⦃φ, ψ⦄) Γ₂) :
+def orLeft (tΓ₁ : Γ₁.Traversal) (hφ : φ ⋎ ψ ∈ Γ₁) (I : Interpolant F₁ F₂ (Γ₁ + ⦃φ, ψ⦄) Γ₂) :
     Interpolant F₁ F₂ Γ₁ Γ₂ where
   formula := I.formula
-  left := by
-    have : LK.Derivable (Γ₁ + ⦃I.formula⦄ + ⦃φ ⋎ ψ⦄) := .or <| I.left.of_subset (by grind);
-    exact this.of_subset (by grind);
+  left := (LK.Derivation.or (Γ := Γ₁ + ⦃I.formula⦄) (φ := φ) (ψ := ψ) I.left.cast).contra
+    (tΓ₁.succ I.formula) (by grind)
   right := I.right
-  pure := I.pure
+  isPure := I.isPure
   posRel := by grind
   negRel := by grind
 
-def andLeft (hφ : φ ⋏ ψ ∈ Γ₁) (I₁ : Interpolant F₁ F₂ (Γ₁ + ⦃φ⦄) Γ₂)
+def andLeft (tΓ₁ : Γ₁.Traversal) (hφ : φ ⋏ ψ ∈ Γ₁) (I₁ : Interpolant F₁ F₂ (Γ₁ + ⦃φ⦄) Γ₂)
     (I₂ : Interpolant F₁ F₂ (Γ₁ + ⦃ψ⦄) Γ₂) : Interpolant F₁ F₂ Γ₁ Γ₂ where
   formula := I₁.formula ⋎ I₂.formula
-  left := by
-    have : LK.Derivable (Γ₁ + ⦃I₁.formula, I₂.formula⦄ + ⦃φ ⋏ ψ⦄) :=
-      .and (I₁.left.of_subset (by grind)) (I₂.left.of_subset (by grind));
-    exact .or <| this.of_subset (by grind);
-  right := by simpa using I₁.right.and I₂.right
-  pure := ⟨I₁.pure, I₂.pure⟩
+  left :=
+    let t : (Γ₁ + ⦃I₁.formula, I₂.formula⦄).Traversal :=
+      ((tΓ₁.succ I₁.formula).succ I₂.formula).cast (by abel)
+    .or <| (LK.Derivation.and (I₁.left.contra (t.succ φ) (by grind))
+      (I₂.left.contra (t.succ ψ) (by grind))).contra t (by grind)
+  right := (I₁.right.and I₂.right).cast (by simp)
+  isPure := ⟨I₁.isPure, I₂.isPure⟩
   posRel := by grind
   negRel := by grind
 
-def exsLeft {φ : Semiproposition L 1} (hφ : ∃¹ φ ∈ Γ₁)
+def exsLeft {φ : Semiproposition L 1} (tΓ₁ : Γ₁.Traversal) (hφ : ∃¹ φ ∈ Γ₁)
     (I : Interpolant F₁ F₂ (Γ₁ + ⦃φ/[t]⦄) Γ₂) : Interpolant F₁ F₂ Γ₁ Γ₂ where
   formula := I.formula
-  left := by
-    have : LK.Derivable (Γ₁ + ⦃I.formula⦄ + ⦃∃¹ φ⦄) := .exs t <| I.left.of_subset (by grind);
-    exact this.of_subset (by grind);
+  left := (LK.Derivation.exs (Γ := Γ₁ + ⦃I.formula⦄) (φ := φ) (t := t) I.left.cast).contra
+    (tΓ₁.succ I.formula) (by grind)
   right := I.right
-  pure := I.pure
+  isPure := I.isPure
   posRel := by grind
   negRel := by grind
 
@@ -754,29 +748,29 @@ section
 variable [DecidablePred (· ∈ F₁)] [DecidablePred (· ∈ F₂)] [DecidablePred (· ∈ V₁)]
   [DecidablePred (· ∈ V₂)]
 
-noncomputable def abstractForeign (I : Interpolant F₁ F₂ Γ₁ Γ₂) (P : SyntacticTerm L → Prop)
+def abstractForeign (I : Interpolant F₁ F₂ Γ₁ Γ₂) (P : SyntacticTerm L → Prop)
     [DecidablePred P] (hP : ∀ s t : SyntacticTerm L, s.Occurs t → P t → P s)
-    (h₁ : ∀ φ ∈ Γ₁, φ.Pure F₁) (h₂ : ∀ φ ∈ Γ₂, φ.Pure F₂)
-    (hV₁ : ∀ t, I.formula.Occurs t → P t → t.Foreign F₁ V₁ → ∀ φ ∈ Γ₁, ¬φ.Occurs t)
-    (hV₂ : ∀ t, I.formula.Occurs t → P t → t.Foreign F₂ V₂ → ∀ φ ∈ Γ₂, ¬φ.Occurs t) :
+    (h₁ : ∀ φ ∈ Γ₁, φ.IsPure F₁) (h₂ : ∀ φ ∈ Γ₂, φ.IsPure F₂)
+    (hV₁ : ∀ t, I.formula.Occurs t → P t → t.IsForeign F₁ V₁ → ∀ φ ∈ Γ₁, ¬φ.Occurs t)
+    (hV₂ : ∀ t, I.formula.Occurs t → P t → t.IsForeign F₂ V₂ → ∀ φ ∈ Γ₂, ¬φ.Occurs t) :
     Interpolant F₁ F₂ Γ₁ Γ₂ :=
-  match _h : (I.formula.subterms.filter fun t ↦ t.Foreign (F₁ ∩ F₂) (V₁ ∩ V₂) ∧ P t).toList
-    |>.argmax (·.complexity) with
+  match _h : (I.formula.subtermsTraversal.filter
+      fun t ↦ t.IsForeign (F₁ ∩ F₂) (V₁ ∩ V₂) ∧ P t).toList.argmax (·.complexity) with
   | none => I
   | some t =>
-    have ht : I.formula.Occurs t ∧ t.Foreign (F₁ ∩ F₂) (V₁ ∩ V₂) ∧ P t := by
+    have ht : I.formula.Occurs t ∧ t.IsForeign (F₁ ∩ F₂) (V₁ ∩ V₂) ∧ P t := by
       simpa using List.argmax_mem _h;
-    have hmax : ∀ s, I.formula.Occurs s → s.Foreign (F₁ ∩ F₂) (V₁ ∩ V₂) → s ≠ t → ¬s.Occurs t :=
+    have hmax : ∀ s, I.formula.Occurs s → s.IsForeign (F₁ ∩ F₂) (V₁ ∩ V₂) → s ≠ t → ¬s.Occurs t :=
       fun s hs hf hne hst ↦ (hst.complexity_lt hne).not_ge <|
         List.le_of_mem_argmax (by simpa using ⟨hs, hf, hP s t hst ht.2.2⟩) _h;
-    if hF : t.Foreign F₁ V₁ then
+    if hF : t.IsForeign F₁ V₁ then
       (I.allAbstractTerm h₁ hF (hV₁ t ht.1 ht.2.2 hF) hmax).abstractForeign P hP h₁ h₂
         (by grind [allAbstractTerm_formula]) (by grind [allAbstractTerm_formula])
     else
       (I.exsAbstractTerm h₂ (by grind) (hV₂ t ht.1 ht.2.2 (by grind)) hmax).abstractForeign
         P hP h₁ h₂
         (by grind [exsAbstractTerm_formula]) (by grind [exsAbstractTerm_formula])
-termination_by I.formula.subterms.card
+termination_by I.formula.subterms.toFinset.card
 decreasing_by
   all_goals
     simp only [allAbstractTerm_formula, exsAbstractTerm_formula];
@@ -787,38 +781,37 @@ decreasing_by
 
 lemma not_of_occurs_abstractForeign {I : Interpolant F₁ F₂ Γ₁ Γ₂} {P : SyntacticTerm L → Prop}
     [DecidablePred P] {hP : ∀ s t : SyntacticTerm L, s.Occurs t → P t → P s}
-    {h₁ : ∀ φ ∈ Γ₁, φ.Pure F₁} {h₂ : ∀ φ ∈ Γ₂, φ.Pure F₂}
-    {hV₁ : ∀ t, I.formula.Occurs t → P t → t.Foreign F₁ V₁ → ∀ φ ∈ Γ₁, ¬φ.Occurs t}
-    {hV₂ : ∀ t, I.formula.Occurs t → P t → t.Foreign F₂ V₂ → ∀ φ ∈ Γ₂, ¬φ.Occurs t}
+    {h₁ : ∀ φ ∈ Γ₁, φ.IsPure F₁} {h₂ : ∀ φ ∈ Γ₂, φ.IsPure F₂}
+    {hV₁ : ∀ t, I.formula.Occurs t → P t → t.IsForeign F₁ V₁ → ∀ φ ∈ Γ₁, ¬φ.Occurs t}
+    {hV₂ : ∀ t, I.formula.Occurs t → P t → t.IsForeign F₂ V₂ → ∀ φ ∈ Γ₂, ¬φ.Occurs t}
     (h : (I.abstractForeign P hP h₁ h₂ hV₁ hV₂).formula.Occurs t)
-    (ht : t.Foreign (F₁ ∩ F₂) (V₁ ∩ V₂)) : ¬P t := by
+    (ht : t.IsForeign (F₁ ∩ F₂) (V₁ ∩ V₂)) : ¬P t := by
   fun_induction I.abstractForeign P hP h₁ h₂ hV₁ hV₂ with
   | case1 I _ _ hn =>
-    have : ∀ t, I.formula.Occurs t → t.Foreign (F₁ ∩ F₂) (V₁ ∩ V₂) → ¬P t := by
-      simpa [List.argmax_eq_none, Finset.filter_eq_empty_iff] using hn;
+    have : ∀ t, I.formula.Occurs t → t.IsForeign (F₁ ∩ F₂) (V₁ ∩ V₂) → ¬P t := by
+      simpa using congrArg (fun l : List (SyntacticTerm L) ↦ (↑l : Multiset (SyntacticTerm L)))
+        (List.argmax_eq_none.mp hn);
     exact this t h ht;
   | _ => rename_i ih; exact ih h;
 
 end
 
-noncomputable def abstractEigen [DecidablePred (· ∈ F₁)] [DecidablePred (· ∈ F₂)]
-    {φ : Semiproposition L 1} (hφ : ∀¹ φ ∈ Γ₁)
-    (h₁ : ∀ ψ ∈ Γ₁, ψ.Pure F₁) (h₂ : ∀ ψ ∈ Γ₂, ψ.Pure F₂)
+def abstractEigen [DecidablePred (· ∈ F₁)] [DecidablePred (· ∈ F₂)]
+    {φ : Semiproposition L 1} (tΓ₁ : Γ₁.Traversal) (hφ : ∀¹ φ ∈ Γ₁)
+    (h₁ : ∀ ψ ∈ Γ₁, ψ.IsPure F₁) (h₂ : ∀ ψ ∈ Γ₂, ψ.IsPure F₂)
     (I : Interpolant F₁ F₂ (Γ₁⁺ + ⦃φ.free⦄) Γ₂⁺) : Interpolant F₁ F₂ Γ₁ Γ₂ :=
   let J := I.abstractForeign (V₁ := Set.univ) (V₂ := ∅) (·.FVar? 0)
     (fun _ _ hst ht ↦ hst.fvar? ht) (by grind [Rewriting.shifts]) (by grind [Rewriting.shifts])
-    (by grind [Rewriting.shifts, Semiformula.not_occurs_free_of_pure])
+    (by grind [Rewriting.shifts, Semiformula.not_occurs_free_of_isPure])
     (by grind [Rewriting.shifts]);
   have hθ : Rewriting.shift (Rew.rewriteMap Nat.pred ▹ J.formula) = J.formula :=
     Semiformula.shift_rewriteMap_pred fun h₀ ↦
       not_of_occurs_abstractForeign (Semiformula.occurs_fvar_iff_fvar?.mpr h₀) (by simp) (by simp);
   { formula := Rew.rewriteMap Nat.pred ▹ J.formula
-    left := by
-      have : LK.Derivable ((Γ₁ + ⦃Rew.rewriteMap Nat.pred ▹ J.formula⦄)⁺ + ⦃φ.free⦄) := by
-        simpa [hθ, add_right_comm] using J.left;
-      exact this.all.of_subset (by grind)
-    right := .unshift <| by simpa [hθ] using J.right
-    pure := J.pure.rew (by simp) (by simp)
+    left := (LK.Derivation.all (Γ := Γ₁ + ⦃Rew.rewriteMap Nat.pred ▹ J.formula⦄) (φ := φ)
+      (J.left.cast (by simp [Rewriting.shifts, hθ]; abel))).contra (tΓ₁.succ _) (by grind)
+    right := LK.Derivation.unshift (J.right.cast (by simp [Rewriting.shifts, hθ]))
+    isPure := J.isPure.rew (by simp) (by simp)
     posRel := by grind
     negRel := by grind }
 
@@ -828,116 +821,141 @@ end Interpolant
 - [Mae60]
 - [Tak87]
 -/
-noncomputable def interpolantOf (F₁ F₂ : Set (Σ k, L.Func k)) [DecidablePred (· ∈ F₁)]
-    [DecidablePred (· ∈ F₂)] (Γ₁ Γ₂ : LK.Sequent L) :
+def interpolantOf (F₁ F₂ : Set (Σ k, L.Func k)) [DecidablePred (· ∈ F₁)]
+    [DecidablePred (· ∈ F₂)] (Γ₁ Γ₂ : LK.Sequent L) (tΓ₁ : Γ₁.Traversal) (tΓ₂ : Γ₂.Traversal) :
     {Δ : LK.Sequent L} → (d : ⊢ᴸᴷ¹ Δ) → d.IsCutFree → Δ ⊆ Γ₁ + Γ₂ →
-      (∀ φ ∈ Γ₁, φ.Pure F₁) → (∀ φ ∈ Γ₂, φ.Pure F₂) → Interpolant F₁ F₂ Γ₁ Γ₂
+      (∀ φ ∈ Γ₁, φ.IsPure F₁) → (∀ φ ∈ Γ₂, φ.IsPure F₂) → Interpolant F₁ F₂ Γ₁ Γ₂
   | _, .identity r v, _, h, _, _ =>
     have hr : .rel r v ∈ Γ₁ + Γ₂ := h (by simp);
     have hn : .nrel r v ∈ Γ₁ + Γ₂ := h (by simp);
     if hr₁ : .rel r v ∈ Γ₁ then
       if hn₁ : .nrel r v ∈ Γ₁ then
-        ⟨⊥, .identity r v (by simp [hr₁]) (by simp [hn₁]), .verum (by simp), by simp, by simp,
-          by simp⟩
+        ⟨⊥, (Derivation.identity r v).contra (tΓ₁.succ ⊥) (by grind),
+          Derivation.verum.contra (tΓ₂.succ _) (by grind), by simp, by simp, by simp⟩
       else
-        ⟨.nrel r v, .identity r v (by simp [hr₁]) (by simp), .identity r v (by simp) (by simp_all),
+        ⟨.nrel r v, (Derivation.identity r v).contra (tΓ₁.succ _) (by grind),
+          (Derivation.identity r v).contra (tΓ₂.succ _) (by simp_all [Multiset.subset_iff]),
           by simp, by simp, by grind⟩
     else if hn₂ : .nrel r v ∈ Γ₂ then
-      ⟨⊤, .verum (by simp), .identity r v (by simp_all) (by simp [hn₂]), by simp, by simp, by simp⟩
+      ⟨⊤, Derivation.verum.contra (tΓ₁.succ _) (by grind),
+        (Derivation.identity r v).contra (tΓ₂.succ _) (by grind), by simp, by simp, by simp⟩
     else
-      ⟨.rel r v, .identity r v (by simp) (by simp_all), .identity r v (by simp_all) (by simp),
+      ⟨.rel r v, (Derivation.identity r v).contra (tΓ₁.succ _) (by grind),
+        (Derivation.identity r v).contra (tΓ₂.succ _) (by simp_all [Multiset.subset_iff]),
         by simp, by grind, by simp⟩
   | _, .verum, _, _, _, _ =>
-    if h₁' : ⊤ ∈ Γ₁ then ⟨⊥, .verum (by simp [h₁']), .verum (by simp), by simp, by simp, by simp⟩
-    else ⟨⊤, .verum (by simp), .verum (by simp_all), by simp, by simp, by simp⟩
+    if h₁' : ⊤ ∈ Γ₁ then
+      ⟨⊥, Derivation.verum.contra (tΓ₁.succ ⊥) (by grind),
+        Derivation.verum.contra (tΓ₂.succ _) (by grind), by simp, by simp, by simp⟩
+    else
+      ⟨⊤, Derivation.verum.contra (tΓ₁.succ ⊤) (by grind),
+        Derivation.verum.contra (tΓ₂.succ _) (by grind), by simp, by simp, by simp⟩
   | _, .or (φ := φ) (ψ := ψ) d, hd, h, h₁, h₂ =>
     if hφ : φ ⋎ ψ ∈ Γ₁ then
-      (interpolantOf F₁ F₂ (Γ₁ + ⦃φ, ψ⦄) Γ₂ d (by simpa using hd)
-        (fun x ↦ by have := @h x; grind) (by grind) h₂).orLeft hφ
+      (interpolantOf F₁ F₂ (Γ₁ + ⦃φ, ψ⦄) Γ₂ ((tΓ₁.succ φ).succ ψ |>.cast (by abel)) tΓ₂ d
+        (by simpa using hd) (fun x ↦ by have := @h x; grind) (by grind) h₂).orLeft tΓ₁ hφ
     else
       have hφ₂ : φ ⋎ ψ ∈ Γ₂ := by have := @h (φ ⋎ ψ); grind;
-      (interpolantOf F₂ F₁ (Γ₂ + ⦃φ, ψ⦄) Γ₁ d (by simpa using hd)
-        (fun x ↦ by have := @h x; grind) (by grind) h₁).orLeft hφ₂ |>.swap
+      (interpolantOf F₂ F₁ (Γ₂ + ⦃φ, ψ⦄) Γ₁ ((tΓ₂.succ φ).succ ψ |>.cast (by abel)) tΓ₁ d
+        (by simpa using hd) (fun x ↦ by have := @h x; grind) (by grind) h₁).orLeft tΓ₂ hφ₂
+        |>.swap
   | _, .and (φ := φ) (ψ := ψ) d₁ d₂, hd, h, h₁, h₂ =>
     if hφ : φ ⋏ ψ ∈ Γ₁ then
-      Interpolant.andLeft hφ
-        (interpolantOf F₁ F₂ (Γ₁ + ⦃φ⦄) Γ₂ d₁ (by simp_all) (fun x ↦ by have := @h x; grind)
-          (by grind) h₂)
-        (interpolantOf F₁ F₂ (Γ₁ + ⦃ψ⦄) Γ₂ d₂ (by simp_all) (fun x ↦ by have := @h x; grind)
-          (by grind) h₂)
+      Interpolant.andLeft tΓ₁ hφ
+        (interpolantOf F₁ F₂ (Γ₁ + ⦃φ⦄) Γ₂ (tΓ₁.succ φ) tΓ₂ d₁ (by simp_all)
+          (fun x ↦ by have := @h x; grind) (by grind) h₂)
+        (interpolantOf F₁ F₂ (Γ₁ + ⦃ψ⦄) Γ₂ (tΓ₁.succ ψ) tΓ₂ d₂ (by simp_all)
+          (fun x ↦ by have := @h x; grind) (by grind) h₂)
     else
       have hφ₂ : φ ⋏ ψ ∈ Γ₂ := by have := @h (φ ⋏ ψ); grind;
-      Interpolant.swap <| Interpolant.andLeft hφ₂
-        (interpolantOf F₂ F₁ (Γ₂ + ⦃φ⦄) Γ₁ d₁ (by simp_all) (fun x ↦ by have := @h x; grind)
-          (by grind) h₁)
-        (interpolantOf F₂ F₁ (Γ₂ + ⦃ψ⦄) Γ₁ d₂ (by simp_all) (fun x ↦ by have := @h x; grind)
-          (by grind) h₁)
+      Interpolant.swap <| Interpolant.andLeft tΓ₂ hφ₂
+        (interpolantOf F₂ F₁ (Γ₂ + ⦃φ⦄) Γ₁ (tΓ₂.succ φ) tΓ₁ d₁ (by simp_all)
+          (fun x ↦ by have := @h x; grind) (by grind) h₁)
+        (interpolantOf F₂ F₁ (Γ₂ + ⦃ψ⦄) Γ₁ (tΓ₂.succ ψ) tΓ₁ d₂ (by simp_all)
+          (fun x ↦ by have := @h x; grind) (by grind) h₁)
   | _, .all (Γ := Γ) (φ := φ) d, hd, h, h₁, h₂ =>
     have : ∀ y ∈ Γ, y ∈ Γ₁ + Γ₂ := fun y hy ↦ h (by simp [hy]);
     if hφ : ∀¹ φ ∈ Γ₁ then
-      (interpolantOf F₁ F₂ (Γ₁⁺ + ⦃φ.free⦄) Γ₂⁺ d (by simpa using hd) (by grind [Rewriting.shifts])
-        (by grind [Rewriting.shifts]) (by grind [Rewriting.shifts])).abstractEigen hφ h₁ h₂
+      (interpolantOf F₁ F₂ (Γ₁⁺ + ⦃φ.free⦄) Γ₂⁺ ((tΓ₁.map Rewriting.shift).succ _)
+        (tΓ₂.map Rewriting.shift) d (by simpa using hd) (by grind [Rewriting.shifts])
+        (by grind [Rewriting.shifts]) (by grind [Rewriting.shifts])).abstractEigen tΓ₁ hφ h₁ h₂
     else
       have hφ₂ : ∀¹ φ ∈ Γ₂ := by have := @h (∀¹ φ); grind;
-      (interpolantOf F₂ F₁ (Γ₂⁺ + ⦃φ.free⦄) Γ₁⁺ d (by simpa using hd) (by grind [Rewriting.shifts])
-        (by grind [Rewriting.shifts]) (by grind [Rewriting.shifts])).abstractEigen hφ₂ h₂ h₁ |>.swap
+      (interpolantOf F₂ F₁ (Γ₂⁺ + ⦃φ.free⦄) Γ₁⁺ ((tΓ₂.map Rewriting.shift).succ _)
+        (tΓ₁.map Rewriting.shift) d (by simpa using hd) (by grind [Rewriting.shifts])
+        (by grind [Rewriting.shifts]) (by grind [Rewriting.shifts])).abstractEigen tΓ₂ hφ₂ h₂ h₁
+        |>.swap
   | _, .exs (φ := φ) (t := t) d, hd, h, h₁, h₂ =>
     if hφ : ∃¹ φ ∈ Γ₁ then
-      (interpolantOf F₁ F₂ (Γ₁ + ⦃φ/[t]⦄) Γ₂ d (by simpa using hd)
-        (fun x ↦ by have := @h x; grind) (by grind) h₂).exsLeft hφ
+      (interpolantOf F₁ F₂ (Γ₁ + ⦃φ/[t]⦄) Γ₂ (tΓ₁.succ _) tΓ₂ d (by simpa using hd)
+        (fun x ↦ by have := @h x; grind) (by grind) h₂).exsLeft tΓ₁ hφ
     else
       have hφ₂ : ∃¹ φ ∈ Γ₂ := by have := @h (∃¹ φ); grind;
-      (interpolantOf F₂ F₁ (Γ₂ + ⦃φ/[t]⦄) Γ₁ d (by simpa using hd)
-        (fun x ↦ by have := @h x; grind) (by grind) h₁).exsLeft hφ₂ |>.swap
+      (interpolantOf F₂ F₁ (Γ₂ + ⦃φ/[t]⦄) Γ₁ (tΓ₂.succ _) tΓ₁ d (by simpa using hd)
+        (fun x ↦ by have := @h x; grind) (by grind) h₁).exsLeft tΓ₂ hφ₂ |>.swap
   | _, .contraction d, hd, h, h₁, h₂ =>
-    interpolantOf F₁ F₂ Γ₁ Γ₂ d (by simpa using hd) (fun x hx ↦ h (by simp_all)) h₁ h₂
+    interpolantOf F₁ F₂ Γ₁ Γ₂ tΓ₁ tΓ₂ d (by simpa using hd) (fun x hx ↦ h (by simp_all)) h₁ h₂
   | _, .weakening d, hd, h, h₁, h₂ =>
-    interpolantOf F₁ F₂ Γ₁ Γ₂ d (by simpa using hd) (fun x hx ↦ h (by simp_all)) h₁ h₂
+    interpolantOf F₁ F₂ Γ₁ Γ₂ tΓ₁ tΓ₂ d (by simpa using hd) (fun x hx ↦ h (by simp_all)) h₁ h₂
   | _, .cut _ _, hd, _, _, _ => absurd hd (by simp)
 
-variable {φ ψ : Proposition L} (h : 𝐋𝐊¹ ⊢ φ 🡒 ψ)
+variable {φ ψ : Proposition L} (b : LK.Proof (φ 🡒 ψ))
 
 /--
 - [Lyn59]
 -/
-noncomputable def interpolant :
+def interpolant :
     Interpolant {f | f ∈ φ.functionSymbols} {f | f ∈ ψ.functionSymbols} ⦃∼φ⦄ ⦃ψ⦄ :=
-  have h₁ : ∀ χ ∈ (⦃∼φ⦄ : LK.Sequent L), χ.Pure {f | f ∈ φ.functionSymbols} := by
-    simpa using Semiformula.pure_of_functionSymbols_subset subset_rfl
-  have h₂ : ∀ χ ∈ (⦃ψ⦄ : LK.Sequent L), χ.Pure {f | f ∈ ψ.functionSymbols} := by
-    simpa using Semiformula.pure_of_functionSymbols_subset subset_rfl
-  have d := Derivation.Canonical.hauptsatz (LK.Proof.provable_imp_iff.mp h).some
-  (interpolantOf _ _ _ _ d.val d.property (by simp) h₁ h₂).abstractForeign
+  have h₁ : ∀ χ ∈ (⦃∼φ⦄ : LK.Sequent L), χ.IsPure {f | f ∈ φ.functionSymbols} := by
+    simpa using Semiformula.isPure_of_functionSymbols_subset subset_rfl
+  have h₂ : ∀ χ ∈ (⦃ψ⦄ : LK.Sequent L), χ.IsPure {f | f ∈ ψ.functionSymbols} := by
+    simpa using Semiformula.isPure_of_functionSymbols_subset subset_rfl
+  let d := Derivation.Canonical.hauptsatz <|
+    (OneSidedLK.modusPonens (Γ := 0) (Δ := ⦃∼φ⦄) (φ := φ) (ψ := ψ) (b.cast (by simp))
+      (Derivation.eta φ).cast).cast (Γ := ⦃∼φ⦄ + ⦃ψ⦄)
+  (interpolantOf _ _ _ _ (.atom _) (.atom _) d.val d.property (by simp) h₁ h₂).abstractForeign
     (V₁ := {x | φ.FVar? x}) (V₂ := {x | ψ.FVar? x}) (fun _ ↦ True) (by simp) h₁ h₂
     (fun _ _ _ ht ↦ by
-      simpa using Semiformula.not_occurs_of_foreign (φ := ∼φ) (by simp) (by simp) ht)
-    (fun _ _ _ ht ↦ by simpa using Semiformula.not_occurs_of_foreign subset_rfl subset_rfl ht)
+      simpa using Semiformula.not_occurs_of_isForeign (φ := ∼φ) (by simp) (by simp) ht)
+    (fun _ _ _ ht ↦ by simpa using Semiformula.not_occurs_of_isForeign subset_rfl subset_rfl ht)
 
-@[simp] theorem provable_imp_interpolant : 𝐋𝐊¹ ⊢ φ 🡒 interpolant h :=
-  LK.Proof.provable_imp_iff.mpr (interpolant h).left
+@[simp] theorem provable_imp_interpolant : 𝐋𝐊¹ ⊢ φ 🡒 interpolant b :=
+  LK.Proof.provable_imp_iff.mpr ⟨(interpolant b).left⟩
 
-@[simp] theorem provable_interpolant_imp : 𝐋𝐊¹ ⊢ interpolant h 🡒 ψ :=
-  LK.Proof.provable_imp_iff.mpr <| by simpa [add_comm] using (interpolant h).right
+@[simp] theorem provable_interpolant_imp : 𝐋𝐊¹ ⊢ interpolant b 🡒 ψ :=
+  LK.Proof.provable_imp_iff.mpr ⟨(interpolant b).right.cast (by simp [add_comm])⟩
 
 theorem freeVariables_interpolant_subset :
-    (interpolant h : Proposition L).freeVariables ⊆ φ.freeVariables ∩ ψ.freeVariables :=
+    (interpolant b : Proposition L).freeVariables ⊆ φ.freeVariables ∩ ψ.freeVariables :=
   fun x hx ↦ by
     simpa using mt (Interpolant.not_of_occurs_abstractForeign (P := fun _ ↦ True)
       (Semiformula.occurs_fvar_iff_fvar?.mpr hx)) (not_not.mpr trivial)
 
 theorem functionSymbols_interpolant_subset :
-    (interpolant h : Proposition L).functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols :=
-  fun _ hf ↦ Multiset.mem_inter.mpr <| Semiformula.functionSymbols_subset_of_pure
-    (interpolant h).pure
+    (interpolant b : Proposition L).functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols :=
+  fun _ hf ↦ Multiset.mem_inter.mpr <| Semiformula.functionSymbols_subset_of_isPure
+    (interpolant b).isPure
     (fun _ ht hf ↦ Interpolant.not_of_occurs_abstractForeign (P := fun _ ↦ True) ht hf trivial) hf
 
 theorem posRels_interpolant_subset :
-    (interpolant h : Proposition L).posRels ⊆ φ.posRels ∩ ψ.posRels := by
-  simpa using (interpolant h).posRel
+    (interpolant b : Proposition L).posRels ⊆ φ.posRels ∩ ψ.posRels := by
+  simpa using (interpolant b).posRel
 
 theorem negRels_interpolant_subset :
-    (interpolant h : Proposition L).negRels ⊆ φ.negRels ∩ ψ.negRels := by
-  simpa using (interpolant h).negRel
+    (interpolant b : Proposition L).negRels ⊆ φ.negRels ∩ ψ.negRels := by
+  simpa using (interpolant b).negRel
+
+lemma exists_interpolant : 𝐋𝐊¹ ⊢ φ 🡒 ψ →
+    ∃ χ : Proposition L,
+      𝐋𝐊¹ ⊢ φ 🡒 χ ∧
+      𝐋𝐊¹ ⊢ χ 🡒 ψ ∧
+      χ.freeVariables ⊆ φ.freeVariables ∩ ψ.freeVariables ∧
+      χ.functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols ∧
+      χ.posRels ⊆ φ.posRels ∩ ψ.posRels ∧
+      χ.negRels ⊆ φ.negRels ∩ ψ.negRels := fun ⟨b⟩ =>
+  ⟨interpolant b, provable_imp_interpolant b, provable_interpolant_imp b,
+    freeVariables_interpolant_subset b, functionSymbols_interpolant_subset b,
+    posRels_interpolant_subset b, negRels_interpolant_subset b⟩
 
 end LK
 

@@ -316,42 +316,6 @@ def LK.Derivation.unshift (d : ⊢ᴸᴷ¹ Γ⁺) : ⊢ᴸᴷ¹ Γ :=
 
 abbrev LK.Derivable (Γ : LK.Sequent L) : Prop := Nonempty (⊢ᴸᴷ¹ Γ)
 
-namespace LK.Derivable
-
-variable {φ ψ χ : Proposition L}
-
-lemma of_subset [L.DecidableEq] (d : LK.Derivable Δ) (h : Δ ⊆ Γ) : LK.Derivable Γ :=
-  d.map (LK.Derivation.contra · default h)
-
-lemma verum [L.DecidableEq] (h : ⊤ ∈ Γ) : LK.Derivable Γ :=
-  of_subset ⟨.verum⟩ (by simpa using h)
-
-lemma identity [L.DecidableEq] {k} (r : L.Rel k) (v : Fin k → SyntacticTerm L)
-    (h₁ : .rel r v ∈ Γ) (h₂ : .nrel r v ∈ Γ) : LK.Derivable Γ :=
-  of_subset ⟨.identity r v⟩ fun ψ hψ ↦ by
-    rcases Multiset.mem_add.mp hψ with h | h <;> simp_all
-
-lemma or : LK.Derivable (Γ + ⦃φ, ψ⦄) → LK.Derivable (Γ + ⦃φ ⋎ ψ⦄) := fun ⟨d⟩ ↦ ⟨d.or⟩
-
-lemma and : LK.Derivable (Γ + ⦃φ⦄) → LK.Derivable (Γ + ⦃ψ⦄) → LK.Derivable (Γ + ⦃φ ⋏ ψ⦄) :=
-  fun ⟨d₁⟩ ⟨d₂⟩ ↦ ⟨d₁.and d₂⟩
-
-section
-
-variable {φ : Semiproposition L 1}
-
-lemma all :
-    LK.Derivable (Γ⁺ + ⦃φ.free⦄) → LK.Derivable (Γ + ⦃∀¹ φ⦄) := fun ⟨d⟩ ↦ ⟨d.all⟩
-
-lemma exs (t : SyntacticTerm L) :
-    LK.Derivable (Γ + ⦃φ/[t]⦄) → LK.Derivable (Γ + ⦃∃¹ φ⦄) := fun ⟨d⟩ ↦ ⟨d.exs⟩
-
-end
-
-lemma unshift : LK.Derivable Γ⁺ → LK.Derivable Γ := fun ⟨d⟩ ↦ ⟨d.unshift⟩
-
-end LK.Derivable
-
 /-! ## Classical proof system -/
 
 inductive LK (L : Language)
