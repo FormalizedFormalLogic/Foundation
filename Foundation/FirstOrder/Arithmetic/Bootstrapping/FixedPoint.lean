@@ -301,8 +301,8 @@ theorem parameterized_diagonal (θ : ArithmeticSemisentence (k + 1)) :
         Matrix.empty_eq]
     intro params
     let t : V := ⌜parameterizedDiag θ⌝
-    have ht : substNumeralParams k t t = ⌜parameterizedFixedpoint θ⌝ := by
-      simp [t, substNumeralParams_app_quote, parameterizedFixedpoint]
+    have ht : substNumeralParams k t t = ⌜parameterizedFixedpoint θ⌝ :=
+      substNumeralParams_app_quote _ _
     calc
       V ⊧/params (parameterizedFixedpoint θ)
         ↔ V ⊧/(t :> params) (parameterizedDiag θ)       := by

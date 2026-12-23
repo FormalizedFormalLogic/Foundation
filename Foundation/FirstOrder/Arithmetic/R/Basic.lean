@@ -175,7 +175,7 @@ end cobhamTranslation
 
 end R0
 
-instance : 𝗥₀ ⊳ 𝗥 where
+def R0.directInterpretation : 𝗥₀ ⊳! 𝗥 where
   trln := R0.cobhamTranslation
   interpret_theory σ hσ := complete.{0} _ _ fun M _ _ ↦ by
     apply Model.translate_iff.mpr
@@ -204,12 +204,13 @@ instance : 𝗥₀ ⊳ 𝗥 where
       · exact Or.inl <| Or.inl h
       · exact (cobhamLE_numeral_or n).imp (Or.inr ⟨·, h⟩) (Or.inr ⟨·, Ne.symm h⟩)
 
-instance : 𝗥 ⊳ 𝗥₀ := DirectInterpretation.ofWeakerThan 𝗥 𝗥₀
+instance : 𝗥₀ ⊳ 𝗥 := ⟨R0.directInterpretation⟩
 
-instance : 𝗥₀ ⋈ 𝗥 := ⟨inferInstance, inferInstance⟩
+instance : 𝗥 ⊳ 𝗥₀ := ⟨DirectInterpretation.ofWeakerThan 𝗥 𝗥₀⟩
 
-instance : Entailment.EssentiallyUndecidable 𝗥 fun _ ↦ True :=
-  .of_weakerThan 𝗥₀ 𝗥
+instance : 𝗥₀ ⋈ 𝗥 := ⟨⟨R0.directInterpretation, DirectInterpretation.ofWeakerThan 𝗥 𝗥₀⟩⟩
+
+instance : Entailment.EssentiallyUndecidable 𝗥 := .of_weakerThan 𝗥₀ 𝗥
 
 section finiteAxiomatizability
 

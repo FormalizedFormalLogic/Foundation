@@ -34,12 +34,18 @@ lemma _root_.FFL.FirstOrder.Theory.ConsistentWith.quote_iff {σ : Sentence L} :
 section
 
 noncomputable def _root_.FFL.FirstOrder.Theory.consistent : 𝚷ᴬ₁.Sentence :=
-  .mkPi (∼provabilityPred T ⊥)
+  .mkPi T.standardProvability.con
+    (by simp [ProvabilityAbstraction.Provability.con, standardProvability_def])
+
+lemma consistent_eq : T.consistent = T.standardProvability.con := rfl
+
+lemma consistent_val : T.consistent.val = ∼provabilityPred T ⊥ :=
+  (consistent_eq T).trans rfl
 
 @[simp] lemma consistent.defined :
     (T.consistent : ArithmeticSentence).Evalb (M := V) ![] ↔ T.Consistent V := by
   classical
-  simp [Theory.consistent, Theory.Consistent]
+  simp [consistent_val, Theory.Consistent]
 
 noncomputable def _root_.FFL.FirstOrder.Theory.consistentWith : 𝚷ᴬ₁.Semisentence 1 := .mkPi
   “φ. ∀ nφ, !(negGraph L) nφ φ → ¬!(provable T) nφ”
@@ -72,8 +78,6 @@ noncomputable instance : 𝚺ᴬ₁-Definable T.Incon := Theory.DefinableOn.sing
 end
 
 variable (T : ArithmeticTheory) [𝚺ᴬ₁-Definable T] (V)
-
-theorem consistent_eq : T.consistent = T.standardProvability.con := rfl
 
 @[simp] lemma standard_consistent [𝗥₀ ⪯ T] : T.Consistent ℕ ↔ Entailment.Consistent T := by
   simp [Theory.Consistent, Entailment.consistent_iff_unprovable_bot]

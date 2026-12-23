@@ -392,24 +392,37 @@ end semantics
 
 end DirectTranslation
 
-class DirectInterpretation {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq]
+structure DirectInterpretation {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq]
     (T : Theory L₁) [𝗘𝗤 _ ⪯ T] (U : Theory L₂) where
   trln : DirectTranslation T L₂
   interpret_theory : ∀ φ ∈ U, T ⊢ trln.translate φ
 
-infix:50 " ⊳ " => DirectInterpretation
+infix:50 " ⊳! " => DirectInterpretation
+
+/-- `T` directly interprets `U`, without specifying an interpretation. -/
+abbrev DirectInterpretable {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] (T : Theory L₁) [𝗘𝗤 _ ⪯ T]
+    (U : Theory L₂) : Prop := Nonempty (T ⊳! U)
+
+@[inherit_doc]
+infix:50 " ⊳ " => DirectInterpretable
 
 abbrev InterpretedBy {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] (U : Theory L₂) (T : Theory L₁)
-    [𝗘𝗤 _ ⪯ T] := T ⊳ U
+    [𝗘𝗤 _ ⪯ T] := T ⊳! U
 
-infix:50 " ⊲ " => InterpretedBy
+infix:50 " ⊲! " => InterpretedBy
 
-class MutualDirectInterpretation {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] (T : Theory L₁) [𝗘𝗤 _ ⪯ T]
+structure MutualDirectInterpretation {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] (T : Theory L₁) [𝗘𝗤 _ ⪯ T]
     (U : Theory L₂) [𝗘𝗤 _ ⪯ U] where
-  r : T ⊳ U
-  l : T ⊲ U
+  r : T ⊳! U
+  l : T ⊲! U
 
-infix:50 " ⋈ " => MutualDirectInterpretation
+infix:50 " ⋈! " => MutualDirectInterpretation
+
+abbrev MutuallyDirectInterpretable {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] (T : Theory L₁)
+    [𝗘𝗤 _ ⪯ T] (U : Theory L₂) [𝗘𝗤 _ ⪯ U] : Prop := Nonempty (T ⋈! U)
+
+@[inherit_doc]
+infix:50 " ⋈ " => MutuallyDirectInterpretable
 
 namespace DirectInterpretation
 
@@ -417,7 +430,7 @@ open DirectTranslation
 
 section
 
-variable {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] {T : Theory L₁} [𝗘𝗤 _ ⪯ T] {U : Theory L₂} (π : T ⊳ U)
+variable {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] {T : Theory L₁} [𝗘𝗤 _ ⪯ T] {U : Theory L₂} (π : T ⊳! U)
 
 @[coe] abbrev translate (φ : Semiformula L₂ ξ n) : Semiformula L₁ ξ n := π.trln.translate φ
 
@@ -441,7 +454,7 @@ lemma sound : U ⊢ σ → T ⊢ π σ := fun h ↦
 
 end
 
-abbrev ofWeakerThan {L : Language} [L.Eq] (T U : Theory L) [𝗘𝗤 _ ⪯ T] [U ⪯ T] : U ⊲ T where
+abbrev ofWeakerThan {L : Language} [L.Eq] (T U : Theory L) [𝗘𝗤 _ ⪯ T] [U ⪯ T] : U ⊲! T where
   trln := DirectTranslation.id T
   interpret_theory φ hφ := by
     apply Theory.Proof.complete_on_eq_models.{_, 0}
@@ -452,17 +465,17 @@ abbrev ofWeakerThan {L : Language} [L.Eq] (T U : Theory L) [𝗘𝗤 _ ⪯ T] [U
       have : T ⊢ φ := Entailment.weakerThan_iff.mp this (Entailment.by_axm (by simp [hφ]))
       exact models_of_provable hT this
 
-protected instance refl {L : Language} [L.Eq] (T : Theory L) [𝗘𝗤 _ ⪯ T] : T ⊳ T := ofWeakerThan T T
+protected abbrev refl {L : Language} [L.Eq] (T : Theory L) [𝗘𝗤 _ ⪯ T] : T ⊳! T := ofWeakerThan T T
 
 section composition
 
 variable {L₁ L₂ L₃ : Language} [L₁.Eq] [L₂.Eq] [L₃.Eq] {T₁ : Theory L₁} {T₂ : Theory L₂}
     {T₃ : Theory L₃} [𝗘𝗤 _ ⪯ T₁] [𝗘𝗤 _ ⪯ T₂] [𝗘𝗤 _ ⪯ T₃]
 
-abbrev translateOperator (π : T₁ ⊳ T₂) (o : Semiformula.Operator L₂ k) :
+abbrev translateOperator (π : T₁ ⊳! T₂) (o : Semiformula.Operator L₂ k) :
     Semiformula.Operator L₁ k := ⟨π.translate o.sentence⟩
 
-def compDirectTranslation (τ : DirectTranslation T₂ L₃) (π : T₁ ⊳ T₂) :
+def compDirectTranslation (τ : DirectTranslation T₂ L₃) (π : T₁ ⊳! T₂) :
     DirectTranslation T₁ L₃ where
   domain := π.trln.domain.and (π.translateOperator τ.domain)
   domain_nonempty := by
@@ -512,14 +525,14 @@ def compDirectTranslation (τ : DirectTranslation T₂ L₃) (π : T₁ ⊳ T₂
         (a := ⟨⟨x, hx⟩, Model.evalb_singleton_translate_iff.mp hhx⟩)
         (b := ⟨⟨y, hy⟩, Model.evalb_singleton_translate_iff.mp hhy⟩))
 
-@[simp] lemma compDirectTranslation_domain_def (τ : DirectTranslation T₂ L₃) (π : T₁ ⊳ T₂) :
+@[simp] lemma compDirectTranslation_domain_def (τ : DirectTranslation T₂ L₃) (π : T₁ ⊳! T₂) :
     (compDirectTranslation τ π).domain = π.trln.domain.and (π.translateOperator τ.domain) := rfl
 
-@[simp] lemma compDirectTranslation_func_def (τ : DirectTranslation T₂ L₃) (π : T₁ ⊳ T₂)
+@[simp] lemma compDirectTranslation_func_def (τ : DirectTranslation T₂ L₃) (π : T₁ ⊳! T₂)
     (f : L₃.Func k) :
     (compDirectTranslation τ π).func f = π.translateOperator (τ.func f) := rfl
 
-@[simp] lemma compDirectTranslation_rel_def (τ : DirectTranslation T₂ L₃) (π : T₁ ⊳ T₂)
+@[simp] lemma compDirectTranslation_rel_def (τ : DirectTranslation T₂ L₃) (π : T₁ ⊳! T₂)
     (R : L₃.Rel k) :
     (compDirectTranslation τ π).rel R = π.translateOperator (τ.rel R) := rfl
 
@@ -527,7 +540,7 @@ section semantics
 
 open Semiformula
 
-variable (τ : DirectTranslation T₂ L₃) (π : T₁ ⊳ T₂)
+variable (τ : DirectTranslation T₂ L₃) (π : T₁ ⊳! T₂)
     {M : Type*} [Nonempty M] [Tarski.Structure L₁ M] [Tarski.Structure.Eq L₁ M] [M↓[L₁] ⊧* T₁]
 
 omit [𝗘𝗤 L₂ ⪯ T₂] in
@@ -618,7 +631,7 @@ instance compDirectTranslation_Model_equiv :
 
 end semantics
 
-protected abbrev comp (τ : T₂ ⊳ T₃) (π : T₁ ⊳ T₂) : T₁ ⊳ T₃ where
+protected abbrev comp (τ : T₂ ⊳! T₃) (π : T₁ ⊳! T₂) : T₁ ⊳! T₃ where
   trln := compDirectTranslation τ.trln π
   interpret_theory φ hφ := by
     apply Theory.Proof.complete_on_eq_models.{_, 0}
@@ -638,13 +651,35 @@ namespace MutualDirectInterpretation
 variable {L₁ L₂ L₃ : Language} [L₁.Eq] [L₂.Eq] [L₃.Eq] {T₁ : Theory L₁} {T₂ : Theory L₂}
     {T₃ : Theory L₃} [𝗘𝗤 _ ⪯ T₁] [𝗘𝗤 _ ⪯ T₂] [𝗘𝗤 _ ⪯ T₃]
 
-protected instance refl (T : Theory L₁) [𝗘𝗤 _ ⪯ T] : T ⋈ T :=
+protected abbrev refl (T : Theory L₁) [𝗘𝗤 _ ⪯ T] : T ⋈! T :=
   ⟨DirectInterpretation.refl T, DirectInterpretation.refl T⟩
 
-protected abbrev symm (π : T₁ ⋈ T₂) : T₂ ⋈ T₁ := ⟨π.l, π.r⟩
+protected abbrev symm (π : T₁ ⋈! T₂) : T₂ ⋈! T₁ := ⟨π.l, π.r⟩
 
-protected abbrev trans (π : T₁ ⋈ T₂) (τ : T₂ ⋈ T₃) : T₁ ⋈ T₃ := ⟨τ.r.comp π.r, π.l.comp τ.l⟩
+protected abbrev trans (π : T₁ ⋈! T₂) (τ : T₂ ⋈! T₃) : T₁ ⋈! T₃ := ⟨τ.r.comp π.r, π.l.comp τ.l⟩
 
 end MutualDirectInterpretation
+
+section NotInterprets
+
+/-- `T` does not directly interpret `U`. -/
+abbrev NotInterprets {L₁ L₂ : Language} [L₁.Eq] [L₂.Eq] (T : Theory L₁) [𝗘𝗤 _ ⪯ T]
+    (U : Theory L₂) : Prop := IsEmpty (T ⊳! U)
+
+@[inherit_doc]
+infix:50 " ⋫ " => NotInterprets
+
+namespace NotInterprets
+
+variable {L₁ L₂ L₃ : Language} [L₁.Eq] [L₂.Eq] [L₃.Eq] {T : Theory L₁} [𝗘𝗤 _ ⪯ T]
+  {U : Theory L₂} [𝗘𝗤 _ ⪯ U] {S : Theory L₃}
+
+lemma of_left (h : T ⋫ S) (π : T ⊳! U) : U ⋫ S := ⟨fun τ ↦ h.false (τ.comp π)⟩
+
+lemma of_right (h : T ⋫ S) (π : U ⊳! S) : T ⋫ U := ⟨fun τ ↦ h.false (π.comp τ)⟩
+
+end NotInterprets
+
+end NotInterprets
 
 end FFL.FirstOrder
