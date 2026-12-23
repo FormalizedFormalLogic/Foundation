@@ -21,8 +21,8 @@ open FFL.FirstOrder.Theory Bootstrapping
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-noncomputable instance PeanoMinus.definable : 𝚺ᴬ₁-Definable (𝗣𝗔⁻ : ArithmeticTheory) :=
-  Theory.DefinableOn.ofFinite _ PeanoMinus.finite
+noncomputable instance PeanoMinus.presentation : (𝗣𝗔⁻ : ArithmeticTheory).Presentation 𝚺 1 :=
+  Theory.Presentation.ofFinite _ PeanoMinus.finite
 
 /-! ## The code of `succInd` as a function of the code of its body -/
 
@@ -175,11 +175,10 @@ end InductionR
 
 section presentation
 
-noncomputable abbrev InductionScheme.definable_of {C : ArithmeticSemiproposition 1 → Prop}
+noncomputable abbrev InductionScheme.presentation_of {C : ArithmeticSemiproposition 1 → Prop}
     {S : ℕ → Prop} (cond : 𝚺ᴬ₁.Semisentence 1) [𝚺ᴬ₁-Predicate S via cond]
-    (hC : ∀ γ, S ⌜γ⌝ ↔ C γ) : 𝚺ᴬ₁-Definable (InductionScheme ℒₒᵣ C) where
-  numeration := chInd cond
-  mem_iff σ := by simpa using inductionR_quote_iff hC σ
+    (hC : ∀ γ, S ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Presentation 𝚺 1 :=
+  .ofSigmaOne (chInd cond) fun σ ↦ by simpa using inductionR_quote_iff hC σ
 
 instance : 𝚺ᴬ₁-Predicate[V] (fun _ ↦ True) via ⊤ := .mk fun _ ↦ by simp
 
@@ -191,45 +190,51 @@ instance IsPrenexHierarchy.defined_sigma (Γ : Polarity) (s : ℕ) :
     𝚺ᴬ₁-Predicate[V] IsPrenexHierarchy Γ s via (isPrenexHierarchy Γ s).sigma := .mk fun _ ↦ by
   simp [Bounding.HierarchySymbol.Semiformula.val_sigma]
 
-noncomputable instance InductionScheme.definable_univ :
-    𝚺ᴬ₁-Definable (InductionScheme ℒₒᵣ fun _ ↦ True) :=
-  InductionScheme.definable_of (S := fun _ ↦ True) ⊤ fun _ ↦ Iff.rfl
+noncomputable instance InductionScheme.presentation_univ :
+    (InductionScheme ℒₒᵣ fun _ ↦ True).Presentation 𝚺 1 :=
+  InductionScheme.presentation_of (S := fun _ ↦ True) ⊤ fun _ ↦ Iff.rfl
 
-noncomputable instance InductionScheme.definable_hierarchy (Γ : Polarity) (s : ℕ) :
-    𝚺ᴬ₁-Definable (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)) :=
-  InductionScheme.definable_of (isHierarchy Γ s).sigma isHierarchy_quote_iff_s
+noncomputable instance InductionScheme.presentation_hierarchy (Γ : Polarity) (s : ℕ) :
+    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).Presentation 𝚺 1 :=
+  InductionScheme.presentation_of (isHierarchy Γ s).sigma isHierarchy_quote_iff_s
 
-noncomputable instance InductionScheme.definable_prenexHierarchy (Γ : Polarity) (s : ℕ) :
-    𝚺ᴬ₁-Definable (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s)) :=
-  InductionScheme.definable_of (isPrenexHierarchy Γ s).sigma isPrenexHierarchy_quote_iff_s
+noncomputable instance InductionScheme.presentation_prenexHierarchy (Γ : Polarity) (s : ℕ) :
+    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s)).Presentation 𝚺 1 :=
+  InductionScheme.presentation_of (isPrenexHierarchy Γ s).sigma isPrenexHierarchy_quote_iff_s
 
 variable {Γ : Polarity} {s : ℕ} {p : V}
 
 lemma Peano.mem_axiomClass_iff :
     p ∈ 𝗣𝗔.axiomClass ↔ p ∈ 𝗣𝗔⁻.axiomClass ∨ InductionR (fun _ ↦ True) p :=
-  mem_axiomClass_union.trans <| .or .rfl <| InductionR.defined.df ![p]
+  mem_axiomClass_union.trans <| .or .rfl <|
+    (models_iff_of_provable_iff ((chInd _).sigma_prop.provable_prenex 𝗜𝚺₁) V ![p]).symm.trans <|
+      InductionR.defined.df ![p]
 
 lemma InductionOnHierarchy.mem_axiomClass_iff :
     p ∈ (𝗜𝗡𝗗⁺ Γ s).axiomClass ↔ p ∈ 𝗣𝗔⁻.axiomClass ∨ InductionR (IsHierarchy Γ s) p :=
-  mem_axiomClass_union.trans <| .or .rfl <| InductionR.defined.df ![p]
+  mem_axiomClass_union.trans <| .or .rfl <|
+    (models_iff_of_provable_iff ((chInd _).sigma_prop.provable_prenex 𝗜𝚺₁) V ![p]).symm.trans <|
+      InductionR.defined.df ![p]
 
 lemma InductionOnPrenexHierarchy.mem_axiomClass_iff :
     p ∈ (𝗜𝗡𝗗 Γ s).axiomClass ↔ p ∈ 𝗣𝗔⁻.axiomClass ∨ InductionR (IsPrenexHierarchy Γ s) p :=
-  mem_axiomClass_union.trans <| .or .rfl <| InductionR.defined.df ![p]
+  mem_axiomClass_union.trans <| .or .rfl <|
+    (models_iff_of_provable_iff ((chInd _).sigma_prop.provable_prenex 𝗜𝚺₁) V ![p]).symm.trans <|
+      InductionR.defined.df ![p]
 
-lemma _root_.FFL.FirstOrder.Theory.RE.of_definable (T : ArithmeticTheory) [𝚺ᴬ₁-Definable T] :
+lemma _root_.FFL.FirstOrder.Theory.RE.of_presentation (T : ArithmeticTheory) [T.Presentation 𝚺 1] :
     T.RE := ⟨by
   have h : REPred (· ∈ T.axiomClass (V := ℕ)) := rePred_iff_sigma1.mpr axiomClass.definable
   exact (h.comp Computable.encode).of_eq fun σ ↦ by simp [← Sentence.quote_eq_encode_nat]⟩
 
-instance : (InductionScheme ℒₒᵣ fun _ ↦ True).RE := .of_definable _
+instance : (InductionScheme ℒₒᵣ fun _ ↦ True).RE := .of_presentation _
 
 instance (Γ : Polarity) (s : ℕ) : (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).RE :=
-  .of_definable _
+  .of_presentation _
 
-instance : 𝗣𝗔.RE := .of_definable _
+instance : 𝗣𝗔.RE := .of_presentation _
 
-instance (Γ : Polarity) (s : ℕ) : (𝗜𝗡𝗗⁺ Γ s).RE := .of_definable _
+instance (Γ : Polarity) (s : ℕ) : (𝗜𝗡𝗗⁺ Γ s).RE := .of_presentation _
 
 end presentation
 

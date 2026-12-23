@@ -4,9 +4,6 @@ public import Foundation.FirstOrder.Incompleteness.Examples
 public import Foundation.Vorspiel.ENat
 
 @[expose] public section
-
-open scoped FFL.FirstOrder.Arithmetic
-
 namespace FFL.FirstOrder
 
 variable {L : Language} [L.ReferenceableBy L] {T₀ T : Theory L}
@@ -85,19 +82,19 @@ end ProvabilityAbstraction
 
 open ProvabilityAbstraction
 
-noncomputable abbrev ArithmeticTheory.height (T : ArithmeticTheory) [𝚺ᴬ₁-Definable T] : ℕ∞ :=
+noncomputable abbrev ArithmeticTheory.height (T : ArithmeticTheory) [T.Presentation 𝚺 1] : ℕ∞ :=
   T.standardProvability.height
 
 namespace Arithmetic
 
 @[grind =]
-lemma height_eq_top_of_sigma1_sound (T : ArithmeticTheory) [𝚺ᴬ₁-Definable T]
+lemma height_eq_top_of_sigma1_sound (T : ArithmeticTheory) [T.Presentation 𝚺 1]
     [ArithmeticTheory.SoundOnHierarchy T 𝚺 1] : T.height = ⊤ :=
   T.standardProvability.height_eq_top_of_sound_and_consistent
 
 section
 
-variable {T : ArithmeticTheory} [𝚺ᴬ₁-Definable T] [𝗜𝚺₁ ⪯ T] {n : ℕ}
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] {n : ℕ}
 
 lemma models_boxBot_iff : ℕ↓[ℒₒᵣ] ⊧ T.standardProvability^[n + 1] ⊥ ↔ T.height ≤ n := by
   simpa [Function.iterate_succ_apply', models_standardProvability_iff] using

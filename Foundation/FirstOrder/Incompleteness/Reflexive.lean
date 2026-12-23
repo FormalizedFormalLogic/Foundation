@@ -18,15 +18,13 @@ essentially reflexive if every extension of it is reflexive. A consistent reflex
 
 @[expose] public section
 
-open scoped FFL.FirstOrder.Arithmetic
-
 open FFL.Entailment
 
 namespace FFL.FirstOrder
 
 def ArithmeticTheory.Reflexive (T : ArithmeticTheory) : Prop :=
   ∀ U, U ⊆ T → (U_fin : U.Finite) →
-    let _ : 𝚺ᴬ₁-Definable U := Theory.DefinableOn.ofFinite _ U_fin
+    let _ : U.Presentation 𝚺 1 := Theory.Presentation.ofFinite _ U_fin
     T ⊢ U.consistent.val
 
 def ArithmeticTheory.EssentiallyReflexive (T : ArithmeticTheory) : Prop :=
@@ -44,7 +42,7 @@ theorem not_finiteAxiomatizable_of_reflexive [𝗜𝚺₁ ⪯ T] [Consistent T] 
     ¬FiniteAxiomatizable T := by
   by_contra hfa
   obtain ⟨F, hFT, hfin, hequiv⟩ := Theory.finiteAxiomatizable_iff_exists_finite_subset.mp hfa
-  let : 𝚺ᴬ₁-Definable F := Theory.DefinableOn.ofFinite F hfin
+  let : F.Presentation 𝚺 1 := Theory.Presentation.ofFinite F hfin
   have : 𝗜𝚺₁ ⪯ F := WeakerThan.trans inferInstance hequiv.le
   have : Consistent F := Consistent.of_le inferInstance hequiv.symm.le
   exact consistent_unprovable F (hequiv.le.wk <| h F hFT hfin)

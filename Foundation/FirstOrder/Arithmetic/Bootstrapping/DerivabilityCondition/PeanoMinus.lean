@@ -39,7 +39,7 @@ local postfix:max "⇞" => Semiterm.shift
 
 local postfix:max "⤉" => Semiformula.shift
 
-variable (T : ArithmeticTheory) [𝚺ᴬ₁-Definable T] [𝗣𝗔⁻ ⪯ T]
+variable (T : ArithmeticTheory) [T.Presentation 𝚺 1] [𝗣𝗔⁻ ⪯ T]
 
 open Entailment Entailment.FiniteContext _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.Semiformula
 

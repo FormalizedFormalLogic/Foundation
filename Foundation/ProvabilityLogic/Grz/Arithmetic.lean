@@ -15,8 +15,6 @@ public import Foundation.ProvabilityLogic.Arithmetic.StrongInterpret
 
 @[expose] public section
 
-open scoped FFL.FirstOrder.Arithmetic
-
 namespace FFL.ProvabilityLogic
 
 open Entailment FirstOrder FirstOrder.ProvabilityAbstraction
@@ -25,7 +23,7 @@ namespace Logic.Grz
 
 universe u
 
-variable {α : Type u} {A : Formula α} {T : ArithmeticTheory} [𝚺ᴬ₁-Definable T] [𝗜𝚺₁ ⪯ T]
+variable {α : Type u} {A : Formula α} {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T]
 
 theorem arithmetical_completeness_iff_of_height_eq_top (height : T.height = ⊤) :
     𝐆𝐫𝐳 ⊢ A ↔ ∀ f : Realization α ℒₒᵣ, T ⊢ A.strongInterpret f T.standardProvability :=

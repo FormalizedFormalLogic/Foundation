@@ -19,8 +19,6 @@ is infinite, and `GLβ` of its trace when it is not contained in `S`.
 
 @[expose] public section
 
-open scoped FFL.FirstOrder.Arithmetic
-
 namespace FFL.ProvabilityLogic
 
 open Entailment Formula Kripke Kripke.Model Kripke.Model.World
@@ -240,7 +238,7 @@ section
 
 open FirstOrder FirstOrder.ProvabilityAbstraction RootedModel LetterlessFormula
 
-variable {α : Type*} {T U : ArithmeticTheory} [𝚺ᴬ₁-Definable T]
+variable {α : Type*} {T U : ArithmeticTheory} [T.Presentation 𝚺 1]
 
 /-! ### Closure properties -/
 

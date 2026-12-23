@@ -19,7 +19,7 @@ variable {L : Language} [L.Encodable] [L.LORDefinable]
 
 section
 
-variable (T : Theory L) [𝚺ᴬ₁-Definable T] (V)
+variable (T : Theory L) [T.Presentation 𝚺 1] (V)
 
 def _root_.FFL.FirstOrder.Theory.Consistent : Prop := ¬Provable T (⌜(⊥ : Sentence L)⌝ : V)
 
@@ -71,13 +71,13 @@ noncomputable abbrev _root_.FFL.FirstOrder.Theory.Con : ArithmeticTheory := {T.c
 
 noncomputable abbrev _root_.FFL.FirstOrder.Theory.Incon : ArithmeticTheory := {∼T.consistent.val}
 
-noncomputable instance : 𝚺ᴬ₁-Definable T.Con := Theory.DefinableOn.singleton _
+noncomputable instance : T.Con.Presentation 𝚺 1 := Theory.Presentation.singleton _
 
-noncomputable instance : 𝚺ᴬ₁-Definable T.Incon := Theory.DefinableOn.singleton _
+noncomputable instance : T.Incon.Presentation 𝚺 1 := Theory.Presentation.singleton _
 
 end
 
-variable (T : ArithmeticTheory) [𝚺ᴬ₁-Definable T] (V)
+variable (T : ArithmeticTheory) [T.Presentation 𝚺 1] (V)
 
 @[simp] lemma standard_consistent [𝗥₀ ⪯ T] : T.Consistent ℕ ↔ Entailment.Consistent T := by
   simp [Theory.Consistent, Entailment.consistent_iff_unprovable_bot]
@@ -90,7 +90,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open _root_.FFL.FirstOrder.Entailment
 
-variable (T : ArithmeticTheory) [𝗜𝚺₁ ⪯ T] [𝚺ᴬ₁-Definable T]
+variable (T : ArithmeticTheory) [𝗜𝚺₁ ⪯ T] [T.Presentation 𝚺 1]
 
 instance [ℕ↓[ℒₒᵣ] ⊧* T] : ℕ↓[ℒₒᵣ] ⊧* T ∪ T.Con := by
   have : 𝗥₀ ⪯ 𝗜𝚺₁ := inferInstance

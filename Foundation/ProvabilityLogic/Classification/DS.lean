@@ -17,8 +17,6 @@ No provability logic of trace `ω` lies strictly between `𝐃` and `𝐒`.
 
 @[expose] public section
 
-open scoped FFL.FirstOrder.Arithmetic
-
 namespace FFL.ProvabilityLogic
 
 open Entailment Formula Kripke Model Model.World RootedModel
@@ -131,7 +129,7 @@ end Logic.D
 
 open FirstOrder LetterlessFormula
 
-variable {α β : Type*} {T U : ArithmeticTheory} [𝚺ᴬ₁-Definable T]
+variable {α β : Type*} {T U : ArithmeticTheory} [T.Presentation 𝚺 1]
   {A : Formula α} {σ : ArithmeticSentence}
 
 lemma LetterlessFormula.lift_mem_provabilityLogic_iff {A : LetterlessFormula} :
