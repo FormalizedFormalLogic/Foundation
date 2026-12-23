@@ -12,6 +12,7 @@ This file defines the language of first-order logic.
 
 - `FFL.FirstOrder.Language.empty` is the empty language.
 - `FFL.FirstOrder.Language.constant C` is a language with only constants of the element `C`.
+- `FFL.FirstOrder.Language.addConst L ι` is `L` extended by constants indexed by `ι`.
 - `FFL.FirstOrder.Language.oRing`, `ℒₒᵣ` is the language of ordered ring.
 -/
 
@@ -256,6 +257,9 @@ def add (L₁ : Language.{u₁}) (L₂ : Language.{u₂}) : Language :=
 
 instance : _root_.Add Language := ⟨add⟩
 
+/-- `L` extended by constant symbols indexed by `ι`. -/
+abbrev addConst (L : Language.{u₁}) (ι : Type u₂) : Language := L.add (constant ι)
+
 variable {ι : Type*}
 
 def sigma (L : ι → Language) : Language := ⟨fun k => Σ i, (L i).Func k, fun k => Σ i, (L i).Rel k⟩
@@ -358,6 +362,8 @@ def comp (Ψ : L₂ →ᵥ L₃) (Φ : L₁ →ᵥ L₂) : L₁ →ᵥ L₃ wher
 def add₁ (L₁ : Language) (L₂ : Language) : L₁ →ᵥ L₁.add L₂ := ⟨Sum.inl, Sum.inl⟩
 
 def add₂ (L₁ : Language) (L₂ : Language) : L₂ →ᵥ L₁.add L₂ := ⟨Sum.inr, Sum.inr⟩
+
+abbrev addConst (L : Language) (ι : Type*) : L →ᵥ L.addConst ι := add₁ L (constant ι)
 
 lemma func_add₁ (L₁ : Language) (L₂ : Language) (f : L₁.Func k) :
     (add₁ L₁ L₂).func f = Sum.inl f := rfl
