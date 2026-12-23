@@ -173,7 +173,7 @@ end InductionR
 
 /-! ## Numerations and r.e. presentations -/
 
-section presentation
+section presentable
 
 noncomputable abbrev InductionScheme.sigma1_presentable_of {C : ArithmeticSemiproposition 1 → Prop}
     {S : ℕ → Prop} (cond : 𝚺ᴬ₁.Semisentence 1) [𝚺ᴬ₁-Predicate S via cond]
@@ -236,6 +236,6 @@ instance : 𝗣𝗔.RE := .of_sigma1_presentable _
 
 instance (Γ : Polarity) (s : ℕ) : (𝗜𝗡𝗗⁺ Γ s).RE := .of_sigma1_presentable _
 
-end presentation
+end presentable
 
 end FFL.FirstOrder.Arithmetic

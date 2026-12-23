@@ -101,11 +101,11 @@ section typed_derivation
 /-- Auxiliary theories for the typed internal proof. -/
 structure InternalTheory (V : Type*) (L : Language) [L.Encodable] [L.LORDefinable] where
   theory : Theory L
-  presentation : theory.Presentable 𝚺 1
+  presentable : theory.Presentable 𝚺 1
 
 instance : CoeOut (InternalTheory V L) (Theory L) := ⟨InternalTheory.theory⟩
 
-instance (T : InternalTheory V L) : T.theory.Presentable 𝚺 1 := T.presentation
+instance (T : InternalTheory V L) : T.theory.Presentable 𝚺 1 := T.presentable
 
 variable (V)
 
