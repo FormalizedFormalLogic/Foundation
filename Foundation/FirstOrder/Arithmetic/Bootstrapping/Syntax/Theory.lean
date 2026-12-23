@@ -12,9 +12,9 @@ namespace FFL.FirstOrder.Theory
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-/-- The axioms of `T` are defined in `ℕ` by the `Γ`-prenex formula `prenex T Γ s` of level `s`. -/
-class Presentation (T : Theory L) (Γ : Polarity) (s : ℕ) where
-  prenex (T Γ s) : ℬ[<, ℒₒᵣ].Prenex Γ s Empty 1
+/-- The axioms of `T` are defined in `ℕ` by the `Γ`-prenex formula `prenex T` of level `s`. -/
+class Presentation (T : Theory L) (Γ : outParam Polarity) (s : outParam ℕ) where
+  prenex (T) : ℬ[<, ℒₒᵣ].Prenex Γ s Empty 1
   mem_iff : ∀ σ : Sentence L, ℕ↓[ℒₒᵣ] ⊧ prenex.val/[⌜σ⌝] ↔ σ ∈ T
 
 variable [L.Primcodable]
@@ -64,10 +64,10 @@ section
 variable {V : Type*} [ORingStructure V]
 
 def axiomClass (T : Theory L) [T.Presentation 𝚺 1] : Set V :=
-  {p | V ⊧/![p] (Presentation.prenex T 𝚺 1).val}
+  {p | V ⊧/![p] (Presentation.prenex T).val}
 
 def isAxiomWitness (T : Theory L) [T.Presentation 𝚺 1] : 𝚺ᴬ₀.Semisentence 2 :=
-  .mkSigma (Presentation.prenex T 𝚺 1).matrix.val
+  .mkSigma (Presentation.prenex T).matrix.val
 
 def IsAxiomWitness (T : Theory L) [T.Presentation 𝚺 1] (w p : V) : Prop :=
   V ⊧/![w, p] T.isAxiomWitness.val
@@ -76,7 +76,7 @@ variable [T.Presentation 𝚺 1]
 
 instance axiomClass.defined :
     𝚺ᴬ₁-Predicate[V] (· ∈ T.axiomClass) via
-      .mkSigma (Presentation.prenex T 𝚺 1).val Bounding.Prenex.val_hierarchy :=
+      .mkSigma (Presentation.prenex T).val Bounding.Prenex.val_hierarchy :=
   .mk fun v ↦ by simp [axiomClass, ← Matrix.fun_eq_vec_one]
 
 instance axiomClass.definable : 𝚺ᴬ₁-Predicate[V] (· ∈ T.axiomClass) :=
@@ -100,7 +100,7 @@ variable [L.LORDefinable]
 
 @[simp] lemma quote_mem_axiomClass_iff : (⌜σ⌝ : ℕ) ∈ T.axiomClass ↔ σ ∈ T := by
   simpa [axiomClass, models_iff, -Bounding.Prenex.val_sigmaInv] using
-    Presentation.mem_iff (T := T) (Γ := 𝚺) (s := 1) σ
+    Presentation.mem_iff (T := T) σ
 
 lemma exists_isAxiomWitness (h : σ ∈ T) : ∃ w : ℕ, T.IsAxiomWitness w ⌜σ⌝ :=
   mem_axiomClass_iff.mp (quote_mem_axiomClass_iff.mpr h)
@@ -146,29 +146,25 @@ namespace Presentation
 
 variable [L.LORDefinable]
 
-section
-
-variable {Γ : Polarity} {s : ℕ}
-
-abbrev ofEq (dT : T.Presentation Γ s) (h : T = U) : U.Presentation Γ s where
-  prenex := prenex T Γ s
+abbrev ofEq {Γ : Polarity} {s : ℕ} (dT : T.Presentation Γ s) (h : T = U) :
+    U.Presentation Γ s where
+  prenex := prenex T
   mem_iff := by rcases h; exact dT.mem_iff
 
-instance empty : (∅ : Theory L).Presentation Γ s where
+instance empty : (∅ : Theory L).Presentation 𝚺 1 where
   prenex := .falsum
   mem_iff σ := by simp [models_iff, Bounding.Prenex.models_falsum, -Bounding.Prenex.val_sigmaInv]
 
-abbrev singleton (φ : Sentence L) : Theory.Presentation {φ} Γ s where
+abbrev singleton (φ : Sentence L) : Theory.Presentation {φ} 𝚺 1 where
   prenex := .ofΔ₀ ⟨“x. x = ↑(Encodable.encode φ)”,
-    (Bounding.Hierarchy.zero_iff_bounded (Γ := 𝚺)).mp (by simp)⟩ Γ s
-  mem_iff σ := by simp [models_iff, Bounding.Prenex.models_ofΔ₀, Sentence.quote_eq_encode]
+    (Bounding.Hierarchy.zero_iff_bounded (Γ := 𝚺)).mp (by simp)⟩ 𝚺 1
+  mem_iff σ := by simp [models_iff, Bounding.Prenex.models_ofΔ₀, Sentence.quote_eq_encode,
+    -Bounding.Prenex.val_sigmaInv]
 
-instance (φ : Sentence L) : Theory.Presentation {φ} Γ s := singleton φ
-
-end
+instance (φ : Sentence L) : Theory.Presentation {φ} 𝚺 1 := singleton φ
 
 abbrev add (dT : T.Presentation 𝚺 1) (dU : U.Presentation 𝚺 1) : (T ∪ U).Presentation 𝚺 1 where
-  prenex := prenex T 𝚺 1 ⋎ prenex U 𝚺 1
+  prenex := prenex T ⋎ prenex U
   mem_iff σ := by
     have hT := dT.mem_iff σ;
     have hU := dU.mem_iff σ;
@@ -205,7 +201,7 @@ variable {V : Type*} [ORingStructure V]
 
 @[simp] lemma mem_axiomClass_union [T.Presentation 𝚺 1] [U.Presentation 𝚺 1] {p : V} :
     p ∈ (T ∪ U).axiomClass ↔ p ∈ T.axiomClass ∨ p ∈ U.axiomClass := by
-  change V ⊧/![p] (Presentation.prenex T 𝚺 1 ⋎ Presentation.prenex U 𝚺 1).val ↔ _;
+  change V ⊧/![p] (Presentation.prenex T ⋎ Presentation.prenex U).val ↔ _;
   simp [Bounding.Prenex.or_succ_sigma, Bounding.Prenex.val, Bounding.Prenex.sigma,
     Bounding.Prenex.sigmaInv, exists_or, axiomClass]
 
