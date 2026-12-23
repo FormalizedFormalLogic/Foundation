@@ -21,8 +21,8 @@ open FFL.FirstOrder.Theory Bootstrapping
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-noncomputable instance PeanoMinus.sigma1_presentable : (𝗣𝗔⁻ : ArithmeticTheory).Presentable 𝚺 1 :=
-  Theory.Presentable.ofFinite _ PeanoMinus.finite
+noncomputable instance PeanoMinus.sigma1_presentation : (𝗣𝗔⁻ : ArithmeticTheory).Presentation 𝚺 1 :=
+  Theory.Presentation.ofFinite _ PeanoMinus.finite
 
 /-! ## The code of `succInd` as a function of the code of its body -/
 
@@ -173,11 +173,11 @@ end InductionR
 
 /-! ## Numerations and r.e. presentations -/
 
-section presentable
+section presentation
 
-noncomputable abbrev InductionScheme.sigma1_presentable_of {C : ArithmeticSemiproposition 1 → Prop}
+noncomputable abbrev InductionScheme.sigma1_presentation_of {C : ArithmeticSemiproposition 1 → Prop}
     {S : ℕ → Prop} (cond : 𝚺ᴬ₁.Semisentence 1) [𝚺ᴬ₁-Predicate S via cond]
-    (hC : ∀ γ, S ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Presentable 𝚺 1 :=
+    (hC : ∀ γ, S ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Presentation 𝚺 1 :=
   .ofSigmaOne (chInd cond) fun σ ↦ by simpa using inductionR_quote_iff hC σ
 
 instance : 𝚺ᴬ₁-Predicate[V] (fun _ ↦ True) via ⊤ := .mk fun _ ↦ by simp
@@ -190,17 +190,17 @@ instance IsPrenexHierarchy.defined_sigma (Γ : Polarity) (s : ℕ) :
     𝚺ᴬ₁-Predicate[V] IsPrenexHierarchy Γ s via (isPrenexHierarchy Γ s).sigma := .mk fun _ ↦ by
   simp [Bounding.HierarchySymbol.Semiformula.val_sigma]
 
-noncomputable instance InductionScheme.sigma1_presentable_univ :
-    (InductionScheme ℒₒᵣ fun _ ↦ True).Presentable 𝚺 1 :=
-  InductionScheme.sigma1_presentable_of (S := fun _ ↦ True) ⊤ fun _ ↦ Iff.rfl
+noncomputable instance InductionScheme.sigma1_presentation_univ :
+    (InductionScheme ℒₒᵣ fun _ ↦ True).Presentation 𝚺 1 :=
+  InductionScheme.sigma1_presentation_of (S := fun _ ↦ True) ⊤ fun _ ↦ Iff.rfl
 
-noncomputable instance InductionScheme.sigma1_presentable_hierarchy (Γ : Polarity) (s : ℕ) :
-    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).Presentable 𝚺 1 :=
-  InductionScheme.sigma1_presentable_of (isHierarchy Γ s).sigma isHierarchy_quote_iff_s
+noncomputable instance InductionScheme.sigma1_presentation_hierarchy (Γ : Polarity) (s : ℕ) :
+    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).Presentation 𝚺 1 :=
+  InductionScheme.sigma1_presentation_of (isHierarchy Γ s).sigma isHierarchy_quote_iff_s
 
-noncomputable instance InductionScheme.sigma1_presentable_prenexHierarchy (Γ : Polarity) (s : ℕ) :
-    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s)).Presentable 𝚺 1 :=
-  InductionScheme.sigma1_presentable_of (isPrenexHierarchy Γ s).sigma isPrenexHierarchy_quote_iff_s
+noncomputable instance InductionScheme.sigma1_presentation_prenexHierarchy (Γ : Polarity) (s : ℕ) :
+    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s)).Presentation 𝚺 1 :=
+  InductionScheme.sigma1_presentation_of (isPrenexHierarchy Γ s).sigma isPrenexHierarchy_quote_iff_s
 
 variable {Γ : Polarity} {s : ℕ} {p : V}
 
@@ -222,20 +222,20 @@ lemma InductionOnPrenexHierarchy.mem_axiomClass_iff :
     (models_iff_of_provable_iff ((chInd _).sigma_prop.provable_prenex 𝗜𝚺₁) V ![p]).symm.trans <|
       InductionR.defined.df ![p]
 
-lemma _root_.FFL.FirstOrder.Theory.RE.of_sigma1_presentable (T : ArithmeticTheory)
-    [T.Presentable 𝚺 1] : T.RE := ⟨by
+lemma _root_.FFL.FirstOrder.Theory.RE.of_sigma1_presentation (T : ArithmeticTheory)
+    [T.Presentation 𝚺 1] : T.RE := ⟨by
   have h : REPred (· ∈ T.axiomClass (V := ℕ)) := rePred_iff_sigma1.mpr axiomClass.definable
   exact (h.comp Computable.encode).of_eq fun σ ↦ by simp [← Sentence.quote_eq_encode_nat]⟩
 
-instance : (InductionScheme ℒₒᵣ fun _ ↦ True).RE := .of_sigma1_presentable _
+instance : (InductionScheme ℒₒᵣ fun _ ↦ True).RE := .of_sigma1_presentation _
 
 instance (Γ : Polarity) (s : ℕ) : (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).RE :=
-  .of_sigma1_presentable _
+  .of_sigma1_presentation _
 
-instance : 𝗣𝗔.RE := .of_sigma1_presentable _
+instance : 𝗣𝗔.RE := .of_sigma1_presentation _
 
-instance (Γ : Polarity) (s : ℕ) : (𝗜𝗡𝗗⁺ Γ s).RE := .of_sigma1_presentable _
+instance (Γ : Polarity) (s : ℕ) : (𝗜𝗡𝗗⁺ Γ s).RE := .of_sigma1_presentation _
 
-end presentable
+end presentation
 
 end FFL.FirstOrder.Arithmetic

@@ -47,7 +47,7 @@ def ofReflexive (M : RootedModel κ α) [M.IsGL] (hA : M.root ⊮ A) {v : M.Worl
 
 end Kripke.StrongReflexiveCountermodel
 
-variable {α : Type*} {T U : ArithmeticTheory} [T.Presentable 𝚺 1] [𝗜𝚺₁ ⪯ T] [𝗜𝚺₁ ⪯ U]
+variable {α : Type*} {T U : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] [𝗜𝚺₁ ⪯ U]
   {A : Formula α} {σ : ArithmeticSentence}
 
 theorem provable_sigma1_reflection_of_mem_of_not_A

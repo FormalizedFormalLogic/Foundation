@@ -42,7 +42,7 @@ end
 universe u
 
 variable {α : Type u} {A : Formula α}
-         {T : ArithmeticTheory} [T.Presentable 𝚺 1] [𝗜𝚺₁ ⪯ T]
+         {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T]
 
 theorem arithmetical_completeness {n : ℕ∞} (hn : n ≤ T.height)
     (h : ∀ f : Realization α ℒₒᵣ, T ⊢ f T A) : GLPlusBoxBot n ⊢ A := by
@@ -67,7 +67,7 @@ theorem equiv_provabilityLogic : GLPlusBoxBot T.height ≊ T.provabilityLogic (�
 
 end Logic.GLPlusBoxBot
 
-variable {α : Type*} {T : ArithmeticTheory} [T.Presentable 𝚺 1] [𝗜𝚺₁ ⪯ T]
+variable {α : Type*} {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T]
 
 open FirstOrder.Arithmetic Formula ProvabilityAbstraction.Provability in
 /-- `T + ¬Con(T)` proves every `□`-formula under both `T` and its own provability, so both

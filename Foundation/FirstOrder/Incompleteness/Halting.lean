@@ -7,7 +7,7 @@ public import Foundation.FirstOrder.Incompleteness.First
 open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
 namespace FFL.FirstOrder.Arithmetic
 
-variable (T : ArithmeticTheory) [T.Presentable 𝚺 1] [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1]
+variable (T : ArithmeticTheory) [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1]
 
 open FFL.Entailment
 

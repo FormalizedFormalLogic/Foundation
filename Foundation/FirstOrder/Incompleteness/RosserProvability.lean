@@ -19,7 +19,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-variable (T : Theory L) [T.Presentable 𝚺 1]
+variable (T : Theory L) [T.Presentation 𝚺 1]
 
 def _root_.FFL.FirstOrder.Theory.RosserProvable (φ : V) : Prop :=
   T.ProvabilityComparisonLE φ (neg L φ)
@@ -111,7 +111,7 @@ section
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-variable {T : Theory L} [T.Presentable 𝚺 1] [Consistent T]
+variable {T : Theory L} [T.Presentation 𝚺 1] [Consistent T]
 
 local prefix:90 "𝗥" => T.rosserPred
 
@@ -131,7 +131,7 @@ open ProvabilityAbstraction
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
 
-variable {T : Theory L} [T.Presentable 𝚺 1] [Consistent T]
+variable {T : Theory L} [T.Presentation 𝚺 1] [Consistent T]
 
 variable (T)
 
@@ -151,13 +151,13 @@ instance : T.rosserProvability.SoundOn ℕ :=
 end rosserProvability
 
 /-- Gödel-Rosser incompleteness theorem -/
-theorem incomplete_GR (T : ArithmeticTheory) [T.Presentable 𝚺 1] [𝗜𝚺₁ ⪯ T] [Consistent T] :
+theorem incomplete_GR (T : ArithmeticTheory) [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] [Consistent T] :
     Incomplete T :=
   ProvabilityAbstraction.rosser_first_incompleteness T.rosserProvability
 
 /-- Gödel-Rosser incompleteness theorem for r.e. theories -/
 theorem incomplete_GR_of_RE (T : ArithmeticTheory) [T.RE] [𝗜𝚺₁ ⪯ T] [Consistent T] : Incomplete T :=
-  let _ := Theory.RE.sigma1_presentable T
+  let _ := Theory.RE.sigma1_presentation T
   incomplete_GR T
 
 theorem exists_true_but_unprovable_sentence_of_RE_of_consistent

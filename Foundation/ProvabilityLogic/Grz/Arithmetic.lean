@@ -23,7 +23,7 @@ namespace Logic.Grz
 
 universe u
 
-variable {α : Type u} {A : Formula α} {T : ArithmeticTheory} [T.Presentable 𝚺 1] [𝗜𝚺₁ ⪯ T]
+variable {α : Type u} {A : Formula α} {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T]
 
 theorem arithmetical_completeness_iff_of_height_eq_top (height : T.height = ⊤) :
     𝐆𝐫𝐳 ⊢ A ↔ ∀ f : Realization α ℒₒᵣ, T ⊢ A.strongInterpret f T.standardProvability :=
