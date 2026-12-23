@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Multiset.AddSub
 public import Mathlib.Data.Multiset.Basic
 public import Mathlib.Tactic.Abel
@@ -91,6 +92,11 @@ def add {s₁ s₂ : Multiset α} (t₁ : Traversal s₁) (t₂ : Traversal s₂
   |     zero => t₁.cast (by simp)
   | succ a t => (add t₁ t).succ a |>.cast (by abel)
 
+def sum : {k : ℕ} → {s : Fin k → Multiset α} → ((i : Fin k) → Traversal (s i)) →
+    Traversal (∑ i, s i)
+  |     0, _, _ => zero.cast (by simp)
+  | _ + 1, s, t => ((t 0).add (sum fun i ↦ t i.succ)).cast (Fin.sum_univ_succ s).symm
+
 def toList {s : Multiset α} : Traversal s → List α
   |     zero => []
   | succ a t => a :: t.toList
@@ -105,6 +111,9 @@ lemma toList_cast {s t : Multiset α} (h : s = t) (u : Traversal s) :
   |     zero => rfl
   | succ a t => by
     simp [toList, coe_toList t, add_atom_eq_cons, ←Multiset.cons_coe]
+
+@[simp] lemma mem_toList {s : Multiset α} (t : Traversal s) {a : α} : a ∈ t.toList ↔ a ∈ s := by
+  rw [← mem_coe, coe_toList]
 
 def ofList : (l : List α) → Traversal (l : Multiset α)
   |     [] => zero
@@ -156,6 +165,11 @@ def filter (p : α → Prop) [DecidablePred p] {s : Multiset α} (t : Traversal 
     Traversal (s.filter p) :=
   (ofList (t.toList.filter p)).cast (by
     simpa only [Multiset.filter_coe] using congrArg (Multiset.filter p) t.coe_toList)
+
+/-- Construct a traversal of the defined values of a partial function. -/
+def filterMap (f : α → Option β) {s : Multiset α} (t : Traversal s) : Traversal (s.filterMap f) :=
+  (ofList (t.toList.filterMap f)).cast (by
+    simpa only [Multiset.filterMap_coe] using congrArg (Multiset.filterMap f) t.coe_toList)
 
 /-- Construct a traversal after removing one occurrence of an element. -/
 def erase [DecidableEq α] (a : α) {s : Multiset α} (t : Traversal s) :

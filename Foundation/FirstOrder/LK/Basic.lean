@@ -305,6 +305,10 @@ def generalizeByNewVar {φ : Semiproposition L 1} (hp : ¬φ.FVar? m)
     (by simp [map_subst_eq_free φ hp, map_rewriteMap_eq_shifts Δ hΔ])
   exact all this
 
+def unshift (d : ⊢ᴸᴷ¹ Γ⁺) : ⊢ᴸᴷ¹ Γ :=
+  (d.map Nat.pred).cast
+    (by simp [Rewriting.shifts, Multiset.map_map, Rewriting.rewriteMap_pred_shift])
+
 end LK.Derivation
 
 /-! ## Classical proof system -/
@@ -334,6 +338,13 @@ instance : OneSidedLK.PrincipalEntailment (LK.Derivation (L := L)) (𝐋𝐊¹ :
   iff := Iff.rfl
 
 instance classical : Entailment.Cl (𝐋𝐊¹ : LK L) := inferInstance
+
+def imply {φ ψ : Proposition L} (d : ⊢ᴸᴷ¹ ⦃∼φ, ψ⦄) : LK.Proof (φ 🡒 ψ) :=
+  (OneSidedLK.AxiomDerivation.introOr d).cast (by simp [LogicalConnective.DeMorgan.imply])
+
+def implyInv {φ ψ : Proposition L} (b : LK.Proof (φ 🡒 ψ)) : ⊢ᴸᴷ¹ ⦃∼φ, ψ⦄ :=
+  (OneSidedLK.modusPonens (Γ := 0) (Δ := ⦃∼φ⦄) (φ := φ) (ψ := ψ) (b.cast (by simp))
+    (LK.Derivation.eta φ).cast).cast
 
 lemma all (φ : Semiproposition L 1) :
     𝐋𝐊¹ ⊢ φ.free → 𝐋𝐊¹ ⊢ ∀¹ φ := fun ⟨d⟩ ↦

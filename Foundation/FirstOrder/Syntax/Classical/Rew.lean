@@ -351,6 +351,10 @@ lemma fvar?_rew [DecidableEq ξ₁] [DecidableEq ξ₂]
     · have : φ.FVar? z ∧ (ω &z).FVar? x := by simpa using hz
       right; exact ⟨z, this⟩
 
+@[simp, grind .] lemma not_fvar?_shift_zero (φ : Semiproposition L n) :
+    ¬(shift φ).FVar? 0 := fun h ↦ by
+  simpa using fvar?_rew h
+
 @[simp] lemma freeVariables_emb [DecidableEq ξ] {ο : Type*} [IsEmpty ο] (φ : Semiformula L ο n) :
     (Rewriting.emb φ : Semiformula L ξ n).freeVariables = ∅ := by
   ext x
@@ -416,6 +420,14 @@ lemma rew_eq_self_of [DecidableEq ξ] {ω : Rew L ξ n ξ n} {φ : Semiformula L
   apply rew_eq_of_funEqOn
   · intro x; simpa using hb x
   · intro x hx; simp [hf x hx]
+
+lemma shift_rewriteMap_pred {φ : Semiproposition L n} (h : ¬φ.FVar? 0) :
+    shift (Rew.rewriteMap Nat.pred ▹ φ) = φ := by
+  rw [shift, ← TransitiveRewriting.comp_app];
+  refine rew_eq_self_of (by simp [Rew.comp_app]) fun y hy ↦ ?_;
+  have : y ≠ 0 := fun e ↦ h (e ▸ hy);
+  simp [Rew.comp_app];
+  omega
 
 @[simp] lemma ex_ne_subst (φ : Semiformula L ξ 1) (t) : φ/[t] ≠ ∃¹ φ :=
   ne_of_ne_complexity (by simp)

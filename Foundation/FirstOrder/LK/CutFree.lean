@@ -117,6 +117,33 @@ set_option backward.isDefEq.respectTransparency false in
     (hΔ : ∀ ψ ∈ Δ, ¬ψ.FVar? m) (d : ⊢ᴸᴷ¹ Δ + ⦃φ/[&m]⦄) :
     IsCutFree (generalizeByNewVar hp hΔ d) ↔ IsCutFree d := by simp [generalizeByNewVar]
 
+@[simp] lemma isCutFree_structuralCast_iff {d : ⊢ᴸᴷ¹ Γ} {e : Γ = Δ} :
+    IsCutFree (Structural.cast d e) ↔ IsCutFree d := by rcases e; rfl
+
+lemma IsCutFree.weakenMany {d : ⊢ᴸᴷ¹ Γ} (hd : IsCutFree d) (t : Δ.Traversal) :
+    IsCutFree (Structural.weakenMany t d) := by
+  induction t with
+  | zero => simpa [Structural.weakenMany]
+  | succ φ t ih => exact isCutFree_structuralCast_iff.mpr ih.weakening
+
+lemma IsCutFree.absorb [L.DecidableEq] {d : ⊢ᴸᴷ¹ Γ + ⦃φ⦄} (hd : IsCutFree d) (h : φ ∈ Γ) :
+    IsCutFree (Structural.absorb d h) :=
+  isCutFree_structuralCast_iff.mpr <| .contraction <| isCutFree_structuralCast_iff.mpr hd
+
+lemma IsCutFree.ofSubset_go [L.DecidableEq] (t : Γ.Traversal) (h : Γ ⊆ Δ)
+    {d : ⊢ᴸᴷ¹ Δ + Γ} (hd : IsCutFree d) :
+    IsCutFree (Structural.ofSubset.go t h d) := by
+  induction t with
+  | zero => simpa [Structural.ofSubset.go]
+  | succ φ t ih => exact ih _ (IsCutFree.absorb (by simpa) _)
+
+@[simp] lemma IsCutFree.contra [L.DecidableEq] {d : ⊢ᴸᴷ¹ Δ} (hd : IsCutFree d) (t : Γ.Traversal)
+    (h : Δ ⊆ Γ) : IsCutFree (d.contra t h) :=
+  .ofSubset_go _ _ (by simpa using hd.weakenMany t)
+
+@[simp] lemma isCutFree_unshift_iff {d : ⊢ᴸᴷ¹ Γ⁺} : IsCutFree d.unshift ↔ IsCutFree d := by
+  simp [unshift]
+
 end LK.Derivation
 
 end FFL.FirstOrder
