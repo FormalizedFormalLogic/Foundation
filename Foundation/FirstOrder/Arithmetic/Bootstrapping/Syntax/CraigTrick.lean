@@ -109,17 +109,17 @@ lemma rePred_codes_of_RE : REPred (· ∈ Encodable.encode '' T) :=
 
 variable [L.LORDefinable]
 
-noncomputable abbrev RE.presentation : T.Presentation 𝚺 1 :=
+noncomputable abbrev RE.sigma1_presentable : T.Presentable 𝚺 1 :=
   .ofSigmaOne (RE.numeration T) fun σ ↦ (codeOfREPred_spec (rePred_codes_of_RE T)).trans <| by
     simp [Sentence.quote_eq_encode_nat]
 
 def craig : Theory L :=
-  letI := RE.presentation T
+  letI := RE.sigma1_presentable T
   { φ | ∃ (σ : Sentence L) (s : ℕ), T.IsAxiomWitness s ⌜σ⌝ ∧ φ = σ.padding s}
 
 end
 
-attribute [local instance] RE.presentation
+attribute [local instance] RE.sigma1_presentable
 
 open Arithmetic.Bootstrapping FFL.Entailment Encodable
 

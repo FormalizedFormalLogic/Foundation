@@ -321,16 +321,16 @@ end ParameterizedDiagonalization
 
 end FFL.FirstOrder.Arithmetic
 
-namespace FFL.FirstOrder.Theory.Presentation
+namespace FFL.FirstOrder.Theory.Presentable
 
 open Arithmetic Arithmetic.Bootstrapping.Arithmetic
 
 noncomputable abbrev numeralInstances (φ : ArithmeticSemisentence 1) :
-    Theory.Presentation (Set.range fun n : ℕ ↦ (φ/[↑n] : ArithmeticSentence)) 𝚺 1 :=
+    Theory.Presentable (Set.range fun n : ℕ ↦ (φ/[↑n] : ArithmeticSentence)) 𝚺 1 :=
   .ofSigmaOne (.mkSigma “x. ∃ n, !ssnum x ↑(⌜φ⌝ : ℕ) n”) fun σ ↦ by
     have h (n : ℕ) : substNumeral (⌜φ⌝ : ℕ) n = ⌜(φ/[↑n] : ArithmeticSentence)⌝ := by
       simpa [substNumeral, substNumerals, Matrix.fun_eq_vec_one]
         using substNumerals_app_quote (V := ℕ) φ ![n];
     simp [h, eq_comm];
 
-end FFL.FirstOrder.Theory.Presentation
+end FFL.FirstOrder.Theory.Presentable

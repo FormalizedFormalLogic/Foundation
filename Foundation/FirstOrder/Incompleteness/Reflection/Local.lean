@@ -21,13 +21,13 @@ namespace FFL.FirstOrder.Arithmetic
 open FFL.Entailment ProvabilityAbstraction
 
 noncomputable abbrev _root_.FFL.FirstOrder.Theory.localReflectionOn
-    (T : ArithmeticTheory) [T.Presentation 𝚺 1] (Γ : ArithmeticSentence → Prop) :
+    (T : ArithmeticTheory) [T.Presentable 𝚺 1] (Γ : ArithmeticSentence → Prop) :
     Set ArithmeticSentence :=
   T.standardProvability.reflOn Γ
 
 notation "𝗥𝗳𝗻[" Γ "] " T:max => Theory.localReflectionOn T Γ
 
-variable {T : ArithmeticTheory} [T.Presentation 𝚺 1]
+variable {T : ArithmeticTheory} [T.Presentable 𝚺 1]
 
 @[instance]
 lemma strictlyWeakerThan_localReflection [𝗜𝚺₁ ⪯ T] [Consistent T] :
@@ -182,7 +182,7 @@ lemma provable_neg_iterate_standardProvability_bot (hU : U ⊢* 𝗥𝗳𝗻[ℬ
     cl_prover [hU ⟨_, hierarchy_iterate_standardProvability_bot n, rfl⟩,
       provable_neg_iterate_standardProvability_bot hU n];
 
-variable [U.Presentation 𝚺 1]
+variable [U.Presentable 𝚺 1]
 
 lemma provable_iterate_standardProvability_bot_imp
     (hTU : ∀ σ, 𝗜𝚺₁ ⊢ T.standardProvability σ 🡒 U.standardProvability σ)

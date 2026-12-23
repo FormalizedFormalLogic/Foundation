@@ -19,7 +19,7 @@ namespace FFL.FirstOrder.Arithmetic.Bootstrapping.UniformSolovaySentences
 
 open Arithmetic CodedKripkeModel
 
-variable (T : ArithmeticTheory) [T.Presentation 𝚺 1]
+variable (T : ArithmeticTheory) [T.Presentable 𝚺 1]
 
 section model
 

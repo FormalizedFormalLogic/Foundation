@@ -25,7 +25,7 @@ noncomputable instance : Diagonalization 𝗜𝚺₁ where
 
 section
 
-variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Presentation 𝚺 1]
+variable {L : Language} [L.Encodable] [L.LORDefinable] {T : Theory L} [T.Presentable 𝚺 1]
 
 local prefix:90 "□" => provabilityPred T
 
@@ -57,7 +57,7 @@ end
 
 section arithmetic
 
-variable {T U : ArithmeticTheory} [T.Presentation 𝚺 1]
+variable {T U : ArithmeticTheory} [T.Presentable 𝚺 1]
 
 local prefix:90 "□" => provabilityPred T
 
@@ -115,7 +115,7 @@ lemma provable_sigma_one_complete_of_E {σ π} [𝗜𝚺₁ ⪯ T]
   · apply T.standardProvability.mono'
     cl_prover [hσπ];
 
-variable [U.Presentation 𝚺 1] in
+variable [U.Presentable 𝚺 1] in
 lemma provable_standardProvability_imp_of_axiomClass_subset
     (h : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (p : V),
       p ∈ T.axiomClass → p ∈ U.axiomClass)
