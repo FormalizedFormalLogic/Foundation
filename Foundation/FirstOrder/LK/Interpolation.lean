@@ -475,23 +475,39 @@ def replaceTerm : {Δ : LK.Sequent L} → (d : ⊢ᴸᴷ¹ Δ) → d.IsCutFree �
       (φ := φ.replaceTerm t u)).cast (by simp)
   | _, .cut _ _, hd, _, _, _, _, _ => absurd hd (by simp)
 
+@[simp] lemma isCutFree_replaceTerm {Δ : LK.Sequent L} {d : ⊢ᴸᴷ¹ Δ} (hd : d.IsCutFree)
+    (hΔ : ∀ φ ∈ Δ, φ.IsPure F) (ht : t.IsForeign F V) (u : SyntacticTerm L) :
+    (d.replaceTerm hd hΔ ht u).IsCutFree := by
+  induction d generalizing t u V with
+  | cut => exact absurd hd (by simp)
+  | _ => simp [replaceTerm, *]
+
 /-- Generalizes a foreign term `t` not occurring in `Γ`. -/
 def allAbstractTerm (hΓ : ∀ ψ ∈ Γ, ψ.IsPure F) (hφ : φ.IsPure F) (ht : t.IsForeign F V)
-    (hΓt : ∀ ψ ∈ Γ, ¬ψ.Occurs t) (d : ⊢ᴸᴷ¹ Γ + ⦃φ⦄) : ⊢ᴸᴷ¹ Γ + ⦃∀¹ φ.abstractTerm t⦄ :=
+    (hΓt : ∀ ψ ∈ Γ, ¬ψ.Occurs t) (d : ⊢ᴸᴷ¹ Γ + ⦃φ⦄) (hd : d.IsCutFree) :
+    ⊢ᴸᴷ¹ Γ + ⦃∀¹ φ.abstractTerm t⦄ :=
   let m := (Γ + ⦃φ⦄).newVar
-  let e := Canonical.hauptsatz d
   have hΓ' : Γ.map (·.replaceTerm t &m) = Γ :=
     (Multiset.map_congr (g := id) rfl fun ψ hψ ↦
       Semiformula.replaceTerm_of_not_occurs (hΓt ψ hψ)).trans Γ.map_id
   generalizeByNewVar (m := m)
     (fun h ↦ LK.Sequent.not_fvar?_newVar (by simp) (Semiformula.fvar?_of_fvar?_abstractTerm h))
     (fun ψ hψ ↦ LK.Sequent.not_fvar?_newVar (by simp [hψ]))
-    ((e.val.replaceTerm e.property (by simpa [or_imp, forall_and] using ⟨hΓ, hφ⟩) ht &m).cast
+    ((d.replaceTerm hd (by simpa [or_imp, forall_and] using ⟨hΓ, hφ⟩) ht &m).cast
       (by simp [hΓ']))
+
+@[simp] lemma isCutFree_allAbstractTerm (hΓ : ∀ ψ ∈ Γ, ψ.IsPure F) (hφ : φ.IsPure F)
+    (ht : t.IsForeign F V) (hΓt : ∀ ψ ∈ Γ, ¬ψ.Occurs t) {d : ⊢ᴸᴷ¹ Γ + ⦃φ⦄} (hd : d.IsCutFree) :
+    (d.allAbstractTerm hΓ hφ ht hΓt hd).IsCutFree := by
+  simp [allAbstractTerm]
 
 def exsAbstractTerm (t : SyntacticTerm L) (d : ⊢ᴸᴷ¹ Γ + ⦃∼φ⦄) :
     ⊢ᴸᴷ¹ Γ + ⦃∼(∀¹ φ.abstractTerm t)⦄ :=
   (exs (Γ := Γ) (φ := ∼φ.abstractTerm t) (t := t) (d.cast (by simp))).cast (by simp)
+
+@[simp] lemma isCutFree_exsAbstractTerm_iff {d : ⊢ᴸᴷ¹ Γ + ⦃∼φ⦄} :
+    (d.exsAbstractTerm t).IsCutFree ↔ d.IsCutFree := by
+  rw [exsAbstractTerm, IsCutFree.cast, isCutFree_exs_iff, IsCutFree.cast]
 
 end LK.Derivation
 
@@ -663,6 +679,8 @@ structure Interpolant (F₁ F₂ : Set (Σ k, L.Func k)) (Γ₁ Γ₂ : LK.Seque
   formula : Proposition L
   left : ⊢ᴸᴷ¹ Γ₁ + ⦃formula⦄
   right : ⊢ᴸᴷ¹ Γ₂ + ⦃∼formula⦄
+  isCutFree_left : left.IsCutFree
+  isCutFree_right : right.IsCutFree
   isPure : formula.IsPure (F₁ ∩ F₂)
   posRel : formula.posRels ⊆ Γ₁.negRels ∩ Γ₂.posRels
   negRel : formula.negRels ⊆ Γ₁.posRels ∩ Γ₂.negRels
@@ -673,6 +691,8 @@ attribute [coe] formula
 
 instance : CoeOut (Interpolant F₁ F₂ Γ₁ Γ₂) (Proposition L) := ⟨formula⟩
 
+attribute [simp] isCutFree_left isCutFree_right
+
 attribute [grind! .] posRel negRel
 
 @[simps formula]
@@ -680,6 +700,8 @@ def swap (I : Interpolant F₂ F₁ Γ₂ Γ₁) : Interpolant F₁ F₂ Γ₁ �
   formula := ∼I.formula
   left := I.right
   right := I.left.cast (by simp)
+  isCutFree_left := by simp
+  isCutFree_right := by simp
   isPure := by simpa [Set.inter_comm] using I.isPure
   posRel := by simpa [Multiset.subset_iff, and_comm] using I.negRel
   negRel := by simpa [Multiset.subset_iff, and_comm] using I.posRel
@@ -691,7 +713,10 @@ def allAbstractTerm (I : Interpolant F₁ F₂ Γ₁ Γ₂) (h₁ : ∀ φ ∈ �
     Interpolant F₁ F₂ Γ₁ Γ₂ where
   formula := ∀¹ I.formula.abstractTerm t
   left := I.left.allAbstractTerm h₁ (I.isPure.mono Set.inter_subset_left) ht hΓ
+    I.isCutFree_left
   right := I.right.exsAbstractTerm t
+  isCutFree_left := by simp
+  isCutFree_right := Derivation.isCutFree_exsAbstractTerm_iff.mpr I.isCutFree_right
   isPure := I.isPure.abstractTerm hmax
   posRel := by grind
   negRel := by grind
@@ -705,7 +730,11 @@ def exsAbstractTerm (I : Interpolant F₁ F₂ Γ₁ Γ₂) (h₂ : ∀ φ ∈ �
   left := (LK.Derivation.exsAbstractTerm (Γ := Γ₁) (φ := ∼I.formula) t
     (I.left.cast (by simp))).cast (by simp)
   right := (I.right.allAbstractTerm h₂ (by simpa using I.isPure.mono Set.inter_subset_right) ht
-    hΓ).cast (by simp)
+    hΓ I.isCutFree_right).cast (by simp)
+  isCutFree_left := Derivation.IsCutFree.cast.mpr <|
+    Derivation.isCutFree_exsAbstractTerm_iff.mpr <| Derivation.IsCutFree.cast.mpr I.isCutFree_left
+  isCutFree_right := Derivation.IsCutFree.cast.mpr <|
+    Derivation.isCutFree_allAbstractTerm _ _ _ _ I.isCutFree_right
   isPure := I.isPure.abstractTerm hmax
   posRel := by grind
   negRel := by grind
@@ -716,6 +745,8 @@ def orLeft (tΓ₁ : Γ₁.Traversal) (hφ : φ ⋎ ψ ∈ Γ₁) (I : Interpola
   left := (LK.Derivation.or (Γ := Γ₁ + ⦃I.formula⦄) (φ := φ) (ψ := ψ) I.left.cast).contra
     (tΓ₁.succ I.formula) (by grind)
   right := I.right
+  isCutFree_left := by simp
+  isCutFree_right := by simp
   isPure := I.isPure
   posRel := by grind
   negRel := by grind
@@ -729,6 +760,8 @@ def andLeft (tΓ₁ : Γ₁.Traversal) (hφ : φ ⋏ ψ ∈ Γ₁) (I₁ : Inter
     .or <| (LK.Derivation.and (I₁.left.contra (t.succ φ) (by grind))
       (I₂.left.contra (t.succ ψ) (by grind))).contra t (by grind)
   right := (I₁.right.and I₂.right).cast (by simp)
+  isCutFree_left := by simp
+  isCutFree_right := by simp
   isPure := ⟨I₁.isPure, I₂.isPure⟩
   posRel := by grind
   negRel := by grind
@@ -739,6 +772,8 @@ def exsLeft {φ : Semiproposition L 1} (tΓ₁ : Γ₁.Traversal) (hφ : ∃¹ �
   left := (LK.Derivation.exs (Γ := Γ₁ + ⦃I.formula⦄) (φ := φ) (t := t) I.left.cast).contra
     (tΓ₁.succ I.formula) (by grind)
   right := I.right
+  isCutFree_left := by simp
+  isCutFree_right := by simp
   isPure := I.isPure
   posRel := by grind
   negRel := by grind
@@ -811,6 +846,8 @@ def abstractEigen [DecidablePred (· ∈ F₁)] [DecidablePred (· ∈ F₂)]
     left := (LK.Derivation.all (Γ := Γ₁ + ⦃Rew.rewriteMap Nat.pred ▹ J.formula⦄) (φ := φ)
       (J.left.cast (by simp [Rewriting.shifts, hθ]; abel))).contra (tΓ₁.succ _) (by grind)
     right := LK.Derivation.unshift (J.right.cast (by simp [Rewriting.shifts, hθ]))
+    isCutFree_left := by simp
+    isCutFree_right := by simp
     isPure := J.isPure.rew (by simp) (by simp)
     posRel := by grind
     negRel := by grind }
@@ -831,25 +868,29 @@ def interpolantOf (F₁ F₂ : Set (Σ k, L.Func k)) [DecidablePred (· ∈ F₁
     if hr₁ : .rel r v ∈ Γ₁ then
       if hn₁ : .nrel r v ∈ Γ₁ then
         ⟨⊥, (Derivation.identity r v).contra (tΓ₁.succ ⊥) (by grind),
-          Derivation.verum.contra (tΓ₂.succ _) (by grind), by simp, by simp, by simp⟩
+          Derivation.verum.contra (tΓ₂.succ _) (by grind),
+          by simp, by simp, by simp, by simp, by simp⟩
       else
         ⟨.nrel r v, (Derivation.identity r v).contra (tΓ₁.succ _) (by grind),
           (Derivation.identity r v).contra (tΓ₂.succ _) (by simp_all [Multiset.subset_iff]),
-          by simp, by simp, by grind⟩
+          by simp, .contra (.identity r v) _ _, by simp, by simp, by grind⟩
     else if hn₂ : .nrel r v ∈ Γ₂ then
       ⟨⊤, Derivation.verum.contra (tΓ₁.succ _) (by grind),
-        (Derivation.identity r v).contra (tΓ₂.succ _) (by grind), by simp, by simp, by simp⟩
+        (Derivation.identity r v).contra (tΓ₂.succ _) (by grind),
+        by simp, by simp, by simp, by simp, by simp⟩
     else
       ⟨.rel r v, (Derivation.identity r v).contra (tΓ₁.succ _) (by grind),
         (Derivation.identity r v).contra (tΓ₂.succ _) (by simp_all [Multiset.subset_iff]),
-        by simp, by grind, by simp⟩
+        by simp, .contra (.identity r v) _ _, by simp, by grind, by simp⟩
   | _, .verum, _, _, _, _ =>
     if h₁' : ⊤ ∈ Γ₁ then
       ⟨⊥, Derivation.verum.contra (tΓ₁.succ ⊥) (by grind),
-        Derivation.verum.contra (tΓ₂.succ _) (by grind), by simp, by simp, by simp⟩
+        Derivation.verum.contra (tΓ₂.succ _) (by grind),
+        by simp, by simp, by simp, by simp, by simp⟩
     else
       ⟨⊤, Derivation.verum.contra (tΓ₁.succ ⊤) (by grind),
-        Derivation.verum.contra (tΓ₂.succ _) (by grind), by simp, by simp, by simp⟩
+        Derivation.verum.contra (tΓ₂.succ _) (by grind),
+        by simp, by simp, by simp, by simp, by simp⟩
   | _, .or (φ := φ) (ψ := ψ) d, hd, h, h₁, h₂ =>
     if hφ : φ ⋎ ψ ∈ Γ₁ then
       (interpolantOf F₁ F₂ (Γ₁ + ⦃φ, ψ⦄) Γ₂ ((tΓ₁.succ φ).succ ψ |>.cast (by abel)) tΓ₂ d
