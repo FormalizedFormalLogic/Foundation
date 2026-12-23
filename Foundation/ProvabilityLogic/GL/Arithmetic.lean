@@ -42,7 +42,7 @@ end
 universe u
 
 variable {α : Type u} {A : Formula α}
-         {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T]
+         {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T]
 
 theorem arithmetical_completeness_of_height_eq_top (height : T.height = ⊤) :
     (∀ f : Realization α ℒₒᵣ, T ⊢ f T A) → 𝐆𝐋 ⊢ A := by

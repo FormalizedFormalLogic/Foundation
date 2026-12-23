@@ -42,7 +42,7 @@ end
 universe u
 
 variable {α : Type u} {A : Formula α}
-         {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T]
+         {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T]
 
 theorem arithmetical_completeness {n : ℕ∞} (hn : n ≤ T.height)
     (h : ∀ f : Realization α ℒₒᵣ, T ⊢ f T A) : GLPlusBoxBot n ⊢ A := by
@@ -67,7 +67,7 @@ theorem equiv_provabilityLogic : GLPlusBoxBot T.height ≊ T.provabilityLogic (�
 
 end Logic.GLPlusBoxBot
 
-variable {α : Type*} {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T]
+variable {α : Type*} {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T]
 
 open FirstOrder.Arithmetic Formula ProvabilityAbstraction.Provability in
 /-- `T + ¬Con(T)` proves every `□`-formula under both `T` and its own provability, so both
@@ -77,8 +77,8 @@ lemma provabilityLogicRelativeTo_add_incon_eq :
   have h₁ : T ∪ T.Incon ⊢ T.standardProvability ⊥ :=
     of_NN (by_axm (by simp) : T ∪ T.Incon ⊢ ∼T.consistent.val)
   have h₂ : T ∪ T.Incon ⊢ (T ∪ T.Incon).standardProvability ⊥ :=
-    WeakerThan.pbl (provable_standardProvability_imp_of_Δ₁Class_subset
-      (fun _ _ _ _ hp ↦ Theory.Δ₁Class.mem_union.mpr (.inl hp)) ⊥) ⨀ h₁
+    WeakerThan.pbl (provable_standardProvability_imp_of_axiomClass_subset
+      (fun _ _ _ _ hp ↦ Theory.mem_axiomClass_union.mpr (.inl hp)) ⊥) ⨀ h₁
   have key (f : Realization α ℒₒᵣ) (A : Formula α) : T ∪ T.Incon ⊢ f T A 🡘 f (T ∪ T.Incon) A := by
     induction A with
     | atom | falsum => simp only [standardInterpret, interpret]; exact E_id

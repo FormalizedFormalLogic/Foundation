@@ -26,7 +26,7 @@ namespace FFL.FirstOrder.Arithmetic.Bootstrapping.SolovaySentences
 
 open ProvabilityLogic Kripke Kripke.Model Kripke.Model.World
 
-variable {κ α : Type*} [Nonempty κ] (T : ArithmeticTheory) [T.Δ₁]
+variable {κ α : Type*} [Nonempty κ] (T : ArithmeticTheory) [T.Presentation 𝚺 1]
 
 section model
 
@@ -498,7 +498,7 @@ open Kripke Kripke.Model.World
 
 variable {κ α : Type*} [Nonempty κ] {A : Formula α}
 
-theorem unprovable_realization_exists (T : ArithmeticTheory) [T.Δ₁] [𝗜𝚺₁ ⪯ T]
+theorem unprovable_realization_exists (T : ArithmeticTheory) [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T]
     (M : RootedModel κ α) [Fintype M.World] [M.IsGL]
     (hA : M.root ⊮ A) (h : M.height < T.height) :
     ∃ f : Realization α ℒₒᵣ, T ⊬ f T A := by

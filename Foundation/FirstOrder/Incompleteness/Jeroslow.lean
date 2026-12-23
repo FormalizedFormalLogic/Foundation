@@ -34,12 +34,13 @@ variable {L : Language}
 section
 
 variable [L.Encodable] [L.LORDefinable]
-         {T : Theory L} [T.Δ₁]
+         {T : Theory L} [T.Presentation 𝚺 1]
 
-def Refutable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (T : Theory L) [T.Δ₁] (φ : V) : Prop
-  := Provable T (neg L φ)
+def Refutable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+    (T : Theory L) [T.Presentation 𝚺 1] (φ : V) : Prop :=
+  Provable T (neg L φ)
 
-noncomputable def refutable (T : Theory L) [T.Δ₁] : 𝚺ᴬ₁.Semisentence 1
+noncomputable def refutable (T : Theory L) [T.Presentation 𝚺 1] : 𝚺ᴬ₁.Semisentence 1
   := .mkSigma “φ. ∃ nφ, !(negGraph L) nφ φ ∧ !(provable T) nφ”
 
 section
@@ -61,9 +62,10 @@ end
 
 section
 
-variable {T U : ArithmeticTheory} [T.Δ₁]
+variable {T U : ArithmeticTheory} [T.Presentation 𝚺 1]
 
-noncomputable abbrev standardRefutability (T : ArithmeticTheory) [T.Δ₁] : Refutability 𝗜𝚺₁ T where
+noncomputable abbrev standardRefutability (T : ArithmeticTheory) [T.Presentation 𝚺 1] :
+    Refutability 𝗜𝚺₁ T where
   refu := T.refutable.val
   refu_def {σ} h := complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     simpa [models_iff, Refutable.quote_iff] using internalize_provability h (V := V)
@@ -72,7 +74,7 @@ lemma models_standardRefutability_iff {σ : ArithmeticSentence} :
     ℕ↓[ℒₒᵣ] ⊧ T.standardRefutability σ ↔ Provable T (⌜∼σ⌝ : ℕ) := by
   simp [models_iff, Refutability.rf, Refutable.quote_iff];
 
-noncomputable abbrev jeroslow (T : ArithmeticTheory) [T.Δ₁] : ArithmeticSentence :=
+noncomputable abbrev jeroslow (T : ArithmeticTheory) [T.Presentation 𝚺 1] : ArithmeticSentence :=
   fixedpoint T.refutable
 
 lemma def_jeroslow [𝗜𝚺₁ ⪯ U] : U ⊢ T.jeroslow 🡘 (T.refutable)/[⌜T.jeroslow⌝] := diagonal _
@@ -108,7 +110,7 @@ end Theory
 namespace Arithmetic
 
 variable {L : Language} [L.Encodable] [L.LORDefinable]
-variable {T : ArithmeticTheory} [T.Δ₁]
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1]
 
 /-- Jeroslow sentence of `T` is not provable in `T` itself. -/
 theorem unprovable_jeroslow [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1]

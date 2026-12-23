@@ -103,7 +103,8 @@ lemma exists_cheapest [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {ι : Type*} [Finite ι
 end comparison
 
 variable {κ α : Type*} [Nonempty κ] [DecidableEq α] {A : ProvabilityLogic.Formula α}
-  (T : ArithmeticTheory) [T.Δ₁] (M : StrongReflexiveCountermodel κ A) [Fintype M.World]
+  (T : ArithmeticTheory) [T.Presentation 𝚺 1] (M : StrongReflexiveCountermodel κ A)
+  [Fintype M.World]
   (σ : ArithmeticSentence) (θ : ℬ[<, ℒₒᵣ].Semisentence 1)
 
 section stx

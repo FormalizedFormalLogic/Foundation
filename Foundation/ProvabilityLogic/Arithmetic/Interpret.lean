@@ -28,15 +28,16 @@ def interpret (f : Realization α L) (𝔅 : Provability T₀ T) : Formula α �
   | A 🡒 B => A.interpret f 𝔅 🡒 B.interpret f 𝔅
   | □A    => 𝔅 (A.interpret f 𝔅)
 
--- `T` and `[T.Δ₁]` are bound after `f` so that the coercion below can be `standardInterpret`
--- itself: routing it through a lambda leaves a beta-redex in every statement written as `f T A`.
-noncomputable abbrev standardInterpret (f : Realization α ℒₒᵣ) (T : ArithmeticTheory) [T.Δ₁] :
-    Formula α → Sentence ℒₒᵣ :=
+-- `T` and `[T.Presentation 𝚺 1]` are bound after `f` so that the coercion below can be
+-- `standardInterpret` itself: routing it through a lambda leaves a beta-redex in every statement
+-- written as `f T A`.
+noncomputable abbrev standardInterpret (f : Realization α ℒₒᵣ)
+    (T : ArithmeticTheory) [T.Presentation 𝚺 1] : Formula α → Sentence ℒₒᵣ :=
   interpret f T.standardProvability
 
 /-- `f T A` is the standard interpretation `A.standardInterpret f T`. -/
 noncomputable instance : CoeFun (Realization α ℒₒᵣ)
-    (fun _ ↦ (T : ArithmeticTheory) → [T.Δ₁] → Formula α → Sentence ℒₒᵣ) :=
+    (fun _ ↦ (T : ArithmeticTheory) → [T.Presentation 𝚺 1] → Formula α → Sentence ℒₒᵣ) :=
   ⟨standardInterpret⟩
 
 variable {f : Realization α L} {𝔅 : Provability T₀ T} {A : Formula α}
@@ -86,7 +87,7 @@ end LetterlessFormula
 
 section
 
-variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {n : ℕ}
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] {n : ℕ}
 
 lemma models_alpha_iff (f : Realization α ℒₒᵣ) : ℕ↓[ℒₒᵣ] ⊧ f T (alpha n) ↔ T.height ≠ n := by
   suffices T.height ≤ n → ℕ↓[ℒₒᵣ] ⊧ T.standardProvability^[n] ⊥ ↔ T.height ≠ n by
@@ -101,16 +102,16 @@ lemma models_alpha_iff (f : Realization α ℒₒᵣ) : ℕ↓[ℒₒᵣ] ⊧ f 
 end
 
 def _root_.FFL.FirstOrder.ArithmeticTheory.provabilityLogicRelativeTo
-    (T U : ArithmeticTheory) [T.Δ₁] : Logic α :=
+    (T U : ArithmeticTheory) [T.Presentation 𝚺 1] : Logic α :=
   { A | ∀ f : Realization α ℒₒᵣ, U ⊢ f T A }
 
-abbrev _root_.FFL.FirstOrder.ArithmeticTheory.provabilityLogic (T : ArithmeticTheory) [T.Δ₁] :
-    Logic α :=
+abbrev _root_.FFL.FirstOrder.ArithmeticTheory.provabilityLogic
+    (T : ArithmeticTheory) [T.Presentation 𝚺 1] : Logic α :=
   T.provabilityLogicRelativeTo T
 
 section
 
-variable {T U V : ArithmeticTheory} [T.Δ₁] {A B : Formula α}
+variable {T U V : ArithmeticTheory} [T.Presentation 𝚺 1] {A B : Formula α}
 
 lemma provabilityLogic_weakerThan_of_weakerThan [U ⪯ V] :
     T.provabilityLogicRelativeTo U (α := α) ⪯ T.provabilityLogicRelativeTo V :=

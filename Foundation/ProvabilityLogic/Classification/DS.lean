@@ -129,7 +129,8 @@ end Logic.D
 
 open FirstOrder LetterlessFormula
 
-variable {α β : Type*} {T U : ArithmeticTheory} [T.Δ₁] {A : Formula α} {σ : ArithmeticSentence}
+variable {α β : Type*} {T U : ArithmeticTheory} [T.Presentation 𝚺 1]
+  {A : Formula α} {σ : ArithmeticSentence}
 
 lemma LetterlessFormula.lift_mem_provabilityLogic_iff {A : LetterlessFormula} :
     ↑A ∈ T.provabilityLogicRelativeTo U (α := α) ↔

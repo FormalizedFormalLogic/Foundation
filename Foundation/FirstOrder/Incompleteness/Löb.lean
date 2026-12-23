@@ -11,7 +11,7 @@ namespace FFL.FirstOrder.Arithmetic
 
 open FFL.Entailment Bootstrapping ProvabilityAbstraction
 
-variable {T : ArithmeticTheory} [T.Δ₁] [𝗜𝚺₁ ⪯ T] {σ : ArithmeticSentence}
+variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] {σ : ArithmeticSentence}
 
 theorem löb_theorem : T ⊢ provabilityPred T σ 🡒 σ → T ⊢ σ :=
   ProvabilityAbstraction.löb_theorem (𝔅 := T.standardProvability)

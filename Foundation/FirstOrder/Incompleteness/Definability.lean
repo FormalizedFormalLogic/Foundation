@@ -4,11 +4,11 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Hier
 public import Foundation.FirstOrder.Arithmetic.R0.Representation
 
 /-!
-# $\Delta_1$ and r.e. presentations of arithmetic theories
+# Numerations and r.e. presentations of arithmetic theories
 
 The induction schemata over all formulas, over `ℬ[<, ℒₒᵣ].Hierarchy Γ s` and over the
-prenex classes are `Δ₁`, hence so are `𝗣𝗔`, `𝗜𝗡𝗗⁺ Γ s` (in particular `𝗜𝚺⁺ n`) and `𝗜𝗡𝗗 Γ s`;
-`𝗣𝗔` and `𝗜𝗡𝗗⁺ Γ s` are also recursively enumerable.
+prenex classes are numerated by `𝚺₁`-formulas, hence so are `𝗣𝗔`, `𝗜𝗡𝗗⁺ Γ s` (in particular
+`𝗜𝚺⁺ n`) and `𝗜𝗡𝗗 Γ s`; `𝗣𝗔` and `𝗜𝗡𝗗⁺ Γ s` are also recursively enumerable.
 -/
 
 @[expose] public section
@@ -21,10 +21,8 @@ open FFL.FirstOrder.Theory Bootstrapping
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-! ## `𝗣𝗔⁻` is `Δ₁` -/
-
-noncomputable instance PeanoMinus.delta1 : (𝗣𝗔⁻ : ArithmeticTheory).Δ₁ :=
-  Theory.Δ₁.ofFinite _ PeanoMinus.finite
+noncomputable instance PeanoMinus.sigma1_presentation : (𝗣𝗔⁻ : ArithmeticTheory).Presentation 𝚺 1 :=
+  Theory.Presentation.ofFinite _ PeanoMinus.finite
 
 /-! ## The code of `succInd` as a function of the code of its body -/
 
@@ -45,9 +43,6 @@ noncomputable def indBodyVal (k : V) : V :=
   imp ℒₒᵣ (subst ℒₒᵣ ↑(substCode (‘0’ : ArithmeticSemiterm ℕ 0)) k)
     (imp ℒₒᵣ (qqAll (imp ℒₒᵣ k (subst ℒₒᵣ ↑(substCode (‘#0 + 1’ : ArithmeticSemiterm ℕ 1)) k)))
       (qqAll k))
-
-lemma le_indBodyVal (k : V) : k ≤ indBodyVal k :=
-  (le_qqAll _).trans (lt_or_right _ _ |>.trans (lt_or_right _ _)).le
 
 lemma indBodyVal_quote (γ : ArithmeticSemiproposition 1) :
     indBodyVal (⌜γ⌝ : ℕ) = (⌜succInd γ⌝ : ℕ) := by
@@ -81,44 +76,25 @@ end succInd
 
 section InductionR
 
-/-- `InductionR S p` holds when `p` codes `∀¹* β` for a formula `β` without free variables such
-that `β`, with its bound variables replaced by free ones, is `succInd ψ` for some `ψ` with `S ⌜ψ⌝`.
--/
+/-- `InductionR S p` holds when `p` codes `∀¹* β` for a formula `β` such that `β`, with its bound
+variables replaced by free ones, is `succInd ψ` for some `ψ` with `S ⌜ψ⌝`. -/
 def InductionR (S : V → Prop) (p : V) : Prop :=
-  ∃ m ≤ p, ∃ b ≤ p,
-    p = qqAlls b m ∧ IsUFormula ℒₒᵣ b ∧ shift ℒₒᵣ b = b ∧ bv ℒₒᵣ b = m
-    ∧ ∃ K ≤ subst ℒₒᵣ (fvarVec m) b,
-        IsSemiformula ℒₒᵣ 1 K ∧ S K ∧ subst ℒₒᵣ (fvarVec m) b = indBodyVal K
+  ∃ b K, p = qqAlls b (bv ℒₒᵣ b) ∧ IsUFormula ℒₒᵣ b ∧ IsSemiformula ℒₒᵣ 1 K ∧ S K ∧
+    subst ℒₒᵣ (fvarVec (bv ℒₒᵣ b)) b = indBodyVal K
 
-noncomputable def chInd (cond : 𝚫ᴬ₁.Semisentence 1) : 𝚫ᴬ₁.Semisentence 1 := .mkDelta
-  (.mkSigma “p.
-    ∃ m < p + 1, ∃ b < p + 1,
-      !qqAllsDef p b m ∧ !(isUFormula ℒₒᵣ).sigma b
-      ∧ !(shiftGraph ℒₒᵣ) b b ∧ !(bvGraph ℒₒᵣ) m b
-      ∧ ∃ fv, !fvarVecDef fv m ∧ ∃ s, !(substsGraph ℒₒᵣ) s fv b
-        ∧ ∃ K < s + 1, !(isSemiformula ℒₒᵣ).sigma 1 K
-          ∧ !cond.sigma K ∧ !indBodyValGraph s K”)
-  (.mkPi “p.
-    ∃ m < p + 1, ∃ b < p + 1,
-      (∀ y, !qqAllsDef y b m → y = p) ∧ !(isUFormula ℒₒᵣ).pi b
-      ∧ (∀ y, !(shiftGraph ℒₒᵣ) y b → y = b)
-      ∧ (∀ y, !(bvGraph ℒₒᵣ) y b → y = m)
-      ∧ ∀ fv, !fvarVecDef fv m → ∀ s, !(substsGraph ℒₒᵣ) s fv b
-        → ∃ K < s + 1, !(isSemiformula ℒₒᵣ).pi 1 K
-          ∧ !cond.pi K ∧ ∀ ib, !indBodyValGraph ib K → s = ib”)
+noncomputable def chInd (cond : 𝚺ᴬ₁.Semisentence 1) : 𝚺ᴬ₁.Semisentence 1 := .mkSigma
+  “p. ∃ b K m, !(bvGraph ℒₒᵣ) m b ∧ !qqAllsDef p b m ∧ !(isUFormula ℒₒᵣ).sigma b ∧
+    !(isSemiformula ℒₒᵣ).sigma 1 K ∧ !cond K ∧
+    ∃ fv, !fvarVecDef fv m ∧ ∃ s, !(substsGraph ℒₒᵣ) s fv b ∧ !indBodyValGraph s K”
 
-instance InductionR.defined {S : V → Prop} {cond : 𝚫ᴬ₁.Semisentence 1}
-    [hcond : 𝚫ᴬ₁-Predicate[V] S via cond] :
-    𝚫ᴬ₁-Predicate[V] (InductionR S : V → Prop) via chInd cond := .mk
-  ⟨fun v ↦ by simp [chInd, Bounding.HierarchySymbol.Semiformula.val_sigma, eq_comm],
-    fun v ↦ by
-      simp [chInd, Bounding.HierarchySymbol.Semiformula.val_sigma, InductionR, lt_succ_iff_le,
-        eq_comm]⟩
+instance InductionR.defined {S : V → Prop} {cond : 𝚺ᴬ₁.Semisentence 1}
+    [hcond : 𝚺ᴬ₁-Predicate[V] S via cond] :
+    𝚺ᴬ₁-Predicate[V] (InductionR S : V → Prop) via chInd cond := .mk fun v ↦ by
+  simp [chInd, InductionR, Bounding.HierarchySymbol.Semiformula.val_sigma]
 
-lemma InductionR.mono {S S' : V → Prop} (hS : ∀ K, S K → S' K) {p : V} (h : InductionR S p) :
-    InductionR S' p := by
-  obtain ⟨m, hm, b, hb, hp, hU, hsh, hbv, K, hK, hKs, hKS, hsub⟩ := h;
-  exact ⟨m, hm, b, hb, hp, hU, hsh, hbv, K, hK, hKs, hS K hKS, hsub⟩;
+lemma InductionR.mono {S S' : V → Prop} (hS : ∀ K, S K → S' K) {p : V} :
+    InductionR S p → InductionR S' p :=
+  fun ⟨b, K, hp, hb, hK, hKS, h⟩ ↦ ⟨b, K, hp, hb, hK, hS K hKS, h⟩
 
 private lemma allClosure_eq_univCl' {m : ℕ} (β : ArithmeticSemiproposition m)
     (hfree : β.freeVariables = ∅) (hbv : bv ℒₒᵣ (⌜β⌝ : ℕ) = m) :
@@ -159,96 +135,117 @@ private lemma allClosure_eq_univCl' {m : ℕ} (β : ArithmeticSemiproposition m)
   simp;
 
 lemma inductionR_quote_iff {S : ℕ → Prop} {C : ArithmeticSemiproposition 1 → Prop}
-    (hS : ∀ γ, S (⌜γ⌝ : ℕ) ↔ C γ) (φ : ArithmeticSemiproposition 0) :
-    InductionR S (⌜φ⌝ : ℕ) ↔ ∃ σ ∈ InductionScheme ℒₒᵣ C, φ = σ := by
+    (hS : ∀ γ, S (⌜γ⌝ : ℕ) ↔ C γ) (σ : ArithmeticSentence) :
+    InductionR S (⌜σ⌝ : ℕ) ↔ σ ∈ InductionScheme ℒₒᵣ C := by
   constructor;
-  · rintro ⟨m, -, b, -, hp, hU, hsh, hbv, K, -, hK, hKS, hsubst⟩;
+  · rintro ⟨b, K, hp, hU, hK, hKS, hsubst⟩;
     obtain ⟨γ, rfl⟩ := IsSemiformula.sound hK;
+    obtain ⟨m, hbv⟩ : ∃ m, bv ℒₒᵣ b = m := ⟨_, rfl⟩;
     obtain ⟨β, rfl⟩ := IsSemiformula.sound (hbv ▸ hU.isSemiformula);
+    rw [hbv] at hp hsubst;
     have hβγ : β ⇜ (fun i : Fin m ↦ (&↑i : SyntacticTerm ℒₒᵣ)) = succInd γ :=
       (Semiformula.quote_inj_iff (V := ℕ)).mp <| by
         simpa [hsubst, indBodyVal_quote] using (subst_fvarVec_quote' (V := ℕ) β).symm;
-    have hφ : φ = ∀¹* β := (Semiformula.quote_inj_iff (V := ℕ)).mp <| by
-      simp [hp, quote_allClosure];
-    have hfree : β.freeVariables = ∅ := Semiformula.freeVariables_eq_empty_of_shift_eq <|
-      (Semiformula.quote_inj_iff (V := ℕ)).mp <| by rw [Semiformula.quote_shift]; exact hsh;
-    use (succInd γ).univCl;
-    and_intros;
-    · exact ⟨γ, (hS γ).mp hKS, rfl⟩;
-    · simp [hφ, allClosure_eq_univCl' β hfree hbv, hβγ];
-  · rintro ⟨_, ⟨ψ, hψ, rfl⟩, rfl⟩;
+    have hσ : (σ : ArithmeticProposition) = ∀¹* β := (Semiformula.quote_inj_iff (V := ℕ)).mp <| by
+      rw [← Sentence.quote_def, hp];
+      simp [quote_allClosure];
+    have hfree : β.freeVariables = ∅ := by
+      simpa using (congrArg Semiformula.freeVariables hσ).symm;
+    use γ, (hS γ).mp hKS;
+    apply (Semiformula.coe_inj _ _).mp;
+    simp [hσ, allClosure_eq_univCl' β hfree hbv, hβγ];
+  · rintro ⟨ψ, hψ, rfl⟩;
     set χ := succInd ψ;
-    have hs : subst ℒₒᵣ (fvarVec (0 + χ.fvSup : ℕ))
-        (⌜(Rew.fixitr 0 χ.fvSup ▹ χ : ArithmeticSemiproposition (0 + χ.fvSup))⌝ : ℕ)
-          = indBodyVal (⌜ψ⌝ : ℕ) := by
-      simpa [quote_subst_fvar_fixitr, indBodyVal_quote]
+    have hbv : bv ℒₒᵣ (⌜(Rew.fixitr 0 χ.fvSup ▹ χ : ArithmeticSemiproposition (0 + χ.fvSup))⌝ : ℕ)
+        = (0 + χ.fvSup : ℕ) := (bv_quote_fixitr χ).trans (zero_add _).symm;
+    rw [Sentence.quote_def, Semiformula.coe_univCl_eq_univCl', quote_univCl', natCast_nat];
+    use ⌜(Rew.fixitr 0 χ.fvSup ▹ χ : ArithmeticSemiproposition (0 + χ.fvSup))⌝, ⌜ψ⌝;
+    rw [hbv];
+    and_intros;
+    · rfl;
+    · exact (Semiformula.quote_isSemiformula _).isUFormula;
+    · simp;
+    · exact (hS ψ).mpr hψ;
+    · simpa [quote_subst_fvar_fixitr, indBodyVal_quote]
         using subst_fvarVec_quote' (V := ℕ) (Rew.fixitr 0 χ.fvSup ▹ χ);
-    rw [Semiformula.coe_univCl_eq_univCl', quote_univCl', natCast_nat];
-    exact ⟨_, index_le_qqAlls _ _, _, le_qqAlls _ _, rfl,
-      (Semiformula.quote_isSemiformula _).isUFormula, quote_shift_fixitr χ,
-      (bv_quote_fixitr χ).trans (zero_add _).symm, ⌜ψ⌝, by rw [hs]; exact le_indBodyVal _,
-      by simp, (hS ψ).mpr hψ, hs⟩;
 
 end InductionR
 
-/-! ## `Δ₁` and r.e. presentations -/
+/-! ## Numerations and r.e. presentations -/
 
 section presentation
 
-/-- `InductionScheme ℒₒᵣ C` is `Δ₁` once `C` is recognized on codes by a `Δ₁`-predicate `S`. -/
-noncomputable abbrev InductionScheme.delta1_of {C : ArithmeticSemiproposition 1 → Prop}
-    {cond : 𝚫ᴬ₁.Semisentence 1} {S : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁], V → Prop}
-    (hS : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁], 𝚫ᴬ₁-Predicate[V] S V via cond)
-    (hC : ∀ γ, S ℕ ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Δ₁ where
-  ch := chInd cond
-  mem_iff φ := by
-    have := hS ℕ;
-    simpa using inductionR_quote_iff hC φ;
-  isDelta1 :=
-    Bounding.HierarchySymbol.Semiformula.ProvablyProperOn.arithmetic_ofProperOn.{0} _
-      fun V _ _ ↦ (InductionR.defined (hcond := hS V)).proper
+noncomputable abbrev InductionScheme.sigma1_presentation_of {C : ArithmeticSemiproposition 1 → Prop}
+    {S : ℕ → Prop} (cond : 𝚺ᴬ₁.Semisentence 1) [𝚺ᴬ₁-Predicate S via cond]
+    (hC : ∀ γ, S ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Presentation 𝚺 1 where
+  prenex := (chInd cond).sigma_prop.prenex
+  mem_iff σ := by
+    simpa [models_iff, Bounding.Hierarchy.models_prenex, -Bounding.Prenex.val_sigmaInv]
+      using inductionR_quote_iff hC σ
 
-noncomputable instance InductionScheme.delta1_univ : (InductionScheme ℒₒᵣ fun _ ↦ True).Δ₁ :=
-  InductionScheme.delta1_of (cond := ⊤) (S := fun _ _ _ _ ↦ True)
-    (fun _ _ _ ↦ ⟨by simp, by intro v; simp⟩) fun _ ↦ Iff.rfl
+instance : 𝚺ᴬ₁-Predicate[V] (fun _ ↦ True) via ⊤ := .mk fun _ ↦ by simp
 
-noncomputable instance InductionScheme.delta1_hierarchy (Γ : Polarity) (s : ℕ) :
-    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).Δ₁ :=
-  InductionScheme.delta1_of (fun _ _ _ ↦ IsHierarchy.defined Γ s) isHierarchy_quote_iff_s
+instance IsHierarchy.defined_sigma (Γ : Polarity) (s : ℕ) :
+    𝚺ᴬ₁-Predicate[V] IsHierarchy Γ s via (isHierarchy Γ s).sigma := .mk fun _ ↦ by
+  simp [Bounding.HierarchySymbol.Semiformula.val_sigma]
 
-noncomputable instance InductionScheme.delta1_prenexHierarchy (Γ : Polarity) (s : ℕ) :
-    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s)).Δ₁ :=
-  InductionScheme.delta1_of (fun _ _ _ ↦ IsPrenexHierarchy.defined Γ s)
-    isPrenexHierarchy_quote_iff_s
+instance IsPrenexHierarchy.defined_sigma (Γ : Polarity) (s : ℕ) :
+    𝚺ᴬ₁-Predicate[V] IsPrenexHierarchy Γ s via (isPrenexHierarchy Γ s).sigma := .mk fun _ ↦ by
+  simp [Bounding.HierarchySymbol.Semiformula.val_sigma]
+
+noncomputable instance InductionScheme.sigma1_presentation_univ :
+    (InductionScheme ℒₒᵣ fun _ ↦ True).Presentation 𝚺 1 :=
+  InductionScheme.sigma1_presentation_of (S := fun _ ↦ True) ⊤ fun _ ↦ Iff.rfl
+
+noncomputable instance InductionScheme.sigma1_presentation_hierarchy (Γ : Polarity) (s : ℕ) :
+    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).Presentation 𝚺 1 :=
+  InductionScheme.sigma1_presentation_of (isHierarchy Γ s).sigma isHierarchy_quote_iff_s
+
+noncomputable instance InductionScheme.sigma1_presentation_prenexHierarchy (Γ : Polarity) (s : ℕ) :
+    (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s)).Presentation 𝚺 1 :=
+  InductionScheme.sigma1_presentation_of (isPrenexHierarchy Γ s).sigma isPrenexHierarchy_quote_iff_s
 
 variable {Γ : Polarity} {s : ℕ} {p : V}
 
-lemma Peano.mem_Δ₁Class_iff :
-    p ∈ 𝗣𝗔.Δ₁Class ↔ p ∈ 𝗣𝗔⁻.Δ₁Class ∨ InductionR (fun _ ↦ True) p :=
-  Δ₁Class.mem_union.trans <| .or .rfl <|
-    (InductionR.defined (hcond := ⟨by simp, fun _ ↦ by simp⟩)).df ![p]
+lemma Peano.mem_axiomClass_iff :
+    p ∈ 𝗣𝗔.axiomClass ↔ p ∈ 𝗣𝗔⁻.axiomClass ∨ InductionR (fun _ ↦ True) p :=
+  mem_axiomClass_union.trans <| .or .rfl <|
+    (models_iff_of_provable_iff ((chInd _).sigma_prop.provable_prenex 𝗜𝚺₁) V ![p]).symm.trans <|
+      InductionR.defined.df ![p]
 
-lemma InductionOnHierarchy.mem_Δ₁Class_iff :
-    p ∈ (𝗜𝗡𝗗⁺ Γ s).Δ₁Class ↔ p ∈ 𝗣𝗔⁻.Δ₁Class ∨ InductionR (IsHierarchy Γ s) p :=
-  Δ₁Class.mem_union.trans <| .or .rfl <| InductionR.defined.df ![p]
+lemma InductionOnHierarchy.mem_axiomClass_iff :
+    p ∈ (𝗜𝗡𝗗⁺ Γ s).axiomClass ↔ p ∈ 𝗣𝗔⁻.axiomClass ∨ InductionR (IsHierarchy Γ s) p :=
+  mem_axiomClass_union.trans <| .or .rfl <|
+    (models_iff_of_provable_iff ((chInd _).sigma_prop.provable_prenex 𝗜𝚺₁) V ![p]).symm.trans <|
+      InductionR.defined.df ![p]
 
-lemma InductionOnPrenexHierarchy.mem_Δ₁Class_iff :
-    p ∈ (𝗜𝗡𝗗 Γ s).Δ₁Class ↔ p ∈ 𝗣𝗔⁻.Δ₁Class ∨ InductionR (IsPrenexHierarchy Γ s) p :=
-  Δ₁Class.mem_union.trans <| .or .rfl <| InductionR.defined.df ![p]
+lemma InductionOnPrenexHierarchy.mem_axiomClass_iff :
+    p ∈ (𝗜𝗡𝗗 Γ s).axiomClass ↔ p ∈ 𝗣𝗔⁻.axiomClass ∨ InductionR (IsPrenexHierarchy Γ s) p :=
+  mem_axiomClass_union.trans <| .or .rfl <|
+    (models_iff_of_provable_iff ((chInd _).sigma_prop.provable_prenex 𝗜𝚺₁) V ![p]).symm.trans <|
+      InductionR.defined.df ![p]
 
-lemma _root_.FFL.FirstOrder.Theory.RE.of_delta1 (T : ArithmeticTheory) [T.Δ₁] : T.RE := ⟨by
-  have h : REPred (· ∈ T.Δ₁Class (V := ℕ)) :=
-    rePred_iff_sigma1.mpr <| Bounding.HierarchySymbol.Definable.of_deltaOne Δ₁Class.definable
+lemma _root_.FFL.FirstOrder.Theory.RE.of_sigma1_presentation (T : ArithmeticTheory)
+    [T.Presentation 𝚺 1] : T.RE := ⟨by
+  have h : REPred (· ∈ T.axiomClass (V := ℕ)) := rePred_iff_sigma1.mpr axiomClass.definable
   exact (h.comp Computable.encode).of_eq fun σ ↦ by simp [← Sentence.quote_eq_encode_nat]⟩
 
-instance : (InductionScheme ℒₒᵣ fun _ ↦ True).RE := .of_delta1 _
+lemma _root_.FFL.FirstOrder.Theory.RE.range_subst_numeral (φ : ArithmeticSemisentence 1) :
+    Theory.RE (Set.range fun n : ℕ ↦ (φ/[↑n] : ArithmeticSentence)) := ⟨by
+  have h₁ : REPred fun x : ℕ ↦ ∃ n, subst ℒₒᵣ ?[Arithmetic.numeral n] ⌜φ⌝ = x :=
+    rePred_iff_sigma1.mpr (by definability)
+  have h₂ (n : ℕ) : subst ℒₒᵣ ?[Arithmetic.numeral n] ⌜φ⌝ = ⌜(φ/[↑n] : ArithmeticSentence)⌝ := by
+    simp [Sentence.quote_def, Semiformula.quote_def, Rewriting.emb_subst_eq_subst_coe₁]
+  exact (h₁.comp Computable.encode).of_eq fun σ ↦ by simp [h₂, ← Sentence.quote_eq_encode_nat]⟩
+
+instance : (InductionScheme ℒₒᵣ fun _ ↦ True).RE := .of_sigma1_presentation _
 
 instance (Γ : Polarity) (s : ℕ) : (InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].Hierarchy Γ s)).RE :=
-  .of_delta1 _
+  .of_sigma1_presentation _
 
-instance : 𝗣𝗔.RE := .of_delta1 _
+instance : 𝗣𝗔.RE := .of_sigma1_presentation _
 
-instance (Γ : Polarity) (s : ℕ) : (𝗜𝗡𝗗⁺ Γ s).RE := .of_delta1 _
+instance (Γ : Polarity) (s : ℕ) : (𝗜𝗡𝗗⁺ Γ s).RE := .of_sigma1_presentation _
 
 end presentation
 
