@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Multiset.AddSub
 public import Mathlib.Data.Multiset.Basic
 public import Mathlib.Tactic.Abel
@@ -90,6 +91,11 @@ def add {s₁ s₂ : Multiset α} (t₁ : Traversal s₁) (t₂ : Traversal s₂
   match t₂ with
   |     zero => t₁.cast (by simp)
   | succ a t => (add t₁ t).succ a |>.cast (by abel)
+
+def sum : {k : ℕ} → {s : Fin k → Multiset α} → ((i : Fin k) → Traversal (s i)) →
+    Traversal (∑ i, s i)
+  |     0, _, _ => zero.cast (by simp)
+  | _ + 1, s, t => ((t 0).add (sum fun i ↦ t i.succ)).cast (Fin.sum_univ_succ s).symm
 
 def toList {s : Multiset α} : Traversal s → List α
   |     zero => []

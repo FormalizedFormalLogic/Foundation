@@ -4,7 +4,6 @@ module
 public import Foundation.Logic.Calculus
 public import Foundation.Propositional.Entailment.Int
 public import Foundation.FirstOrder.Syntax.Classical.Rew
-public import Foundation.FirstOrder.Syntax.Classical.Symbols
 public import Mathlib.Data.List.MinMax
 
 /-! # One-sided sequent calculus for first-order classical logic -/
@@ -306,15 +305,11 @@ def generalizeByNewVar {φ : Semiproposition L 1} (hp : ¬φ.FVar? m)
     (by simp [map_subst_eq_free φ hp, map_rewriteMap_eq_shifts Δ hΔ])
   exact all this
 
-end LK.Derivation
-
-variable {Γ Δ : LK.Sequent L}
-
-def LK.Derivation.unshift (d : ⊢ᴸᴷ¹ Γ⁺) : ⊢ᴸᴷ¹ Γ :=
-  LK.Derivation.cast (d.map Nat.pred)
+def unshift (d : ⊢ᴸᴷ¹ Γ⁺) : ⊢ᴸᴷ¹ Γ :=
+  (d.map Nat.pred).cast
     (by simp [Rewriting.shifts, Multiset.map_map, Rewriting.rewriteMap_pred_shift])
 
-abbrev LK.Derivable (Γ : LK.Sequent L) : Prop := Nonempty (⊢ᴸᴷ¹ Γ)
+end LK.Derivation
 
 /-! ## Classical proof system -/
 
@@ -344,8 +339,12 @@ instance : OneSidedLK.PrincipalEntailment (LK.Derivation (L := L)) (𝐋𝐊¹ :
 
 instance classical : Entailment.Cl (𝐋𝐊¹ : LK L) := inferInstance
 
-lemma provable_imp_iff {φ ψ : Proposition L} : 𝐋𝐊¹ ⊢ φ 🡒 ψ ↔ LK.Derivable (⦃∼φ⦄ + ⦃ψ⦄) :=
-  (OneSidedLK.PrincipalEntailment.derivable_iff_provable_disj (Γ := [∼φ, ψ])).symm
+def imply {φ ψ : Proposition L} (d : ⊢ᴸᴷ¹ ⦃∼φ, ψ⦄) : LK.Proof (φ 🡒 ψ) :=
+  (OneSidedLK.AxiomDerivation.introOr d).cast (by simp [LogicalConnective.DeMorgan.imply])
+
+def implyInv {φ ψ : Proposition L} (b : LK.Proof (φ 🡒 ψ)) : ⊢ᴸᴷ¹ ⦃∼φ, ψ⦄ :=
+  (OneSidedLK.modusPonens (Γ := 0) (Δ := ⦃∼φ⦄) (φ := φ) (ψ := ψ) (b.cast (by simp))
+    (LK.Derivation.eta φ).cast).cast
 
 lemma all (φ : Semiproposition L 1) :
     𝐋𝐊¹ ⊢ φ.free → 𝐋𝐊¹ ⊢ ∀¹ φ := fun ⟨d⟩ ↦

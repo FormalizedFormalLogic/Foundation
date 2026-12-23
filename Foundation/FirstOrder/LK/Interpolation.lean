@@ -910,9 +910,7 @@ def interpolant :
     simpa using Semiformula.isPure_of_functionSymbols_subset subset_rfl
   have h₂ : ∀ χ ∈ (⦃ψ⦄ : LK.Sequent L), χ.IsPure {f | f ∈ ψ.functionSymbols} := by
     simpa using Semiformula.isPure_of_functionSymbols_subset subset_rfl
-  let d := Derivation.Canonical.hauptsatz <|
-    (OneSidedLK.modusPonens (Γ := 0) (Δ := ⦃∼φ⦄) (φ := φ) (ψ := ψ) (b.cast (by simp))
-      (Derivation.eta φ).cast).cast (Γ := ⦃∼φ⦄ + ⦃ψ⦄)
+  let d := Derivation.Canonical.hauptsatz (LK.Proof.implyInv b)
   (interpolantOf _ _ _ _ (.atom _) (.atom _) d.val d.property (by simp) h₁ h₂).abstractForeign
     (V₁ := {x | φ.FVar? x}) (V₂ := {x | ψ.FVar? x}) (fun _ ↦ True) (by simp) h₁ h₂
     (fun _ _ _ ht ↦ by
@@ -920,10 +918,10 @@ def interpolant :
     (fun _ _ _ ht ↦ by simpa using Semiformula.not_occurs_of_isForeign subset_rfl subset_rfl ht)
 
 @[simp] theorem provable_imp_interpolant : 𝐋𝐊¹ ⊢ φ 🡒 interpolant b :=
-  LK.Proof.provable_imp_iff.mpr ⟨(interpolant b).left⟩
+  ⟨LK.Proof.imply (interpolant b).left⟩
 
 @[simp] theorem provable_interpolant_imp : 𝐋𝐊¹ ⊢ interpolant b 🡒 ψ :=
-  LK.Proof.provable_imp_iff.mpr ⟨(interpolant b).right.cast (by simp [add_comm])⟩
+  ⟨LK.Proof.imply (interpolant b).right.cast⟩
 
 theorem freeVariables_interpolant_subset :
     (interpolant b : Proposition L).freeVariables ⊆ φ.freeVariables ∩ ψ.freeVariables :=

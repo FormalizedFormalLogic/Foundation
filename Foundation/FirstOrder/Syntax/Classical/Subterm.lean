@@ -1,7 +1,6 @@
 module
 
 public import Foundation.FirstOrder.Syntax.Classical.Symbols
-public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
@@ -9,17 +8,6 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 -/
 
 @[expose] public section
-
-namespace Multiset.Traversal
-
-variable {α : Type*}
-
-def sum : {k : ℕ} → {s : Fin k → Multiset α} → ((i : Fin k) → (s i).Traversal) →
-    (∑ i, s i).Traversal
-  |     0, _, _ => zero.cast (by simp)
-  | _ + 1, s, t => ((t 0).add (sum fun i ↦ t i.succ)).cast (Fin.sum_univ_succ s).symm
-
-end Multiset.Traversal
 
 namespace FFL.FirstOrder
 
