@@ -160,24 +160,24 @@ instance unsub_injective (pf : ∀ k, L.Func k → Prop) (pr : ∀ k, L.Rel k �
 structure Amalgam (L₁ : Language.{u₁}) (L₂ : Language.{u₂}) where
   inter : Language.{u₀}
   union : Language.{w}
-  fst : inter →ᵥ L₁
-  snd : inter →ᵥ L₂
-  inl : L₁ →ᵥ union
-  inr : L₂ →ᵥ union
-  [inl_injective : inl.Injective]
-  [inr_injective : inr.Injective]
+  pull₁ : inter →ᵥ L₁
+  pull₂ : inter →ᵥ L₂
+  push₁ : L₁ →ᵥ union
+  push₂ : L₂ →ᵥ union
+  [push₁_injective : push₁.Injective]
+  [push₂_injective : push₂.Injective]
   func_eq_iff {k : ℕ} (f₁ : L₁.Func k) (f₂ : L₂.Func k) :
-    inl.func f₁ = inr.func f₂ ↔ ∃ f, fst.func f = f₁ ∧ snd.func f = f₂
+    push₁.func f₁ = push₂.func f₂ ↔ ∃ f, pull₁.func f = f₁ ∧ pull₂.func f = f₂
   rel_eq_iff {k : ℕ} (r₁ : L₁.Rel k) (r₂ : L₂.Rel k) :
-    inl.rel r₁ = inr.rel r₂ ↔ ∃ r, fst.rel r = r₁ ∧ snd.rel r = r₂
+    push₁.rel r₁ = push₂.rel r₂ ↔ ∃ r, pull₁.rel r = r₁ ∧ pull₂.rel r = r₂
 
 namespace Amalgam
 
-attribute [instance] inl_injective inr_injective
+attribute [instance] push₁_injective push₂_injective
 
 variable {L₁ : Language.{u₁}} {L₂ : Language.{u₂}} (A : L₁.Amalgam L₂)
 
-lemma inl_comp_fst : A.inl.comp A.fst = A.inr.comp A.snd := by
+lemma push₁_comp_pull₁ : A.push₁.comp A.pull₁ = A.push₂.comp A.pull₂ := by
   ext k x
   · exact (A.func_eq_iff _ _).mpr ⟨x, rfl, rfl⟩
   · exact (A.rel_eq_iff _ _).mpr ⟨x, rfl, rfl⟩

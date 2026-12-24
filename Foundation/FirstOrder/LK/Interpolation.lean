@@ -1050,11 +1050,11 @@ Robinson's joint consistency theorem.
 -/
 theorem joint_consistency {L₁ : Language} {L₂ : Language} {T₁ : Theory L₁} {T₂ : Theory L₂}
     (A : L₁.Amalgam L₂) (T : Theory A.inter) [Entailment.Complete T]
-    [Consistent T₁] [Consistent T₂] [T.lMap A.fst ⪯ T₁] [T.lMap A.snd ⪯ T₂] :
-    Consistent (T₁.lMap A.inl ∪ T₂.lMap A.inr) := by
+    [Consistent T₁] [Consistent T₂] [T.lMap A.pull₁ ⪯ T₁] [T.lMap A.pull₂ ⪯ T₂] :
+    Consistent (T₁.lMap A.push₁ ∪ T₂.lMap A.push₂) := by
   by_contra h
   obtain ⟨χ, h₁, h₂, hf, hr⟩ := exists_separator (not_consistent_iff_inconsistent.mp h)
-  obtain ⟨χ, rfl⟩ : ∃ χ₀ : Sentence A.inter, χ₀.lMap (A.inl.comp A.fst) = χ := by
+  obtain ⟨χ, rfl⟩ : ∃ χ₀ : Sentence A.inter, χ₀.lMap (A.push₁.comp A.pull₁) = χ := by
     apply Semiformula.exists_lMap_eq
     · intro k f h
       obtain ⟨⟨⟨_, f₁⟩, _, ⟨⟩⟩, ⟨⟨_, f₂⟩, _, e⟩⟩ := by simpa only [functionSymbols_lMap] using hf h
@@ -1067,14 +1067,14 @@ theorem joint_consistency {L₁ : Language} {L₂ : Language} {T₁ : Theory L�
       obtain ⟨r, rfl, _⟩ := (A.rel_eq_iff r₁ r₂).mp (eq_of_heq e).symm
       exact ⟨r, rfl⟩
   rcases Complete.con (𝓢 := T) χ with h | h
-  · have h₃ : T₂ ⊢ χ.lMap A.snd := WeakerThan.pbl (Proof.lMap A.snd h)
-    have h₄ : T₂.lMap A.inr ⊢ χ.lMap (A.inl.comp A.fst) := by
-      simpa [A.inl_comp_fst, Semiformula.lMap_comp] using Proof.lMap A.inr h₃
-    exact (consistent_lMap A.inr ‹Consistent T₂›).not_bot (neg_mdp h₂ h₄)
-  · have h₃ : T₁ ⊢ (∼χ).lMap A.fst := WeakerThan.pbl (Proof.lMap A.fst h)
-    have h₄ : T₁.lMap A.inl ⊢ ∼χ.lMap (A.inl.comp A.fst) := by
-      simpa [Semiformula.lMap_comp] using Proof.lMap A.inl h₃
-    exact (consistent_lMap A.inl ‹Consistent T₁›).not_bot (neg_mdp h₄ h₁)
+  · have h₃ : T₂ ⊢ χ.lMap A.pull₂ := WeakerThan.pbl (Proof.lMap A.pull₂ h)
+    have h₄ : T₂.lMap A.push₂ ⊢ χ.lMap (A.push₁.comp A.pull₁) := by
+      simpa [A.push₁_comp_pull₁, Semiformula.lMap_comp] using Proof.lMap A.push₂ h₃
+    exact (consistent_lMap A.push₂ ‹Consistent T₂›).not_bot (neg_mdp h₂ h₄)
+  · have h₃ : T₁ ⊢ (∼χ).lMap A.pull₁ := WeakerThan.pbl (Proof.lMap A.pull₁ h)
+    have h₄ : T₁.lMap A.push₁ ⊢ ∼χ.lMap (A.push₁.comp A.pull₁) := by
+      simpa [Semiformula.lMap_comp] using Proof.lMap A.push₁ h₃
+    exact (consistent_lMap A.push₁ ‹Consistent T₁›).not_bot (neg_mdp h₄ h₁)
 
 end Theory
 
