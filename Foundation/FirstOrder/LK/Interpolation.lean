@@ -1001,6 +1001,41 @@ lemma exists_interpolant : 𝐋𝐊¹ ⊢ φ 🡒 ψ →
     freeVariables_interpolant_subset b, functionSymbols_interpolant_subset b,
     posRels_interpolant_subset b, negRels_interpolant_subset b⟩
 
+lemma exists_interpolant_allClosure {k : ℕ} {φ ψ : Semisentence L k}
+    (h : (∅ : Theory L) ⊢ ∀¹* (φ 🡒 ψ)) :
+    ∃ χ : Semisentence L k,
+      (∅ : Theory L) ⊢ ∀¹* (φ 🡒 χ) ∧
+      (∅ : Theory L) ⊢ ∀¹* (χ 🡒 ψ) ∧
+      χ.functionSymbols ⊆ φ.functionSymbols ∩ ψ.functionSymbols ∧
+      χ.relationSymbols ⊆ φ.relationSymbols ∩ ψ.relationSymbols := by
+  let ω : Rew L ℕ k ℕ 0 := Rew.subst (&·)
+  have e (φ ψ : Semisentence L k) : (∅ : Theory L) ⊢ ∀¹* (φ 🡒 ψ) ↔
+      𝐋𝐊¹ ⊢ ω ▹ (φ : Semiproposition L k) 🡒 ω ▹ (ψ : Semiproposition L k) := by
+    rw [← LogicalConnective.HomClass.map_imply, ← LogicalConnective.HomClass.map_imply]
+    exact Theory.Proof.empty_provable_allClosure_iff
+  have hω (φ : Semisentence L k) :
+      (ω ▹ (φ : Semiproposition L k)).functionSymbols = φ.functionSymbols := by
+    simpa using Semiformula.functionSymbols_rew_eq_of (by simp [ω]) (by simp [ω])
+      (φ : Semiproposition L k)
+  obtain ⟨χ, h₁, h₂, hv, hf, hp, hn⟩ := exists_interpolant ((e φ ψ).mp h)
+  obtain ⟨χ, rfl⟩ : ∃ θ : Semisentence L k, ω ▹ (θ : Semiproposition L k) = χ := by
+    apply Semiformula.exists_subst_fvar_eq
+    intro x hx
+    rcases Semiformula.fvar?_rew (Finset.mem_inter.mp (hv hx)).1 with ⟨i, hi⟩ | ⟨y, hy, _⟩
+    · have : i = x := by simpa [ω] using hi
+      grind
+    · simp [Semiformula.FVar?] at hy
+  use χ
+  and_intros
+  · exact (e φ χ).mpr h₁
+  · exact (e χ ψ).mpr h₂
+  · simpa [hω] using hf
+  · intro r h
+    have h₃ : r ∈ χ.posRels → r ∈ φ.posRels ∧ r ∈ ψ.posRels := by simpa using @hp r
+    have h₄ : r ∈ χ.negRels → r ∈ φ.negRels ∧ r ∈ ψ.negRels := by simpa using @hn r
+    suffices r ∈ φ.relationSymbols ∧ r ∈ ψ.relationSymbols by simpa
+    grind
+
 end LK
 
 /-! ### Separation and joint consistency of theories -/
@@ -1042,6 +1077,78 @@ theorem exists_separator (h : Inconsistent (T₁ ∪ T₂)) :
       have := @hn r
       grind [Multiset.mem_inter]
     grind [relationSymbols, Semiformula.mem_relationSymbols_conj]
+
+lemma compact_lMap {L₁ : Language} {L₂ : Language} {Φ : L₁ →ᵥ L₂} [Φ.Injective]
+    {T : Theory L₁} {U : Theory L₂} {σ : Sentence L₂} (h : U ∪ T.lMap Φ ⊢ σ) :
+    ∃ τ : Sentence L₁, T ⊢ τ ∧ U ⊢ τ.lMap Φ 🡒 σ := by
+  let : L₂.DecidableEq := ⟨fun _ ↦ Classical.decEq _, fun _ ↦ Classical.decEq _⟩
+  obtain ⟨⟨s, hs⟩, h⟩ := compact_add_right h
+  obtain ⟨τ, hτ⟩ : ∃ τ : Sentence L₁, τ.lMap Φ = s.conj := by
+    apply Semiformula.exists_lMap_eq
+    · intro k f hf
+      obtain ⟨_, hσ, hf⟩ := Semiformula.mem_functionSymbols_conj.mp hf
+      obtain ⟨σ, _, rfl⟩ := hs hσ
+      exact Semiformula.mem_range_func_of_mem_functionSymbols_lMap hf
+    · intro k r hr
+      obtain ⟨_, hσ, hr⟩ := Semiformula.mem_relationSymbols_conj.mp hr
+      obtain ⟨σ, _, rfl⟩ := hs hσ
+      exact Semiformula.mem_range_rel_of_mem_relationSymbols_lMap hr
+  use τ
+  and_intros
+  · apply (Proof.lMap_iff Φ).mp
+    exact hτ ▸ FConj_iff_forall_provable.mpr fun σ hσ ↦ by_axm (hs hσ)
+  · exact hτ ▸ h
+
+/-- Interpolation relative to theories in the two languages of an amalgam. -/
+theorem exists_interpolant {L₁ : Language} {L₂ : Language} {k : ℕ} (A : L₁.Amalgam L₂)
+    {T₁ : Theory L₁} {T₂ : Theory L₂} {φ₁ : Semisentence L₁ k} {φ₂ : Semisentence L₂ k}
+    (h : T₁.lMap A.push₁ ∪ T₂.lMap A.push₂ ⊢ ∀¹* (φ₁.lMap A.push₁ 🡒 φ₂.lMap A.push₂)) :
+    ∃ θ : Semisentence A.inter k,
+      T₁ ⊢ ∀¹* (φ₁ 🡒 θ.lMap A.pull₁) ∧ T₂ ⊢ ∀¹* (θ.lMap A.pull₂ 🡒 φ₂) := by
+  let : A.union.DecidableEq := ⟨fun _ ↦ Classical.decEq _, fun _ ↦ Classical.decEq _⟩
+  obtain ⟨σ₂, hσ₂, h₂⟩ := compact_lMap h
+  obtain ⟨σ₁, hσ₁, h₁⟩ := compact_lMap (U := ∅) (Set.empty_union (T₁.lMap A.push₁) ▸ h₂)
+  let ψ₁ : Semisentence L₁ k := Rew.castLE k.zero_le ▹ σ₁ ⋏ φ₁
+  let ψ₂ : Semisentence L₂ k := Rew.castLE k.zero_le ▹ σ₂ 🡒 φ₂
+  have h₃ : (∅ : Theory A.union) ⊢ ∀¹* (ψ₁.lMap A.push₁ 🡒 ψ₂.lMap A.push₂) := by
+    apply Proof.small_complete
+    intro s hs
+    have := Proof.sound_small h₁ hs
+    simp_all [Semantics.Models, ψ₁, ψ₂, Semiformula.eval_lMap, Matrix.empty_eq]
+  obtain ⟨χ, hχ₁, hχ₂, hf, hr⟩ := LK.exists_interpolant_allClosure h₃
+  obtain ⟨θ, rfl⟩ : ∃ θ : Semisentence A.inter k, θ.lMap (A.push₁.comp A.pull₁) = χ := by
+    apply Semiformula.exists_lMap_eq
+    · intro m f h
+      obtain ⟨h₄, h₅⟩ := Multiset.mem_inter.mp (hf h)
+      obtain ⟨f₁, rfl⟩ := Semiformula.mem_range_func_of_mem_functionSymbols_lMap h₄
+      obtain ⟨f₂, h₂⟩ := Semiformula.mem_range_func_of_mem_functionSymbols_lMap h₅
+      obtain ⟨f, rfl, _⟩ := (A.func_eq_iff f₁ f₂).mp h₂.symm
+      exact ⟨f, rfl⟩
+    · intro m r h
+      obtain ⟨h₄, h₅⟩ := Multiset.mem_inter.mp (hr h)
+      obtain ⟨r₁, rfl⟩ := Semiformula.mem_range_rel_of_mem_relationSymbols_lMap h₄
+      obtain ⟨r₂, h₂⟩ := Semiformula.mem_range_rel_of_mem_relationSymbols_lMap h₅
+      obtain ⟨r, rfl, _⟩ := (A.rel_eq_iff r₁ r₂).mp h₂.symm
+      exact ⟨r, rfl⟩
+  have h₄ : (∅ : Theory L₁) ⊢ ∀¹* (ψ₁ 🡒 θ.lMap A.pull₁) :=
+    (Proof.lMap_iff A.push₁).mp (by simpa [Theory.lMap, Semiformula.lMap_comp] using hχ₁)
+  have h₅ : (∅ : Theory L₂) ⊢ ∀¹* (θ.lMap A.pull₂ 🡒 ψ₂) :=
+    (Proof.lMap_iff A.push₂).mp (by
+      simpa [Theory.lMap, A.comm_sq, Semiformula.lMap_comp] using hχ₂)
+  use θ
+  and_intros
+  · apply Proof.small_complete
+    intro s hs
+    have h₆ := Proof.sound_small hσ₁ hs
+    have h₇ : s ⊧ _ := Proof.sound_small h₄ ⟨by simp⟩
+    suffices ∀ v, φ₁.Evalb v → (θ.lMap A.pull₁).Evalb v by simpa [Semantics.Models]
+    simp_all [Semantics.Models, ψ₁, Matrix.empty_eq]
+  · apply Proof.small_complete
+    intro s hs
+    have h₆ := Proof.sound_small hσ₂ hs
+    have h₇ : s ⊧ _ := Proof.sound_small h₅ ⟨by simp⟩
+    suffices ∀ v, (θ.lMap A.pull₂).Evalb v → φ₂.Evalb v by simpa [Semantics.Models]
+    simp_all [Semantics.Models, ψ₂, Matrix.empty_eq]
 
 /--
 Robinson's joint consistency theorem.
