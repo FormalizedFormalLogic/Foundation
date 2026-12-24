@@ -255,10 +255,9 @@ end Tarski.Structure
 
 section lMap
 
-variable {L₁ : Language.{u}} {L₂ : Language.{u}}
-
-lemma lMap_models_lMap_iff (Λ : L₁ →ᵥ L₂) [Λ.Injective] {T : Theory L₁} {φ : Sentence L₁} :
-    T.lMap Λ ⊨ φ.lMap Λ ↔ T ⊨ φ := by
+lemma lMap_models_lMap_iff {L₁ : Language.{u}} {L₂ : Language.{v}} (Λ : L₁ →ᵥ L₂) [Λ.Injective]
+    {T : Theory L₁} {φ : Sentence L₁} :
+    T.lMap Λ ⊨[Tarski.Struc.{w, v} L₂] φ.lMap Λ ↔ T ⊨[Tarski.Struc.{w, u} L₁] φ := by
   constructor
   · intro h s₁ hs₁
     refine (Tarski.Structure.extendStructure.models_lMap s₁.struc Λ φ).mp <| h ?_
