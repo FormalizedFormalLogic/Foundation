@@ -144,25 +144,6 @@ omit [L.DecidableEq] in
 
 end Semiformula
 
-namespace Theory
-
-variable {pf : ∀ k, L.Func k → Prop} {pr : ∀ k, L.Rel k → Prop}
-  {T : Theory (L.sublanguage pf pr)}
-
-lemma of_mem_functionSymbols_lMap_unsub {f : L.Func k}
-    (h : ⟨k, f⟩ ∈ (T.lMap L.unsub).functionSymbols) : pf k f := by
-  obtain ⟨_, ⟨σ, _, rfl⟩, h⟩ := h
-  obtain ⟨⟨_, f⟩, _, ⟨⟩⟩ := Multiset.mem_map.mp (Semiformula.functionSymbols_lMap _ σ ▸ h)
-  exact f.prop
-
-lemma of_mem_relationSymbols_lMap_unsub {r : L.Rel k}
-    (h : ⟨k, r⟩ ∈ (T.lMap L.unsub).relationSymbols) : pr k r := by
-  obtain ⟨_, ⟨σ, _, rfl⟩, h⟩ := h
-  obtain ⟨⟨_, r⟩, _, ⟨⟩⟩ := Multiset.mem_map.mp (Semiformula.relationSymbols_lMap _ σ ▸ h)
-  exact r.prop
-
-end Theory
-
 /-! ### Tarski.Structure induced by an injective language homomorphism -/
 
 namespace Language
@@ -174,6 +155,34 @@ class Hom.Injective (Φ : L₁ →ᵥ L₂) : Prop where
 instance unsub_injective (pf : ∀ k, L.Func k → Prop) (pr : ∀ k, L.Rel k → Prop) :
     (L.unsub : L.sublanguage pf pr →ᵥ L).Injective :=
   ⟨fun _ ↦ Subtype.val_injective, fun _ ↦ Subtype.val_injective⟩
+
+/-- An amalgam of `L₁` and `L₂` over their common part `inter`. -/
+structure Amalgam (L₁ L₂ : Language.{u}) where
+  inter : Language.{u}
+  union : Language.{u}
+  fst : inter →ᵥ L₁
+  snd : inter →ᵥ L₂
+  inl : L₁ →ᵥ union
+  inr : L₂ →ᵥ union
+  [inl_injective : inl.Injective]
+  [inr_injective : inr.Injective]
+  func_eq_iff {k : ℕ} (f₁ : L₁.Func k) (f₂ : L₂.Func k) :
+    inl.func f₁ = inr.func f₂ ↔ ∃ f, fst.func f = f₁ ∧ snd.func f = f₂
+  rel_eq_iff {k : ℕ} (r₁ : L₁.Rel k) (r₂ : L₂.Rel k) :
+    inl.rel r₁ = inr.rel r₂ ↔ ∃ r, fst.rel r = r₁ ∧ snd.rel r = r₂
+
+namespace Amalgam
+
+attribute [instance] inl_injective inr_injective
+
+variable {L₁ L₂ : Language.{u}} (A : L₁.Amalgam L₂)
+
+lemma inl_comp_fst : A.inl.comp A.fst = A.inr.comp A.snd := by
+  ext k x
+  · exact (A.func_eq_iff _ _).mpr ⟨x, rfl, rfl⟩
+  · exact (A.rel_eq_iff _ _).mpr ⟨x, rfl, rfl⟩
+
+end Amalgam
 
 end Language
 

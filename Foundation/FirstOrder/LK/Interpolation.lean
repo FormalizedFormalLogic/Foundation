@@ -1048,23 +1048,33 @@ Robinson's joint consistency theorem.
 
 - [Rob56]
 -/
-theorem joint_consistency {pf₁ pf₂ : ∀ k, L.Func k → Prop} {pr₁ pr₂ : ∀ k, L.Rel k → Prop}
-    {T₁ : Theory (L.sublanguage pf₁ pr₁)} {T₂ : Theory (L.sublanguage pf₂ pr₂)}
-    (T : Theory (L.sublanguage (fun k f ↦ pf₁ k f ∧ pf₂ k f) (fun k r ↦ pr₁ k r ∧ pr₂ k r)))
-    [Entailment.Complete T] [Consistent T₁] [Consistent T₂]
-    [T.lMap L.unsub ⪯ T₁.lMap L.unsub] [T.lMap L.unsub ⪯ T₂.lMap L.unsub] :
-    Consistent (T₁.lMap L.unsub ∪ T₂.lMap L.unsub) := by
+theorem joint_consistency {L₁ L₂ : Language} {T₁ : Theory L₁} {T₂ : Theory L₂}
+    (A : L₁.Amalgam L₂) (T : Theory A.inter) [Entailment.Complete T]
+    [Consistent T₁] [Consistent T₂] [T.lMap A.fst ⪯ T₁] [T.lMap A.snd ⪯ T₂] :
+    Consistent (T₁.lMap A.inl ∪ T₂.lMap A.inr) := by
   by_contra h
   obtain ⟨χ, h₁, h₂, hf, hr⟩ := exists_separator (not_consistent_iff_inconsistent.mp h)
-  let χ₀ : Sentence (L.sublanguage _ _) := χ.toSublanguage
-    (fun k f ↦ pf₁ k f ∧ pf₂ k f) (fun k r ↦ pr₁ k r ∧ pr₂ k r)
-    (fun _ _ h ↦ (hf h).imp of_mem_functionSymbols_lMap_unsub of_mem_functionSymbols_lMap_unsub)
-    (fun _ _ h ↦ (hr h).imp of_mem_relationSymbols_lMap_unsub of_mem_relationSymbols_lMap_unsub)
-  rcases Complete.con (𝓢 := T) χ₀ with h | h
-  · have h₃ : T.lMap L.unsub ⊢ χ := by simpa [χ₀] using Proof.lMap L.unsub h
-    exact (consistent_lMap L.unsub ‹Consistent T₂›).not_bot (neg_mdp h₂ (WeakerThan.pbl h₃))
-  · have h₃ : T.lMap L.unsub ⊢ ∼χ := by simpa [χ₀] using Proof.lMap L.unsub h
-    exact (consistent_lMap L.unsub ‹Consistent T₁›).not_bot (neg_mdp (WeakerThan.pbl h₃) h₁)
+  obtain ⟨χ, rfl⟩ : ∃ χ₀ : Sentence A.inter, χ₀.lMap (A.inl.comp A.fst) = χ := by
+    apply Semiformula.exists_lMap_eq
+    · intro k f h
+      obtain ⟨⟨⟨_, f₁⟩, _, ⟨⟩⟩, ⟨⟨_, f₂⟩, _, e⟩⟩ := by simpa only [functionSymbols_lMap] using hf h
+      obtain ⟨rfl, e⟩ := Sigma.mk.inj e
+      obtain ⟨f, rfl, _⟩ := (A.func_eq_iff f₁ f₂).mp (eq_of_heq e).symm
+      exact ⟨f, rfl⟩
+    · intro k r h
+      obtain ⟨⟨⟨_, r₁⟩, _, ⟨⟩⟩, ⟨⟨_, r₂⟩, _, e⟩⟩ := by simpa only [relationSymbols_lMap] using hr h
+      obtain ⟨rfl, e⟩ := Sigma.mk.inj e
+      obtain ⟨r, rfl, _⟩ := (A.rel_eq_iff r₁ r₂).mp (eq_of_heq e).symm
+      exact ⟨r, rfl⟩
+  rcases Complete.con (𝓢 := T) χ with h | h
+  · have h₃ : T₂ ⊢ χ.lMap A.snd := WeakerThan.pbl (Proof.lMap A.snd h)
+    have h₄ : T₂.lMap A.inr ⊢ χ.lMap (A.inl.comp A.fst) := by
+      simpa [A.inl_comp_fst, Semiformula.lMap_comp] using Proof.lMap A.inr h₃
+    exact (consistent_lMap A.inr ‹Consistent T₂›).not_bot (neg_mdp h₂ h₄)
+  · have h₃ : T₁ ⊢ (∼χ).lMap A.fst := WeakerThan.pbl (Proof.lMap A.fst h)
+    have h₄ : T₁.lMap A.inl ⊢ ∼χ.lMap (A.inl.comp A.fst) := by
+      simpa [Semiformula.lMap_comp] using Proof.lMap A.inl h₃
+    exact (consistent_lMap A.inl ‹Consistent T₁›).not_bot (neg_mdp h₄ h₁)
 
 end Theory
 
