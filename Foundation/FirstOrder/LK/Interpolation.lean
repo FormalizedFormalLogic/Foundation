@@ -587,6 +587,10 @@ variable {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) (φ ψ : Semifo
     (ω ▹ φ).negRels = φ.negRels := by
   induction φ using rec' generalizing n₂ <;> simp [*]
 
+@[grind =] lemma mem_relationSymbols_iff {φ : Semiformula L ξ n} {r : Σ k, L.Rel k} :
+    r ∈ φ.relationSymbols ↔ r ∈ φ.posRels ∨ r ∈ φ.negRels := by
+  induction φ using rec' <;> simp [*] <;> tauto
+
 end rels
 
 section
@@ -997,6 +1001,48 @@ lemma exists_interpolant : 𝐋𝐊¹ ⊢ φ 🡒 ψ →
     posRels_interpolant_subset b, negRels_interpolant_subset b⟩
 
 end LK
+
+/-! ### Separation and joint consistency of theories -/
+
+namespace Theory
+
+open Entailment
+
+variable {T₁ T₂ : Theory L}
+
+/-- Separation of jointly inconsistent theories by a sentence in their common language. -/
+theorem exists_separator (h : Inconsistent (T₁ ∪ T₂)) :
+    ∃ χ : Sentence L, T₁ ⊢ χ ∧ T₂ ⊢ ∼χ ∧
+      {f | f ∈ χ.functionSymbols} ⊆ T₁.functionSymbols ∩ T₂.functionSymbols ∧
+      {r | r ∈ χ.relationSymbols} ⊆ T₁.relationSymbols ∩ T₂.relationSymbols := by
+  let : L.DecidableEq := ⟨fun _ ↦ Classical.decEq _, fun _ ↦ Classical.decEq _⟩
+  obtain ⟨⟨s₂, hs₂⟩, h₂⟩ := compact_add_right (inconsistent_iff_provable_bot.mp h)
+  obtain ⟨⟨s₁, hs₁⟩, h₁⟩ := compact_add_right (T := ∅) (Set.empty_union T₁ ▸ h₂)
+  have h₃ : 𝐋𝐊¹ ⊢ (s₁.conj : Proposition L) 🡒 ∼(s₂.conj : Proposition L) := by
+    simpa using Proof.empty_provable_iff_eprovable.mp (C_trans h₁ (K_right neg_equiv))
+  obtain ⟨χ, hχ₁, hχ₂, hv, hf, hp, hn⟩ := LK.exists_interpolant h₃
+  obtain ⟨χ, rfl⟩ : ∃ σ : Sentence L, (σ : Proposition L) = χ :=
+    ⟨χ.toEmpty (by simpa using hv), by simp⟩
+  have h₄ : T₁ ⊢ s₁.conj := FConj_iff_forall_provable.mpr fun σ hσ ↦ by_axm (hs₁ hσ)
+  have h₅ : T₂ ⊢ s₂.conj := FConj_iff_forall_provable.mpr fun σ hσ ↦ by_axm (hs₂ hσ)
+  have h₆ : T₁ ⊢ s₁.conj 🡒 χ := Proof.of_LK_provable (by simpa using hχ₁)
+  have h₇ : T₂ ⊢ χ 🡒 ∼s₂.conj := Proof.of_LK_provable (by simpa using hχ₂)
+  use χ
+  and_intros
+  · exact h₆ ⨀ h₄
+  · exact CN_of_CN_right h₇ ⨀ h₅
+  · intro f h
+    have : f ∈ s₁.conj.functionSymbols ∧ f ∈ s₂.conj.functionSymbols := by
+      simpa using hf (by simpa using h)
+    grind [functionSymbols, Semiformula.mem_functionSymbols_conj]
+  · intro r h
+    have : r ∈ s₁.conj.relationSymbols ∧ r ∈ s₂.conj.relationSymbols := by
+      have := @hp r
+      have := @hn r
+      grind [Multiset.mem_inter]
+    grind [relationSymbols, Semiformula.mem_relationSymbols_conj]
+
+end Theory
 
 end FFL.FirstOrder
 
