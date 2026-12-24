@@ -11,7 +11,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 namespace FFL.FirstOrder
 
-variable {L : Language} {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ} {ω : Rew L ξ₁ n₁ ξ₂ n₂}
+variable {L L₁ L₂ : Language} {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ} {ω : Rew L ξ₁ n₁ ξ₂ n₂}
 
 namespace Semiterm
 
@@ -55,6 +55,14 @@ lemma symbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = 0)
 @[simp, grind =] lemma symbols_rewriteMap (f : ξ₁ → ξ₂) (t : Semiterm L ξ₁ n) :
     (Rew.rewriteMap f t).symbols = t.symbols :=
   symbols_rew_eq_of (by simp) (by simp) t
+
+@[simp, grind =] lemma symbols_lMap (Φ : L₁ →ᵥ L₂) (t : Semiterm L₁ ξ n) :
+    (t.lMap Φ).symbols = t.symbols.map (Sigma.map id fun _ ↦ Φ.func) := by
+  induction t with
+  | func f v ih =>
+    simp only [lMap_func, symbols_func, Function.comp_apply, ih, Multiset.map_cons]
+    exact congrArg _ (map_sum (Multiset.mapAddMonoidHom _) _ _).symm
+  | _ => simp
 
 end Semiterm
 
@@ -167,6 +175,15 @@ lemma functionSymbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = 0)
     (Rewriting.emb φ : Semiformula L ξ n).functionSymbols = φ.functionSymbols :=
   functionSymbols_rew_eq_of (by simp) isEmptyElim φ
 
+@[simp, grind =] lemma functionSymbols_lMap (Φ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
+    (φ.lMap Φ).functionSymbols = φ.functionSymbols.map (Sigma.map id fun _ ↦ Φ.func) := by
+  induction φ using rec' with
+  | hrel _ v | hnrel _ v =>
+    simp only [lMap_rel, lMap_nrel, functionSymbols_rel, functionSymbols_nrel,
+      Function.comp_apply, Semiterm.symbols_lMap]
+    exact (map_sum (Multiset.mapAddMonoidHom _) _ _).symm
+  | _ => simp_all
+
 lemma mem_functionSymbols_conj {f : Σ k, L.Func k} {s : Finset (Semiformula L ξ n)} :
     f ∈ s.conj.functionSymbols ↔ ∃ φ ∈ s, f ∈ φ.functionSymbols := by
   suffices ∀ l : List (Semiformula L ξ n),
@@ -207,6 +224,10 @@ variable {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) (φ ψ : Semifo
 @[simp, grind =] lemma relationSymbols_rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L ξ₁ n₁) :
     (ω ▹ φ).relationSymbols = φ.relationSymbols := by
   induction φ using rec' generalizing n₂ <;> simp [*]
+
+@[simp, grind =] lemma relationSymbols_lMap (Φ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
+    (φ.lMap Φ).relationSymbols = φ.relationSymbols.map (Sigma.map id fun _ ↦ Φ.rel) := by
+  induction φ using rec' <;> simp_all [Sigma.map]
 
 lemma mem_relationSymbols_conj {r : Σ k, L.Rel k} {s : Finset (Semiformula L ξ n)} :
     r ∈ s.conj.relationSymbols ↔ ∃ φ ∈ s, r ∈ φ.relationSymbols := by
