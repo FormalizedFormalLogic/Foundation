@@ -297,24 +297,6 @@ lemma exists_lMap_eq {Φ : L₁ →ᵥ L₂} {φ : Semiformula L₂ ξ n}
 
 end Semiformula
 
-namespace Theory
-
-def functionSymbols (T : Theory L) : Set (Σ k, L.Func k) := {f | ∃ σ ∈ T, f ∈ σ.functionSymbols}
-
-def relationSymbols (T : Theory L) : Set (Σ k, L.Rel k) := {r | ∃ σ ∈ T, r ∈ σ.relationSymbols}
-
-variable (Φ : L₁ →ᵥ L₂) (T : Theory L₁)
-
-@[simp, grind =] lemma functionSymbols_lMap :
-    (T.lMap Φ).functionSymbols = Sigma.map id (fun _ ↦ Φ.func) '' T.functionSymbols := by
-  ext f; simp [functionSymbols, lMap]; grind
-
-@[simp, grind =] lemma relationSymbols_lMap :
-    (T.lMap Φ).relationSymbols = Sigma.map id (fun _ ↦ Φ.rel) '' T.relationSymbols := by
-  ext r; simp [relationSymbols, lMap]; grind
-
-end Theory
-
 end FFL.FirstOrder
 
 end

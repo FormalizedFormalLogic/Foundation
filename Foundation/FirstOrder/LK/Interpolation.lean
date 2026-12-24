@@ -1038,45 +1038,11 @@ lemma exists_interpolant_allClosure {k : ℕ} {φ ψ : Semisentence L k}
 
 end LK
 
-/-! ### Separation and joint consistency of theories -/
+/-! ### Joint consistency -/
 
 namespace Theory
 
 open Entailment
-
-variable {T₁ T₂ : Theory L}
-
-/-- Separation of jointly inconsistent theories by a sentence in their common language. -/
-theorem exists_separator (h : Inconsistent (T₁ ∪ T₂)) :
-    ∃ χ : Sentence L, T₁ ⊢ χ ∧ T₂ ⊢ ∼χ ∧
-      {f | f ∈ χ.functionSymbols} ⊆ T₁.functionSymbols ∩ T₂.functionSymbols ∧
-      {r | r ∈ χ.relationSymbols} ⊆ T₁.relationSymbols ∩ T₂.relationSymbols := by
-  let : L.DecidableEq := ⟨fun _ ↦ Classical.decEq _, fun _ ↦ Classical.decEq _⟩
-  obtain ⟨⟨s₂, hs₂⟩, h₂⟩ := compact_add_right (inconsistent_iff_provable_bot.mp h)
-  obtain ⟨⟨s₁, hs₁⟩, h₁⟩ := compact_add_right (T := ∅) (Set.empty_union T₁ ▸ h₂)
-  have h₃ : 𝐋𝐊¹ ⊢ (s₁.conj : Proposition L) 🡒 ∼(s₂.conj : Proposition L) := by
-    simpa using Proof.empty_provable_iff_eprovable.mp (C_trans h₁ (K_right neg_equiv))
-  obtain ⟨χ, hχ₁, hχ₂, hv, hf, hp, hn⟩ := LK.exists_interpolant h₃
-  obtain ⟨χ, rfl⟩ : ∃ σ : Sentence L, (σ : Proposition L) = χ :=
-    ⟨χ.toEmpty (by simpa using hv), by simp⟩
-  have h₄ : T₁ ⊢ s₁.conj := FConj_iff_forall_provable.mpr fun σ hσ ↦ by_axm (hs₁ hσ)
-  have h₅ : T₂ ⊢ s₂.conj := FConj_iff_forall_provable.mpr fun σ hσ ↦ by_axm (hs₂ hσ)
-  have h₆ : T₁ ⊢ s₁.conj 🡒 χ := Proof.of_LK_provable (by simpa using hχ₁)
-  have h₇ : T₂ ⊢ χ 🡒 ∼s₂.conj := Proof.of_LK_provable (by simpa using hχ₂)
-  use χ
-  and_intros
-  · exact h₆ ⨀ h₄
-  · exact CN_of_CN_right h₇ ⨀ h₅
-  · intro f h
-    have : f ∈ s₁.conj.functionSymbols ∧ f ∈ s₂.conj.functionSymbols := by
-      simpa using hf (by simpa using h)
-    grind [functionSymbols, Semiformula.mem_functionSymbols_conj]
-  · intro r h
-    have : r ∈ s₁.conj.relationSymbols ∧ r ∈ s₂.conj.relationSymbols := by
-      have := @hp r
-      have := @hn r
-      grind [Multiset.mem_inter]
-    grind [relationSymbols, Semiformula.mem_relationSymbols_conj]
 
 lemma compact_lMap {L₁ : Language} {L₂ : Language} {Φ : L₁ →ᵥ L₂} [Φ.Injective]
     {T : Theory L₁} {U : Theory L₂} {σ : Sentence L₂} (h : U ∪ T.lMap Φ ⊢ σ) :
@@ -1160,28 +1126,14 @@ theorem joint_consistency {L₁ : Language} {L₂ : Language} {T₁ : Theory L�
     [Consistent T₁] [Consistent T₂] [T.lMap A.pull₁ ⪯ T₁] [T.lMap A.pull₂ ⪯ T₂] :
     Consistent (T₁.lMap A.push₁ ∪ T₂.lMap A.push₂) := by
   by_contra h
-  obtain ⟨χ, h₁, h₂, hf, hr⟩ := exists_separator (not_consistent_iff_inconsistent.mp h)
-  obtain ⟨χ, rfl⟩ : ∃ χ₀ : Sentence A.inter, χ₀.lMap (A.push₁.comp A.pull₁) = χ := by
-    apply Semiformula.exists_lMap_eq
-    · intro k f h
-      obtain ⟨⟨⟨_, f₁⟩, _, ⟨⟩⟩, ⟨⟨_, f₂⟩, _, e⟩⟩ := by simpa only [functionSymbols_lMap] using hf h
-      obtain ⟨rfl, e⟩ := Sigma.mk.inj e
-      obtain ⟨f, rfl, _⟩ := (A.func_eq_iff f₁ f₂).mp (eq_of_heq e).symm
-      exact ⟨f, rfl⟩
-    · intro k r h
-      obtain ⟨⟨⟨_, r₁⟩, _, ⟨⟩⟩, ⟨⟨_, r₂⟩, _, e⟩⟩ := by simpa only [relationSymbols_lMap] using hr h
-      obtain ⟨rfl, e⟩ := Sigma.mk.inj e
-      obtain ⟨r, rfl, _⟩ := (A.rel_eq_iff r₁ r₂).mp (eq_of_heq e).symm
-      exact ⟨r, rfl⟩
+  obtain ⟨χ, h₁, h₂⟩ := exists_interpolant A (φ₁ := (⊤ : Sentence L₁)) (φ₂ := ⊥)
+    (not_consistent_iff_inconsistent.mp h _)
   rcases Complete.con (𝓢 := T) χ with h | h
   · have h₃ : T₂ ⊢ χ.lMap A.pull₂ := WeakerThan.pbl (Proof.lMap A.pull₂ h)
-    have h₄ : T₂.lMap A.push₂ ⊢ χ.lMap (A.push₁.comp A.pull₁) := by
-      simpa [A.comm_sq, Semiformula.lMap_comp] using Proof.lMap A.push₂ h₃
-    exact (consistent_lMap A.push₂ ‹Consistent T₂›).not_bot (neg_mdp h₂ h₄)
-  · have h₃ : T₁ ⊢ (∼χ).lMap A.pull₁ := WeakerThan.pbl (Proof.lMap A.pull₁ h)
-    have h₄ : T₁.lMap A.push₁ ⊢ ∼χ.lMap (A.push₁.comp A.pull₁) := by
-      simpa [Semiformula.lMap_comp] using Proof.lMap A.push₁ h₃
-    exact (consistent_lMap A.push₁ ‹Consistent T₁›).not_bot (neg_mdp h₄ h₁)
+    exact ‹Consistent T₂›.not_bot (h₂ ⨀ h₃)
+  · have h₃ : T₁ ⊢ ∼χ.lMap A.pull₁ := by
+      simpa using WeakerThan.pbl (𝓣 := T₁) (Proof.lMap A.pull₁ h)
+    exact ‹Consistent T₁›.not_bot (neg_mdp h₃ (h₁ ⨀ (by simp)))
 
 /-! ### Definability -/
 
