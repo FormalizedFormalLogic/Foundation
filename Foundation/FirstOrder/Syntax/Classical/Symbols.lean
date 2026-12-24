@@ -56,17 +56,17 @@ lemma symbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = 0)
     (Rew.rewriteMap f t).symbols = t.symbols :=
   symbols_rew_eq_of (by simp) (by simp) t
 
-@[simp, grind =] lemma symbols_lMap (Φ : L₁ →ᵥ L₂) (t : Semiterm L₁ ξ n) :
-    (t.lMap Φ).symbols = t.symbols.map (Sigma.map id fun _ ↦ Φ.func) := by
+@[simp, grind =] lemma symbols_lMap (Λ : L₁ →ᵥ L₂) (t : Semiterm L₁ ξ n) :
+    (t.lMap Λ).symbols = t.symbols.map (Sigma.map id fun _ ↦ Λ.func) := by
   induction t with
   | func f v ih =>
     simp only [lMap_func, symbols_func, Function.comp_apply, ih, Multiset.map_cons]
     exact congrArg _ (map_sum (Multiset.mapAddMonoidHom _) _ _).symm
   | _ => simp
 
-lemma exists_lMap_eq {Φ : L₁ →ᵥ L₂} {t : Semiterm L₂ ξ n}
-    (h : ∀ {k} (f : L₂.Func k), ⟨k, f⟩ ∈ t.symbols → f ∈ Set.range Φ.func) :
-    ∃ s : Semiterm L₁ ξ n, s.lMap Φ = t := by
+lemma exists_lMap_eq {Λ : L₁ →ᵥ L₂} {t : Semiterm L₂ ξ n}
+    (h : ∀ {k} (f : L₂.Func k), ⟨k, f⟩ ∈ t.symbols → f ∈ Set.range Λ.func) :
+    ∃ s : Semiterm L₁ ξ n, s.lMap Λ = t := by
   induction t with
   | bvar x => exact ⟨#x, rfl⟩
   | fvar x => exact ⟨&x, rfl⟩
@@ -186,8 +186,8 @@ lemma functionSymbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = 0)
     (Rewriting.emb φ : Semiformula L ξ n).functionSymbols = φ.functionSymbols :=
   functionSymbols_rew_eq_of (by simp) isEmptyElim φ
 
-@[simp, grind =] lemma functionSymbols_lMap (Φ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
-    (φ.lMap Φ).functionSymbols = φ.functionSymbols.map (Sigma.map id fun _ ↦ Φ.func) := by
+@[simp, grind =] lemma functionSymbols_lMap (Λ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
+    (φ.lMap Λ).functionSymbols = φ.functionSymbols.map (Sigma.map id fun _ ↦ Λ.func) := by
   induction φ using rec' with
   | hrel _ v | hnrel _ v =>
     simp only [lMap_rel, lMap_nrel, functionSymbols_rel, functionSymbols_nrel,
@@ -236,8 +236,8 @@ variable {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) (φ ψ : Semifo
     (ω ▹ φ).relationSymbols = φ.relationSymbols := by
   induction φ using rec' generalizing n₂ <;> simp [*]
 
-@[simp, grind =] lemma relationSymbols_lMap (Φ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
-    (φ.lMap Φ).relationSymbols = φ.relationSymbols.map (Sigma.map id fun _ ↦ Φ.rel) := by
+@[simp, grind =] lemma relationSymbols_lMap (Λ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
+    (φ.lMap Λ).relationSymbols = φ.relationSymbols.map (Sigma.map id fun _ ↦ Λ.rel) := by
   induction φ using rec' <;> simp_all [Sigma.map]
 
 lemma mem_relationSymbols_conj {r : Σ k, L.Rel k} {s : Finset (Semiformula L ξ n)} :
@@ -250,18 +250,18 @@ lemma mem_relationSymbols_conj {r : Σ k, L.Rel k} {s : Finset (Semiformula L ξ
 
 end relationSymbols
 
-lemma exists_lMap_eq {Φ : L₁ →ᵥ L₂} {φ : Semiformula L₂ ξ n}
-    (hf : ∀ {k} (f : L₂.Func k), ⟨k, f⟩ ∈ φ.functionSymbols → f ∈ Set.range Φ.func)
-    (hr : ∀ {k} (r : L₂.Rel k), ⟨k, r⟩ ∈ φ.relationSymbols → r ∈ Set.range Φ.rel) :
-    ∃ ψ : Semiformula L₁ ξ n, ψ.lMap Φ = φ := by
+lemma exists_lMap_eq {Λ : L₁ →ᵥ L₂} {φ : Semiformula L₂ ξ n}
+    (hf : ∀ {k} (f : L₂.Func k), ⟨k, f⟩ ∈ φ.functionSymbols → f ∈ Set.range Λ.func)
+    (hr : ∀ {k} (r : L₂.Rel k), ⟨k, r⟩ ∈ φ.relationSymbols → r ∈ Set.range Λ.rel) :
+    ∃ ψ : Semiformula L₁ ξ n, ψ.lMap Λ = φ := by
   induction φ using rec' with
   | hverum => exact ⟨⊤, by simp⟩
   | hfalsum => exact ⟨⊥, by simp⟩
   | hrel r v | hnrel r v =>
     obtain ⟨r, rfl⟩ := hr r (by simp)
-    choose w hw using fun i ↦ Semiterm.exists_lMap_eq (Φ := Φ) (t := v i)
+    choose w hw using fun i ↦ Semiterm.exists_lMap_eq (Λ := Λ) (t := v i)
       fun f h ↦ hf f (Multiset.mem_sum.mpr ⟨i, by simp, h⟩)
-    have : Semiterm.lMap Φ ∘ w = v := funext hw
+    have : Semiterm.lMap Λ ∘ w = v := funext hw
     first
     | exact ⟨rel r w, this ▸ rfl⟩
     | exact ⟨nrel r w, this ▸ rfl⟩
@@ -285,14 +285,14 @@ def functionSymbols (T : Theory L) : Set (Σ k, L.Func k) := {f | ∃ σ ∈ T, 
 
 def relationSymbols (T : Theory L) : Set (Σ k, L.Rel k) := {r | ∃ σ ∈ T, r ∈ σ.relationSymbols}
 
-variable (Φ : L₁ →ᵥ L₂) (T : Theory L₁)
+variable (Λ : L₁ →ᵥ L₂) (T : Theory L₁)
 
 @[simp, grind =] lemma functionSymbols_lMap :
-    (T.lMap Φ).functionSymbols = Sigma.map id (fun _ ↦ Φ.func) '' T.functionSymbols := by
+    (T.lMap Λ).functionSymbols = Sigma.map id (fun _ ↦ Λ.func) '' T.functionSymbols := by
   ext f; simp [functionSymbols, lMap]; grind
 
 @[simp, grind =] lemma relationSymbols_lMap :
-    (T.lMap Φ).relationSymbols = Sigma.map id (fun _ ↦ Φ.rel) '' T.relationSymbols := by
+    (T.lMap Λ).relationSymbols = Sigma.map id (fun _ ↦ Λ.rel) '' T.relationSymbols := by
   ext r; simp [relationSymbols, lMap]; grind
 
 end Theory

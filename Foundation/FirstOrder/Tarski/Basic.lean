@@ -665,29 +665,29 @@ end
 
 namespace Semiformula
 
-variable {L₁ L₂ : Language} {Φ : L₁ →ᵥ L₂}
+variable {L₁ L₂ : Language} {Λ : L₁ →ᵥ L₂}
 
 section lMap
 variable {M : Type u} {s₂ : Tarski.Structure L₂ M} {n} {b : Fin n → M} {f : ξ → M}
 
 lemma eval_lMap {φ : Semiformula L₁ ξ n} :
-    Eval (s := s₂) b f (lMap Φ φ) ↔ Eval (s := s₂.lMap Φ) b f φ := by
+    Eval (s := s₂) b f (lMap Λ φ) ↔ Eval (s := s₂.lMap Λ) b f φ := by
   induction φ using rec' <;>
     simp [*, Semiterm.val_lMap, lMap_rel, lMap_nrel, eval_rel, eval_nrel, Function.comp_def]
 
 lemma models_lMap [Nonempty M] {σ : Sentence L₁} :
-    s₂.toStruc ⊧ lMap Φ σ ↔ (s₂.lMap Φ).toStruc ⊧ σ := by
+    s₂.toStruc ⊧ lMap Λ σ ↔ (s₂.lMap Λ).toStruc ⊧ σ := by
   simp [Semantics.Models, eval_lMap]
 
 end lMap
 
 end Semiformula
 
-lemma lMap_models_lMap {L₁ L₂ : Language.{u}} {Φ : L₁ →ᵥ L₂} {T : Theory L₁} {σ : Sentence L₁}
+lemma lMap_models_lMap {L₁ L₂ : Language.{u}} {Λ : L₁ →ᵥ L₂} {T : Theory L₁} {σ : Sentence L₁}
     (h : T ⊨[Tarski.Struc.{v, u} L₁] σ) :
-    T.lMap Φ ⊨[Tarski.Struc.{v, u} L₂] Semiformula.lMap Φ σ := by
+    T.lMap Λ ⊨[Tarski.Struc.{v, u} L₂] Semiformula.lMap Λ σ := by
   intro s hM
-  have : (s.struc.lMap Φ).toStruc ⊧ σ :=
+  have : (s.struc.lMap Λ).toStruc ⊧ σ :=
     h ⟨fun _ hq ↦ Semiformula.models_lMap.mp <| hM.models _ (Set.mem_image_of_mem _ hq)⟩
   exact Semiformula.models_lMap.mpr this
 
