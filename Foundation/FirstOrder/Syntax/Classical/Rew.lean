@@ -293,7 +293,7 @@ def formulaRec {C : Proposition L → Sort _}
   | ∃¹ φ => ex φ    (formulaRec verum falsum rel nrel and or all ex (Rewriting.free φ))
   termination_by φ => φ.complexity
 
-lemma fvar?_rew [DecidableEq ξ₁] [DecidableEq ξ₂]
+lemma fvar?_rew
     {φ : Semiformula L ξ₁ n₁} {ω : Rew L ξ₁ n₁ ξ₂ n₂}
     {x} (h : (ω ▹ φ).FVar? x) :
     (∃ i : Fin n₁, (ω #i).FVar? x) ∨ (∃ z : ξ₁, φ.FVar? z ∧ (ω &z).FVar? x) := by
@@ -355,27 +355,28 @@ lemma fvar?_rew [DecidableEq ξ₁] [DecidableEq ξ₂]
     ¬(shift φ).FVar? 0 := fun h ↦ by
   simpa using fvar?_rew h
 
-@[simp] lemma freeVariables_emb [DecidableEq ξ] {ο : Type*} [IsEmpty ο] (φ : Semiformula L ο n) :
-    (Rewriting.emb φ : Semiformula L ξ n).freeVariables = ∅ := by
-  ext x
-  suffices x ∉ (Rewriting.emb φ : Semiformula L ξ n).freeVariables by simpa using this
-  intro hx
+@[simp] lemma freeVariables_emb {ο : Type*} [IsEmpty ο] (φ : Semiformula L ο n) :
+    (Rewriting.emb φ : Semiformula L ξ n).freeVariables = 0 := by
+  classical
+  apply Multiset.eq_zero_iff_forall_notMem.mpr
+  intro x hx
+  change (Rewriting.emb φ : Semiformula L ξ n).FVar? x at hx
   rcases fvar?_rew hx with (⟨i, hi⟩ | ⟨z, _⟩)
   · simp at hi
   · exact IsEmpty.elim inferInstance z
 
 lemma freeVariables_eq_empty_of_shift_eq {φ : Semiformula L ℕ n} (h : Rewriting.shift φ = φ) :
-    φ.freeVariables = ∅ := by
+    φ.freeVariables = 0 := by
   classical
   by_contra hne;
-  have hex : ∃ x, φ.FVar? x := Finset.ne_empty_iff_nonempty.mp hne;
+  have hex : ∃ x, φ.FVar? x := Multiset.ne_zero_iff_exists_mem.mp hne;
   have hx : (Rewriting.shift φ).FVar? (Nat.find hex) := by rw [h]; exact Nat.find_spec hex;
   rcases fvar?_rew hx with ⟨i, hi⟩ | ⟨z, hz, hzx⟩;
   · simp at hi;
   · simp at hzx;
     exact Nat.find_min hex (by omega) hz;
 
-lemma rew_eq_of_funEqOn [DecidableEq ξ₁] {ω₁ ω₂ : Rew L ξ₁ n₁ ξ₂ n₂} {φ : Semiformula L ξ₁ n₁}
+lemma rew_eq_of_funEqOn {ω₁ ω₂ : Rew L ξ₁ n₁ ξ₂ n₂} {φ : Semiformula L ξ₁ n₁}
   (hb : ∀ x, ω₁ #x = ω₂ #x)
   (hf : Function.funEqOn φ.FVar? (ω₁ ∘ Semiterm.fvar) (ω₂ ∘ Semiterm.fvar)) :
     ω₁ ▹ φ = ω₂ ▹ φ := by
@@ -409,11 +410,11 @@ lemma rew_eq_of_funEqOn [DecidableEq ξ₁] {ω₁ ω₂ : Rew L ξ₁ n₁ ξ�
     exact ih (fun x ↦ by cases x using Fin.cases <;> simp [hb])
         (fun x hx ↦ by simpa using congr_arg _ (hf x hx))
 
-lemma rew_eq_of_funEqOn₀ [DecidableEq ξ₁] {ω₁ ω₂ : Rew L ξ₁ 0 ξ₂ n₂} {φ : Semiformula L ξ₁ 0}
+lemma rew_eq_of_funEqOn₀ {ω₁ ω₂ : Rew L ξ₁ 0 ξ₂ n₂} {φ : Semiformula L ξ₁ 0}
     (hf : Function.funEqOn (φ.FVar?) (ω₁ ∘ Semiterm.fvar) (ω₂ ∘ Semiterm.fvar)) : ω₁ ▹ φ = ω₂ ▹ φ :=
   rew_eq_of_funEqOn (fun x ↦ Fin.elim0 x) hf
 
-lemma rew_eq_self_of [DecidableEq ξ] {ω : Rew L ξ n ξ n} {φ : Semiformula L ξ n}
+lemma rew_eq_self_of {ω : Rew L ξ n ξ n} {φ : Semiformula L ξ n}
   (hb : ∀ x, ω #x = #x) (hf : ∀ x, φ.FVar? x → ω &x = &x) :
     ω ▹ φ = φ := by
   suffices ω ▹ φ = Rew.id ▹ φ by rwa [ReflectiveRewriting.id_app] at this
@@ -469,14 +470,14 @@ def univCl' (φ : Proposition L) : Proposition L := ∀¹* (@Rew.fixitr L 0 φ.f
     ω ▹ φ.univCl' = φ.univCl' :=
   rew_eq_self_of (by simp) (by simp [univCl', not_fvar?_fixitr_fvSup])
 
-lemma univCl'_eq_self_of (φ : Proposition L) (h : φ.freeVariables = ∅) : φ.univCl' = φ := by
+lemma univCl'_eq_self_of (φ : Proposition L) (h : φ.freeVariables = 0) : φ.univCl' = φ := by
   have : φ.fvSup = 0 := by simp [fvSup, h]
   simp only [univCl']; rw [this]; simp
 
 @[simp] lemma senetnce_univCl'_eq_self (σ : Sentence L) :
     (σ : Proposition L).univCl' = σ := univCl'_eq_self_of _ (by simp)
 
-@[simp] lemma fvarList_univCl' (φ : Proposition L) : φ.univCl'.freeVariables = ∅ := by
+@[simp] lemma fvarList_univCl' (φ : Proposition L) : φ.univCl'.freeVariables = 0 := by
   ext x
   suffices x ∉ φ.univCl'.freeVariables by simpa
   simpa [univCl'] using not_fvar?_fixitr_fvSup φ
@@ -486,27 +487,25 @@ lemma univCl'_eq_self_of (φ : Proposition L) (h : φ.freeVariables = ∅) : φ.
   univCl'_eq_self_of φ.univCl' (by simp)
 
 def toEmpty [DecidableEq ξ] {n : ℕ} :
-    (φ : Semiformula L ξ n) → φ.freeVariables = ∅ → Semisentence L n
-  |  rel R v, h => rel R fun i ↦ (v i).toEmpty <| by
-    revert i; simpa [freeVariables_rel, Finset.biUnion_eq_empty] using h
-  | nrel R v, h => nrel R fun i ↦ (v i).toEmpty <| by
-    revert i; simpa [freeVariables_nrel, Finset.biUnion_eq_empty] using h
+    (φ : Semiformula L ξ n) → φ.freeVariables = 0 → Semisentence L n
+  |  rel R v, h => rel R fun i ↦ (v i).toEmpty <|
+    ((Multiset.sum_eq_zero_iff (f := fun i ↦ (v i).freeVariables)).mp
+      (by simpa only [freeVariables_rel] using h)) i
+  | nrel R v, h => nrel R fun i ↦ (v i).toEmpty <|
+    ((Multiset.sum_eq_zero_iff (f := fun i ↦ (v i).freeVariables)).mp
+      (by simpa only [freeVariables_nrel] using h)) i
   |        ⊤, _ => ⊤
   |        ⊥, _ => ⊥
   |    φ ⋏ ψ, h =>
-    φ.toEmpty (by simp [show φ.freeVariables = ∅ ∧ ψ.freeVariables = ∅ by
-      simpa [Finset.union_eq_empty] using h]) ⋏
-    ψ.toEmpty (by simp [show φ.freeVariables = ∅ ∧ ψ.freeVariables = ∅ by
-      simpa [Finset.union_eq_empty] using h])
+    have h' : φ.freeVariables + ψ.freeVariables = 0 := by simpa only [freeVariables_and] using h
+    φ.toEmpty ((Multiset.add_eq_zero_iff.mp h').1) ⋏ ψ.toEmpty ((Multiset.add_eq_zero_iff.mp h').2)
   |    φ ⋎ ψ, h =>
-    φ.toEmpty (by simp [show φ.freeVariables = ∅ ∧ ψ.freeVariables = ∅ by
-      simpa [Finset.union_eq_empty] using h]) ⋎
-    ψ.toEmpty (by simp [show φ.freeVariables = ∅ ∧ ψ.freeVariables = ∅ by
-      simpa [Finset.union_eq_empty] using h])
+    have h' : φ.freeVariables + ψ.freeVariables = 0 := by simpa only [freeVariables_or] using h
+    φ.toEmpty ((Multiset.add_eq_zero_iff.mp h').1) ⋎ ψ.toEmpty ((Multiset.add_eq_zero_iff.mp h').2)
   |     ∀¹ φ, h => ∀¹ φ.toEmpty (by simpa using h)
   |     ∃¹ φ, h => ∃¹ φ.toEmpty (by simpa using h)
 
-@[simp] lemma emb_toEmpty [DecidableEq ξ] (φ : Semiformula L ξ n) (hp : φ.freeVariables = ∅) :
+@[simp] lemma emb_toEmpty [DecidableEq ξ] (φ : Semiformula L ξ n) (hp : φ.freeVariables = 0) :
     Rewriting.emb (φ.toEmpty hp) = φ := by
   induction φ using rec' with
   | hall φ ih => simp only [toEmpty, Rewriting.app_all, Rew.q_emb]; congr 1; exact ih hp
@@ -522,12 +521,18 @@ def toEmpty [DecidableEq ξ] {n : ℕ} :
 @[simp] lemma toEmpty_falsum [DecidableEq ξ] : (⊥ : Semiformula L ξ n).toEmpty (by simp) = ⊥ := rfl
 
 @[simp] lemma toEmpty_and [DecidableEq ξ] (φ ψ : Semiformula L ξ n) (h) :
-    (φ ⋏ ψ).toEmpty h = φ.toEmpty (by simp [by simpa [Finset.union_eq_empty] using h]) ⋏
-        ψ.toEmpty (by simp [by simpa [Finset.union_eq_empty] using h]) := rfl
+    (φ ⋏ ψ).toEmpty h =
+      φ.toEmpty ((Multiset.add_eq_zero_iff (s := φ.freeVariables) (t := ψ.freeVariables)).mp
+        (by simpa only [freeVariables_and] using h)).1 ⋏
+        ψ.toEmpty ((Multiset.add_eq_zero_iff (s := φ.freeVariables) (t := ψ.freeVariables)).mp
+          (by simpa only [freeVariables_and] using h)).2 := rfl
 
 @[simp] lemma toEmpty_or [DecidableEq ξ] (φ ψ : Semiformula L ξ n) (h) :
-    (φ ⋎ ψ).toEmpty h = φ.toEmpty (by simp [by simpa [Finset.union_eq_empty] using h]) ⋎
-        ψ.toEmpty (by simp [by simpa [Finset.union_eq_empty] using h]) := rfl
+    (φ ⋎ ψ).toEmpty h =
+      φ.toEmpty ((Multiset.add_eq_zero_iff (s := φ.freeVariables) (t := ψ.freeVariables)).mp
+        (by simpa only [freeVariables_or] using h)).1 ⋎
+        ψ.toEmpty ((Multiset.add_eq_zero_iff (s := φ.freeVariables) (t := ψ.freeVariables)).mp
+          (by simpa only [freeVariables_or] using h)).2 := rfl
 
 @[simp] lemma toEmpty_all [DecidableEq ξ] (φ : Semiformula L ξ (n + 1)) (h) :
     (∀¹ φ).toEmpty h = ∀¹ (φ.toEmpty (by simpa using h)) := rfl
@@ -548,7 +553,7 @@ def univCl (φ : Proposition L) : Sentence L := φ.univCl'.toEmpty (by simp)
   simp
 
 def toEmpty' [DecidableEq ξ] {n : ℕ} (φ : Semiformula L ξ n) : Semisentence L n :=
-  if h : φ.freeVariables = ∅ then φ.toEmpty h else ⊥
+  if h : φ.freeVariables = 0 then φ.toEmpty h else ⊥
 
 @[simp] lemma toEmpty'_coe [DecidableEq ξ] {n : ℕ} {φ : Semisentence L n} :
     (Rewriting.emb φ : Semiformula L ξ n).toEmpty' = φ := by
