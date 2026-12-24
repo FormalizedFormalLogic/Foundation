@@ -1069,7 +1069,7 @@ theorem joint_consistency {L₁ : Language} {L₂ : Language} {T₁ : Theory L�
   rcases Complete.con (𝓢 := T) χ with h | h
   · have h₃ : T₂ ⊢ χ.lMap A.pull₂ := WeakerThan.pbl (Proof.lMap A.pull₂ h)
     have h₄ : T₂.lMap A.push₂ ⊢ χ.lMap (A.push₁.comp A.pull₁) := by
-      simpa [A.push₁_comp_pull₁, Semiformula.lMap_comp] using Proof.lMap A.push₂ h₃
+      simpa [A.comm_sq, Semiformula.lMap_comp] using Proof.lMap A.push₂ h₃
     exact (consistent_lMap A.push₂ ‹Consistent T₂›).not_bot (neg_mdp h₂ h₄)
   · have h₃ : T₁ ⊢ (∼χ).lMap A.pull₁ := WeakerThan.pbl (Proof.lMap A.pull₁ h)
     have h₄ : T₁.lMap A.push₁ ⊢ ∼χ.lMap (A.push₁.comp A.pull₁) := by

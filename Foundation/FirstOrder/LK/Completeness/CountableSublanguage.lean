@@ -177,7 +177,7 @@ attribute [instance] push₁_injective push₂_injective
 
 variable {L₁ : Language.{u₁}} {L₂ : Language.{u₂}} (A : L₁.Amalgam L₂)
 
-lemma push₁_comp_pull₁ : A.push₁.comp A.pull₁ = A.push₂.comp A.pull₂ := by
+lemma comm_sq : A.push₁.comp A.pull₁ = A.push₂.comp A.pull₂ := by
   ext k x
   · exact (A.func_eq_iff _ _).mpr ⟨x, rfl, rfl⟩
   · exact (A.rel_eq_iff _ _).mpr ⟨x, rfl, rfl⟩
