@@ -144,6 +144,25 @@ omit [L.DecidableEq] in
 
 end Semiformula
 
+namespace Theory
+
+variable {pf : ∀ k, L.Func k → Prop} {pr : ∀ k, L.Rel k → Prop}
+  {T : Theory (L.sublanguage pf pr)}
+
+lemma of_mem_functionSymbols_lMap_unsub {f : L.Func k}
+    (h : ⟨k, f⟩ ∈ (T.lMap L.unsub).functionSymbols) : pf k f := by
+  obtain ⟨_, ⟨σ, _, rfl⟩, h⟩ := h
+  obtain ⟨⟨_, f⟩, _, ⟨⟩⟩ := Multiset.mem_map.mp (Semiformula.functionSymbols_lMap _ σ ▸ h)
+  exact f.prop
+
+lemma of_mem_relationSymbols_lMap_unsub {r : L.Rel k}
+    (h : ⟨k, r⟩ ∈ (T.lMap L.unsub).relationSymbols) : pr k r := by
+  obtain ⟨_, ⟨σ, _, rfl⟩, h⟩ := h
+  obtain ⟨⟨_, r⟩, _, ⟨⟩⟩ := Multiset.mem_map.mp (Semiformula.relationSymbols_lMap _ σ ▸ h)
+  exact r.prop
+
+end Theory
+
 /-! ### Tarski.Structure induced by an injective language homomorphism -/
 
 namespace Language
