@@ -136,7 +136,7 @@ lemma log_mul_pow2_add_of_lt {a p b : V} (pos : 0 < a) (pp : Pow2 p) (hb : b < p
 lemma log_mul_pow2 {a p : V} (pos : 0 < a) (pp : Pow2 p) : log (a * p) = log a + log p := by
   simpa using log_mul_pow2_add_of_lt pos pp pp.pos
 
-lemma log_monotone {a b : V} (h : a ≤ b) : log a ≤ log b := by
+@[gcongr] lemma log_monotone {a b : V} (h : a ≤ b) : log a ≤ log b := by
   rcases Arithmetic.zero_le a with (rfl | posa)
   · simp
   rcases Arithmetic.zero_le b with (rfl | posb)
@@ -165,7 +165,7 @@ lemma length_of_pos {a : V} (pos : 0 < a) : ‖a‖ = log a + 1 := by simp [leng
 @[simp] lemma length_le (a : V) : ‖a‖ ≤ a := by
   rcases Arithmetic.zero_le a with (rfl | pos)
   · simp
-  · simp [pos, length_of_pos, ←lt_iff_succ_le, log_lt_self_of_pos]
+  · simp [pos, length_of_pos, log_lt_self_of_pos]
 
 lemma length_graph {i a : V} :
     i = ‖a‖ ↔ (0 < a → ∃ k ≤ a, k = log a ∧ i = k + 1) ∧ (a = 0 → i = 0) := by
@@ -204,7 +204,7 @@ lemma length_mul_pow2_add_of_lt {a p b : V} (pos : 0 < a) (pp : Pow2 p) (hb : b 
 lemma length_mul_pow2 {a p : V} (pos : 0 < a) (pp : Pow2 p) : ‖a * p‖ = ‖a‖ + log p := by
   simp [length_of_pos, pos, pp.pos, log_mul_pow2 pos pp, add_right_comm (log a) (log p) 1]
 
-lemma length_monotone {a b : V} (h : a ≤ b) : ‖a‖ ≤ ‖b‖ := by
+@[gcongr] lemma length_monotone {a b : V} (h : a ≤ b) : ‖a‖ ≤ ‖b‖ := by
   rcases Arithmetic.zero_le a with (rfl | posa)
   · simp
   · simpa [length_of_pos posa, length_of_pos (lt_of_lt_of_le posa h)]
@@ -250,7 +250,7 @@ lemma le_iff_le_log_of_exp {x y a : V} (H : Exponential x y) (pos : 0 < a) : y �
 lemma le_iff_lt_length_of_exp {x y a : V} (H : Exponential x y) : y ≤ a ↔ x < ‖a‖ := by
   rcases Arithmetic.zero_le a with (rfl | pos)
   · simpa using pos_iff_ne_zero.mp H.range_pos
-  simp [le_iff_le_log_of_exp H pos, length_of_pos pos, ←le_iff_lt_succ]
+  simp [le_iff_le_log_of_exp H pos, length_of_pos pos]
 
 lemma Exponential.lt_iff_log_lt {x y a : V} (H : Exponential x y) (pos : 0 < a) :
     a < y ↔ log a < x :=

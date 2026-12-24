@@ -71,13 +71,13 @@ instance sub_polybounded : Bounded₂ ((· - ·) : V → V → V) := ⟨#0, fun 
 lemma sub_spec_of_le (h : a ≤ b) : a - b = 0 := by
   rcases lt_or_eq_of_le h with (lt | rfl) <;> simp [sub_spec_of_lt, *]
 
-lemma sub_add_self_of_le (h : b ≤ a) : a - b + b = a := by
+@[simp] lemma sub_add_self_of_le (h : b ≤ a) : a - b + b = a := by
   symm; rw [add_comm]; exact sub_spec_of_ge h
 
 lemma add_tsub_self_of_le (h : b ≤ a) : b + (a - b) = a := by symm; exact sub_spec_of_ge h
 
-@[simp] lemma add_sub_self : (a + b) - b = a := by
-  symm; simpa [add_comm b] using sub_spec_of_ge (show b ≤ a + b from le_add_self)
+@[simp] lemma add_sub_self : (a + b) - b = a :=
+  add_right_cancel (sub_add_self_of_le (show b ≤ a + b from le_add_self))
 
 @[simp] lemma add_sub_self' : (b + a) - b = a := by simp [add_comm]
 
@@ -150,9 +150,9 @@ lemma sub_succ_add_succ {x y : V} (h : y < x) (z) : x - (y + 1) + (z + 1) = x - 
     simp [show x - y - 1 + 1 = x - y from
       sub_add_self_of_le <| one_le_of_zero_lt _ <| pos_sub_iff_lt.mpr h]
 
-lemma le_sub_one_of_lt {a b : V} (h : a < b) : a ≤ b - 1 := by
+lemma le_sub_one_of_lt {a b : V} (h : a < b) : a ≤ b - 1 :=
   have : 1 ≤ b := one_le_of_zero_lt _ (pos_of_gt h)
-  simp [le_iff_lt_succ, sub_add_self_of_le this, h]
+  le_iff_lt_succ.mpr (by simpa [sub_add_self_of_le this])
 
 instance : AddCancelCommMonoid V where
  add_left_cancel x y z e := by simpa using congr_arg (· - x) e

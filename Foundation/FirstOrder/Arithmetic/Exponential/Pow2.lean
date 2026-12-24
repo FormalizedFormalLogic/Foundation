@@ -25,7 +25,7 @@ def _root_.FFL.FirstOrder.Arithmetic.pow2Def : 𝚺ᴬ₀.Semisentence 1 :=
   .mkSigma “a. 0 < a ∧ ∀ r <⁺ a, 1 < r → r ∣ a → 2 ∣ r”
 
 instance pow2_defined : 𝚺ᴬ₀-Predicate (Pow2 : V → Prop) via pow2Def := .mk fun v ↦ by
-  simp [Semiformula.eval_substs, Pow2, pow2Def, le_iff_lt_succ]
+  simp [Semiformula.eval_substs, Pow2, pow2Def]
 
 instance pow2_definable : 𝚺ᴬ₀-Predicate (Pow2 : V → Prop) := pow2_defined.to_definable
 

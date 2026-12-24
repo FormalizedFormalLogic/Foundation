@@ -57,7 +57,9 @@ lemma doubleNegation_imply (φ ψ : Semiformula L ξ n) : (φ 🡒 ψ)ᴺ = ∼(
 lemma doubleNegation_fconj (s : Finset (Semiformula L ξ n)) :
     (s.conj)ᴺ = (s.toList.map Semiformula.doubleNegation).conj₂ := doubleNegation_conj₂ _
 
-lemma rew_doubleNegation (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L ξ₁ n₁) : ω ▹ φᴺ = (ω ▹ φ)ᴺ := by
+@[simp]
+lemma rew_doubleNegation (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L ξ₁ n₁) :
+    ω ▹ φᴺ = (ω ▹ φ)ᴺ := by
   induction φ using rec' generalizing n₂ <;> simp [Semiformulaᵢ.rew_rel, *, Function.comp_def]
 
 lemma subst_doubleNegation (φ : Semiformula L ξ n₁) (v : Fin n₁ → Semiterm L ξ n₂) :
@@ -83,7 +85,7 @@ scoped[FFL.FirstOrder] postfix:max "ᴺ" => LK.Sequent.doubleNegation
 @[simp] lemma doubleNegation_add (Γ Δ : LK.Sequent L) : (Γ + Δ)ᴺ = Γᴺ + Δᴺ := by
   simp [doubleNegation]
 
-lemma shift_doubleNegation (Γ : LK.Sequent L) : (Γᴺ)⁺ = (Γ⁺)ᴺ := by
+@[simp] lemma shift_doubleNegation (Γ : LK.Sequent L) : (Γᴺ)⁺ = (Γ⁺)ᴺ := by
   simp [LK.Sequent.doubleNegation, Rewriting.shifts, Semiformula.rew_doubleNegation]
 
 end LK.Sequent
@@ -170,12 +172,10 @@ def gödelGentzen {Γ : LK.Sequent L} : ⊢ᴸᴷ¹ Γ → (∼Γ)ᴺ ⊢ᴸᴶ�
         (ψ := (∼ψ)ᴺ) (Ξ := (⊥ : Propositionᵢ L)) <|
         (gödelGentzen d).cast (by simp)).cast (by simp [LK.Sequent.doubleNegation])
   | all (Γ := Γ) (φ := φ) d => by
-      have hshift : (∼Γ⁺)ᴺ = ((∼Γ)ᴺ)⁺ := by
-        rw [←Rewriting.shifts_neg, LK.Sequent.shift_doubleNegation]
       have dFree : ((∼Γ)ᴺ)⁺ ⊢ᴸᴶ¹
           (∼Rewriting.free ((∼φ)ᴺ) : Propositionᵢ L) :=
         (deductNeg (gödelGentzen d)).cast
-          (by simp [hshift]) (by simp [Semiformula.rew_doubleNegation])
+          (by simp) (by simp)
       have dAll := LJ.Derivation.positiveForall (Γ := (∼Γ)ᴺ)
         (φ := ∼(∼φ)ᴺ) <|
         dFree.cast (heq := by simp [Semiformula.rew_doubleNegation])

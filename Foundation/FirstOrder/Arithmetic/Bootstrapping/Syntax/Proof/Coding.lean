@@ -262,7 +262,8 @@ lemma coe_typedQuote_val_eq {Γ : Finset (Proposition L)} (d : T ⟹₂ Γ) :
   |   closed Δ φ h hn => by
     simp [typedQuote, axL, nat_cast_pair, Sequent.coe_eq, Semiformula.coe_quote_eq_quote']
   |       axm φ hT _ => by
-    simpa [typedQuote, Bootstrapping.axm, nat_cast_pair, Sequent.coe_eq] using!
+    simpa [typedQuote, Bootstrapping.axm, nat_cast_pair, Sequent.coe_eq,
+      -Sentence.coe_quote_eq_quote] using!
       Sentence.coe_quote_eq_quote (V := V) φ
   |           verum h => by
     simp [typedQuote, Bootstrapping.verumIntro, nat_cast_pair, Sequent.coe_eq]

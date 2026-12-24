@@ -239,7 +239,7 @@ lemma elim' {i : V} : PPow2 i ↔ i = 2 ∨ 2 < i ∧ ∃ j, i = j^2 ∧ PPow2 j
 @[simp] lemma four : PPow2 (4 : V) := elim.mpr (Or.inr <| ⟨2, by simp [two_pow_two_eq_four]⟩)
 
 lemma two_le {i : V} (hi : PPow2 i) : 2 ≤ i := by
-  simp [←one_add_one_eq_two, ←lt_iff_succ_le, hi.one_lt]
+  simp [←one_add_one_eq_two, hi.one_lt]
 
 lemma not_three : ¬PPow2 (3 : V) := by
   intro h; simpa [sqrt_three] using h.sqrt (by simp)

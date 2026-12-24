@@ -162,21 +162,21 @@ lemma dn_neg_iff {φ : Proposition L} {p : ℙ} : p ⊩ᶜ ∼φ ↔ p ⊩ ∼φ
 @[simp] lemma falsum (p : ℙ) : ¬p ⊩ᶜ ⊥ := by simp [iff_isForced]
 
 @[simp] lemma not {φ : Proposition L} {p : ℙ} : p ⊩ᶜ ∼φ ↔ ∀ q ≤ p, ¬q ⊩ᶜ φ := by
-  simp [IsForced.not, dn_neg_iff,]; rfl
+  simp [IsForced.not, dn_neg_iff]; rfl
 
 @[simp] lemma and {φ ψ : Proposition L} {p : ℙ} : p ⊩ᶜ φ ⋏ ψ ↔ p ⊩ᶜ φ ∧ p ⊩ᶜ ψ := by
-  simp [iff_isForced, ]
+  simp [iff_isForced]
 
 @[simp] lemma or {φ ψ : Proposition L} {p : ℙ} :
     p ⊩ᶜ φ ⋎ ψ ↔ ∀ q ≤ p, ∃ r ≤ q, r ⊩ᶜ φ ∨ r ⊩ᶜ ψ := by
-  simp [iff_isForced, IsForced.not, ]; grind
+  simp [iff_isForced, IsForced.not]; grind
 
 @[simp] lemma all {p : ℙ} : p ⊩ᶜ ∀¹ φ ↔ ∀ t, p ⊩ᶜ φ/[t] := by
-  simp [iff_isForced, Semiformula.subst_doubleNegation]
+  simp [iff_isForced]
 
 @[simp] lemma exs {p : ℙ} :
     p ⊩ᶜ ∃¹ φ ↔ ∀ q ≤ p, ∃ r ≤ q, ∃ t, r ⊩ᶜ φ/[t] := by
-  simp [iff_isForced, IsForced.not, Semiformula.subst_doubleNegation]; grind
+  simp [iff_isForced, IsForced.not]; grind
 
 lemma monotone {φ : Proposition L} {p q : ℙ} (h : q ≤ p) : p ⊩ᶜ φ → q ⊩ᶜ φ := IsForced.monotone h
 

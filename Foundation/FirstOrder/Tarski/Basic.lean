@@ -126,7 +126,7 @@ lemma val_rewriteMap (f : ξ₁ → ξ₂) (t : Semiterm L ξ₁ n) :
     (Rew.rewriteMap f t).val b f₂ = t.val b (f₂ ∘ f) := by
   simp [val_rew]; congr
 
-lemma val_substs (w : Fin n₁ → Semiterm L ξ n₂) (t : Semiterm L ξ n₁) :
+@[simp] lemma val_substs (w : Fin n₁ → Semiterm L ξ n₂) (t : Semiterm L ξ n₁) :
     (Rew.subst w t).val b₂ f = t.val (val b₂ f ∘ w) f := by
   simp [val_rew]; congr
 
@@ -571,7 +571,7 @@ variable {M}
 
 lemma struc_models_iff_models {s : Tarski.Struc L} : s ⊧ σ ↔ s.Dom↓[L] ⊧ σ := by rfl
 
-lemma models_iff : M↓[L] ⊧ σ ↔ σ.Realize M := by rfl
+@[simp] lemma models_iff : M↓[L] ⊧ σ ↔ σ.Realize M := by rfl
 
 lemma notModels_iff : M↓[L] ⊭ σ ↔ ¬σ.Realize M := by rfl
 

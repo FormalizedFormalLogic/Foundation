@@ -688,6 +688,7 @@ instance [TildeInvolutive α] : TildeInvolutive (Multiset α) where
 
 end
 
+@[simp]
 lemma map_tilde_comm {α β : Type*} [LogicalNeutral α] [LogicalConnective α] [LogicalNeutral β]
     [LogicalConnective β] {Γ : Multiset α} (f : α →ˡᶜ β) :
     (∼Γ).map f = ∼Γ.map f := by simp [Multiset.tilde_def]

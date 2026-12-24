@@ -261,7 +261,7 @@ lemma numeral_eq_natCast_app : (n : ℕ) → (ORingStructure.numeral n : M) = n
   | n + 2 => by
     simp [ORingStructure.numeral, numeral_eq_natCast_app (n + 1), add_assoc, one_add_one_eq_two]
 
-lemma numeral_eq_natCast : (ORingStructure.numeral : ℕ → M) = Nat.cast := by
+@[simp] lemma numeral_eq_natCast : (ORingStructure.numeral : ℕ → M) = Nat.cast := by
   ext x; exact numeral_eq_natCast_app x
 
 lemma not_neg (x : M) : ¬x < 0 := by simp
@@ -359,11 +359,12 @@ variable {a b c : M}
 @[simp] lemma numeral_four_eq_four : (ORingStructure.numeral 4 : M) = 4 := by
   simp [numeral_eq_natCast]
 
-lemma lt_succ_iff_le {x y : M} : x < y + 1 ↔ x ≤ y := Iff.symm le_iff_lt_succ
+@[simp] lemma lt_succ_iff_le {x y : M} : x < y + 1 ↔ x ≤ y := Iff.symm le_iff_lt_succ
 
-lemma lt_iff_succ_le : a < b ↔ a + 1 ≤ b := by simp [le_iff_lt_succ]
+@[simp] lemma succ_le_iff_lt : a + 1 ≤ b ↔ a < b :=
+  le_iff_lt_succ.trans (add_lt_add_iff_right 1)
 
-lemma succ_le_iff_lt : a + 1 ≤ b ↔ a < b := by simp [le_iff_lt_succ]
+lemma lt_iff_succ_le : a < b ↔ a + 1 ≤ b := succ_le_iff_lt.symm
 
 lemma pos_iff_one_le : 0 < a ↔ 1 ≤ a := by simp [lt_iff_succ_le]
 

@@ -91,8 +91,9 @@ theorem bounded_all_sigma1_order_induction {f : V → V → V} (hf : 𝚺ᴬ₁-
           have hm'm₁ : m' = m₁ := by
             simpa [SW, hkW, mem_seqCons_iff] using hm'
           simpa [hm'm₁] using hm₁ x' hx' y' (by simp [←hmm₀, hy'])
-        · have Hm : ⟪l, m⟫ ∈ W := Seq.mem_seqCons_iff_of_lt (by simpa [←hkW]) |>.mp hm
-          have Hm' : ⟪l + 1, m'⟫ ∈ W := Seq.mem_seqCons_iff_of_lt (by simpa [←hkW]) |>.mp hm'
+        · have Hm : ⟪l, m⟫ ∈ W := Seq.mem_seqCons_iff_of_lt (by simpa [←hkW] using hl.le) |>.mp hm
+          have Hm' : ⟪l + 1, m'⟫ ∈ W := Seq.mem_seqCons_iff_of_lt
+            (by simpa [←hkW] using hl) |>.mp hm'
           exact hWₛ l hl m (lt_of_mem_rng Hm) m' (lt_of_mem_rng Hm') Hm Hm' x' hx' y' hy'⟩
   rcases this x (by rfl) with ⟨W, SW, hxW, hW₀, hWₛ⟩
   have : ∀ i ≤ x, ∀ m < W, ⟪x - i, m⟫ ∈ W → ∀ x' ≤ i, ∀ y' ≤ m, P x' y' := by

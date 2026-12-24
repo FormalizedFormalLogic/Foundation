@@ -156,7 +156,7 @@ noncomputable def sUnion (x : V) : V := Classical.choose! (union_existsUnique x)
 
 prefix:110 "⋃ˢ " => sUnion
 
-lemma mem_sUnion_iff {x z : V} : z ∈ ⋃ˢ x ↔ ∃ y ∈ x, z ∈ y :=
+@[simp, grind =] lemma mem_sUnion_iff {x z : V} : z ∈ ⋃ˢ x ↔ ∃ y ∈ x, z ∈ y :=
   Classical.choose!_spec (union_existsUnique x) z
 
 def sUnion.dfn : SetTheorySemisentence 2 := “u x. ∀ z, z ∈ u ↔ ∃ w ∈ x, z ∈ w”

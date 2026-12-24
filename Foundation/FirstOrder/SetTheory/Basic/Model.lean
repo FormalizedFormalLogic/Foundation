@@ -12,7 +12,7 @@ variable {V : Type*} [SetStructure V]
 
 scoped instance : HasSubset V := ⟨fun x y ↦ ∀ z ∈ x, z ∈ y⟩
 
-lemma subset_def {a b : V} : a ⊆ b ↔ ∀ x ∈ a, x ∈ b := by rfl
+@[grind =] lemma subset_def {a b : V} : a ⊆ b ↔ ∀ x ∈ a, x ∈ b := by rfl
 
 instance Subset.defined_isSubsetOf : ℒₛₑₜ-relation[V] Subset via isSubsetOf :=
   ⟨fun v ↦ by simp [isSubsetOf, subset_def]⟩
@@ -40,6 +40,7 @@ instance IsEmpty.definable : ℒₛₑₜ-predicate[V] IsEmpty := defined.to_def
 class IsNonempty (a : V) : Prop where
   nonempty : ∃ x, x ∈ a
 
+@[grind =]
 lemma isNonempty_def {x : V} : IsNonempty x ↔ ∃ y, y ∈ x := ⟨fun h ↦ h.nonempty, fun h ↦ ⟨h⟩⟩
 
 instance IsNonempty.defined_isNonempty : ℒₛₑₜ-predicate[V] IsNonempty via isNonempty :=

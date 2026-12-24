@@ -23,7 +23,7 @@ lemma mem_sUnion_sUnion_of_kpair_mem_left {x y R : V} (h : ⟨x, y⟩ₖ ∈ R) 
   simp only [mem_sUnion_iff]
   refine ⟨{x, y}, ⟨⟨x, y⟩ₖ, h, by simp [kpair]⟩, by simp⟩
 
-lemma mem_domain_iff {R x : V} : x ∈ domain R ↔ ∃ y, ⟨x, y⟩ₖ ∈ R := by
+@[simp, grind =] lemma mem_domain_iff {R x : V} : x ∈ domain R ↔ ∃ y, ⟨x, y⟩ₖ ∈ R := by
   simpa [domain] using fun _ ↦  mem_sUnion_sUnion_of_kpair_mem_left
 
 def domain.dfn : SetTheorySemisentence 2 := f“d R. ∀ x, x ∈ d ↔ ∃ y, !kpair.dfn x y ∈ R”
@@ -71,7 +71,7 @@ lemma mem_sUnion_sUnion_of_kpair_mem_right {x y R : V} (h : ⟨x, y⟩ₖ ∈ R)
   simp only [mem_sUnion_iff]
   refine ⟨{x, y}, ⟨⟨x, y⟩ₖ, h, by simp [kpair]⟩, by simp⟩
 
-lemma mem_range_iff {R y : V} : y ∈ range R ↔ ∃ x, ⟨x, y⟩ₖ ∈ R := by
+@[simp, grind =] lemma mem_range_iff {R y : V} : y ∈ range R ↔ ∃ x, ⟨x, y⟩ₖ ∈ R := by
   simpa [range] using fun _ ↦ mem_sUnion_sUnion_of_kpair_mem_right
 
 def range.dfn : SetTheorySemisentence 2 := f“r R. ∀ y, y ∈ r ↔ ∃ x, !kpair.dfn x y ∈ R”
@@ -386,7 +386,7 @@ lemma mem_compose_iff {R S p : V} :
   simp only [compose, exists_and_left, mem_sep_iff, and_iff_right_iff_imp, forall_exists_index,
     and_imp]
   rintro x y hxy z hyz rfl
-  simp [mem_domain_of_kpair_mem hxy, mem_range_of_kpair_mem hyz]
+  simpa using ⟨⟨y, hxy⟩, y, hyz⟩
 
 @[simp] lemma kpair_mem_compose_iff {R S x z : V} :
     ⟨x, z⟩ₖ ∈ compose R S ↔ ∃ y, ⟨x, y⟩ₖ ∈ R ∧ ⟨y, z⟩ₖ ∈ S := by
@@ -441,7 +441,8 @@ def value.dfn : SetTheorySemisentence 3 :=
   f“v f x. ∀ z, z ∈ v ↔ z ∈ !sUnion.dfn (!range.dfn f) ∧ ∃ y, z ∈ y ∧ !kpair.dfn x y ∈ f”
 
 instance value.defined : ℒₛₑₜ-function₂[V] value via value.dfn :=
-  ⟨fun v ↦ by simp [dfn, value]; simp only [mem_ext_iff, mem_sep_iff]⟩
+  ⟨fun v ↦ by
+    simp [dfn, value, -mem_sUnion_iff, -mem_range_iff]; simp only [mem_ext_iff, mem_sep_iff]⟩
 
 instance value.definable : ℒₛₑₜ-function₂[V] value := value.defined.to_definable
 
@@ -485,7 +486,7 @@ instance restrict.definable : ℒₛₑₜ-function₂[V] restrict := restrict.d
     simp_all only [kpair_mem_iff, true_and, mem_range_iff]
     use z
 
-lemma mem_restrict_iff {R A p : V} :
+@[simp, grind =] lemma mem_restrict_iff {R A p : V} :
     p ∈ (R ↾ A) ↔ p ∈ R ∧ ∃ x ∈ A, ∃ y, p = ⟨x, y⟩ₖ := by
   constructor
   · intro hp
@@ -494,8 +495,7 @@ lemma mem_restrict_iff {R A p : V} :
       ⟨x, hxA, y, -, rfl⟩
     exact ⟨hpR, x, hxA, y, rfl⟩
   · rintro ⟨hpR, x, hxA, y, rfl⟩
-    have hyR : y ∈ range R := mem_range_of_kpair_mem hpR
-    have hpP : ⟨x, y⟩ₖ ∈ A ×ˢ range R := by simpa [mem_prod_iff] using ⟨hxA, hyR⟩
+    have hpP : ⟨x, y⟩ₖ ∈ A ×ˢ range R := by simpa using ⟨hxA, x, hpR⟩
     simpa [restrict] using And.intro hpR hpP
 
 @[simp] lemma restrict_subset (f A : V) : f ↾ A ⊆ f := by
@@ -706,13 +706,13 @@ lemma two_pow_cardEQ_power (X : V) : 2 ^ X ≋ ℘ X := by
             · simp only [mem_sep_iff, kpair_mem_iff, hx, mem_two_iff, one_ne_zero, or_true,
               and_self, kpair_iff, and_true, and_false, imp_false, not_not, true_and, f]; grind
             · intro i hi
-              simp [f, hx] at hi
+              simp [f] at hi
               grind only
           · apply ExistsUnique.intro 0
             · simp only [mem_sep_iff, kpair_mem_iff, hx, mem_two_iff, zero_ne_one, or_false,
               and_self, kpair_iff, and_false, imp_false, and_true, true_and, f]; grind
             · intro i hi
-              simp [f, hx] at hi
+              simp [f] at hi
               grind only
         apply ExistsUnique.intro f ?_ ?_
         · simp [F, hs, kp1_mem_f, f_func]

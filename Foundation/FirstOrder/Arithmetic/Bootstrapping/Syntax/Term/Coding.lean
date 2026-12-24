@@ -151,7 +151,7 @@ lemma quote_eq_encode' {k : ℕ} (v : Fin k → Semiterm L ℕ n) :
 lemma quote_eq_encode_standard (t : SyntacticSemiterm L n) : (⌜t⌝ : ℕ) = encode t := by
   simp [quote_eq_encode]
 
-lemma coe_quote_eq_quote (t : SyntacticSemiterm L n) : (↑(⌜t⌝ : ℕ) : V) = ⌜t⌝ := by
+@[simp] lemma coe_quote_eq_quote (t : SyntacticSemiterm L n) : (↑(⌜t⌝ : ℕ) : V) = ⌜t⌝ := by
   simp [quote_eq_encode]
 
 lemma coe_quote_eq_quote' (t : SyntacticSemiterm L n) :

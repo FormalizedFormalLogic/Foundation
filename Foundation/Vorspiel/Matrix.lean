@@ -116,7 +116,7 @@ lemma comp_vecCons' (f : α → β) (a : α) (s : Fin n → α) :
     (fun x ↦ f <| (a :> s) x) = f a :> fun i ↦ f (s i) :=
   comp_vecCons f a s
 
-lemma comp_vecCons'' (f : α → β) (a : α) (s : Fin n → α) : f ∘ (a :> s) = f a :> f ∘ s :=
+@[simp] lemma comp_vecCons'' (f : α → β) (a : α) (s : Fin n → α) : f ∘ (a :> s) = f a :> f ∘ s :=
   comp_vecCons f a s
 
 @[simp] lemma comp₀ {f : α → β} : f ∘ (![] : Fin 0 → α) = ![] := by simp [Matrix.empty_eq]

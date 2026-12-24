@@ -268,7 +268,7 @@ instance kpair.π₂.defined : ℒₛₑₜ-function₁[V] kpair.π₂ via kpair
       let i := ⋂ˢ v 1
       suffices (∀ s, (∀ z, z ∈ s ↔ z ∈ u ∧ (z ∈ i → u = i)) → v 0 = ⋃ˢ s) ↔
           v 0 = ⋃ˢ {x ∈ u ; x ∈ i → u = i} by
-        simpa [kpair.π₂.dfn, π₂] using this
+        simpa [kpair.π₂.dfn, π₂, -mem_sUnion_iff] using this
       constructor
       · intro h
         apply h
@@ -312,7 +312,7 @@ noncomputable def prod (X Y : V) : V := {z ∈ ℘ ℘ (X ∪ Y) ; ∃ x ∈ X, 
 
 infix:60 " ×ˢ " => prod
 
-lemma mem_prod_iff {X Y z : V} : z ∈ X ×ˢ Y ↔ ∃ x ∈ X, ∃ y ∈ Y, z = ⟨x, y⟩ₖ := by
+@[simp, grind =] lemma mem_prod_iff {X Y z : V} : z ∈ X ×ˢ Y ↔ ∃ x ∈ X, ∃ y ∈ Y, z = ⟨x, y⟩ₖ := by
   suffices ∀ x ∈ X, ∀ y ∈ Y, z = ⟨x, y⟩ₖ → z ∈ ℘ ℘ (X ∪ Y) by simpa [prod]
   rintro x hx y hy rfl
   simp_all [mem_power_iff, subset_def, kpair]
@@ -356,7 +356,7 @@ lemma insert_kpair_subset_insert_prod_insert_of_subset_prod {R X Y : V} (h : R �
 
 noncomputable def succ (x : V) : V := insert x x
 
-lemma mem_succ_iff {x y : V} : y ∈ succ x ↔ y = x ∨ y ∈ x := by simp [succ]
+@[simp, grind =] lemma mem_succ_iff {x y : V} : y ∈ succ x ↔ y = x ∨ y ∈ x := by simp [succ]
 
 abbrev succ.dfn := isSucc
 

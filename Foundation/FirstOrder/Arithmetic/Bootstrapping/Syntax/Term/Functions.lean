@@ -755,6 +755,7 @@ end
   simpa using! nth_lt_qqFunc_of_lt (i := 1) (k := 2) (f := (mulIndex : V)) (v := ?[x, y]) (by simp)
 
 set_option backward.isDefEq.respectTransparency false in
+@[simp]
 lemma qqFunc_absolute (k f v : ℕ) : ((^func k f v : ℕ) : V) = ^func (k : V) (f : V) (v : V) := by
   simp [qqFunc, nat_cast_pair]
 
