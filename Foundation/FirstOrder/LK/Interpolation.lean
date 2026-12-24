@@ -1,6 +1,6 @@
 module
 
-public import Foundation.FirstOrder.LK.Completeness.CountableSublanguage
+public import Foundation.FirstOrder.LK.Completeness
 public import Foundation.FirstOrder.LK.CutFree
 public import Foundation.FirstOrder.LK.Hauptsatz
 public import Foundation.FirstOrder.Syntax.Classical.ReplaceTerm
@@ -1043,28 +1043,28 @@ theorem exists_separator (h : Inconsistent (T₁ ∪ T₂)) :
       grind [Multiset.mem_inter]
     grind [relationSymbols, Semiformula.mem_relationSymbols_conj]
 
-variable (T₁ T₂) in
-/-- The language of the function and relation symbols occurring in both `T₁` and `T₂`. -/
-abbrev commonLanguage : Language :=
-  L.sublanguage (fun k f ↦ ⟨k, f⟩ ∈ T₁.functionSymbols ∩ T₂.functionSymbols)
-    (fun k r ↦ ⟨k, r⟩ ∈ T₁.relationSymbols ∩ T₂.relationSymbols)
-
 /--
 Robinson's joint consistency theorem.
 
 - [Rob56]
 -/
-theorem joint_consistency (T : Theory (commonLanguage T₁ T₂)) [Entailment.Complete T]
-    [Consistent T₁] [Consistent T₂] [T.lMap L.unsub ⪯ T₁] [T.lMap L.unsub ⪯ T₂] :
-    Consistent (T₁ ∪ T₂) := by
+theorem joint_consistency {pf₁ pf₂ : ∀ k, L.Func k → Prop} {pr₁ pr₂ : ∀ k, L.Rel k → Prop}
+    {T₁ : Theory (L.sublanguage pf₁ pr₁)} {T₂ : Theory (L.sublanguage pf₂ pr₂)}
+    (T : Theory (L.sublanguage (fun k f ↦ pf₁ k f ∧ pf₂ k f) (fun k r ↦ pr₁ k r ∧ pr₂ k r)))
+    [Entailment.Complete T] [Consistent T₁] [Consistent T₂]
+    [T.lMap L.unsub ⪯ T₁.lMap L.unsub] [T.lMap L.unsub ⪯ T₂.lMap L.unsub] :
+    Consistent (T₁.lMap L.unsub ∪ T₂.lMap L.unsub) := by
   by_contra h
   obtain ⟨χ, h₁, h₂, hf, hr⟩ := exists_separator (not_consistent_iff_inconsistent.mp h)
-  obtain ⟨χ, rfl⟩ : ∃ χ₀ : Sentence (commonLanguage T₁ T₂), χ₀.lMap L.unsub = χ :=
-    ⟨χ.toSublanguage _ _ (fun _ _ h ↦ hf h) (fun _ _ h ↦ hr h), by simp⟩
-  rcases Complete.con (𝓢 := T) χ with h | h
-  · exact Consistent.not_bot (neg_mdp h₂ (WeakerThan.pbl (Proof.lMap L.unsub h)))
-  · have : T.lMap L.unsub ⊢ ∼χ.lMap L.unsub := by simpa using Proof.lMap L.unsub h
-    exact Consistent.not_bot (neg_mdp (WeakerThan.pbl this) h₁)
+  let χ₀ : Sentence (L.sublanguage _ _) := χ.toSublanguage
+    (fun k f ↦ pf₁ k f ∧ pf₂ k f) (fun k r ↦ pr₁ k r ∧ pr₂ k r)
+    (fun _ _ h ↦ (hf h).imp of_mem_functionSymbols_lMap_unsub of_mem_functionSymbols_lMap_unsub)
+    (fun _ _ h ↦ (hr h).imp of_mem_relationSymbols_lMap_unsub of_mem_relationSymbols_lMap_unsub)
+  rcases Complete.con (𝓢 := T) χ₀ with h | h
+  · have h₃ : T.lMap L.unsub ⊢ χ := by simpa [χ₀] using Proof.lMap L.unsub h
+    exact (consistent_lMap L.unsub ‹Consistent T₂›).not_bot (neg_mdp h₂ (WeakerThan.pbl h₃))
+  · have h₃ : T.lMap L.unsub ⊢ ∼χ := by simpa [χ₀] using Proof.lMap L.unsub h
+    exact (consistent_lMap L.unsub ‹Consistent T₁›).not_bot (neg_mdp (WeakerThan.pbl h₃) h₁)
 
 end Theory
 
