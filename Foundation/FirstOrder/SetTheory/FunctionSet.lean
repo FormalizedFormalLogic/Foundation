@@ -29,24 +29,24 @@ lemma mem_sUnion_sUnion_of_kpair_mem_left {x y R : V} (h : ⟨x, y⟩ₖ ∈ R) 
 def domain.dfn : SetTheorySemisentence 2 := f“d R. ∀ x, x ∈ d ↔ ∃ y, !kpair.dfn x y ∈ R”
 
 instance domain.defined : ℒₛₑₜ-function₁[V] domain via domain.dfn :=
-  ⟨fun v ↦ by simp [dfn, mem_ext_iff (y := domain _), mem_domain_iff]⟩
+  ⟨fun v ↦ by simp [dfn, mem_ext_iff (y := domain _)]⟩
 
 instance domain.definable : ℒₛₑₜ-function₁[V] domain := domain.defined.to_definable
 
 lemma mem_domain_of_kpair_mem {R x y : V} (h : ⟨x, y⟩ₖ ∈ R) : x ∈ domain R :=
   mem_domain_iff.mpr ⟨y, h⟩
 
-@[simp] lemma domain_empty : domain (∅ : V) = ∅ := by ext; simp [mem_domain_iff]
+@[simp] lemma domain_empty : domain (∅ : V) = ∅ := by ext; simp
 
 @[simp] lemma domain_prod (x y : V) [IsNonempty y] : domain (x ×ˢ y) = x := by
   ext z
-  suffices z ∈ x → ∃ x, x ∈ y by simpa [mem_domain_iff]
+  suffices z ∈ x → ∃ x, x ∈ y by simpa
   intro _
   exact IsNonempty.nonempty
 
 lemma domain_subset_of_subset_prod {R X Y : V} (h : R ⊆ X ×ˢ Y) : domain R ⊆ X := by
   intro x hx
-  have : ∃ y, ⟨x, y⟩ₖ ∈ R := by simpa [mem_domain_iff] using hx
+  have : ∃ y, ⟨x, y⟩ₖ ∈ R := by simpa using hx
   rcases this with ⟨y, hy⟩
   have : x ∈ X ∧ y ∈ Y := by simpa using h _ hy
   exact this.1
@@ -77,24 +77,24 @@ lemma mem_sUnion_sUnion_of_kpair_mem_right {x y R : V} (h : ⟨x, y⟩ₖ ∈ R)
 def range.dfn : SetTheorySemisentence 2 := f“r R. ∀ y, y ∈ r ↔ ∃ x, !kpair.dfn x y ∈ R”
 
 instance range.defined : ℒₛₑₜ-function₁[V] range via range.dfn :=
-  ⟨fun v ↦ by simp [dfn, mem_ext_iff (y := range _), mem_range_iff]⟩
+  ⟨fun v ↦ by simp [dfn, mem_ext_iff (y := range _)]⟩
 
 instance range.definable : ℒₛₑₜ-function₁[V] range := range.defined.to_definable
 
 lemma mem_range_of_kpair_mem {R x y : V} (h : ⟨x, y⟩ₖ ∈ R) : y ∈ range R :=
   mem_range_iff.mpr ⟨x, h⟩
 
-@[simp] lemma range_empty : range (∅ : V) = ∅ := by ext; simp [mem_range_iff]
+@[simp] lemma range_empty : range (∅ : V) = ∅ := by ext; simp
 
 @[simp] lemma range_prod (x y : V) [IsNonempty x] : range (x ×ˢ y) = y := by
   ext z
-  suffices z ∈ y → ∃ v, v ∈ x by simpa [mem_range_iff]
+  suffices z ∈ y → ∃ v, v ∈ x by simpa
   intro _
   exact IsNonempty.nonempty
 
 lemma range_subset_of_subset_prod {R X Y : V} (h : R ⊆ X ×ˢ Y) : range R ⊆ Y := by
   intro y hy
-  have : ∃ x, ⟨x, y⟩ₖ ∈ R := by simpa [mem_range_iff] using hy
+  have : ∃ x, ⟨x, y⟩ₖ ∈ R := by simpa using hy
   rcases this with ⟨x, hx⟩
   have : x ∈ X ∧ y ∈ Y := by simpa using h _ hx
   exact this.2
@@ -156,7 +156,7 @@ lemma exists_of_mem_function {f X Y : V} (h : f ∈ Y ^ X) : ∀ x ∈ X, ∃ y 
 
 lemma domain_eq_of_mem_function {f X Y : V} (h : f ∈ Y ^ X) : domain f = X := by
   ext x
-  suffices (∃ y, ⟨x, y⟩ₖ ∈ f) ↔ x ∈ X by simpa [mem_domain_iff]
+  suffices (∃ y, ⟨x, y⟩ₖ ∈ f) ↔ x ∈ X by simpa
   constructor
   · rintro ⟨y, hxy⟩
     have : x ∈ X ∧ y ∈ Y := mem_of_mem_functions h hxy
@@ -167,7 +167,7 @@ lemma domain_eq_of_mem_function {f X Y : V} (h : f ∈ Y ^ X) : domain f = X := 
 
 lemma range_subset_of_mem_function {f X Y : V} (h : f ∈ Y ^ X) : range f ⊆ Y := by
   intro y hy
-  have : ∃ x, ⟨x, y⟩ₖ ∈ f := by simpa [mem_range_iff] using hy
+  have : ∃ x, ⟨x, y⟩ₖ ∈ f := by simpa using hy
   rcases this with ⟨x, hxy⟩
   have : x ∈ X ∧ y ∈ Y := mem_of_mem_functions h hxy
   exact this.2
@@ -176,9 +176,9 @@ lemma mem_function_range_of_mem_function {f X Y : V} (h : f ∈ Y ^ X) : f ∈ r
   have : f ⊆ X ×ˢ range f := by
     intro p hp
     have : ∃ x ∈ X, ∃ y ∈ Y, p = ⟨x, y⟩ₖ := by
-      simpa [mem_prod_iff] using subset_prod_of_mem_function h _ hp
+      simpa using subset_prod_of_mem_function h _ hp
     rcases this with ⟨x, hx, y, hy, rfl⟩
-    simpa [hx, mem_range_iff] using ⟨x, hp⟩
+    simpa [hx] using ⟨x, hp⟩
   apply mem_function.intro this
   intro x hx
   rcases exists_unique_of_mem_function h x hx |>.exists with ⟨y, hf⟩
@@ -246,11 +246,11 @@ lemma mem_eq_kpair {f : V} [hf : IsFunction f] {p : V} (hpf : p ∈ f) : ∃ x y
   · intro p hp
     have hpf : p ∈ f := hgf _ hp
     rcases show ∃ x ∈ domain f, ∃ y ∈ range f, p = ⟨x, y⟩ₖ from by
-        simpa [mem_prod_iff] using subset_prod_of_mem_function hf.mem_function _ hpf with
+        simpa using subset_prod_of_mem_function hf.mem_function _ hpf with
       ⟨x, -, y, -, rfl⟩
     have hxg : x ∈ domain g := mem_domain_of_kpair_mem hp
     have hyg : y ∈ range g := mem_range_of_kpair_mem hp
-    simpa [mem_prod_iff] using And.intro hxg hyg
+    simpa using And.intro hxg hyg
   · intro x hx
     rcases mem_domain_iff.mp hx with ⟨y, hxy⟩
     refine ExistsUnique.intro y hxy ?_
@@ -303,7 +303,7 @@ lemma function_eq_of_subset {X Y f g : V} (hf : f ∈ Y ^ X) (hg : g ∈ Y ^ X) 
   apply subset_antisymm h
   intro p hp
   rcases show ∃ x ∈ X, ∃ y ∈ Y, p = ⟨x, y⟩ₖ from by
-    simpa [mem_prod_iff] using subset_prod_of_mem_function hg _ hp with ⟨x, hx, y, hy, rfl⟩
+    simpa using subset_prod_of_mem_function hg _ hp with ⟨x, hx, y, hy, rfl⟩
   rcases show ∃ y' ∈ Y, ⟨x, y'⟩ₖ ∈ f from exists_of_mem_function hf x hx with ⟨y', hy', Hf⟩
   have : ⟨x, y'⟩ₖ ∈ g := h _ Hf
   rcases show y = y' from IsFunction.unique hp (h _ Hf)
@@ -314,7 +314,7 @@ lemma function_ext {X Y f g : V} (hf : f ∈ Y ^ X) (hg : g ∈ Y ^ X)
   apply function_eq_of_subset hf hg
   intro p hp
   rcases show ∃ x ∈ X, ∃ y ∈ Y, p = ⟨x, y⟩ₖ from by
-    simpa [mem_prod_iff] using subset_prod_of_mem_function hf _ hp with ⟨x, hx, y, hy, rfl⟩
+    simpa using subset_prod_of_mem_function hf _ hp with ⟨x, hx, y, hy, rfl⟩
   exact h x hx y hy hp
 
 @[grind <=] lemma two_val_function_mem_iff_not {X f x : V} (hf : f ∈ (2 ^ X : V)) (hx : x ∈ X) :
@@ -491,7 +491,7 @@ instance restrict.definable : ℒₛₑₜ-function₂[V] restrict := restrict.d
   constructor
   · intro hp
     rcases show p ∈ R ∧ p ∈ A ×ˢ range R by simpa [restrict] using hp with ⟨hpR, hpP⟩
-    rcases show ∃ x ∈ A, ∃ y ∈ range R, p = ⟨x, y⟩ₖ by simpa [mem_prod_iff] using hpP with
+    rcases show ∃ x ∈ A, ∃ y ∈ range R, p = ⟨x, y⟩ₖ by simpa using hpP with
       ⟨x, hxA, y, -, rfl⟩
     exact ⟨hpR, x, hxA, y, rfl⟩
   · rintro ⟨hpR, x, hxA, y, rfl⟩
@@ -512,13 +512,13 @@ lemma IsFunction.restrict_eq_self (f A : V) [hf : IsFunction f] (hA : domain f �
     exact (mem_restrict_iff.mp hp).1
   · intro p hp
     rcases show ∃ x ∈ domain f, ∃ y ∈ range f, p = ⟨x, y⟩ₖ from by
-        simpa [mem_prod_iff] using subset_prod_of_mem_function hf.mem_function p hp with
+        simpa using subset_prod_of_mem_function hf.mem_function p hp with
       ⟨x, hxd, y, -, rfl⟩
     exact mem_restrict_iff.mpr ⟨hp, x, hA x hxd, y, rfl⟩
 
 @[simp] lemma kpair_mem_restrict_iff {R A x y : V} :
     ⟨x, y⟩ₖ ∈ (R ↾ A) ↔ ⟨x, y⟩ₖ ∈ R ∧ x ∈ A := by
-  simp [mem_restrict_iff]
+  simp
 
 lemma restrict_restrict_eq_restrict_inter (R A B : V) : (R ↾ A) ↾ B = R ↾ (A ∩ B) := by
   ext p

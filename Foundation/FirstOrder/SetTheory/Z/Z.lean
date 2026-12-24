@@ -29,7 +29,7 @@ lemma separation_exists_eval (x : V) (φ : SetTheorySemiformula V 1) :
   let f := φ.enumerateFVar
   let ψ := (Rew.rewriteMap φ.idxOfFVar) ▹ φ
   have := by
-    simpa [models_iff, Semiformula.eval_univCl, Axiom.separationSchema]
+    simpa [Axiom.separationSchema]
       using Theory.models V 𝗦𝗘𝗣 (IsSeparationAxiom.separation ψ)
   simpa [ψ, f, Semiformula.eval_rewriteMap, Matrix.constant_eq_singleton] using this f x
 
@@ -106,7 +106,7 @@ instance sInter.definable : ℒₛₑₜ-function₁[V] sInter := sInter.defined
 
 @[simp] lemma sInter_empty_eq : ⋂ˢ (∅ : V) = ∅ := by ext; simp [mem_sInter_iff]
 
-@[simp] lemma sInter_singleton (x : V) : ⋂ˢ {x} = x := by ext; simp [mem_sInter_iff_of_nonempty]
+@[simp] lemma sInter_singleton (x : V) : ⋂ˢ {x} = x := by ext; simp
 
 lemma sInter_subset_of_mem_of_nonempty {x y : V} [IsNonempty y] (h : x ∈ y) : ⋂ˢ y ⊆ x := by
   intro z hz
@@ -132,7 +132,7 @@ noncomputable instance : Inter V := ⟨inter⟩
 lemma inter_def (x y : V) : x ∩ y = ⋂ˢ {x, y} := rfl
 
 @[simp] lemma mem_inter_iff {x y z : V} : z ∈ x ∩ y ↔ z ∈ x ∧ z ∈ y := by
-  simp [inter_def, mem_sInter_iff_of_nonempty]
+  simp [inter_def]
 
 def inter.dfn : SetTheorySemisentence 3 := “u x y. ∀ z, z ∈ u ↔ z ∈ x ∧ z ∈ y”
 
@@ -157,7 +157,7 @@ lemma inter_assoc (x y z : V) : (x ∩ y) ∩ z = x ∩ (y ∩ z) := by ext; sim
   ext z; simpa using h z
 
 @[simp] lemma sInter_insert (x y : V) [hy : IsNonempty y] : ⋂ˢ insert x y = x ∩ ⋂ˢ y := by
-  ext; simp [*, mem_sInter_iff_of_nonempty]
+  ext; simp [*]
 
 @[simp, grind =] lemma intsert_inter_of_mem (x y z : V) (hx : x ∈ z) :
     insert x y ∩ z = insert x (y ∩ z) := by
@@ -315,26 +315,26 @@ infix:60 " ×ˢ " => prod
 @[simp, grind =] lemma mem_prod_iff {X Y z : V} : z ∈ X ×ˢ Y ↔ ∃ x ∈ X, ∃ y ∈ Y, z = ⟨x, y⟩ₖ := by
   suffices ∀ x ∈ X, ∀ y ∈ Y, z = ⟨x, y⟩ₖ → z ∈ ℘ ℘ (X ∪ Y) by simpa [prod]
   rintro x hx y hy rfl
-  simp_all [mem_power_iff, subset_def, kpair]
+  simp_all [subset_def, kpair]
 
 def prod.dfn : SetTheorySemisentence 3 := “p X Y. ∀ z, z ∈ p ↔ ∃ x ∈ X, ∃ y ∈ Y, !kpair.dfn z x y”
 
 instance prod.defined : ℒₛₑₜ-function₂[V] prod via prod.dfn :=
-  ⟨by intro v; simp [prod.dfn, mem_ext_iff, mem_prod_iff]⟩
+  ⟨by intro v; simp [prod.dfn, mem_ext_iff]⟩
 
 instance prod.definable : ℒₛₑₜ-function₂[V] prod := prod.defined.to_definable
 
-@[simp] lemma prod_empty (x : V) : x ×ˢ ∅ = ∅ := by ext; simp [mem_prod_iff]
+@[simp] lemma prod_empty (x : V) : x ×ˢ ∅ = ∅ := by ext; simp
 
-@[simp] lemma empty_prod (x : V) : ∅ ×ˢ x = ∅ := by ext; simp [mem_prod_iff]
+@[simp] lemma empty_prod (x : V) : ∅ ×ˢ x = ∅ := by ext; simp
 
 @[simp] lemma kpair_mem_iff {x y X Y : V} : ⟨x, y⟩ₖ ∈ X ×ˢ Y ↔ x ∈ X ∧ y ∈ Y := by
-  simp [mem_prod_iff]
+  simp
 
 lemma prod_subset_prod_of_subset {X₁ X₂ Y₁ Y₂ : V} (hX : X₁ ⊆ X₂) (hY : Y₁ ⊆ Y₂) :
     X₁ ×ˢ Y₁ ⊆ X₂ ×ˢ Y₂ := by
   intro p hp
-  have : ∃ x ∈ X₁, ∃ y ∈ Y₁, p = ⟨x, y⟩ₖ := by simpa [mem_prod_iff] using hp
+  have : ∃ x ∈ X₁, ∃ y ∈ Y₁, p = ⟨x, y⟩ₖ := by simpa using hp
   rcases this with ⟨x, hx, y, hy, rfl⟩
   simp [hX _ hx, hY _ hy]
 
@@ -342,7 +342,7 @@ lemma union_prod (x y z : V) : (x ∪ y) ×ˢ z = (x ×ˢ z) ∪ (y ×ˢ z) := b
   ext v; simp only [mem_prod_iff, mem_union_iff]; grind
 
 @[simp] lemma singleton_prod_singleton (x y : V) : ({x} ×ˢ {y} : V) = {⟨x, y⟩ₖ} := by
-  ext z; simp [mem_prod_iff]
+  ext z; simp
 
 lemma insert_kpair_subset_insert_prod_insert_of_subset_prod {R X Y : V} (h : R ⊆ X ×ˢ Y) (x y : V) :
     insert ⟨x, y⟩ₖ R ⊆ insert x X ×ˢ insert y Y := by
@@ -361,11 +361,11 @@ noncomputable def succ (x : V) : V := insert x x
 abbrev succ.dfn := isSucc
 
 instance succ.defined : ℒₛₑₜ-function₁[V] succ via succ.dfn :=
-  ⟨fun v ↦ by simp [mem_succ_iff, succ.dfn, isSucc, mem_ext_iff (x := v 0)]⟩
+  ⟨fun v ↦ by simp [succ.dfn, isSucc, mem_ext_iff (x := v 0)]⟩
 
 instance succ.definable : ℒₛₑₜ-function₁[V] succ := succ.defined.to_definable
 
-@[simp] lemma mem_succ_self (x : V) : x ∈ succ x := by simp [mem_succ_iff]
+@[simp] lemma mem_succ_self (x : V) : x ∈ succ x := by simp
 
 @[simp] lemma mem_subset_refl (x : V) : x ⊆ succ x := by simp [succ]
 
@@ -384,7 +384,7 @@ lemma IsInductive.zero {I : V} (hI : IsInductive I) : ∅ ∈ I := hI.1
 lemma IsInductive.succ {I : V} (hI : IsInductive I) {x : V} (hx : x ∈ I) : succ x ∈ I := hI.2 x hx
 
 lemma isInductive_exists : ∃ I : V, IsInductive I := by
-  simpa [models_iff, IsBasicSetTheoryAxiom.infinity] using!
+  simpa [IsBasicSetTheoryAxiom.infinity] using!
     Theory.models V 𝗕𝗦𝗧 IsBasicSetTheoryAxiom.infinity
 
 lemma omega_existsUnique : ∃! ω : V, ∀ x, x ∈ ω ↔ ∀ I : V, IsInductive I → x ∈ I := by
@@ -495,7 +495,7 @@ lemma naturalNumber_induction (P : V → Prop) (hP : ℒₛₑₜ-predicate P)
 /-! ## Axiom of foundation -/
 
 lemma foundation : ∀ x : V, [IsNonempty x] → ∃ y ∈ x, ∀ z ∈ x, z ∉ y := by
-  simpa [models_iff, IsBasicSetTheoryAxiom.foundation] using
+  simpa [IsBasicSetTheoryAxiom.foundation] using
     Theory.models V 𝗕𝗦𝗧 IsBasicSetTheoryAxiom.foundation
 
 lemma foundation' (x : V) [IsNonempty x] : ∃ y ∈ x, x ∩ y = ∅ := by

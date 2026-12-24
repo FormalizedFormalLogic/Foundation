@@ -449,7 +449,7 @@ noncomputable def under (a : V) : V := Exp.exp a - 1
 
 private lemma under_graph (x y : V) : y = under x ↔ y + 1 = Exp.exp x := by
   constructor
-  · rintro rfl; simp [under, sub_add_self_of_le]
+  · rintro rfl; simp [under]
   · intro h
     have := congr_arg (· - 1) h
     simpa [under] using this
@@ -543,10 +543,10 @@ lemma lt_of_lt_log {a b : V} (pos : 0 < b) (h : ∀ i ∈ a, i < log b) : a < b 
   have : i ∈ under i := by rw [h]; simp [mem_under_iff, lt]
   contradiction, by rintro rfl; simp⟩
 
-@[simp] lemma under_zero : under (0 : V) = ∅ := mem_ext (by simp [mem_under_iff])
+@[simp] lemma under_zero : under (0 : V) = ∅ := mem_ext (by simp)
 
 @[simp] lemma under_succ (i : V) : under (i + 1) = insert i (under i) :=
-  mem_ext (by simp [mem_under_iff, lt_succ_iff_le, le_iff_eq_or_lt])
+  mem_ext (by simp [le_iff_eq_or_lt])
 
 lemma insert_remove {i a : V} (h : i ∈ a) : insert i (bitRemove i a) = a := mem_ext <| by
   suffices ∀ j, j = i ∨ j ≠ i ∧ j ∈ a ↔ j ∈ a by simpa
@@ -566,7 +566,7 @@ lemma finset_comprehension_aux (Γ : Polarity) {P : V → Prop} (hP : Γᴬ_[m]-
   ∃ s < Exp.exp a, ∀ i < a, i ∈ s ↔ P i := by
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (show 1 ≤ m from Fact.out)
   have : ∃ s < Exp.exp a, ∀ i < a, P i → i ∈ s :=
-    ⟨under a, pred_lt_self_of_pos (by simp), fun i hi _ ↦ by simpa [mem_under_iff] using hi⟩
+    ⟨under a, pred_lt_self_of_pos (by simp), fun i hi _ ↦ by simpa using hi⟩
   rcases this with ⟨s, hsn, hs⟩
   have : Γ.altᴬ_[m].DefinablePred (fun s : V ↦ ∀ i < a, P i → i ∈ s) := by
     apply Bounding.HierarchySymbol.Definable.arithmetic_ball_blt

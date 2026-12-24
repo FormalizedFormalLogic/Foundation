@@ -36,10 +36,10 @@ instance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗥₀ :=
 
 instance : ℕ↓[ℒₒᵣ] ⊧* 𝗥₀ := ⟨by
   intro σ h
-  rcases h <;> try { simp [models_iff]; done }
+  rcases h <;> try { simp; done }
   case equal h =>
     have : ℕ↓[ℒₒᵣ] ⊧* (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) := inferInstance
-    simpa [models_iff] using models_theory_iff.mp this _ h⟩
+    simpa using models_theory_iff.mp this _ h⟩
 
 end R0
 
@@ -50,13 +50,13 @@ variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗥₀]
 open Language ORingStructure
 
 lemma numeral_add_numeral (n m : ℕ) : (numeral n : M) + numeral m = numeral (n + m) := by
-  simpa [models_iff] using Theory.models M _ (IsR0Axiom.Ω₁ n m)
+  simpa using Theory.models M _ (IsR0Axiom.Ω₁ n m)
 
 lemma numeral_mul_numeral (n m : ℕ) : (numeral n : M) * numeral m = numeral (n * m) := by
-  simpa [models_iff] using Theory.models M _ (IsR0Axiom.Ω₂ n m)
+  simpa using Theory.models M _ (IsR0Axiom.Ω₂ n m)
 
 lemma lt_numeral_iff {x : M} {n : ℕ} : x < numeral n ↔ ∃ i : Fin n, x = numeral i := by
-  have := by simpa [models_iff] using Theory.models M _ (IsR0Axiom.Ω₃ n)
+  have := by simpa using Theory.models M _ (IsR0Axiom.Ω₃ n)
   constructor
   · intro hx
     rcases (this x).mp hx with ⟨i, hi, rfl⟩
@@ -96,9 +96,9 @@ lemma val_numeral {n : ℕ} {ξ : Type*} (bv : Fin n → ℕ) (fv : ξ → ℕ) 
   | .func Language.Zero.zero _ => by simp [Matrix.empty_eq]
   |   .func Language.One.one _ => by simp [Matrix.empty_eq]
   |   .func Language.Add.add v => by
-      simp [Semiterm.val_func, val_numeral _ _ (v 0), val_numeral _ _ (v 1), numeral_add_numeral]
+      simp [val_numeral _ _ (v 0), val_numeral _ _ (v 1), numeral_add_numeral]
   |   .func Language.Mul.mul v => by
-      simp [Semiterm.val_func, val_numeral _ _ (v 0), val_numeral _ _ (v 1), numeral_mul_numeral]
+      simp [val_numeral _ _ (v 0), val_numeral _ _ (v 1), numeral_mul_numeral]
 
 lemma bold_sigma_one_completeness {ξ : Type*} {n : ℕ} {φ : ArithmeticSemiformula ξ n}
     (hp : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) {bv : Fin n → ℕ} {fv : ξ → ℕ} :
@@ -124,11 +124,11 @@ lemma bold_sigma_one_completeness {ξ : Type*} {n : ℕ} {φ : ArithmeticSemifor
       simpa [Semiformula.Operator.lt_def, val_numeral]
     intro hp x hx
     rcases lt_numeral_iff.mp hx with ⟨x, rfl⟩
-    simpa [Matrix.comp_vecCons''] using ihp (hp x (by simp))
+    simpa using ihp (hp x (by simp))
   | exs n φ _ ihp =>
     simp only [Semiformula.eval_ex, Nat.succ_eq_add_one, forall_exists_index]
     intro x hp
-    exact ⟨numeral x, by simpa [Matrix.comp_vecCons''] using ihp hp⟩
+    exact ⟨numeral x, by simpa using ihp hp⟩
   | operator R hR n t =>
     obtain rfl := Set.mem_singleton_iff.mp hR
     intro e
@@ -136,7 +136,7 @@ lemma bold_sigma_one_completeness {ξ : Type*} {n : ℕ} {φ : ArithmeticSemifor
 
 lemma R0.model_complete {σ : ArithmeticSentence} (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
     ℕ↓[ℒₒᵣ] ⊧ σ → M↓[ℒₒᵣ] ⊧ σ := by
-  suffices σ.Evalb (M := ℕ) ![] → σ.Evalb (M := M) ![] by simpa [models_iff]
+  suffices σ.Evalb (M := ℕ) ![] → σ.Evalb (M := M) ![] by simpa
   intro h
   simpa [Matrix.empty_eq, Empty.eq_elim] using bold_sigma_one_completeness hσ h
 
@@ -270,10 +270,10 @@ instance : OmegaAddOne↓[ℒₒᵣ] ⊧* 𝗥₀ := ⟨by
     have : OmegaAddOne↓[ℒₒᵣ] ⊧* (𝗘𝗤 _ : ArithmeticTheory) := inferInstance
     exact models_theory_iff.mp this _ h
   case Ω₃ n =>
-    suffices ∀ x : OmegaAddOne, x < ↑n ↔ ∃ i < n, x = ↑i by simpa [models_iff]
+    suffices ∀ x : OmegaAddOne, x < ↑n ↔ ∃ i < n, x = ↑i by simpa
     intro x
     cases x using cases' <;> simp
-  all_goals simp [models_iff]⟩
+  all_goals simp⟩
 
 end OmegaAddOne
 
@@ -345,10 +345,10 @@ instance : NatIsolated↓[ℒₒᵣ] ⊧* 𝗥₀ := ⟨by
     have : NatIsolated↓[ℒₒᵣ] ⊧* (𝗘𝗤 _ : ArithmeticTheory) := inferInstance
     exact models_theory_iff.mp this _ h
   case Ω₃ n =>
-    suffices ∀ x : NatIsolated, x < ↑n ↔ ∃ i < n, x = ↑i by simpa [models_iff]
+    suffices ∀ x : NatIsolated, x < ↑n ↔ ∃ i < n, x = ↑i by simpa
     intro x
     cases x using cases' <;> simp
-  all_goals simp [models_iff]⟩
+  all_goals simp⟩
 
 end NatIsolated
 
@@ -369,8 +369,8 @@ namespace R0
 
 private lemma val_numeral {N : ℕ} :
     (n : ℕ) → (ORingStructure.numeral n : Fin (N + 1)).val = n % (N + 1)
-  | 0 => by simp [ORingStructure.numeral]
-  | 1 => by simp [ORingStructure.numeral]
+  | 0 => by simp
+  | 1 => by simp
   | n + 2 => by
     rw [ORingStructure.numeral, Fin.val_add, val_numeral (n + 1), Fin.val_one', ← Nat.add_mod]
 
@@ -403,7 +403,7 @@ theorem locallyFinitelySatisfiable : (𝗥₀ : ArithmeticTheory).LocallyFinitel
     eventually_models hσ
 
 lemma provable_numeral_ne {n m : ℕ} (h : n ≠ m) : 𝗥₀ ⊢ “↑n ≠ ↑m” :=
-  complete.{0} _ _ fun W _ _ ↦ by simpa [models_iff] using numeral_ne_numeral_of_ne (M := W) h
+  complete.{0} _ _ fun W _ _ ↦ by simpa using numeral_ne_numeral_of_ne (M := W) h
 
 lemma not_hasFiniteModel : ¬(𝗥₀ : ArithmeticTheory).HasFiniteModel := by
   intro h
@@ -411,7 +411,7 @@ lemma not_hasFiniteModel : ¬(𝗥₀ : ArithmeticTheory).HasFiniteModel := by
   apply not_injective_infinite_finite fun n : ℕ ↦ (Semiterm.Operator.numeral ℒₒᵣ n).val (M := V) ![]
   intro n m hnm
   by_contra h
-  simpa [models_iff, hnm] using models_of_provable hV (provable_numeral_ne h)
+  simpa [hnm] using models_of_provable hV (provable_numeral_ne h)
 
 theorem not_finiteAxiomatizable : ¬Entailment.FiniteAxiomatizable (𝗥₀ : ArithmeticTheory) :=
   locallyFinitelySatisfiable.{0}.not_finiteAxiomatizable not_hasFiniteModel

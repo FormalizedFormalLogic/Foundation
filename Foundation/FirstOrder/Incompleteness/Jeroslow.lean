@@ -68,11 +68,11 @@ noncomputable abbrev standardRefutability (T : ArithmeticTheory) [T.Presentation
     Refutability 𝗜𝚺₁ T where
   refu := T.refutable.val
   refu_def {σ} h := complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff, Refutable.quote_iff] using internalize_provability h (V := V)
+    simpa [Refutable.quote_iff] using internalize_provability h (V := V)
 
 lemma models_standardRefutability_iff {σ : ArithmeticSentence} :
     ℕ↓[ℒₒᵣ] ⊧ T.standardRefutability σ ↔ Provable T (⌜∼σ⌝ : ℕ) := by
-  simp [models_iff, Refutability.rf, Refutable.quote_iff];
+  simp [Refutability.rf, Refutable.quote_iff];
 
 noncomputable abbrev jeroslow (T : ArithmeticTheory) [T.Presentation 𝚺 1] : ArithmeticSentence :=
   fixedpoint T.refutable

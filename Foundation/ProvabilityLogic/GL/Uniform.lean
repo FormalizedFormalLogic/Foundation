@@ -66,7 +66,7 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
     induction B generalizing y with
     | atom a =>
       have ha : a ∈ A.atoms := hB (by simp);
-      simp [Forces, IsTrue, v, he.eq_iff, Encodable.encode_injective.eq_iff, ha];
+      simp [Forces, IsTrue, v, he.eq_iff, ha];
     | falsum => simp [Forces];
     | imp B C ihB ihC =>
       simp only [Formula.atoms_imp, Finset.union_subset_iff] at hB;

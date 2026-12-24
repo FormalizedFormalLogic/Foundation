@@ -34,8 +34,7 @@ lemma least_number {P : V → Prop}
   have : V↓[ℒₒᵣ] ⊧ .univCl (leastNumber φ) :=
     Theory.models (T := LeastNumberScheme C) V (by simpa using mem_LeastNumberScheme_of_mem hφ)
   have h' : ∀ v : ℕ → V, (∃ x, φ.Eval ![x] v) → ∃ z, φ.Eval ![z] v ∧ ∀ x < z, ¬φ.Eval ![x] v := by
-    simpa [models_iff, Semiformula.eval_univCl, leastNumber, Semiformula.eval_substs,
-      Matrix.constant_eq_singleton] using this
+    simpa [leastNumber, Matrix.constant_eq_singleton] using this
   simpa [← hP] using h' e ⟨x, (hP x).mp h⟩
 
 end LeastNumberScheme
@@ -68,7 +67,7 @@ lemma succ_induction {P : V → Prop} (hP : Γ.altᴬ_[n].DefinablePred P)
   obtain ⟨a, ha⟩ := hcon
   obtain ⟨y, hy, hmin⟩ := least_number Γ n (P := fun x ↦ ¬P x) (by
     apply Bounding.HierarchySymbol.Definable.not
-    simpa [SigmaPiDelta.alt_coe]
+    simpa
   ) ha
   push Not at hmin
   obtain ⟨z, rfl⟩ := Arithmetic.exists_succ_of_ne_zero <|
@@ -88,8 +87,7 @@ lemma models_alt : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ.alt n := by
   rintro _ ⟨φ, hφ, rfl⟩
   suffices ∀ v : ℕ → V, φ.Eval ![0] v → (∀ x, φ.Eval ![x] v → φ.Eval ![x + 1] v) →
       ∀ x, φ.Eval ![x] v by
-    simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
-      Matrix.constant_eq_singleton] using this
+    simpa [succInd, Matrix.constant_eq_singleton] using this
   intro v
   exact succ_induction Γ n (Bounding.definablePred_of_hierarchy hφ v)
 
@@ -104,8 +102,7 @@ instance models_LeastNumberOnHierarchy_of_IBroadSigma (Γ : Polarity) (n : ℕ)
   apply Semantics.ModelsSet.setOf_iff.mpr
   rintro _ ⟨φ, hφ, rfl⟩
   suffices ∀ v : ℕ → V, (∃ x, φ.Eval ![x] v) → ∃ z, φ.Eval ![z] v ∧ ∀ x < z, ¬φ.Eval ![x] v by
-    simpa [models_iff, Semiformula.eval_univCl, leastNumber, Semiformula.eval_substs,
-      Matrix.constant_eq_singleton] using this
+    simpa [leastNumber, Matrix.constant_eq_singleton] using this
   intro v ⟨x, hx⟩
   exact InductionOnHierarchy.least_number Γ n
     (Bounding.definablePred_of_hierarchy hφ v) hx

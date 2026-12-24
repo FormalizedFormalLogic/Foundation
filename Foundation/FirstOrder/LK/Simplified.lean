@@ -182,12 +182,12 @@ noncomputable def Proof.toProof2 {φ : Sentence L} (b : T.Proof φ) : T ⊢₂! 
   LK2.Derivation.cutManyProof b.axioms b.axioms_mem <|
     LK2.Derivation.cast (LK.Derivation.toDerivation2 T b.derivation) (by
       ext x
-      simp [LK.Sequent.embed, Multiset.map_tilde_comm])
+      simp [LK.Sequent.embed])
 
 noncomputable def Proof2.toProof {φ : Sentence L} (d : T ⊢₂! (φ : Proposition L)) : T.Proof φ := by
   rcases LK2.Derivation.toProofData d with ⟨A, hA, b⟩
   exact ⟨A, hA, LK.Derivation.cast b (by
-    simp [LK.Sequent.embed, Multiset.atom_eq_singleton, Multiset.map_tilde_comm])⟩
+    simp [LK.Sequent.embed, Multiset.atom_eq_singleton])⟩
 
 end Theory
 

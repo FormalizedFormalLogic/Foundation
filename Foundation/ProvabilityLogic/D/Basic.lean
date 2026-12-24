@@ -77,7 +77,7 @@ variable [DecidableEq α]
 lemma axiomD_disj {Γ : FormulaFinset α} : 𝐃 ⊢ □Γ.box.disj 🡒 Γ.box.disj := by
   induction Γ using Finset.induction_on with
   | empty =>
-    have : (FormulaFinset.box (∅ : FormulaFinset α)).disj = ⊥ := by simp [Finset.disj];
+    have : (FormulaFinset.box (∅ : FormulaFinset α)).disj = ⊥ := by simp;
     rw [this];
     exact axiomP;
   | insert A Γ _ ih =>

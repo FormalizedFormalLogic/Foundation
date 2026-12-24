@@ -60,8 +60,8 @@ private lemma provable_notProvableIterateBotPrenex_iff (n : ℕ) :
         ¬Provable T (⌜T.standardProvability^[n] ⊥⌝ : V) := by
       rw [val_notProvableIterateBotPrenex, ← e]
       simpa [notProvableIterateBotMatrix, notProvableIterateBot] using (hm ![(n : V)]).symm
-    simpa [models_iff, ProvabilityAbstraction.Provability.conItr, Function.iterate_succ_apply',
-      Arithmetic.standardProvability_def, numeral_eq_natCast, -Bounding.Prenex.val_piInv] using h
+    simpa [ProvabilityAbstraction.Provability.conItr, Function.iterate_succ_apply',
+      Arithmetic.standardProvability_def, -Bounding.Prenex.val_piInv] using h
 
 variable (T) in
 private noncomputable def notProvableIterateBotTheory : ArithmeticTheory :=

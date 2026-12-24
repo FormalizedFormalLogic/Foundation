@@ -67,8 +67,7 @@ lemma imp_mem_provabilityLogic_of_mem_add_localReflectionOn (hN : N.Finite)
   have h₂ : U ⊢ f T ((⩕ n ∈ hN.toFinset, alpha n) 🡒 alpha n : LetterlessFormula).lift :=
     provabilityLogic_of_GL (Logic.GL.lift_mem_iff.mpr <| by
       ext k; simpa using (em (k = n)).imp (· ▸ hn) id) f;
-  simpa [alpha, standardInterpret, interpret_lift, interpret_boxItr,
-    Function.iterate_succ_apply'] using h₂;
+  simpa [alpha, standardInterpret, interpret_lift, Function.iterate_succ_apply'] using h₂;
 
 lemma trace_provabilityLogic_add_localReflectionOn_eq_univ :
     letI L := T.provabilityLogicRelativeTo U (α := α);
@@ -79,7 +78,7 @@ lemma trace_provabilityLogic_add_localReflectionOn_eq_univ :
     · exact provabilityLogic_weakerThan_of_weakerThan.wk <|
         alpha_mem_provabilityLogic_of_mem_trace hn;
     · exact fun f ↦ by_axm <| Set.mem_union_right _
-        ⟨_, ⟨n, hn, rfl⟩, by simp [alpha, standardInterpret, interpret_boxItr]⟩;
+        ⟨_, ⟨n, hn, rfl⟩, by simp [alpha, standardInterpret]⟩;
 
 /-- The provability logic of `T` relative to `U` is one of `GLα X`, `GLβ X`, `D ∩ GLβ X`, and
 `S ∩ GLβ X`, where `X` is its trace.
@@ -134,7 +133,7 @@ lemma trace_provabilityLogic_eq_univ_of_provable_localReflectionOn_Sigma1
     (h : U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] T) :
     (T.provabilityLogicRelativeTo U (α := α)).trace = .univ :=
   Set.eq_univ_of_forall fun n ↦ mem_trace_provabilityLogic_iff.mpr fun f ↦ by
-    simpa [alpha, standardInterpret, interpret_boxItr, Function.iterate_succ_apply'] using
+    simpa [alpha, standardInterpret, Function.iterate_succ_apply'] using
       h ⟨_, hierarchy_iterate_standardProvability_bot n, rfl⟩
 
 lemma D_weakerThan_provabilityLogic_of_provable_localReflectionOn_Sigma1

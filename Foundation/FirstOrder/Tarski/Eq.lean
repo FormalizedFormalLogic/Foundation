@@ -23,7 +23,7 @@ variable (L) (M : Type*) [Nonempty M] [Tarski.Structure L M]
 @[simp] instance models_eq [Tarski.Structure.Eq L M] :
     M↓[L] ⊧* 𝗘𝗤 L := ⟨by
   intro φ h
-  rcases h with (_ | _ | _ | _ | _) <;> simp [models_iff, Theory.Eq.funcExt, Theory.Eq.relExt]
+  rcases h with (_ | _ | _ | _ | _) <;> simp [Theory.Eq.funcExt, Theory.Eq.relExt]
   · simp [Function.comp_def]; grind
   · simp [Function.comp_def]; grind⟩
 
@@ -41,20 +41,20 @@ open Semiterm Theory Semiformula
 
 lemma eqv_refl (a : M) : eqv L a a := by
   have : M↓[L] ⊧ “∀ x, x = x” := H.models _ (Theory.IsEqAxiom.refl (L := L))
-  have : ∀ x : M, op(=)[L].val ![x, x] := by simpa [models_iff] using this
+  have : ∀ x : M, op(=)[L].val ![x, x] := by simpa using this
   exact this a
 
 lemma eqv_symm {a b : M} : eqv L a b → eqv L b a := by
   have : M↓[L] ⊧ “∀ x y, x = y → y = x” :=
     H.models _ (Theory.IsEqAxiom.symm (L := L))
-  have : ∀ x y : M, op(=)[L].val ![x, y] → op(=)[L].val ![y, x] := by simpa [models_iff] using this
+  have : ∀ x y : M, op(=)[L].val ![x, y] → op(=)[L].val ![y, x] := by simpa using this
   exact this a b
 
 lemma eqv_trans {a b c : M} : eqv L a b → eqv L b c → eqv L a c := by
   have : M↓[L] ⊧ “∀ x y z, x = y → y = z → x = z” :=
     H.models _ (Theory.IsEqAxiom.trans (L := L))
   have : ∀ x y z : M, op(=)[L].val ![x, y] → op(=)[L].val ![y, z] → op(=)[L].val ![x, z] := by
-    simpa [models_iff] using this
+    simpa using this
   exact this a b c
 
 lemma eqv_funcExt {k} (f : L.Func k) {v w : Fin k → M} (h : ∀ i, eqv L (v i) (w i)) :
@@ -64,10 +64,10 @@ lemma eqv_funcExt {k} (f : L.Func k) {v w : Fin k → M} (h : ∀ i, eqv L (v i)
       ∀ m : Fin (k + k) → M,
       (∀ (i : Fin k), op(=)[L].val ![m (Fin.addCast k i), m (i.addNat k)]) →
         op(=)[L].val ![func f fun i ↦ m (Fin.addCast k i), func f fun i ↦ m (i.addNat k)] := by
-    simpa [models_iff, Semiterm.val_func] using! this
+    simpa using! this
   have := this (Matrix.vecAppend rfl v w)
     (fun i ↦ by simpa [Matrix.vecAppend_eq_ite, eqv] using h i)
-  simpa [Semiterm.val_func, Matrix.vecAppend_eq_ite, eqv] using this
+  simpa [Matrix.vecAppend_eq_ite, eqv] using this
 
 lemma eqv_relExt_aux {k} (r : L.Rel k) {v w : Fin k → M} (h : ∀ i, eqv L (v i) (w i)) :
     rel r v → rel r w := by
@@ -76,10 +76,10 @@ lemma eqv_relExt_aux {k} (r : L.Rel k) {v w : Fin k → M} (h : ∀ i, eqv L (v 
       ∀ m : Fin (k + k) → M,
       (∀ (i : Fin k), op(=)[L].val ![m (Fin.addCast k i), m (i.addNat k)]) →
         (rel r fun i ↦ m (Fin.addCast k i)) → rel r fun i ↦ m (i.addNat k) := by
-    simpa [models_iff, Semiterm.val_func, eval_rel] using! this
+    simpa using! this
   have := this (Matrix.vecAppend rfl v w)
     (fun i ↦ by simpa [Matrix.vecAppend_eq_ite, eqv] using h i)
-  simpa [Semiterm.val_func, Matrix.vecAppend_eq_ite, eqv] using this
+  simpa [Matrix.vecAppend_eq_ite, eqv] using this
 
 lemma eqv_relExt {k} (r : L.Rel k) {v w : Fin k → M} (h : ∀ i, eqv L (v i) (w i)) :
     rel r v ↔ rel r w := by
@@ -239,7 +239,7 @@ variable {M : Type*} [s : Tarski.Structure L M] [Tarski.Structure.Eq L M]
 
 @[simp] lemma eval_existsUnique {n : ℕ} {e ε} {φ : Semiformula L ξ (n + 1)} :
     Eval (M := M) e ε (∃¹! φ) ↔ ∃! x, Eval (M := M) (x :> e) ε φ := by
-  simp [existsUnique, Semiformula.eval_substs, Matrix.comp_vecCons'', ExistsUnique]
+  simp [existsUnique, ExistsUnique]
   simp [Function.comp_def]
 
 end Semiformula

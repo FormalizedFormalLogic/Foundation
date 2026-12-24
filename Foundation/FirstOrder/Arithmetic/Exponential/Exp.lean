@@ -36,7 +36,7 @@ def _root_.FFL.FirstOrder.Arithmetic.extDef : 𝚺ᴬ₀.Semisentence 3 :=
   .mkSigma “a b c. ∃ x <⁺ c, !divDef x c b ∧ !remDef a x b”
 
 instance ext_defined : 𝚺ᴬ₀-Function₂[V] ext via extDef := .mk fun v ↦ by
-  simp [extDef, ext_graph, Semiformula.eval_substs]
+  simp [extDef, ext_graph]
 
 instance ext_definable : 𝚺ᴬ₀-Function₂[V] ext := ext_defined.to_definable
 

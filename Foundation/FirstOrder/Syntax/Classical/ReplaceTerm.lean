@@ -164,7 +164,7 @@ variable [L.DecidableEq] [DecidableEq ξ] {t u : Semiterm L ξ n} (φ ψ : Semif
   induction φ using rec' with
   | hall φ ih | hexs φ ih => simpa using ih h
   | hverum | hfalsum => simp_all
-  | _ => simp_all [fvar?_rel, fvar?_nrel]; grind [Semiterm.fvar?_replaceTerm]
+  | _ => simp_all; grind [Semiterm.fvar?_replaceTerm]
 
 section rew
 

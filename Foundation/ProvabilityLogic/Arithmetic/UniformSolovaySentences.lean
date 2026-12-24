@@ -229,7 +229,7 @@ lemma provable_uniformSolovay_imp_atomDef [𝗜𝚺₁ ⪯ T] (h : IsTrue x a) :
   apply complete;
   intro (V : Type) _ _;
   suffices IsLimit T (⌜T.uniformSolovay⌝ : V) x → V ⊧/![a] (atomDef T) by
-    simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast];
+    simpa;
   intro hx;
   suffices ∃ z, IsTrue z (a : V) ∧ IsLimit T (⌜T.uniformSolovay⌝ : V) z by simpa [atomDef];
   exact ⟨x, isTrue_absolute.mp h, hx⟩;
@@ -240,7 +240,7 @@ lemma provable_uniformSolovay_imp_not_atomDef [𝗜𝚺₁ ⪯ T] (h : ¬IsTrue 
   apply complete;
   intro (V : Type) _ _;
   suffices IsLimit T (⌜T.uniformSolovay⌝ : V) x → ¬V ⊧/![a] (atomDef T) by
-    simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast];
+    simpa;
   intro hx;
   suffices ∀ z, IsTrue z (a : V) → ¬IsLimit T (⌜T.uniformSolovay⌝ : V) z by simpa [atomDef];
   intro z hz hl;
@@ -253,7 +253,7 @@ lemma provable_uniformSolovay_imp_consistent [𝗜𝚺₁ ⪯ T] (h : IsAccessib
   intro (V : Type) _ _;
   suffices IsLimit T (⌜T.uniformSolovay⌝ : V) x →
       ¬Provable T (⌜∼(T.uniformSolovay/[↑y] : ArithmeticSentence)⌝ : V) by
-    simpa [models_iff, standardProvability_def, numeral_eq_natCast];
+    simpa [standardProvability_def];
   intro hx;
   rw [quote_neg_uniformSolovay];
   exact IsLimit.not_provable T hx (isAccessible_absolute.mp h);
@@ -265,7 +265,7 @@ lemma provable_walk_imp_uniformSolovay_or_succDef :
   intro (V : Type) _ _;
   suffices (∃ n, walk T (⌜T.uniformSolovay⌝ : V) n = x) →
       IsLimit T (⌜T.uniformSolovay⌝ : V) x ∨ V ⊧/![x] (succDef T) by
-    simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast, eq_comm];
+    simpa [eq_comm];
   rintro ⟨n, hn⟩;
   simpa [succDef] using isLimit_or_exists_isAccessible_isLimit T hn;
 
@@ -276,7 +276,7 @@ lemma provable_uniformSolovay_imp_box_succDef [𝗜𝚺₁ ⪯ T] (h : x ≠ 0) 
   intro (V : Type) _ _;
   suffices IsLimit T (⌜T.uniformSolovay⌝ : V) x →
       Provable T (⌜((succDef T)/[↑x] : ArithmeticSentence)⌝ : V) by
-    simpa [models_iff, standardProvability_def, numeral_eq_natCast];
+    simpa [standardProvability_def];
   intro hx;
   have h₁ : T.internalize V ⊢
       ⌜(“∃ n, !(walkDef T) ↑x ↑(⌜T.uniformSolovay⌝ : ℕ) n” : ArithmeticSentence) 🡒
@@ -288,7 +288,7 @@ lemma provable_uniformSolovay_imp_box_succDef [𝗜𝚺₁ ⪯ T] (h : x ≠ 0) 
     apply Arithmetic.sigma_one_provable_of_models T (by simp);
     obtain ⟨n, hn⟩ := hx;
     suffices ∃ m, walk T (⌜T.uniformSolovay⌝ : V) m = x by
-      simpa [models_iff, numeral_eq_natCast, eq_comm];
+      simpa [eq_comm];
     exact ⟨n, hn n (by simp)⟩;
   have h₃ : T.internalize V ⊢ ∼⌜(T.uniformSolovay/[↑x] : ArithmeticSentence)⌝ := by
     have := IsLimit.provable T hx (by simpa using h);
@@ -305,7 +305,7 @@ lemma provable_succDef_imp [𝗜𝚺₁ ⪯ T] (h : x ≠ 0) {φ : ArithmeticSen
     apply complete;
     intro (V : Type) _ _;
     suffices V ⊧/![x] (succDef T) → ∃ y ∈ F, IsLimit T (⌜T.uniformSolovay⌝ : V) y by
-      simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast];
+      simpa;
     suffices (∃ z, IsAccessible (x : V) z ∧ IsLimit T (⌜T.uniformSolovay⌝ : V) z) →
         ∃ y ∈ F, IsLimit T (⌜T.uniformSolovay⌝ : V) y by
       simpa [succDef];
@@ -330,7 +330,7 @@ lemma isLimit_root [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] : IsLimit T (
     apply sigma_one_completeness (by simp);
     obtain ⟨n, hn⟩ := hx;
     suffices ∃ m, walk T (⌜T.uniformSolovay⌝ : ℕ) m = x by
-      simpa [models_iff, eq_comm];
+      simpa [eq_comm];
     exact ⟨n, hn n (by left; rfl)⟩;
   have h₃ : 𝗜𝚺₁ ⊢ (succDef T)/[↑x] 🡒 (“∃ y, !isAccessibleDef ↑x y ∧
       ∃ s, !ssnum s ↑(⌜T.uniformSolovay⌝ : ℕ) y ∧ ∃ φ, !(negGraph ℒₒᵣ) φ s ∧ !(provable T) φ” :
@@ -339,7 +339,7 @@ lemma isLimit_root [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] : IsLimit T (
     intro (V : Type) _ _;
     suffices V ⊧/![x] (succDef T) → ∃ y, IsAccessible (x : V) y ∧
         Provable T (neg ℒₒᵣ (substNumeral (⌜T.uniformSolovay⌝ : V) y)) by
-      simpa [models_iff, Semiformula.eval_substs, numeral_eq_natCast];
+      simpa;
     suffices (∃ y, IsAccessible (x : V) y ∧ IsLimit T (⌜T.uniformSolovay⌝ : V) y) →
         ∃ y, IsAccessible (x : V) y ∧
         Provable T (neg ℒₒᵣ (substNumeral (⌜T.uniformSolovay⌝ : V) y)) by
@@ -350,7 +350,7 @@ lemma isLimit_root [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] : IsLimit T (
     of_A_of_N (WeakerThan.pbl (provable_walk_imp_uniformSolovay_or_succDef T) ⨀ h₂) h₁;
   obtain ⟨y, hy, hp⟩ :
       ∃ y, IsAccessible x y ∧ Provable T (neg ℒₒᵣ (substNumeral (⌜T.uniformSolovay⌝ : ℕ) y)) := by
-    simpa [models_iff] using T.soundOnHierarchy 𝚺 1 h₄ (by simp);
+    simpa using T.soundOnHierarchy 𝚺 1 h₄ (by simp);
   exact absurd hp (IsLimit.not_provable T hx hy);
 
 lemma unprovable_neg_uniformSolovay [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1] (h : IsWorld x) :

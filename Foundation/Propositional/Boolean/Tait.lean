@@ -108,7 +108,7 @@ lemma mem_or_neg_mem_maximalConsistentTheory {consisT : Entailment.Consistent T}
   haveI : DecidableEq α := Classical.typeDecidableEq α
   by_contra A
   have hp : φ ∉ maximalConsistentTheory consisT ∧ ∼φ ∉ maximalConsistentTheory consisT := by
-    simpa [not_or] using A
+    simpa using A
   have : Consistent (insert φ (maximalConsistentTheory consisT)) :=
     LK.Derivation.consistent_iff_unprovable.mpr
       (show ∼φ ∉ theory (maximalConsistentTheory consisT) from by simpa using hp.2)
@@ -153,7 +153,7 @@ lemma mem_maximalConsistentTheory_or {φ ψ} (h : φ ⋎ ψ ∈ maximalConsisten
     φ ∈ maximalConsistentTheory consisT ∨ ψ ∈ maximalConsistentTheory consisT := by
   by_contra A
   have b : maximalConsistentTheory consisT ⊢ ∼φ ∧ maximalConsistentTheory consisT ⊢ ∼ψ := by
-    simpa [not_or, not_mem_maximalConsistentTheory_iff] using A
+    simpa [not_mem_maximalConsistentTheory_iff] using A
   have : Inconsistent (maximalConsistentTheory consisT) :=
     Entailment.inconsistent_of_provable
       (of_C!_of_C!_of_A! (N!_iff_CO!.mp b.1) (N!_iff_CO!.mp b.2)

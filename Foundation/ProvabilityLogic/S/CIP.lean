@@ -24,7 +24,7 @@ variable {α : Type u} [DecidableEq α] {A B : Formula α}
 lemma Formula.rflSubfmls_imp (A B : Formula α) :
     (A 🡒 B).rflSubfmls = A.rflSubfmls ∪ B.rflSubfmls := by
   ext;
-  simp [Formula.rflSubfmls, FormulaFinset.mem_prebox, Formula.subfmls, or_and_right, exists_or];
+  simp [Formula.rflSubfmls, Formula.subfmls, or_and_right, exists_or];
 
 namespace Logic.S
 

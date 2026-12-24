@@ -38,18 +38,18 @@ variable {V}
 @[simp] lemma typed_quote_shift (t : SyntacticSemiterm L n) :
     (⌜Rew.shift t⌝ : Bootstrapping.Semiterm V L n) =
       Bootstrapping.Semiterm.shift (⌜t⌝ : Bootstrapping.Semiterm V L n) := by
-  induction t <;> simp [Rew.func, *]; rfl
+  induction t <;> simp [*]; rfl
 
 @[simp] lemma typed_quote_bShift (t : SyntacticSemiterm L n) :
     (⌜Rew.bShift t⌝ : Bootstrapping.Semiterm V L (n + 1)) =
       Bootstrapping.Semiterm.bShift (⌜t⌝ : Bootstrapping.Semiterm V L n) := by
-  induction t <;> simp [Rew.func, *]; rfl
+  induction t <;> simp [*]; rfl
 
 @[simp] lemma typed_quote_substs {n m} (t : SyntacticSemiterm L n)
     (w : Fin n → SyntacticSemiterm L m) :
     (⌜Rew.subst w t⌝ : Bootstrapping.Semiterm V L m) =
       Bootstrapping.Semiterm.subst (fun i ↦ ⌜w i⌝) ⌜t⌝ := by
-  induction t <;> simp [Rew.func, *]; rfl
+  induction t <;> simp [*]; rfl
 
 open Bootstrapping.Arithmetic
 
@@ -137,8 +137,7 @@ lemma quote_eq_encode (t : SyntacticSemiterm L n) : (⌜t⌝ : V) = ↑(encode t
   | func f v =>
     suffices (⌜f⌝ : V) = ↑(encode f) ∧
         (SemitermVec.val (V := V) fun i ↦ ⌜v i⌝) = ↑(Matrix.vecToNat fun i ↦ encode (v i)) by
-      simpa [quote_def, encode_eq_toNat, toNat, Bootstrapping.Semiterm.func, qqFunc,
-        coe_pair_eq_pair_coe]
+      simpa [quote_def, encode_eq_toNat, toNat, qqFunc, coe_pair_eq_pair_coe]
     constructor
     · rfl
     · exact quote_eq_encode'_aux _ fun i ↦ quote_eq_encode (v i)
@@ -281,7 +280,7 @@ lemma IsSemiterm.sound {n t : ℕ} (ht : IsSemiterm L n t) :
   case ind t ih =>
     rcases ht.case with (⟨z, hz, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, hv, rfl⟩)
     · exact ⟨#⟨z, hz⟩, by simp⟩
-    · exact ⟨&x, by simp [Semiterm.quote_fvar]⟩
+    · exact ⟨&x, by simp⟩
     · have : ∀ i : Fin k, ∃ t : FirstOrder.SyntacticSemiterm L n, ⌜t⌝ = v.[i] := fun i ↦
         ih v.[i] (nth_lt_qqFunc_of_lt (by simp [hv.lh])) (hv.nth i.prop)
       choose v' hv' using this
@@ -289,7 +288,7 @@ lemma IsSemiterm.sound {n t : ℕ} (ht : IsSemiterm L n t) :
         isFunc_quote_quote (V := ℕ) (L := L) (x := f) (k := k) |>.mp (by simp [hf])
       rcases this with ⟨f, rfl⟩
       refine ⟨FirstOrder.Semiterm.func f v', ?_⟩
-      suffices SemitermVec.val (fun i ↦ ⌜v' i⌝) = v by simpa [Semiterm.quote_func, quote_func_def]
+      suffices SemitermVec.val (fun i ↦ ⌜v' i⌝) = v by simpa [quote_func_def]
       apply nth_ext' k (by simp) (by simp [hv.lh])
       intro i hik
       let j : Fin k := ⟨i, hik⟩

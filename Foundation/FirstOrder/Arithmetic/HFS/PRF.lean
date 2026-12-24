@@ -141,7 +141,7 @@ lemma successor {s l z : V} (Hs : c.CSeq v s) (hl : l + 1 = lh s) (hz : ⟪l, z�
         simpa [mem_seqCons_iff] using hiw with (⟨rfl, rfl⟩ | h)
       · simp at hi
       · assumption
-    have : i ≤ l := by simpa [←hl, lt_succ_iff_le] using hi
+    have : i ≤ l := by simpa [←hl] using hi
     rcases this with (rfl | hil)
     · have : w = z := Hs.seq.isMapping.uniq hiws hz
       simp [this, hl]
@@ -160,7 +160,7 @@ lemma CSeq.exists (l : V) : ∃ s, c.CSeq v s ∧ l + 1 = lh s := by
   · apply Bounding.HierarchySymbol.Definable.exs
     apply Bounding.HierarchySymbol.Definable.and
     · exact ⟨p.cseqDef.rew (Rew.embSubsts <| #0 :> fun i ↦ &(v i)), by
-         intro w; simpa [Matrix.comp_vecCons''] using! c.cseq_defined_iff (w 0 :> v)⟩
+         intro w; simpa using! c.cseq_defined_iff (w 0 :> v)⟩
     · definability
   case zero =>
     exact ⟨!⟦c.zero v⟧, CSeq.initial, by simp⟩
@@ -202,7 +202,7 @@ lemma result_graph (z u : V) : z = c.result v u ↔ ∃ s, c.CSeq v s ∧ ⟪u, 
    by rintro ⟨s, Hs, h⟩
       rcases c.result_spec v u with ⟨s', Hs', hu, h'⟩
       exact Eq.symm <| Hs'.unique Hs
-        (by simpa [←hu, succ_le_iff_lt] using Hs.seq.lt_lh_iff.mpr (mem_domain_of_pair_mem h))
+        (by simpa [←hu] using Hs.seq.lt_lh_iff.mpr (mem_domain_of_pair_mem h))
         (by simp [←hu]) h' h⟩
 
 set_option linter.flexible false in

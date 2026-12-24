@@ -216,7 +216,7 @@ instance : (𝐆𝐋α X : Logic α) ⪯ 𝐆𝐋β X hX :=
 
 lemma eq_inter_GLBeta : (𝐆𝐋α X : Logic α) = 𝐆𝐋α Set.univ ∩ 𝐆𝐋β X hX := by
   ext A;
-  simp [mem_iff, GLBeta.mem_iff];
+  simp;
 
 end GLAlpha
 

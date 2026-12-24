@@ -89,13 +89,13 @@ instance qqAnd_defined : 𝚺ᴬ₀-Function₂ (qqAnd : V → V → V) via qqAn
   .mk fun v ↦ by simp_all [qqAndDef, qqAnd]
 
 instance qqOr_defined : 𝚺ᴬ₀-Function₂ (qqOr : V → V → V) via qqOrDef :=
-  .mk fun v ↦ by simp_all [qqOrDef, numeral_eq_natCast, qqOr]
+  .mk fun v ↦ by simp_all [qqOrDef, qqOr]
 
 instance qqForall_defined : 𝚺ᴬ₀-Function₁ (qqAll : V → V) via qqAllDef :=
-  .mk fun v ↦ by simp_all [qqAllDef, numeral_eq_natCast, qqAll]
+  .mk fun v ↦ by simp_all [qqAllDef, qqAll]
 
 instance qqExsists_defined : 𝚺ᴬ₀-Function₁ (qqExs : V → V) via qqExsDef :=
-  .mk fun v ↦ by simp_all [qqExsDef, numeral_eq_natCast, qqExs]
+  .mk fun v ↦ by simp_all [qqExsDef, qqExs]
 
 instance (ℌ : HierarchySymbol ℬ[<, ℒₒᵣ]) :
     ℌ-Function₃ (qqRel : V → V → V → V) :=
@@ -812,11 +812,11 @@ instance : (c.construction L).Finite where
     · exact ⟨0, param, _, _, rfl, hp, by disj 4; exact h⟩
     · exact ⟨Max.max ⟪param, p₁, y₁⟫ ⟪param, p₂, y₂⟫ + 1, param, _, _, rfl, hp, by
         disj 5;
-        exact ⟨p₁, p₂, y₁, y₂, by simp [h₁, lt_succ_iff_le], by simp [h₂, lt_succ_iff_le], rfl,
+        exact ⟨p₁, p₂, y₁, y₂, by simp [h₁], by simp [h₂], rfl,
           rfl⟩⟩
     · exact ⟨Max.max ⟪param, p₁, y₁⟫ ⟪param, p₂, y₂⟫ + 1, param, _, _, rfl, hp, by
         disj 6;
-        exact ⟨p₁, p₂, y₁, y₂, by simp [h₁, lt_succ_iff_le], by simp [h₂, lt_succ_iff_le], rfl,
+        exact ⟨p₁, p₂, y₁, y₂, by simp [h₁], by simp [h₂], rfl,
           rfl⟩⟩
     · exact ⟨⟪c.allChanges param (c.allSize param p₁), p₁, ys⟫ + 1, param, _, _, rfl, hp, by
         disj 7;

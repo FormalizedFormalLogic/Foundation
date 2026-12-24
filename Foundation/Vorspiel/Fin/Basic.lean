@@ -77,7 +77,7 @@ variable {n : Fin 1}
 -- scoping it would break implicit uses elsewhere.
 set_option warning.simp.varHead false in
 @[simp] lemma eq_one : n = 0 := Subsingleton.elim _ _
-@[simp] lemma not_lt_zero : ¬0 < n := by simp [eq_one]
+@[simp] lemma not_lt_zero : ¬0 < n := by simp
 
 end Fin1
 

@@ -295,7 +295,7 @@ noncomputable instance : LCWQIsoGödelQuote (Semisentence L) (Bootstrapping.Semi
 @[simp] lemma quote_quote_eq_numeral {m} (φ : Semiproposition L n) :
     (⌜(⌜φ⌝ : ArithmeticSemiterm ℕ m)⌝ : Bootstrapping.Semiterm V ℒₒᵣ m) =
       Bootstrapping.Arithmetic.typedNumeral ⌜φ⌝ := by
-  simp [←coe_quote, coe_quote_eq_quote]
+  simp [←coe_quote]
 
 lemma quote_castLE (φ : Semiproposition L n) :
     ∀ {n' : ℕ} (h : n ≤ n'), (⌜(Rew.castLE h ▹ φ : Semiproposition L n')⌝ : V) = ⌜φ⌝ := by
@@ -448,7 +448,7 @@ lemma primrec_quote_natCast [L.Primcodable] : Primrec (fun σ : Semisentence L n
 
 @[simp] lemma val_quote {m ξ} {bv : Fin m → V} {fv : ξ → V} (σ : Semisentence L n) :
     (⌜σ⌝ : ArithmeticSemiterm ξ m).val bv fv = ⌜σ⌝ := by
-  simp [gödelNumber'_def, quote_eq_encode, numeral_eq_natCast]
+  simp [gödelNumber'_def, quote_eq_encode]
 
 @[simp] lemma coe_quote {ξ m} (σ : Semisentence L n) :
     ↑(⌜σ⌝ : ℕ) = (⌜σ⌝ : ArithmeticSemiterm ξ m) := by
@@ -457,7 +457,7 @@ lemma primrec_quote_natCast [L.Primcodable] : Primrec (fun σ : Semisentence L n
 @[simp] lemma quote_quote_eq_numeral {m} (σ : Semisentence L n) :
     (⌜(⌜σ⌝ : ArithmeticSemiterm ℕ m)⌝ : Bootstrapping.Semiterm V ℒₒᵣ m) =
       Bootstrapping.Arithmetic.typedNumeral ⌜σ⌝ := by
-  simp [←coe_quote, coe_quote_eq_quote]
+  simp [←coe_quote]
 
 @[simp] lemma quote_inj_iff {σ₁ σ₂ : Semisentence L n} :
     (⌜σ₁⌝ : V) = ⌜σ₂⌝ ↔ σ₁ = σ₂ := by
@@ -499,7 +499,7 @@ lemma IsSemiformula.sound {n φ : ℕ} (h : IsSemiformula L n φ) :
       rcases this with ⟨R, rfl⟩
       refine ⟨FirstOrder.Semiformula.rel R v', ?_⟩
       suffices SemitermVec.val (fun i ↦ ⌜v' i⌝) = v by
-        simpa [Semiformula.quote_rel, quote_rel_def]
+        simpa [quote_rel_def]
       apply nth_ext' k (by simp) (by simp [hv.lh])
       intro i hik
       let j : Fin k := ⟨i, hik⟩
@@ -517,7 +517,7 @@ lemma IsSemiformula.sound {n φ : ℕ} (h : IsSemiformula L n φ) :
       rcases this with ⟨R, rfl⟩
       refine ⟨FirstOrder.Semiformula.nrel R v', ?_⟩
       suffices SemitermVec.val (fun i ↦ ⌜v' i⌝) = v by
-        simpa [Semiformula.quote_nrel, quote_rel_def]
+        simpa [quote_rel_def]
       apply nth_ext' k (by simp) (by simp [hv.lh])
       intro i hik
       let j : Fin k := ⟨i, hik⟩
@@ -546,7 +546,7 @@ lemma quote_allClosure {n : ℕ} (φ : Semiproposition L n) :
   case zero => simp
   case succ n ih =>
     rw [show (∀¹* φ : Semiproposition L 0) = ∀¹* (∀¹ φ) from rfl]
-    simpa [Semiformula.quote_all, qqAlls_all] using ih (∀¹ φ)
+    simpa [qqAlls_all] using ih (∀¹ φ)
 
 lemma quote_univCl' (ψ : Semiproposition L 0) :
     (⌜Semiformula.univCl' ψ⌝ : V)
@@ -614,7 +614,7 @@ lemma bv_quote_fixitr (χ : Semiproposition L 0) :
   unfold Rewriting.subst at hfv
   rcases Semiformula.fvar?_rew hfv with (⟨i, hi⟩ | ⟨z, hz, _⟩)
   · have : χ.fvSup - 1 = (i : ℕ) := by
-      simpa [Rew.subst_bvar, Semiterm.FVar?, Semiterm.freeVariables_fvar] using hi
+      simpa [Semiterm.FVar?] using hi
     have := i.isLt
     omega
   · simp [Semiformula.FVar?, hγfree] at hz
@@ -625,7 +625,7 @@ lemma subst_fvarVec_quote' {m : ℕ} (β : ArithmeticSemiproposition m) :
   rw [fvarVec_val_eq]
   change ((⌜β⌝ : Bootstrapping.Semiformula V ℒₒᵣ m).subst _).val
     = (⌜β ⇜ (fun i : Fin m ↦ (&↑i : SyntacticTerm ℒₒᵣ))⌝ : Bootstrapping.Semiformula V ℒₒᵣ 0).val
-  simp [FirstOrder.Semiformula.typed_quote_substs, Semiterm.typed_quote_fvar]
+  simp
 
 lemma typed_quote_rew_subst {j k : ℕ} (φ : ArithmeticSemisentence k)
     (w : Fin k → ArithmeticSemiterm Empty j) :
@@ -645,8 +645,8 @@ lemma quote_ball {n : ℕ} (t : SyntacticSemiterm ℒₒᵣ n) (φ : ArithmeticS
   rw [Semiformula.ball_eq, Semiformula.imp_eq]
   simp only [Semiformula.Operator.lt_def, Semiformula.neg_rel, Semiformula.quote_all,
     Semiformula.quote_or, qqBall, qqAll_inj, qqOr_inj, and_true]
-  simp [Semiformula.quote_nrel, Arithmetic.qqNLT, Arithmetic.ltIndex, Semiterm.quote_def,
-    Matrix.vecHead, Matrix.vecTail, Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp [Arithmetic.qqNLT, Arithmetic.ltIndex, Semiterm.quote_def, Matrix.vecHead, Matrix.vecTail,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
   rfl
 
 lemma quote_ball_sentence {n : ℕ} (t : ClosedSemiterm ℒₒᵣ n)
@@ -666,7 +666,7 @@ end
 
 lemma termBShift_quote {n : ℕ} (s : SyntacticSemiterm ℒₒᵣ n) :
     (⌜Rew.bShift s⌝ : ℕ) = termBShift ℒₒᵣ (⌜s⌝ : ℕ) := by
-  simp [Semiterm.quote_def, Semiterm.typed_quote_bShift]
+  simp [Semiterm.quote_def]
 
 end FirstOrder.Arithmetic
 

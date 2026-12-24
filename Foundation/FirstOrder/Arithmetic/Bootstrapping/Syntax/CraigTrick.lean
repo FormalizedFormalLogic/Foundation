@@ -112,8 +112,8 @@ variable [L.LORDefinable]
 noncomputable abbrev RE.sigma1_presentation : T.Presentation 𝚺 1 where
   prenex := (RE.numeration T).sigma_prop.prenex
   mem_iff σ := by
-    simpa [models_iff, Bounding.Hierarchy.models_prenex, RE.numeration,
-      Sentence.quote_eq_encode_nat, -Bounding.Prenex.val_sigmaInv]
+    simpa [Bounding.Hierarchy.models_prenex, RE.numeration, Sentence.quote_eq_encode_nat,
+      -Bounding.Prenex.val_sigmaInv]
       using codeOfREPred_spec (rePred_codes_of_RE T) (x := Encodable.encode σ)
 
 def craig : Theory L :=

@@ -188,35 +188,35 @@ namespace Semiterm
 
 @[simp] lemma shift_bvar (z : Fin n) :
     shift (Semiterm.bvar z : Semiterm V L n) = Semiterm.bvar z := by
-  ext; simp [Semiterm.bvar, shift]
+  ext; simp
 
 @[simp] lemma shift_fvar (x : V) :
     shift (Semiterm.fvar x : Semiterm V L n) = Semiterm.fvar (x + 1) := by
-  ext; simp [Semiterm.fvar, shift]
+  ext; simp
 
 @[simp] lemma shift_func (f : L.Func k) (v : SemitermVec V L k n) :
-    shift (func f v) = func f (shift⨟ v) := by ext; simp [Semiterm.func, shift]
+    shift (func f v) = func f (shift⨟ v) := by ext; simp
 
 @[simp] lemma bShift_bvar (z : Fin n) :
     bShift (Semiterm.bvar z : Semiterm V L n) = Semiterm.bvar z.succ := by
-  ext; simp [Semiterm.bvar, bShift]
+  ext; simp
 
 @[simp] lemma bShift_fvar (x : V) :
     bShift (Semiterm.fvar x : Semiterm V L n) = Semiterm.fvar x := by
-  ext; simp [Semiterm.fvar, bShift]
+  ext; simp
 
 @[simp] lemma bShift_func (f : L.Func k) (v : SemitermVec V L k n) :
-    bShift (func f v) = func f (bShift⨟ v) := by ext; simp [Semiterm.func, bShift]
+    bShift (func f v) = func f (bShift⨟ v) := by ext; simp
 
 @[simp] lemma substs_bvar (z : Fin n) (w : SemitermVec V L n m) :
-    (Semiterm.bvar z).subst w = w z := by ext; simp [subst]
+    (Semiterm.bvar z).subst w = w z := by ext; simp
 
 @[simp] lemma substs_fvar (w : SemitermVec V L n m) (x : V) :
     (Semiterm.fvar x : Semiterm V L n).subst w = Semiterm.fvar x := by
-  ext; simp [Semiterm.fvar, subst]
+  ext; simp
 
 @[simp] lemma substs_func (f : L.Func k) (w : SemitermVec V L n m) (v : SemitermVec V L k n) :
-    (func f v).subst w = func f ((subst w)⨟ v) := by ext; simp [Semiterm.func, subst]
+    (func f v).subst w = func f ((subst w)⨟ v) := by ext; simp
 
 @[simp] lemma free_bvar (z : Fin 1) : free (bvar z : Semiterm V L 1) = fvar 0 := by simp [free]
 
@@ -231,15 +231,15 @@ namespace Semiterm
 
 @[simp] lemma bShift_substs_sing (t u : Term V L) :
     t.bShift.subst ![u] = t := by
-  ext; simp [subst, bShift, substs_cons_bShift t.isSemiterm, substs_nil t.isSemiterm]
+  ext; simp [substs_cons_bShift t.isSemiterm, substs_nil t.isSemiterm]
 
 lemma bShift_substs_succ (w : SemitermVec V L (n + 1) m) (t : Semiterm V L n) :
     t.bShift.subst w = t.subst (Matrix.vecTail w) := by
-  ext; simp [subst, bShift, substs_cons_bShift t.isSemiterm]
+  ext; simp [substs_cons_bShift t.isSemiterm]
 
 @[simp] lemma bShift_substs_zero (t : Term V L) :
     t.subst ![] = t := by
-  ext; simp [subst]
+  ext; simp
 
 lemma bShift_shift_comm (t : Semiterm V L n) :
     t.shift.bShift = t.bShift.shift := by
@@ -402,7 +402,7 @@ noncomputable instance (n : ℕ) : Mul (Semiterm V ℒₒᵣ n) := ⟨mul⟩
 
 @[simp] lemma numeral_add_two' (x : V) :
     (typedNumeral (x + 1 + 1) : Semiterm V ℒₒᵣ n) = typedNumeral (x + 1) + typedNumeral 1 := by
-  ext; simp [numeral]
+  ext; simp
 
 lemma numeral_succ_pos' {x : V} (pos : 0 < x) :
     (typedNumeral (x + 1) : Semiterm V ℒₒᵣ n) = typedNumeral x + typedNumeral 1 := by
@@ -410,33 +410,33 @@ lemma numeral_succ_pos' {x : V} (pos : 0 < x) :
 
 @[simp] lemma subst_numeral (w : SemitermVec V ℒₒᵣ n m) (x : V) :
     (𝕹 x : Semiterm V ℒₒᵣ n).subst w = 𝕹 x := by
-  ext; simp [Semiterm.subst, numeral_substs w.isSemitermVec]
+  ext; simp [numeral_substs w.isSemitermVec]
 
 @[simp] lemma subst_add (w : SemitermVec V ℒₒᵣ n m) (t₁ t₂ : Semiterm V ℒₒᵣ n) :
     (t₁ + t₂).subst w = t₁.subst w + t₂.subst w := by
-  ext; simp [qqAdd, Semiterm.subst]
+  ext; simp [qqAdd]
 
 @[simp] lemma subst_mul (w : SemitermVec V ℒₒᵣ n m) (t₁ t₂ : Semiterm V ℒₒᵣ n) :
     (t₁ * t₂).subst w = t₁.subst w * t₂.subst w := by
-  ext; simp [qqMul, Semiterm.subst]
+  ext; simp [qqMul]
 
 @[simp] lemma shift_numeral (x : V) : (𝕹 x : Semiterm V ℒₒᵣ n).shift = 𝕹 x := by
-  ext; simp [Semiterm.shift]
+  ext; simp
 
 @[simp] lemma shift_add (t₁ t₂ : Semiterm V ℒₒᵣ n) : (t₁ + t₂).shift = t₁.shift + t₂.shift := by
-  ext; simp [qqAdd, Semiterm.shift]
+  ext; simp [qqAdd]
 
 @[simp] lemma shift_mul (t₁ t₂ : Semiterm V ℒₒᵣ n) : (t₁ * t₂).shift = t₁.shift * t₂.shift := by
-  ext; simp [qqMul, Semiterm.shift]
+  ext; simp [qqMul]
 
 @[simp] lemma bShift_numeral (x : V) : (𝕹 x : Semiterm V ℒₒᵣ n).bShift = 𝕹 x := by
-  ext; simp [Semiterm.bShift]
+  ext; simp
 
 @[simp] lemma bShift_add (t₁ t₂ : Semiterm V ℒₒᵣ n) : (t₁ + t₂).bShift = t₁.bShift + t₂.bShift := by
-  ext; simp [qqAdd, Semiterm.bShift]
+  ext; simp [qqAdd]
 
 @[simp] lemma bShift_mul (t₁ t₂ : Semiterm V ℒₒᵣ n) : (t₁ * t₂).bShift = t₁.bShift * t₂.bShift := by
-  ext; simp [qqMul, Semiterm.bShift]
+  ext; simp [qqMul]
 
 @[simp] lemma fvFree_numeral (x : V) : (𝕹 x : Semiterm V ℒₒᵣ n).FVFree := by
   simp [Semiterm.FVFree.iff]
@@ -474,11 +474,11 @@ lemma semiterm_induction (Γ) {n : V} {P : Semiterm V ℒₒᵣ n → isSemiterm
   case hfvar => intro x _; exact hFvar x
   case hfunc =>
     intro k f v hf hv ih _
-    rcases (by simpa [func_iff] using hf) with (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    rcases (by simpa using hf) with (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
     · rcases (by simpa using hv)
-      exact replace hZero (by ext; simp [Formalized.zero, qqFunc_absolute])
+      exact replace hZero (by ext; simp)
     · rcases (by simpa using hv)
-      exact replace hOne (by ext; simp [Formalized.one, qqFunc_absolute])
+      exact replace hOne (by ext; simp)
     · rcases IsSemitermVec.two_iff.mp hv with ⟨t₁, t₂, ht₁, ht₂, rfl⟩
       exact hAdd ⟨t₁, ht₁⟩ ⟨t₂, ht₂⟩
         (by simpa using ih 0 (by simp) (by simp [ht₁]))

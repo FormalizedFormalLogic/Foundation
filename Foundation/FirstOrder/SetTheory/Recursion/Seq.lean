@@ -120,7 +120,7 @@ lemma Seq.lh_eq_domain_of {s : V} (h : Seq s) : lh s = domain s := by
 lemma Seq.lt_lh_iff {s : V} (h : Seq s) {α : V} : α ∈ lh s ↔ α ∈ domain s := by simp [h.domain_eq]
 
 lemma Seq.lt_lh_of_mem {s : V} (h : Seq s) {α x : V} (hαx : ⟨α, x⟩ₖ ∈ s) : α ∈ lh s := by
-  simpa [h.lt_lh_iff, mem_domain_iff] using ⟨x, hαx⟩
+  simpa [h.lt_lh_iff] using ⟨x, hαx⟩
 
 noncomputable def seqCons (s x : V) : V := insert ⟨lh s, x⟩ₖ s
 
@@ -153,7 +153,7 @@ def _root_.FFL.FirstOrder.SetTheory.znth.dfn : SetTheorySemisentence 3 :=
 private lemma znth_graph {x s α : V} :
     (∃ l, l = lh s ∧ (Seq s ∧ α ∈ l → ⟨α, x⟩ₖ ∈ s) ∧ (¬(Seq s ∧ α ∈ l) → x = ∅)) ↔
       x = znth s α := by
-  simp [znth, Classical.choose!_eq_iff_right]
+  simp [znth]
 
 instance znth.defined : ℒₛₑₜ-function₂ (znth : V → V → V) via znth.dfn := .mk fun v ↦ by
   simpa [znth.dfn, -not_and, not_and_or] using znth_graph (V := V)

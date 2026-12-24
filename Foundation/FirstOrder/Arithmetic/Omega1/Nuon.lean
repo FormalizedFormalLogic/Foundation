@@ -14,16 +14,16 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ ∪ �
 namespace Nuon
 
 @[simp] lemma llen_lt_len_smash_len (K : V) : ‖‖K‖‖ < ‖K ⨳ ‖K‖‖ := by
-  suffices ‖‖K‖‖ ≤ ‖K‖ * ‖‖K‖‖ by simpa [length_smash, lt_succ_iff_le]
+  suffices ‖‖K‖‖ ≤ ‖K‖ * ‖‖K‖‖ by simpa [length_smash]
   rcases Arithmetic.zero_le ‖K‖ with (hK | pos)
   · simp [←hK]
   · exact le_mul_of_pos_left pos
 
 lemma mul_len_lt_len_smash {i I L : V} (hi : i ≤ ‖I‖) : i * ‖L‖ < ‖I ⨳ L‖ := by
-  simpa [length_smash, lt_succ_iff_le] using _root_.mul_le_mul_left hi ‖L‖
+  simpa [length_smash] using _root_.mul_le_mul_left hi ‖L‖
 
 lemma mul_len_lt_len_smash' {i K z : V} (hi : i ≤ ‖z‖) : i * ‖‖K‖‖ < ‖z ⨳ ‖K‖‖ := by
-  simpa [length_smash, lt_succ_iff_le] using _root_.mul_le_mul_left hi ‖‖K‖‖
+  simpa [length_smash] using _root_.mul_le_mul_left hi ‖‖K‖‖
 
 noncomputable def ext (L S i : V) : V := S / bexp S (i * ‖L‖) % (L ⨳ 1)
 
@@ -56,7 +56,7 @@ lemma ext_graph (z S L i : V) : z = S{L}[i] ↔
           ∃ hL ≤ 2 * L + 1, Exponential lL hL ∧ ∃ divS ≤ S, divS = S / b ∧ z = divS % hL) := by
   rw [ext_graph_aux]
   rcases show ‖S‖ ≤ i * ‖L‖ ∨ i * ‖L‖ < ‖S‖ from le_or_gt _ _ with (le | lt)
-  · simp [le, not_lt.mpr le]
+  · simp [not_lt.mpr le]
   · suffices (∃ b ≤ S, Exponential (i * ‖L‖) b ∧ z = S / b % L ⨳ 1)
       ↔ ∃ b ≤ S, Exponential (i * ‖L‖) b ∧ ∃ hL ≤ 2 * L + 1, Exponential ‖L‖ hL ∧ z = S / b % hL
     by simpa [lt, not_le.mpr lt]
@@ -358,7 +358,7 @@ lemma Segment.succ (hU : (I ⨳ L) ^ 2 ≤ U) {start intv nₛ nₑ : V}
     _                                    ≤ ‖S{L}[0] + intv + 1‖ :=
       length_monotone <| by simpa using H.le_add intv (by rfl)
     _                                    ≤ ‖S{L}[0] + ‖I‖‖      :=
-      length_monotone <| by simp [add_assoc, succ_le_iff_lt, hintv]
+      length_monotone <| by simp [add_assoc, hintv]
     _                                    ≤ ‖L‖                  := hnₛ
   have H' : IsSegment L A start (intv + 1) S' := by
     intro i hi
@@ -398,7 +398,7 @@ lemma Series.succ (hU : (I ⨳ L) ^ 2 ≤ U) (hIL : ‖‖I‖ ^ 2‖ ≤ ‖L�
     _    ≤ ‖L‖                := hIL
   have hTlast : T'{L}[iter + 1] = n' := ext_append_last I L T (succ_le_iff_lt.mpr hiter) hn'L
   have hTofLt : ∀ l ≤ iter, T'{L}[l] = T{L}[l] :=
-    fun l hl ↦ ext_append_lt I L T (succ_le_iff_lt.mpr hiter) (by simp [lt_succ_iff_le, hl])
+    fun l hl ↦ ext_append_lt I L T (succ_le_iff_lt.mpr hiter) (by simp [hl])
   have HT' : IsSeries U I L A (iter + 1) T' := by
     intro l hl
     rcases show l ≤ iter from lt_succ_iff_le.mp hl with (rfl | hl)
@@ -488,7 +488,7 @@ noncomputable def polyL (A : V) : V := ‖polyI A‖ ^ 2
 def polyU (A : V) : V := (2 * A + 1) ^ 128
 
 lemma len_polyI {A : V} (pos : 0 < A) : ‖polyI A‖ = √‖A‖ + 1 :=
-  len_bexp (show √‖A‖ < ‖2 * A‖ from by simp [length_two_mul_of_pos pos, lt_succ_iff_le])
+  len_bexp (show √‖A‖ < ‖2 * A‖ from by simp [length_two_mul_of_pos pos])
 
 lemma polyI_le {A : V} (pos : 0 < A) : ‖A‖ < ‖polyI A‖ ^ 2 := by simp [len_polyI pos]
 
@@ -535,18 +535,17 @@ lemma polyI_smash_self_polybounded {A : V} (pos : 0 < A) :
   _                     ≤ bexp ((2 * A) ⨳ (2 * A)) ((2 * √‖A‖) ^ 2)     :=
     (bexp_monotone_le
       (by simp [length_smash, ←sq, len_polyI pos])
-      (by simp [length_smash, lt_succ_iff_le, ←sq, length_two_mul_of_pos pos])).mpr
+      (by simp [length_smash, ←sq, length_two_mul_of_pos pos])).mpr
     (by simp [two_mul, ←pos_iff_one_le, pos])
   _                     ≤ bexp ((2 * A) ⨳ (2 * A)) (4 * (√‖A‖) ^ 2)     := by
     simp [mul_pow, two_pow_two_eq_four]
   _                     = (bexp (A ⨳ 1) ((√‖A‖) ^ 2)) ^ 4               :=
     bexp_four_mul
-      (by simp [length_smash, lt_succ_iff_le, ←sq, length_two_mul_of_pos pos, ←two_pow_two_eq_four,
-        ←mul_pow])
-      (by simp [length_smash, lt_succ_iff_le])
+      (by simp [length_smash, ←sq, length_two_mul_of_pos pos, ←two_pow_two_eq_four, ←mul_pow])
+      (by simp [length_smash])
   _                     ≤ (bexp (A ⨳ 1) ‖A‖) ^ 4                        := by
     simpa using
-      (bexp_monotone_le (by simp [length_smash, lt_succ_iff_le]) (by simp [length_smash])).mpr
+      (bexp_monotone_le (by simp [length_smash]) (by simp [length_smash])).mpr
         (by simp)
   _                     = (A ⨳ 1) ^ 4                                   := by
     congr 1; simpa using bexp_eq_smash A 1

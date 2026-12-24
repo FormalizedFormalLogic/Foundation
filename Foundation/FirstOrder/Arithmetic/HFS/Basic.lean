@@ -211,7 +211,7 @@ lemma product_exists_unique (a b : V) :
   exact finite_comprehension₁! this
     ⟨⟪log a, log b⟫ + 1, fun i ↦ by
       rintro ⟨y, hy, z, hz, rfl⟩
-      simpa [lt_succ_iff_le]
+      simpa
       using pair_le_pair (le_log_of_mem hy) (le_log_of_mem hz)⟩
 
 noncomputable def product (a b : V) : V := Classical.choose! (product_exists_unique a b)

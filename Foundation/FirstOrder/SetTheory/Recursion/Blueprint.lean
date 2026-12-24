@@ -55,7 +55,7 @@ variable {k : ℕ} {p : Blueprint k} (c : Construction V p) (v : Fin k → V)
 instance map_definable : ℒₛₑₜ-function₁ c.map v := by
   refine ⟨(Rew.embSubsts (#0 :> #1 :> fun i : Fin k ↦ &(v i))) ▹ p.graph, ?_⟩
   intro x
-  simpa [Semiformula.eval_embSubsts, Matrix.comp_vecCons', Function.comp_def]
+  simpa [Matrix.comp_vecCons', Function.comp_def]
     using c.map_defined.iff (x 0 :> x 1 :> v)
 
 -- An example showing that `⋯` in faf notation is implemented correctly.

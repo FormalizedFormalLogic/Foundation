@@ -685,7 +685,7 @@ lemma of_sigmaOne [L.Eq] [Tarski.Structure.Eq L V]
   .of_zero (Γ' := 𝚺)
     ⟨.mkSigma “x. x = !!(Rew.subst (fun x ↦ #(e x).succ) t)” (Hierarchy.of_open (by simp)),
       fun v ↦ by
-    simp [Semiterm.val_substs, Function.comp_def]⟩
+    simp [Function.comp_def]⟩
 
 @[simp] lemma term [L.Eq] [Tarski.Structure.Eq L V] (t : Semiterm L V k) :
     ℌ.DefinableFunction fun v : Fin k → V ↦ t.val v id :=

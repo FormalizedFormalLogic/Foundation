@@ -73,7 +73,7 @@ lemma pair_mem_union_iff {s t x y : V} :
 
 lemma union_isMapping (s t : V) : IsMapping (s +ₘ t) := by
   intro x hx
-  have hdom : x ∈ domain s ∪ domain t := by simpa [domain_union] using hx
+  have hdom : x ∈ domain s ∪ domain t := by simpa using hx
   exact ExistsUnique.intro (count s x + count t x)
     (pair_mem_union_iff.mpr ⟨hdom, rfl⟩)
     (fun y hy ↦ (pair_mem_union_iff.mp hy).2)

@@ -77,7 +77,7 @@ def cmpLT (P : 𝚺ᴬ₁.Semisentence 2) (Q : 𝚷ᴬ₁.Semisentence 2) :
     {P : 𝚺ᴬ₁.Semisentence 2} {Q : 𝚷ᴬ₁.Semisentence 2} {a b : V} :
     V ⊧/![a, b] (cmpLT P Q).val ↔
       WitnessLT (fun w ↦ V ⊧/![w, a] P.val) (fun w ↦ V ⊧/![w, b] Q.val) := by
-  simp [cmpLT, WitnessLT, Semiformula.ballLTSucc, lt_succ_iff_le];
+  simp [cmpLT, WitnessLT, Semiformula.ballLTSucc];
 
 lemma exists_cheapest [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {ι : Type*} [Finite ι] (P : ι → V → Prop)
     (hP : ∀ i, 𝚺ᴬ₁-Predicate (P i)) (o : ι → ℕ) (h : ∃ i w, P i w) :
@@ -329,7 +329,7 @@ variable {T M σ θ V} {x y z : M.extendRoot.World}
   have hn (z : M.extendRoot.World) : V ⊧/![] (notPayable T M σ θ z) ↔ ¬Payable T M σ θ V z := by
     unfold notPayable notPayableAux Payable;
     split_ifs <;> simp [Theory.ConsistentWith.quote_iff];
-  simpa [models_iff, hn, Theory.ModifiedSolovay] using
+  simpa [hn, Theory.ModifiedSolovay] using
     consequence_iff.mp (Theory.Proof.sound (modifiedSolovay_diag T M σ θ x)) V inferInstance
 
 lemma payable_iff_exists_toll (hθσ : V ⊧/![] σ ↔ ∃ w, V ⊧/![w] θ.val) :
@@ -423,7 +423,7 @@ lemma provable_modifiedSolovay_imp_consistent {i j : M.extendRoot.World} (hij : 
     (hj : j ≠ some M.u) :
     𝗜𝚺₁ ⊢ T.modifiedSolovay M σ θ i 🡒 T.standardProvability.dia (T.modifiedSolovay M σ θ j) :=
   complete _ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff, standardProvability_def] using! ModifiedSolovay.consistent hij hj
+    simpa [standardProvability_def] using! ModifiedSolovay.consistent hij hj
 
 variable (M σ θ) in
 open Classical in
@@ -435,14 +435,14 @@ lemma provable_provable_sigma_imp [𝗜𝚺₁ ⪯ T] :
     𝗜𝚺₁ ⊢ T.standardProvability σ 🡒 ∼T.modifiedSolovay M σ θ none := by
   have h₁ : 𝗜𝚺₁ ⊢ σ 🡒 ∼T.modifiedSolovay M σ θ (some M.root) :=
     complete _ _ fun (V : Type) _ _ ↦ by
-      simpa [models_iff] using fun (hσ : V ⊧/![] σ) (h : T.ModifiedSolovay M σ θ V _) ↦
+      simpa using fun (hσ : V ⊧/![] σ) (h : T.ModifiedSolovay M σ θ V _) ↦
         h.2 (some M.u) (by simp) (by simpa [Payable] using hσ);
   have h₂ : 𝗜𝚺₁ ⊢ T.standardProvability σ 🡒 T.standardProvability (∼T.modifiedSolovay M σ θ _) :=
     T.standardProvability.mono' h₁;
   have h₃ : 𝗜𝚺₁ ⊢ T.modifiedSolovay M σ θ none 🡒
       ∼T.standardProvability (∼T.modifiedSolovay M σ θ (some M.root)) :=
     complete _ _ fun (V : Type) _ _ ↦ by
-      simpa [models_iff, standardProvability_def] using! fun h ↦
+      simpa [standardProvability_def] using! fun h ↦
         ModifiedSolovay.consistent (x := none) (y := some M.root) trivial
           ((Option.some_injective _).ne (ne_of_irrefl M.root_rel_u)) h;
   cl_prover [h₂, h₃];
@@ -452,22 +452,22 @@ include hθ
 
 private lemma models_sigma_iff (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :
     V ⊧/![] σ ↔ ∃ w, V ⊧/![w] θ.val := by
-  simpa [models_iff] using consequence_iff.mp (Theory.Proof.sound hθ) V inferInstance
+  simpa using consequence_iff.mp (Theory.Proof.sound hθ) V inferInstance
 
 lemma provable_modifiedSolovay_imp_not_modifiedSolovay {i j : M.extendRoot.World} (ne : i ≠ j) :
     𝗜𝚺₁ ⊢ T.modifiedSolovay M σ θ i 🡒 ∼T.modifiedSolovay M σ θ j :=
   complete _ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff] using! ModifiedSolovay.exclusive (models_sigma_iff hθ V) ne
+    simpa using! ModifiedSolovay.exclusive (models_sigma_iff hθ V) ne
 
 variable (M) in
 lemma provable_disjunction_modifiedSolovay : 𝗜𝚺₁ ⊢ ⩖ i, T.modifiedSolovay M σ θ i :=
   complete _ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff] using! disjunctive (models_sigma_iff hθ V)
+    simpa using! disjunctive (models_sigma_iff hθ V)
 
 variable (M) in
 lemma provable_neg_sigma_imp : 𝗜𝚺₁ ⊢ ∼σ 🡒 ∼T.modifiedSolovay M σ θ (some M.u) :=
   complete _ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff] using fun (hσ : ¬V ⊧/![] σ) (h : T.ModifiedSolovay M σ θ V (some M.u)) ↦
+    simpa using fun (hσ : ¬V ⊧/![] σ) (h : T.ModifiedSolovay M σ θ V (some M.u)) ↦
       hσ (h.1.models_sigma (models_sigma_iff hθ V))
 
 variable [𝗜𝚺₁ ⪯ T]
@@ -481,10 +481,10 @@ lemma ModifiedSolovay.provable_disjunction {V : Type} [ORingStructure V] [V↓[�
       ⩖ y ∈ {y : M.extendRoot.World | x ≺ y}, T.modifiedSolovay M σ θ y⌝ :=
     internal_provable_of_outer_provable <| WeakerThan.pbl (𝓢 := 𝗜𝚺₁) <|
       complete _ _ fun (V : Type) _ _ ↦ by
-        simpa [models_iff] using! Reach.disjunction (models_sigma_iff hθ V);
+        simpa using! Reach.disjunction (models_sigma_iff hθ V);
   have h₂ : T.internalize V ⊢ ⌜H T M σ θ x⌝ :=
     Bootstrapping.Arithmetic.sigma_one_provable_of_models T (H_sigma_one T M σ θ x)
-      (by simpa [models_iff] using! h.1);
+      (by simpa using! h.1);
   exact tprovable_tquote_iff_provable_quote.mp ((by simpa using! h₁) ⨀ h₂);
 
 open Classical in
@@ -504,7 +504,7 @@ lemma provable_modifiedSolovay_imp_box_disjunction {i : M.extendRoot.World}
     𝗜𝚺₁ ⊢ T.modifiedSolovay M σ θ i 🡒
       T.standardProvability (⩖ j ∈ { j : M.extendRoot.World | i ≺ j }, T.modifiedSolovay M σ θ j) :=
   complete _ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff, standardProvability_def] using! ModifiedSolovay.box_disjunction T hθ hi hu
+    simpa [standardProvability_def] using! ModifiedSolovay.box_disjunction T hθ hi hu
 
 variable (M) in
 open Classical in
@@ -513,7 +513,7 @@ lemma provable_modifiedSolovay_u_imp_box :
       (T.modifiedSolovay M σ θ (some M.u) ⋎
         ⩖ j ∈ { j : M.extendRoot.World | some M.u ≺ j }, T.modifiedSolovay M σ θ j) :=
   complete _ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff, standardProvability_def] using! ModifiedSolovay.provable_disjunction T hθ
+    simpa [standardProvability_def] using! ModifiedSolovay.provable_disjunction T hθ
 
 variable {i : M.extendRoot.World}
 

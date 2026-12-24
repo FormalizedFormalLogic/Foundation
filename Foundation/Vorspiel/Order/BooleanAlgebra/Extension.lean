@@ -306,7 +306,7 @@ lemma IsCompanion.extend_self (h : IsCompanion e a b) :
     (h.extend ⟨a, self_mem_closure_insert⟩ : β) = b := by
   change (h.mapRep ⟨a, self_mem_closure_insert⟩ : β) = b
   rw [h.mapRep_eq (y := ⊤) (z := ⊥) (by simp)]
-  simp [e.map_top, e.map_bot]
+  simp
 
 open Classical in
 def botOrderIso [Nontrivial α] [Nontrivial β] :

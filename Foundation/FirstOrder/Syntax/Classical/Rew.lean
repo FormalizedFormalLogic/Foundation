@@ -301,7 +301,7 @@ lemma fvar?_rew [DecidableEq ξ₁] [DecidableEq ξ₂]
   case hverum => simp [FVar?] at h
   case hfalsum => simp [FVar?] at h
   case hrel n k r v =>
-    have : ∃ i, (ω (v i)).FVar? x := by simpa [rew_rel, fvar?_rel] using h
+    have : ∃ i, (ω (v i)).FVar? x := by simpa [rew_rel] using h
     rcases this with ⟨i, hi⟩
     rcases Semiterm.fvar?_rew hi with (h | ⟨z, hi, hz⟩)
     · left; exact h
@@ -566,8 +566,8 @@ lemma lMap_bind (b : Fin n₁ → Semiterm L₁ ξ₂ n₂) (e : ξ₁ → Semit
     lMap Φ (Rew.bind b e ▹ φ) =
         Rew.bind (Semiterm.lMap Φ ∘ b) (Semiterm.lMap Φ ∘ e) ▹ (lMap Φ φ) := by
   induction φ using rec' generalizing ξ₂ n₂ <;>
-  simp [*, lMap_rel, lMap_nrel, Semiterm.lMap_bind, Rew.q_bind, Matrix.comp_vecCons',
-      Semiterm.lMap_bShift, Function.comp_def]
+  simp [*, Semiterm.lMap_bind, Rew.q_bind, Matrix.comp_vecCons', Semiterm.lMap_bShift,
+    Function.comp_def]
 
 lemma lMap_map (b : Fin n₁ → Fin n₂) (e : ξ₁ → ξ₂) (φ : Semiformula L₁ ξ₁ n₁) :
     lMap Φ (Rew.map (L := L₁) b e ▹ φ) = Rew.map (L := L₂) b e ▹ lMap Φ φ := lMap_bind _ _ _

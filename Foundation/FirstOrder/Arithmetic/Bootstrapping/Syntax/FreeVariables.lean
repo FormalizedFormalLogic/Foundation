@@ -338,11 +338,9 @@ instance _root_.FFL.FirstOrder.Language.IsSemisentence.defined :
     𝚫ᴬ₁-Relation (L.IsSemisentence (V := V)) via isSemisentence L := .mk <| by
   constructor
   · intro v
-    simp [isSemisentence, Bounding.HierarchySymbol.Semiformula.val_sigma, IsSemiformula.defined.iff,
-      freeVariables.defined.iff, eq_comm]
+    simp [isSemisentence, eq_comm]
   · intro v
-    simp [isSemisentence, Bounding.HierarchySymbol.Semiformula.val_sigma, IsSemiformula.defined.iff,
-      freeVariables.defined.iff, isSemisentence_iff, emptyset_def, eq_comm]
+    simp [isSemisentence, isSemisentence_iff, emptyset_def, eq_comm]
 
 instance _root_.FFL.FirstOrder.Language.IsSemisentence.definable :
     𝚫ᴬ₁-Relation (L.IsSemisentence (V := V)) :=
@@ -362,12 +360,12 @@ instance _root_.FFL.FirstOrder.Language.IsSentence.defined :
     𝚫ᴬ₁-Predicate (L.IsSentence (V := V)) via isSentence L := .mk <| by
   constructor
   · intro v
-    simp [isSentence, Bounding.HierarchySymbol.Semiformula.val_sigma]
+    simp [isSentence]
   · intro v
-    simp [isSentence, Bounding.HierarchySymbol.Semiformula.val_sigma]
+    simp [isSentence]
 
 lemma isSentence_sigma_iff (p : V) : V ⊧/![p] (isSentence L).sigma.val ↔ L.IsSentence p := by
-  simp [isSentence, Bounding.HierarchySymbol.Semiformula.val_sigma]
+  simp [isSentence]
 
 attribute [grind →] Language.IsSemisentence.isSemiformula Language.IsSemisentence.freeVariables_eq
 

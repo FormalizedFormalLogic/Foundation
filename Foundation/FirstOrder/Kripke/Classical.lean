@@ -303,8 +303,7 @@ lemma sound [L.DecidableEq] :
   rcases Provable.gödel_gentzen (φ := (φ : Proposition L)) b with ⟨d⟩
   have hd := Kripke.Model.Forces.sound d p (fun _ ↦ (Classical.ofNonempty : p).val)
     (by simp) (by simp)
-  simpa [WeaklyForces, ← Semiformula.rew_doubleNegation, Kripke.Model.Forces.rew,
-    Empty.eq_elim] using hd
+  simpa [WeaklyForces, ← Semiformula.rew_doubleNegation, Empty.eq_elim] using hd
 
 lemma sound₀ [L.DecidableEq] {σ : Sentence L} : 𝐋𝐊¹ ⊢ (σ : Proposition L) → ℙ ∀⊩ᶜ σ := fun b p ↦ by
   exact sound b p Empty.elim fun i ↦ i.elim

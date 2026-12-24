@@ -155,7 +155,7 @@ variable (φ : L₁ →ᵥ L₂) (b : Fin n → M) (f : ξ → M)
 lemma val_lMap (φ : L₁ →ᵥ L₂) (s₂ : Tarski.Structure L₂ M) (b : Fin n → M) (f : ξ → M)
     {t : Semiterm L₁ ξ n} :
     (t.lMap φ).val (s := s₂) b f = t.val (s := s₂.lMap φ) b f := by
-  induction t <;> simp [*, val_func, Semiterm.lMap_func, Function.comp_def]
+  induction t <;> simp [*, Function.comp_def]
 
 end Language
 
@@ -214,7 +214,7 @@ lemma ofEquiv_func (f : L.Func k) (v : Fin k → N) :
 
 lemma ofEquiv_val (b : Fin n → N) (f : ξ → N) (t : Semiterm L ξ n) :
     t.val (s := ofEquiv Θ) b f = Θ (t.val (Θ.symm ∘ b) (Θ.symm ∘ f)) := by
-  induction t <;> simp [*, Semiterm.val_func, ofEquiv_func Θ, Function.comp_def]
+  induction t <;> simp [*, ofEquiv_func Θ, Function.comp_def]
 
 end
 
@@ -246,8 +246,8 @@ def Eval [s : Tarski.Structure L M] (b : Fin n → M) (f : ξ → M) : Semiformu
   map_bot' := rfl
   map_and' := by simp [EvalAux]
   map_or' := by simp [EvalAux]
-  map_neg' := by simp [EvalAux_neg]
-  map_imply' := by simp [EvalAux_neg, ←neg_eq, EvalAux, imp_iff_not_or]
+  map_neg' := by simp
+  map_imply' := by simp [←neg_eq, EvalAux, imp_iff_not_or]
 
 abbrev Evalf [s : Tarski.Structure L M] (f : ξ → M) : Formula L ξ →ˡᶜ Prop := Eval (s := s) ![] f
 
@@ -576,7 +576,7 @@ lemma struc_models_iff_models {s : Tarski.Struc L} : s ⊧ σ ↔ s.Dom↓[L] �
 lemma notModels_iff : M↓[L] ⊭ σ ↔ ¬σ.Realize M := by rfl
 
 lemma models_iff_proposition {φ : Proposition L} : M↓[L] ⊧ φ.univCl ↔ ∀ f : ℕ → M, φ.Evalf f := by
-  simp [models_iff]
+  simp
 
 lemma models_theory_iff : M↓[L] ⊧* T ↔ ∀ φ ∈ T, M↓[L] ⊧ φ := Semantics.modelsSet_iff
 
@@ -670,7 +670,7 @@ variable {M : Type u} {s₂ : Tarski.Structure L₂ M} {n} {b : Fin n → M} {f 
 lemma eval_lMap {φ : Semiformula L₁ ξ n} :
     Eval (s := s₂) b f (lMap Φ φ) ↔ Eval (s := s₂.lMap Φ) b f φ := by
   induction φ using rec' <;>
-    simp [*, Semiterm.val_lMap, lMap_rel, lMap_nrel, eval_rel, eval_nrel, Function.comp_def]
+    simp [*, Semiterm.val_lMap, Function.comp_def]
 
 lemma models_lMap [Nonempty M] {σ : Sentence L₁} :
     s₂.toStruc ⊧ lMap Φ σ ↔ (s₂.lMap Φ).toStruc ⊧ σ := by

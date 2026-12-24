@@ -325,8 +325,7 @@ lemma models_IBroadSigma_of_models_BSigma_succ [V↓[ℒₒᵣ] ⊧* 𝗕𝚺(n 
     rintro _ ⟨φ, hφ, rfl⟩
     suffices ∀ f : ℕ → V, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
         ∀ x, φ.Eval ![x] f by
-      simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
-        Matrix.constant_eq_singleton]
+      simpa [succInd, Matrix.constant_eq_singleton]
     intro f
     obtain ⟨Q, hQ, hiff⟩ := exists_pi_definableRel_iff
       (Bounding.definablePred_of_hierarchy hφ f)

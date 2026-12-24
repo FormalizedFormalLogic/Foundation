@@ -169,7 +169,7 @@ lemma dn_neg_iff {φ : Proposition L} {p : ℙ} : p ⊩ᶜ ∼φ ↔ p ⊩ ∼φ
 
 @[simp] lemma or {φ ψ : Proposition L} {p : ℙ} :
     p ⊩ᶜ φ ⋎ ψ ↔ ∀ q ≤ p, ∃ r ≤ q, r ⊩ᶜ φ ∨ r ⊩ᶜ ψ := by
-  simp [iff_isForced, IsForced.not]; grind
+  simp [iff_isForced]; grind
 
 @[simp] lemma all {p : ℙ} : p ⊩ᶜ ∀¹ φ ↔ ∀ t, p ⊩ᶜ φ/[t] := by
   simp [iff_isForced]
@@ -182,7 +182,7 @@ lemma monotone {φ : Proposition L} {p q : ℙ} (h : q ≤ p) : p ⊩ᶜ φ → 
 
 lemma gnericity {φ : Proposition L} {p : ℙ} : p ⊩ᶜ φ ↔ ∀ q ≤ p, ∃ r ≤ q, r ⊩ᶜ φ := calc
   p ⊩ᶜ φ ↔ p ⊩ᶜ ∼∼φ := by simp
-  _      ↔ ∀ q ≤ p, ∃ r ≤ q, r ⊩ᶜ φ := by rw [not]; simp [not]
+  _      ↔ ∀ q ≤ p, ∃ r ≤ q, r ⊩ᶜ φ := by rw [not]; simp
 
 lemma complete {φ : Proposition L} : ℙ ∀⊩ᶜ φ ↔ 𝐋𝐊¹ ⊢ φ := by
   classical
@@ -192,7 +192,7 @@ lemma complete {φ : Proposition L} : ℙ ∀⊩ᶜ φ ↔ 𝐋𝐊¹ ⊢ φ := 
     let p : ℙ := ⟨⦃∼φ⦄, ⟨fun bφ ↦ b ⟨by simpa using! bφ⟩⟩⟩
     have hp : p ⊩ φᴺ := h p
     have hn : p ⊩ᶜ ∼φ := ⟨Forces.refl (∼φ)⟩
-    have : ∀ q ≤ p, ¬q ⊩ φᴺ := by simpa [not] using! hn
+    have : ∀ q ≤ p, ¬q ⊩ φᴺ := by simpa using! hn
     grind
   · intro b
     let : L.DecidableEq := ⟨fun _ ↦ Classical.decEq _, fun _ ↦ Classical.decEq _⟩

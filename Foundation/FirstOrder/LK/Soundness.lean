@@ -42,7 +42,7 @@ lemma sound {M : Type*} [s : Tarski.Structure L M] [Nonempty M] (f : ℕ → M) 
     simp_all
   | exs (Γ := Γ) (φ := φ) (t := t) d => by
     have : (∃ φ ∈ Γ, Evalf f φ) ∨ Eval ![t.val ![] f] f φ := by
-      simpa [eval_substs, Matrix.constant_eq_singleton] using sound f d
+      simpa [Matrix.constant_eq_singleton] using sound f d
     rcases this with (⟨ψ, hq, hhq⟩ | hp)
     · exact ⟨ψ, by simp [hq], hhq⟩
     · exact ⟨∃¹ φ, by simp, t.val ![] f, hp⟩
@@ -84,13 +84,13 @@ theorem Proof.sound_proposition {M : Type*} [s : Tarski.Structure L M] [Nonempty
     rcases this with ⟨χ, hχ, rfl⟩
     have : χ.Realize M := by simpa using h
     have : ¬χ.Realize M := by
-      simpa [models_iff] using H.models _ (hΓ _ hχ)
+      simpa using H.models _ (hΓ _ hχ)
     contradiction
 
 /-- Soundness theorem for first-order logic. -/
 theorem Proof.sound {φ : Sentence L} :
     T ⊢ φ → T ⊨[Tarski.Struc.{v, u} L] φ := fun b s hS ↦ by
-  simpa [struc_models_iff_models (s := s), models_iff]
+  simpa [struc_models_iff_models (s := s)]
     using Proof.sound_proposition b hS
 
 theorem Proof.sound_small {φ : Sentence L} : T ⊢ φ → T ⊨ φ := Proof.sound

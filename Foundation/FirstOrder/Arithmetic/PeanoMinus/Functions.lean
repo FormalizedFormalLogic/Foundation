@@ -91,7 +91,7 @@ lemma sub_remove_left (e : a = b + c) : a - c = b := by simp [e]
 lemma sub_sub : a - b - c = a - (b + c) := by
   by_cases ha : b + c ≤ a
   · exact sub_remove_left <| sub_remove_left <| by
-      simp [add_assoc, show c + b = b + c from add_comm _ _, sub_add_self_of_le, ha]
+      simp [add_assoc, show c + b = b + c from add_comm _ _, ha]
   · suffices a - b - c = 0 by simpa [sub_spec_of_lt (show a < b + c from not_le.mp ha)]
     by_cases hc : c ≤ a - b
     · by_cases hb : b ≤ a
@@ -250,7 +250,7 @@ def _root_.FFL.FirstOrder.Arithmetic.isPrime : 𝚺ᴬ₀.Semisentence 1 :=
 
 instance isPrime_defined : 𝚺ᴬ₀-Predicate (fun a : V ↦ IsPrime a) via isPrime :=
   .mk fun v ↦ by
-  simp [Semiformula.eval_substs, IsPrime, isPrime]
+  simp [IsPrime, isPrime]
 
 end Prime
 

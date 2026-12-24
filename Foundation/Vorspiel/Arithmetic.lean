@@ -548,7 +548,7 @@ lemma prec {n f g} (hf : @Arithmetic₁ n f) (hg : @Arithmetic₁ (n + 2) g) :
         ∀ i < v.head, z.beta (i + 1) = g (i ::ᵥ z.beta i ::ᵥ v.tail) by
       rcases least_number _ this with ⟨z, ⟨hz0, hzs⟩, hzm⟩
       exact ⟨z, ⟨by symm; simpa [hz0] using hzs,
-        by intro m hm; symm; simpa [imp_iff_not_or, not_or] using hzm m hm⟩,
+        by intro m hm; symm; simpa [imp_iff_not_or] using hzm m hm⟩,
         beta_eq_rec f g hz0 hzs⟩
     let l : List ℕ := recSequence f g v.head v.tail
     exact ⟨unbeta l,

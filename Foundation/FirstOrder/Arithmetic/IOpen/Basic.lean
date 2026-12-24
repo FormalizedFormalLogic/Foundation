@@ -284,7 +284,7 @@ lemma rem_graph (a b c : V) : a = b % c ↔ ∃ x ≤ b, (x = b / c ∧ a = b - 
   simp [mod_def]
 
 instance rem_defined : 𝚺ᴬ₀-Function₂[V] HMod.hMod via remDef := .mk fun v ↦ by
-  simp [remDef, rem_graph, Semiformula.eval_substs]
+  simp [remDef, rem_graph]
 
 instance rem_definable : 𝚺ᴬ₀-Function₂[V] HMod.hMod := rem_defined.to_definable _
 
@@ -689,7 +689,7 @@ lemma pair_lt_pair_right (a : V) {b₁ b₂} (h : b₁ < b₂) : ⟪a, b₁⟫ <
       calc
         a * a + a + b₁ < (a + 1) * (a + 1) + b₁ := by
           simp [add_mul_self_eq]
-        _              ≤ b₂ * b₂ + b₁           := by simpa [←sq, succ_le_iff_lt] using h₂
+        _              ≤ b₂ * b₂ + b₁           := by simpa [←sq] using h₂
         _              ≤ b₂ * b₂ + a            := by simpa using h₁
     · simp [pair, h₁, h₂, h]
 

@@ -85,7 +85,7 @@ lemma equiv_singleton_finiteConj :
 set_option linter.flexible false in
 @[simp] instance models_PeanoMinus : ℕ↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := ⟨by
   intro σ h
-  rcases h <;> simp [models_iff, Semiformula.eval_bexsLTSucc]
+  rcases h <;> simp [Semiformula.eval_bexsLTSucc]
   case addAssoc => intros; exact add_assoc _ _ _
   case addComm  => intros; exact add_comm _ _
   case mulAssoc => intros; exact mul_assoc _ _ _
@@ -114,16 +114,16 @@ lemma le_def {x y : M} : x ≤ y ↔ x = y ∨ x < y := iff_of_eq rfl
 variable [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
 protected lemma add_zero' : ∀ x : M, x + 0 = x := by
-  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.addZero
+  simpa using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.addZero
 
 protected lemma add_assoc : ∀ x y z : M,  (x + y) + z = x + (y + z) := by
-  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.addAssoc
+  simpa using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.addAssoc
 
 protected lemma add_comm : ∀ x y : M,  x + y = y + x := by
-  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.addComm
+  simpa using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.addComm
 
 lemma add_eq_of_lt_bounded : ∀ x y : M, x < y → ∃ z < y + 1, x + z = y := by
-  simpa [models_iff, Semiformula.eval_bexsLTSucc] using
+  simpa [Semiformula.eval_bexsLTSucc] using
     Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.addEqOfLt
 
 lemma add_eq_of_lt : ∀ x y : M, x < y → ∃ z, x + z = y := fun x y h ↦
@@ -136,7 +136,7 @@ lemma add_eq_of_lt : ∀ x y : M, x < y → ∃ z, x + z = y := fun x y h ↦
   exact h
 
 lemma zero_lt_one : (0 : M) < 1 := by
-  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.zeroLtOne
+  simpa using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.zeroLtOne
 
 lemma one_le_of_zero_lt : ∀ x : M, 0 < x → 1 ≤ x := by
   have h := Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.oneLeOfZeroLt
@@ -149,31 +149,31 @@ lemma one_le_of_zero_lt : ∀ x : M, 0 < x → 1 ≤ x := by
   exact h
 
 lemma add_lt_add : ∀ x y z : M, x < y → x + z < y + z := by
-  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.addLtAdd
+  simpa using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.addLtAdd
 
 protected lemma mul_zero' : ∀ x : M, x * 0 = 0 := by
-  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulZero
+  simpa using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulZero
 
 protected lemma mul_one : ∀ x : M, x * 1 = x := by
-  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulOne
+  simpa using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulOne
 
 protected lemma mul_assoc : ∀ x y z : M, (x * y) * z = x * (y * z) := by
-  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulAssoc
+  simpa using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulAssoc
 
 protected lemma mul_comm : ∀ x y : M, x * y = y * x := by
-  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulComm
+  simpa using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulComm
 
 lemma mul_lt_mul : ∀ x y z : M, x < y → 0 < z → x * z < y * z := by
-  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulLtMul
+  simpa using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.mulLtMul
 
 lemma mul_add_distr : ∀ x y z : M, x * (y + z) = x * y + x * z := by
-  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.distr
+  simpa using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.distr
 
 lemma lt_irrefl : ∀ x : M, ¬x < x := by
-  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.ltIrrefl
+  simpa using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.ltIrrefl
 
 protected lemma lt_trans : ∀ x y z : M, x < y → y < z → x < z := by
-  simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.ltTrans
+  simpa using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.ltTrans
 
 lemma lt_tri : ∀ x y : M, x < y ∨ x = y ∨ y < x := by
   simpa [models_iff] using Theory.models M 𝗣𝗔⁻ IsPeanoMinusAxiom.ltTri
@@ -297,9 +297,9 @@ instance models_R0_of_models_PeanoMinus : M↓[ℒₒᵣ] ⊧* 𝗥₀ := models
     have : M↓[ℒₒᵣ] ⊧* 𝗘𝗤 ℒₒᵣ := inferInstance
     exact models_theory_iff.mp this _ h
   case Ω₁ n m =>
-    simp [models_iff, numeral_eq_natCast]
+    simp
   case Ω₂ n m =>
-    simp [models_iff, numeral_eq_natCast]
+    simp
   case Ω₃ n =>
     suffices ∀ x : M, x < ↑n ↔ ∃ i < n, x = ↑i by simpa [models_iff, numeral_eq_natCast];
     intro x
@@ -319,7 +319,7 @@ instance models_RobinsonQ_of_models_PeanoMinus : M↓[ℒₒᵣ] ⊧* 𝗤 := mo
     suffices ∀ a b : M, a + (b + 1) = a + b + 1 by simpa [models_iff];
     simp [add_assoc]
   case mulSucc h =>
-    suffices ∀ a b : M, a * (b + 1) = a * b + a by simpa [models_iff];
+    suffices ∀ a b : M, a * (b + 1) = a * b + a by simpa;
     intro a b;
     calc
       a * (b + 1) = (a * b) + (a * 1) := by rw [mul_add_distr]
@@ -344,17 +344,17 @@ instance models_RobinsonQ_of_models_PeanoMinus : M↓[ℒₒᵣ] ⊧* 𝗤 := mo
       constructor;
       · simp;
       · rw [← ha, add_left_comm];
-  all_goals simp [models_iff];
+  all_goals simp;
 
 instance : 𝗤 ⪯ 𝗣𝗔⁻ := weakerThan_of_models.{0} _ _ fun _ _ _ ↦ inferInstance
 
 variable {a b c : M}
 
 @[simp] lemma numeral_two_eq_two : (ORingStructure.numeral 2 : M) = 2 := by
-  simp [numeral_eq_natCast]
+  simp
 
 @[simp] lemma numeral_three_eq_three : (ORingStructure.numeral 3 : M) = 3 := by
-  simp [numeral_eq_natCast]
+  simp
 
 @[simp] lemma numeral_four_eq_four : (ORingStructure.numeral 4 : M) = 4 := by
   simp [numeral_eq_natCast]
@@ -547,12 +547,12 @@ lemma eq_fin_of_lt_nat {n : ℕ} {x : M} (hx : x < (n : M)) : ∃ i : Fin n, x =
 @[simp] lemma eval_ballLTSucc' {ξ : Type*} {n : ℕ} {t : ArithmeticSemiterm ξ n}
     {φ : ArithmeticSemiformula ξ (n + 1)} {e : Fin n → M} {ε : ξ → M} :
     (φ.ballLTSucc t).Eval e ε ↔ ∀ x ≤ t.val (M := M) e ε, φ.Eval (x :> e) ε := by
-  simp [Semiformula.eval_ballLTSucc, lt_succ_iff_le]
+  simp [Semiformula.eval_ballLTSucc]
 
 @[simp] lemma eval_bexsLTSucc' {ξ : Type*} {n : ℕ} {t : ArithmeticSemiterm ξ n}
     {φ : ArithmeticSemiformula ξ (n + 1)} {e : Fin n → M} {ε : ξ → M} :
     (φ.bexsLTSucc t).Eval e ε ↔ ∃ x ≤ t.val (M := M) e ε, φ.Eval (x :> e) ε := by
-  simp [Semiformula.eval_bexsLTSucc, lt_succ_iff_le]
+  simp [Semiformula.eval_bexsLTSucc]
 
 variable (M)
 

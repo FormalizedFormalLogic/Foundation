@@ -217,7 +217,7 @@ lemma ΘChain.cons_cons_iff' {i j : M.World} {ε} :
   simp [Θ];
 
 @[simp] lemma val_solovay {i : M.World} : V ⊧/![] (T.solovay M i) ↔ T.Solovay M V i := by
-  simpa [models_iff] using!
+  simpa using!
     consequence_iff.mp (Theory.Proof.sound (solovay_diag T M i)) V inferInstance;
 
 lemma ΘChain.append_iff {i : M.World} {ε₁ ε₂ : List M.World} :
@@ -326,10 +326,10 @@ lemma Solovay.box_disjunction [𝗜𝚺₁ ⪯ T] {i : M.World} (ne : M.root ≠
   have h₁ : T.internalize V ⊢
       ⌜θ T M i 🡒 T.solovay M i ⋎ ⩖ j ∈ {j : M.World | i ≺ j}, T.solovay M j⌝ :=
     internal_provable_of_outer_provable <| WeakerThan.pbl (𝓢 := 𝗜𝚺₁) <|
-      complete _ _ fun (V : Type) _ _ ↦ by simpa [models_iff] using! Θ.disjunction i;
+      complete _ _ fun (V : Type) _ _ ↦ by simpa using! Θ.disjunction i;
   have h₂ : T.internalize V ⊢ ⌜θ T M i⌝ :=
     Bootstrapping.Arithmetic.sigma_one_provable_of_models T (θ_sigma1 T M i)
-      (by simpa [models_iff] using! hS.1);
+      (by simpa using! hS.1);
   have h₃ : T.internalize V ⊢ ∼⌜T.solovay M i⌝ := by
     simpa using! tprovable_tquote_iff_provable_quote.mpr (Solovay.refute ne hS);
   exact tprovable_tquote_iff_provable_quote.mp (of_A_of_N ((by simpa using! h₁) ⨀ h₂) h₃);
@@ -342,16 +342,16 @@ variable {M : RootedModel κ α} [Fintype M.World] [M.IsGL]
 
 lemma provable_solovay_imp_not_solovay {i j : M.World} (ne : i ≠ j) :
     𝗜𝚺₁ ⊢ T.solovay M i 🡒 ∼T.solovay M j :=
-  complete _ _ fun (V : Type) _ _ ↦ by simpa [models_iff] using! Solovay.exclusive ne
+  complete _ _ fun (V : Type) _ _ ↦ by simpa using! Solovay.exclusive ne
 
 lemma provable_solovay_imp_consistent {i j : M.World} (h : i ≺ j) :
     𝗜𝚺₁ ⊢ T.solovay M i 🡒 T.standardProvability.dia (T.solovay M j) :=
   complete _ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff, standardProvability_def] using! Solovay.consistent h
+    simpa [standardProvability_def] using! Solovay.consistent h
 
 variable (M) in
 lemma provable_disjunction_solovay : 𝗜𝚺₁ ⊢ ⩖ j, T.solovay M j :=
-  complete _ _ fun (V : Type) _ _ ↦ by simpa [models_iff] using! disjunctive
+  complete _ _ fun (V : Type) _ _ ↦ by simpa using! disjunctive
 
 variable (M) in
 open Classical in
@@ -364,7 +364,7 @@ open Classical in
 lemma provable_solovay_imp_box_disjunction {i : M.World} (ne : M.root ≠ i) :
     𝗜𝚺₁ ⊢ T.solovay M i 🡒 T.standardProvability (⩖ j ∈ { j : M.World | i ≺ j }, T.solovay M j) :=
   complete _ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff, standardProvability_def] using! Solovay.box_disjunction ne
+    simpa [standardProvability_def] using! Solovay.box_disjunction ne
 
 theorem solovay_root_sound [sound : T.SoundOn (ℬ[<, ℒₒᵣ].Hierarchy 𝚷 2)] :
     T.Solovay M ℕ M.root := by
@@ -376,12 +376,12 @@ theorem solovay_root_sound [sound : T.SoundOn (ℬ[<, ℒₒᵣ].Hierarchy 𝚷 
   have h₁ : T ⊢ ∼π := K_left (ENN_of_E (WeakerThan.wk inferInstance sπ)) ⨀
     (provable_iff_provable (T := T)).mp (Solovay.refute (ne_of_irrefl hri) H);
   have h₂ : ¬ℕ ⊧/![] π := by
-    simpa [models_iff] using! sound.sound (σ := ∼π) h₁ (by simp [π,
+    simpa using! sound.sound (σ := ∼π) h₁ (by simp [π,
       (show ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 T.consistentWith.val by simp).strict_mono 𝚺
         (show 1 < 2 by simp),
       (θ_sigma1 T M i).mono (show 1 ≤ 2 by simp)]);
   have h₃ : T.Solovay M ℕ i ↔ ℕ ⊧/![] π := by
-    simpa [models_iff] using! consequence_iff.mp (Theory.Proof.sound sπ) ℕ inferInstance;
+    simpa using! consequence_iff.mp (Theory.Proof.sound sπ) ℕ inferInstance;
   exact absurd (h₃.mp H) h₂;
 
 variable {i : M.World} {A : ProvabilityLogic.Formula α}

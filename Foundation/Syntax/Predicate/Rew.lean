@@ -67,7 +67,7 @@ lemma func' {k} (f : L.Func k) (v : Fin k → Semiterm L ξ₁ n₁) :
 @[ext] lemma ext (ω₁ ω₂ : Rew L ξ₁ n₁ ξ₂ n₂) (hb : ∀ x, ω₁ #x = ω₂ #x) (hf : ∀ x, ω₁ &x = ω₂ &x) :
     ω₁ = ω₂ := by
   apply DFunLike.ext ω₁ ω₂; intro t
-  induction t <;> simp [*, ω₁.func, ω₂.func, Function.comp_def]
+  induction t <;> simp [*, Function.comp_def]
 
 lemma ext' {ω₁ ω₂ : Rew L ξ₁ n₁ ξ₂ n₂} (h : ω₁ = ω₂) (t) : ω₁ t = ω₂ t := by simp [h]
 
@@ -192,20 +192,20 @@ lemma map_inj {b : Fin n₁ → Fin n₂} {e : ξ₁ → ξ₂} (hb : Function.I
     Function.Injective <| map (L := L) b e
   |                    #x,                    #y => by simpa using @hb _ _
   |                    #x,                    &y => by simp
-  |                    #x,              func f w => by simp [Rew.func]
+  |                    #x,              func f w => by simp
   |                    &x,                    #y => by simp
   |                    &x,                    &y => by simpa using @he _ _
-  |                    &x,              func f w => by simp [Rew.func]
-  |              func f v,                    #y => by simp [Rew.func]
-  |              func f v,                    &y => by simp [Rew.func]
+  |                    &x,              func f w => by simp
+  |              func f v,                    #y => by simp
+  |              func f v,                    &y => by simp
   | func (arity := k) f v, func (arity := l) g w => fun h ↦ by
-    have : k = l := by simp [Rew.func] at h; simp_all
+    have : k = l := by simp at h; simp_all
     rcases this
-    have : f = g := by simp [Rew.func] at h; simp_all
+    have : f = g := by simp at h; simp_all
     rcases this
     have : v = w := by
       have : (fun i ↦ (map b e) (v i)) = (fun i ↦ (map b e) (w i)) := by
-        simpa [Rew.func, Function.comp_def] using h
+        simpa [Function.comp_def] using h
       funext i; exact map_inj hb he (congrFun this i)
     simp_all
 
@@ -246,7 +246,7 @@ lemma eq_rewriteMap_of_funEqOn_fv [DecidableEq ξ₁] (t : Semiterm L ξ₁ n₁
   case func f v ih =>
     simp only [Rew.func, func.injEq, heq_eq_eq, true_and]
     funext i
-    exact ih i (fun x hx ↦ h x (by simpa [Semiterm.fvar?_func] using ⟨i, hx⟩))
+    exact ih i (fun x hx ↦ h x (by simpa using ⟨i, hx⟩))
 
 end rewriteMap
 
@@ -271,10 +271,10 @@ section bShift
 @[simp] lemma bShift_fvar (x : ξ) : bShift (&x : Semiterm L ξ n) = &x := rfl
 
 @[simp] lemma bShift_ne_zero (t : Semiterm L ξ n) : bShift t ≠ #0 := by
-  cases t <;> simp [Rew.func, Fin.succ_ne_zero]
+  cases t <;> simp
 
 @[simp] lemma bShift_positive (t : Semiterm L ξ n) : (bShift t).Positive := by
-  induction t <;> simp [Rew.func, *]
+  induction t <;> simp [*]
 
 lemma positive_iff {t : Semiterm L ξ (n + 1)} : t.Positive ↔ ∃ t', t = bShift t' :=
   ⟨by induction t
@@ -408,16 +408,16 @@ variable (ω : Rew L ξ₁ n₁ ξ₂ n₂)
 @[simp] lemma q_eq_zero_iff {t : Semiterm L ξ₁ (n₁ + 1)} : ω.q t = #0 ↔ t = #0 := by
   cases t
   case bvar i =>
-    cases i using Fin.cases <;> simp [Fin.succ_ne_zero]
+    cases i using Fin.cases <;> simp
   · simp
-  · simp [Rew.func]
+  · simp
 
 @[simp] lemma q_positive_iff {t : Semiterm L ξ₁ (n₁ + 1)} : (ω.q t).Positive ↔ t.Positive := by
   induction t
   case bvar x =>
     cases x using Fin.cases <;> simp
   · simp
-  · simp [Rew.func, *]
+  · simp [*]
 
 @[simp] lemma qpow_id {k} : (Rew.id : Rew L ξ n ξ n).qpow k = Rew.id := by induction k <;> simp [*]
 
@@ -709,7 +709,7 @@ end Syntactic
 
 lemma subst_bv {m : ℕ} (t : Semiterm L ξ n) (v : Fin n → Semiterm L ξ m) :
     (Rew.subst v t).bv = t.bv.biUnion (fun i ↦ (v i).bv) := by
-  induction t <;> simp [Rew.func, Semiterm.bv_func, Finset.biUnion_biUnion, *]
+  induction t <;> simp [Semiterm.bv_func, Finset.biUnion_biUnion, *]
 
 @[simp] lemma subst_positive {m : ℕ} (t : Semiterm L ξ n) (v : Fin n → Semiterm L ξ (m + 1)) :
     (Rew.subst v t).Positive ↔ ∀ i ∈ t.bv, (v i).Positive := by
@@ -721,7 +721,7 @@ lemma embSubsts_bv {m : ℕ} (t : ClosedSemiterm L n) (v : Fin n → Semiterm L 
   induction t
   · simp
   · contradiction
-  · simp [Rew.func, Semiterm.bv_func, Finset.biUnion_biUnion, *]
+  · simp [Semiterm.bv_func, Finset.biUnion_biUnion, *]
 
 @[simp] lemma embSubsts_positive {m : ℕ} (t : ClosedSemiterm L n)
     (v : Fin n → Semiterm L ξ (m + 1)) :
@@ -758,7 +758,7 @@ instance : Coe (ClosedSemiterm L n) (SyntacticSemiterm L n) := ⟨Rew.emb⟩
   case bvar => simp
   case fvar x => exact IsEmpty.elim inferInstance x
   case func k f v ih =>
-    ext x; simp [Rew.func, freeVariables_func, ih]
+    ext x; simp [freeVariables_func, ih]
 
 lemma rew_eq_of_funEqOn [DecidableEq ξ₁] (ω₁ ω₂ : Rew L ξ₁ n₁ ξ₂ n₂) (t : Semiterm L ξ₁ n₁)
   (hb : ∀ x, ω₁ #x = ω₂ #x)
@@ -816,7 +816,7 @@ lemma fvar?_rew [DecidableEq ξ₁] [DecidableEq ξ₂]
 
 @[simp] lemma fvar?_bShift [DecidableEq ξ] {t : Semiterm L ξ n} {x} :
     (Rew.bShift t).FVar? x ↔ t.FVar? x := by
-  induction t <;> simp [Rew.func, *]
+  induction t <;> simp [*]
 
 def toEmpty [DecidableEq ξ] {n : ℕ} :
     (t : Semiterm L ξ n) → t.freeVariables = ∅ → ClosedSemiterm L n
@@ -831,12 +831,12 @@ def toEmpty [DecidableEq ξ] {n : ℕ} :
 
 @[simp] lemma emb_toEmpty [DecidableEq ξ] (t : Semiterm L ξ n) (ht : t.freeVariables = ∅) :
     Rew.emb (t.toEmpty ht) = t := by
-  induction t <;> simp [toEmpty, Rew.func, *, Function.comp_def]
+  induction t <;> simp [toEmpty, *, Function.comp_def]
   case fvar => simp at ht
 
 @[simp] lemma toEmpty_emb [DecidableEq ξ] (t : ClosedSemiterm L n) :
     (Rew.emb t : Semiterm L ξ n).toEmpty (by simp) = t := by
-  induction t <;> try simp [toEmpty, Rew.func, *]
+  induction t <;> try simp [toEmpty, *]
   case fvar => contradiction
 
 end Semiterm
@@ -1042,7 +1042,7 @@ lemma shift_injective : Function.Injective fun φ : S n ↦ shift φ :=
 
 /-- `hom_subst_mbar_zero_comp_shift_eq_free` -/
 @[simp] lemma app_subst_fbar_zero_comp_shift_eq_free (φ : S 1) :
-    (shift φ)/[&0] = free φ := by simp [← comp_app, Rew.subst_mbar_zero_comp_shift_eq_free]
+    (shift φ)/[&0] = free φ := by simp [← comp_app]
 
 lemma free_rewrite_eq (f : ℕ → SyntacticTerm L) (φ : S 1) :
     free ((Rew.rewrite fun x ↦ Rew.bShift (f x)) ▹ φ) =

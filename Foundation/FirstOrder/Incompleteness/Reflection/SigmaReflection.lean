@@ -55,7 +55,7 @@ private lemma provable_sigmaReflectionFormula_of_not_code {m : ℕ}
       rw [Sentence.coe_quote_eq_quote] at hpre;
       obtain ⟨φ, rfl⟩ := (isPrenexHierarchy_quote_iff σ).mp hpre;
       exact absurd rfl (h φ);
-    simpa [models_iff, numeral_eq_natCast] using hV
+    simpa using hV
 
 private lemma provable_sigmaReflectionFormula_iff (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) Empty 0) :
     𝗜𝚺₁ ⊢ (sigmaReflectionFormula T n)/[↑(⌜φ.val⌝ : ℕ)] 🡘
@@ -65,8 +65,7 @@ private lemma provable_sigmaReflectionFormula_iff (φ : ℬ[<, ℒₒᵣ].Prenex
         (Provable T (⌜φ.val⌝ : V) → V↓[ℒₒᵣ] ⊧ φ.val) := by
       rw [eval_sigmaReflectionFormula, ← partialTrue_quote_iff φ];
       simp [isPrenexHierarchy_quote_iff, -Bounding.Prenex.val_sigmaInv];
-    simpa [models_iff, Arithmetic.standardProvability_def, numeral_eq_natCast,
-      -Bounding.Prenex.val_sigmaInv] using h
+    simpa [Arithmetic.standardProvability_def, -Bounding.Prenex.val_sigmaInv] using h
 
 variable (T n) in
 private noncomputable def sigmaReflectionBody : 𝚺ᴬ_[n + 1].Semisentence 2 := .mkSigma
@@ -111,7 +110,7 @@ private lemma provable_sigmaReflectionFormulaPrenex_iff (m : ℕ) :
             Semiformula.eval_ex, LogicalConnective.Prop.iff_eq] at h;
           simp [sigmaReflectionBody, sigmaReflectionFormula, sigmaReflectionPremiseMatrix, h,
             imp_iff_not_or, forall_or_right];
-    simpa [models_iff, numeral_eq_natCast, -Bounding.Prenex.val_piInv] using h (m : V)
+    simpa [-Bounding.Prenex.val_piInv] using h (m : V)
 
 theorem exists_prenex_axiomatization_localReflectionOn_Sigma :
     ∃ (U : ArithmeticTheory) (_ : U.Presentation 𝚺 1),

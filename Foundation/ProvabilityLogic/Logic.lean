@@ -259,7 +259,7 @@ variable [DecidableEq α]
 lemma box_conj {Γ : FormulaFinset α} : normalOf 𝔸 ⊢ Γ.box.conj 🡒 □Γ.conj := by
   induction Γ using Finset.induction_on with
   | empty =>
-    have : normalOf 𝔸 ⊢ (∅ : FormulaFinset α).conj := by simp [Finset.conj];
+    have : normalOf 𝔸 ⊢ (∅ : FormulaFinset α).conj := by simp;
     exact C_of_conseq (nec this);
   | insert A Γ _ ih =>
     have h₁ :

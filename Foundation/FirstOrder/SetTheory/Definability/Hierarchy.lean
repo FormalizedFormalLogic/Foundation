@@ -59,6 +59,6 @@ lemma ProvablyProperOn.lévy_ofProperOn (T : Theory ℒₛₑₜ) [𝗘𝗤 ℒ�
     (h : ∀ (M : Type w) [SetStructure M] [Nonempty M] [M↓[ℒₛₑₜ] ⊧* T], φ.ProperOn M) :
     φ.ProvablyProperOn T :=
   FirstOrder.SetTheory.complete T _
-  fun M _ _ ↦ by simpa [models_iff] using! (h M).iff
+  fun M _ _ ↦ by simpa using! (h M).iff
 
 end FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula

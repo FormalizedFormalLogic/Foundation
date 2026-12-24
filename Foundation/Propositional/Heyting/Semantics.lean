@@ -118,7 +118,7 @@ lemma sound {φ : Formula α} : H ⊢ φ → mod H ⊧ φ := by
   | @mdp φ ψ _ _ ihpq ihp =>
     have : (ℍ ⊧ₕ φ) ≤ (ℍ ⊧ₕ ψ) := by simpa using ihpq
     apply val_def'.mpr; simpa [val_def'.mp ihp] using this
-  | _ => simp [himp_himp_inf_himp_inf_le, himp_inf_himp_inf_sup_le]
+  | _ => simp
 
 instance : Sound H (mod H) := ⟨sound⟩
 
@@ -135,9 +135,9 @@ def lindenbaum (H : Hilbert α) [Entailment.Consistent H] [Entailment.Int H] : H
 
 lemma lindenbaum_val_eq : (lindenbaum H ⊧ₕ φ) = ⟦φ⟧ := by
   induction φ with
-  | hand φ ψ ihp ihq => simp_all [hVal_and]; rfl;
-  | hor _ _ ihp ihq => simp_all [hVal_or]; tauto;
-  | himp _ _ ihp ihq => simp_all [hVal_imply]; tauto;
+  | hand φ ψ ihp ihq => simp_all; rfl;
+  | hor _ _ ihp ihq => simp_all; tauto;
+  | himp _ _ ihp ihq => simp_all; tauto;
   | _ => rfl
 
 lemma lindenbaum_complete_iff {φ : Formula α} : lindenbaum H ⊧ φ ↔ H ⊢ φ := by

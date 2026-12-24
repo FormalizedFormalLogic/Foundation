@@ -34,20 +34,20 @@ open _root_.FFL.FirstOrder.Entailment Entailment.FiniteContext
   _root_.FFL.FirstOrder.Arithmetic.Bootstrapping.Semiformula
 
 @[simp] lemma eq_refl (t : Term V ℒₒᵣ) : T.internalize V ⊢ t ≐ t := by
-  have : T ⊢ “∀ x, x = x” := complete.{0} T _ fun (M : Type) _ _ ↦ by simp [models_iff]
+  have : T ⊢ “∀ x, x = x” := complete.{0} T _ fun (M : Type) _ _ ↦ by simp
   have : T.internalize V ⊢ ∀¹ (#'0 ≐ #'0) := by
     simpa using! internal_provable_of_outer_provable this
   simpa using TProof.specialize! this t
 
 @[simp] lemma eq_symm (t u : Term V ℒₒᵣ) : T.internalize V ⊢ (t ≐ u) 🡒 (u ≐ t) := by
-  have : T ⊢ “∀ x y, x = y → y = x” := complete.{0} T _ fun (M : Type) _ _ ↦ by simp [models_iff]
+  have : T ⊢ “∀ x y, x = y → y = x” := complete.{0} T _ fun (M : Type) _ _ ↦ by simp
   have : T.internalize V ⊢ ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 (#'0 ≐ #'1)) := by
     simpa using! internal_provable_of_outer_provable this
   simpa using TProof.specialize₂! this u t
 
 @[simp] lemma ne_symm (t u : Term V ℒₒᵣ) : T.internalize V ⊢ (t ≉ u) 🡒 (u ≉ t) := by
   have : T ⊢ “∀ x y, x ≠ y → y ≠ x” := complete.{0} T _ fun (M : Type) _ _ ↦ by
-    simp [models_iff, ne_comm]
+    simp [ne_comm]
   have : T.internalize V ⊢ ∀¹ ∀¹ ((#'1 ≉ #'0) 🡒 (#'0 ≉ #'1)) := by
     simpa using internal_provable_of_outer_provable (V := V) this
   simpa using TProof.specialize₂! this u t
@@ -55,7 +55,7 @@ open _root_.FFL.FirstOrder.Entailment Entailment.FiniteContext
 @[simp] lemma eq_uniform_trans (t₁ t₂ t₃ : Term V ℒₒᵣ) :
     T.internalize V ⊢ (t₁ ≐ t₂) 🡒 (t₂ ≐ t₃) 🡒 (t₁ ≐ t₃) := by
   have : T ⊢ “∀ x y z, x = y → y = z → x = z” := complete.{0} T _ fun (M : Type) _ _ ↦ by
-    simp [models_iff]
+    simp
   have : T.internalize V ⊢ ∀¹ ∀¹ ∀¹ ((#'2 ≐ #'1) 🡒 (#'1 ≐ #'0) 🡒 (#'2 ≐ #'0)) := by
     simpa using! internal_provable_of_outer_provable this
   simpa using TProof.specialize₃! this t₃ t₂ t₁
@@ -80,7 +80,7 @@ open FFL.Entailment
 lemma subst_eq (t₁ t₂ u₁ u₂ : Term V ℒₒᵣ) :
     T.internalize V ⊢ (t₁ ≐ t₂) 🡒 (u₁ ≐ u₂) 🡒 (t₁ ≐ u₁) 🡒 (t₂ ≐ u₂) := by
   have : T ⊢ “∀ x₁ x₂ y₁ y₂, x₁ = x₂ → y₁ = y₂ → x₁ = y₁ → x₂ = y₂” :=
-    complete.{0} T _ fun (M : Type) _ _ ↦ by simp [models_iff]
+    complete.{0} T _ fun (M : Type) _ _ ↦ by simp
   have := by simpa using internal_provable_of_outer_provable this (V := V)
   simpa using TProof.specialize₄! this u₂ u₁ t₂ t₁
 
@@ -88,7 +88,7 @@ lemma subst_lt (t₁ t₂ u₁ u₂ : Term V ℒₒᵣ) :
     T.internalize V ⊢ (t₁ ≐ t₂) 🡒 (u₁ ≐ u₂) 🡒 (t₁ <' u₁) 🡒 (t₂ <' u₂) := by
   have : T ⊢ “∀ x₁ x₂ y₁ y₂, x₁ = x₂ → y₁ = y₂ → x₁ < y₁ → x₂ < y₂” :=
     complete.{0} T _ fun (M : Type) _ _ ↦ by
-    simp [models_iff]
+    simp
   have := by simpa using internal_provable_of_outer_provable this (V := V)
   simpa using TProof.specialize₄! this u₂ u₁ t₂ t₁
 
@@ -96,7 +96,7 @@ lemma subst_ne (t₁ t₂ u₁ u₂ : Term V ℒₒᵣ) :
     T.internalize V ⊢ (t₁ ≐ t₂) 🡒 (u₁ ≐ u₂) 🡒 (t₁ ≉ u₁) 🡒 (t₂ ≉ u₂) := by
   have : T ⊢ “∀ x₁ x₂ y₁ y₂, x₁ = x₂ → y₁ = y₂ → x₁ ≠ y₁ → x₂ ≠ y₂” :=
     complete.{0} T _ fun (M : Type) _ _ ↦ by
-    simp [models_iff]
+    simp
   have := by simpa using internal_provable_of_outer_provable this (V := V)
   simpa using TProof.specialize₄! this u₂ u₁ t₂ t₁
 
@@ -104,7 +104,7 @@ lemma subst_nlt (t₁ t₂ u₁ u₂ : Term V ℒₒᵣ) :
     T.internalize V ⊢ (t₁ ≐ t₂) 🡒 (u₁ ≐ u₂) 🡒 (t₁ ≮' u₁) 🡒 (t₂ ≮' u₂) := by
   have : T ⊢ “∀ x₁ x₂ y₁ y₂, x₁ = x₂ → y₁ = y₂ → x₁ ≮ y₁ → x₂ ≮ y₂” :=
     complete.{0} T _ fun (M : Type) _ _ ↦ by
-    simp [models_iff]
+    simp
   have := by simpa using internal_provable_of_outer_provable this (V := V)
   simpa using TProof.specialize₄! this u₂ u₁ t₂ t₁
 
@@ -112,7 +112,7 @@ lemma subst_add_eq_add (t₁ t₂ u₁ u₂ : Term V ℒₒᵣ) :
     T.internalize V ⊢ (t₁ ≐ t₂) 🡒 (u₁ ≐ u₂) 🡒 (t₁ + u₁ ≐ t₂ + u₂) := by
   have : T ⊢ “∀ x₁ x₂ y₁ y₂, x₁ = x₂ → y₁ = y₂ → x₁ + y₁ = x₂ + y₂” :=
     complete.{0} T _ fun (M : Type) _ _ ↦ by
-    simp [models_iff]
+    simp
   have := by simpa using internal_provable_of_outer_provable this (V := V)
   simpa using TProof.specialize₄! this u₂ u₁ t₂ t₁
 
@@ -120,7 +120,7 @@ lemma subst_mul_eq_mul (t₁ t₂ u₁ u₂ : Term V ℒₒᵣ) :
     T.internalize V ⊢ (t₁ ≐ t₂) 🡒 (u₁ ≐ u₂) 🡒 (t₁ * u₁ ≐ t₂ * u₂) := by
   have : T ⊢ “∀ x₁ x₂ y₁ y₂, x₁ = x₂ → y₁ = y₂ → x₁ * y₁ = x₂ * y₂” :=
     complete.{0} T _ fun (M : Type) _ _ ↦ by
-    simp [models_iff]
+    simp
   have := by simpa using internal_provable_of_outer_provable this (V := V)
   simpa using TProof.specialize₄! this u₂ u₁ t₂ t₁
 
@@ -146,11 +146,11 @@ lemma term_replace_aux (t : V) :
             ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 ((typedNumeral 0).subst ![#'1] ≐ (typedNumeral 0).subst ![#'0]))
             by
         have := (tprovable_iff_provable (T := T)).mp this
-        simpa [-subst_numeral, val_all, Bootstrapping.Arithmetic.coe_zero_eq] using this
+        simpa [-subst_numeral, Bootstrapping.Arithmetic.coe_zero_eq] using this
       suffices
         T.internalize V ⊢ ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 (typedNumeral 0 ≐ typedNumeral 0)) by simpa
       suffices T.internalize V ⊢ (&'1 ≐ &'0) 🡒 (typedNumeral 0 ≐ typedNumeral 0) by
-        apply TProof.all₂!; simpa [Semiformula.free]
+        apply TProof.all₂!; simpa
       apply Entailment.dhyp (eq_refl _ _)
     · rcases show v = 0 by simpa using hv
       suffices
@@ -158,11 +158,11 @@ lemma term_replace_aux (t : V) :
             ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 ((typedNumeral 1).subst ![#'1] ≐ (typedNumeral 1).subst ![#'0]))
             by
         have := (tprovable_iff_provable (T := T)).mp this
-        simpa [-subst_numeral, val_all, Bootstrapping.Arithmetic.coe_one_eq] using this
+        simpa [-subst_numeral, Bootstrapping.Arithmetic.coe_one_eq] using this
       suffices
         T.internalize V ⊢ ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 (typedNumeral 1 ≐ typedNumeral 1)) by simpa
       suffices T.internalize V ⊢ (&'1 ≐ &'0) 🡒 (typedNumeral 1 ≐ typedNumeral 1) by
-        apply TProof.all₂!; simpa [Semiformula.free]
+        apply TProof.all₂!; simpa
       apply Entailment.dhyp (eq_refl _ _)
     · let t : Semiterm V ℒₒᵣ 1 := ⟨v.[0], by simpa using hv.nth (by simp)⟩
       let u : Semiterm V ℒₒᵣ 1 := ⟨v.[1], by simpa using hv.nth (by simp)⟩
@@ -171,13 +171,13 @@ lemma term_replace_aux (t : V) :
           T.internalize V ⊢ ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 ((t + u).subst ![#'1] ≐ (t + u).subst ![#'0])) by
         have := (tprovable_iff_provable (T := T)).mp this
         rw [veq]
-        simpa [-subst_add, val_all] using! this
+        simpa [-subst_add] using! this
       let Γ : List (Formula V ℒₒᵣ) := [&'1 ≐ &'0]
       suffices
           Γ ⊢[T.internalize V]
             t⇞⇞.subst ![&'1] + u⇞⇞.subst ![&'1] ≐ t⇞⇞.subst ![&'0] + u⇞⇞.subst ![&'0] by
         apply TProof.all₂!;
-        simpa [Semiformula.free, SemitermVec.q, Semiterm.shift_substs, Semiterm.substs_substs]
+        simpa [SemitermVec.q, Semiterm.shift_substs, Semiterm.substs_substs]
       have iht : T.internalize V ⊢ ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 (t.subst ![#'1] ≐ t.subst ![#'0])) := by
         apply (tprovable_iff_provable (T := T)).mpr
         simpa [t] using ih 0 (by simp)
@@ -200,13 +200,13 @@ lemma term_replace_aux (t : V) :
           T.internalize V ⊢ ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 ((t * u).subst ![#'1] ≐ (t * u).subst ![#'0])) by
         have := (tprovable_iff_provable (T := T)).mp this
         rw [veq]
-        simpa [-subst_mul, val_all] using! this
+        simpa [-subst_mul] using! this
       let Γ : List (Formula V ℒₒᵣ) := [&'1 ≐ &'0]
       suffices
           Γ ⊢[T.internalize V]
             t⇞⇞.subst ![&'1] * u⇞⇞.subst ![&'1] ≐ t⇞⇞.subst ![&'0] * u⇞⇞.subst ![&'0] by
         apply TProof.all₂!;
-        simpa [Semiformula.free, SemitermVec.q, Semiterm.shift_substs, Semiterm.substs_substs]
+        simpa [SemitermVec.q, Semiterm.shift_substs, Semiterm.substs_substs]
       have iht : T.internalize V ⊢ ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 (t.subst ![#'1] ≐ t.subst ![#'0])) := by
         apply (tprovable_iff_provable (T := T)).mpr
         simpa [t] using ih 0 (by simp)
@@ -227,16 +227,16 @@ lemma term_replace_aux (t : V) :
     rcases this with rfl
     suffices T.internalize V ⊢ ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 (#'1 ≐ #'0)) by
       have := (tprovable_iff_provable (T := T)).mp this
-      simpa [-substs_equals, val_all] using this
+      simpa [-substs_equals] using this
     have : T ⊢ “∀ x y, (x = y → x = y)” :=
-      complete.{0} T _ fun (M : Type) _ _ ↦ by simp [models_iff]
+      complete.{0} T _ fun (M : Type) _ _ ↦ by simp
     simpa using internal_provable_of_outer_provable this (V := V)
   | fvar x =>
     suffices T.internalize V ⊢ ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 (&'x ≐ &'x)) by
       have := (tprovable_iff_provable (T := T)).mp this
-      simpa [-substs_equals, val_all] using this
+      simpa [-substs_equals] using this
     suffices T.internalize V ⊢ (&'1 ≐ &'0) 🡒 (&'(x + 1 + 1) ≐ &'(x + 1 + 1)) by
-      apply TProof.all₂!; simpa [Semiformula.free]
+      apply TProof.all₂!; simpa
     apply Entailment.dhyp (eq_refl T _)
 
 lemma term_replace (t : Semiterm V ℒₒᵣ 1) :
@@ -258,7 +258,7 @@ lemma replace_eq (t u : Semiterm V ℒₒᵣ 1) :
         (t⇞⇞.subst ![&'1] ≐ u⇞⇞.subst ![&'1]) 🡒
         (t⇞⇞.subst ![&'0] ≐ u⇞⇞.subst ![&'0]) by
     apply TProof.all₂!
-    simpa [Semiformula.free, SemitermVec.q, Semiterm.shift_substs, Semiterm.substs_substs]
+    simpa [SemitermVec.q, Semiterm.shift_substs, Semiterm.substs_substs]
   let Γ : List (Formula V ℒₒᵣ) := [t⇞⇞.subst ![&'1] ≐ u⇞⇞.subst ![&'1], &'1 ≐ &'0]
   suffices
       Γ ⊢[T.internalize V] t⇞⇞.subst ![&'0] ≐ u⇞⇞.subst ![&'0] by
@@ -285,7 +285,7 @@ lemma replace_lt (t u : Semiterm V ℒₒᵣ 1) :
         (t⇞⇞.subst ![&'1] <' u⇞⇞.subst ![&'1]) 🡒
         (t⇞⇞.subst ![&'0] <' u⇞⇞.subst ![&'0]) by
     apply TProof.all₂!
-    simpa [Semiformula.free, SemitermVec.q, Semiterm.shift_substs, Semiterm.substs_substs]
+    simpa [SemitermVec.q, Semiterm.shift_substs, Semiterm.substs_substs]
   let Γ : List (Formula V ℒₒᵣ) := [t⇞⇞.subst ![&'1] <' u⇞⇞.subst ![&'1], &'1 ≐ &'0]
   suffices
       Γ ⊢[T.internalize V] t⇞⇞.subst ![&'0] <' u⇞⇞.subst ![&'0] by
@@ -312,7 +312,7 @@ lemma replace_ne (t u : Semiterm V ℒₒᵣ 1) :
         (t⇞⇞.subst ![&'1] ≉ u⇞⇞.subst ![&'1]) 🡒
         (t⇞⇞.subst ![&'0] ≉ u⇞⇞.subst ![&'0]) by
     apply TProof.all₂!
-    simpa [Semiformula.free, SemitermVec.q, Semiterm.shift_substs, Semiterm.substs_substs]
+    simpa [SemitermVec.q, Semiterm.shift_substs, Semiterm.substs_substs]
   let Γ : List (Formula V ℒₒᵣ) := [t⇞⇞.subst ![&'1] ≉ u⇞⇞.subst ![&'1], &'1 ≐ &'0]
   suffices
       Γ ⊢[T.internalize V] t⇞⇞.subst ![&'0] ≉ u⇞⇞.subst ![&'0] by
@@ -339,7 +339,7 @@ lemma replace_nlt (t u : Semiterm V ℒₒᵣ 1) :
         (t⇞⇞.subst ![&'1] ≮' u⇞⇞.subst ![&'1]) 🡒
         (t⇞⇞.subst ![&'0] ≮' u⇞⇞.subst ![&'0]) by
     apply TProof.all₂!
-    simpa [Semiformula.free, SemitermVec.q, Semiterm.shift_substs, Semiterm.substs_substs]
+    simpa [SemitermVec.q, Semiterm.shift_substs, Semiterm.substs_substs]
   let Γ : List (Formula V ℒₒᵣ) := [t⇞⇞.subst ![&'1] ≮' u⇞⇞.subst ![&'1], &'1 ≐ &'0]
   suffices
       Γ ⊢[T.internalize V] t⇞⇞.subst ![&'0] ≮' u⇞⇞.subst ![&'0] by
@@ -376,7 +376,7 @@ lemma replace_aux (φ : V) :
         T.internalize V ⊢
           (&'1 ≐ &'0) 🡒 φ⤉⤉.subst ![&'1] ⋏ ψ⤉⤉.subst ![&'1] 🡒 φ⤉⤉.subst ![&'0] ⋏ ψ⤉⤉.subst ![&'0] by
       apply TProof.all₂!
-      simpa [Semiformula.free, SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
+      simpa [SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
     have ihφ : T.internalize V ⊢ ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 φ.subst ![#'1] 🡒 φ.subst ![#'0]) := by
       apply (tprovable_iff_provable (T := T)).mpr
       simpa using ihp
@@ -386,12 +386,12 @@ lemma replace_aux (φ : V) :
     have ihφ :
         T.internalize V ⊢ (&'1 ≐ &'0) 🡒 φ⤉⤉.subst ![&'1] 🡒 φ⤉⤉.subst ![&'0] := by
       have := TProof.specialize₂_shift! ihφ &'0 &'1
-      simpa [Semiformula.free, SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
+      simpa [SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
         using this
     have ihψ :
         T.internalize V ⊢ (&'1 ≐ &'0) 🡒 ψ⤉⤉.subst ![&'1] 🡒 ψ⤉⤉.subst ![&'0] := by
       have := TProof.specialize₂_shift! ihψ &'0 &'1
-      simpa [Semiformula.free, SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
+      simpa [SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
         using this
     cl_prover [ihφ, ihψ]
   | or p q hp hq ihp ihq =>
@@ -404,7 +404,7 @@ lemma replace_aux (φ : V) :
         T.internalize V ⊢
           (&'1 ≐ &'0) 🡒 φ⤉⤉.subst ![&'1] ⋎ ψ⤉⤉.subst ![&'1] 🡒 φ⤉⤉.subst ![&'0] ⋎ ψ⤉⤉.subst ![&'0] by
       apply TProof.all₂!
-      simpa [Semiformula.free, SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
+      simpa [SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
     have ihφ : T.internalize V ⊢ ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 φ.subst ![#'1] 🡒 φ.subst ![#'0]) := by
       apply (tprovable_iff_provable (T := T)).mpr
       simpa using ihp
@@ -414,12 +414,12 @@ lemma replace_aux (φ : V) :
     have ihφ :
         T.internalize V ⊢ (&'1 ≐ &'0) 🡒 φ⤉⤉.subst ![&'1] 🡒 φ⤉⤉.subst ![&'0] := by
       have := TProof.specialize₂_shift! ihφ &'0 &'1
-      simpa [Semiformula.free, SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
+      simpa [SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
         using this
     have ihψ :
         T.internalize V ⊢ (&'1 ≐ &'0) 🡒 ψ⤉⤉.subst ![&'1] 🡒 ψ⤉⤉.subst ![&'0] := by
       have := TProof.specialize₂_shift! ihψ &'0 &'1
-      simpa [Semiformula.free, SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
+      simpa [SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
         using this
     cl_prover [ihφ, ihψ]
   | verum =>
@@ -446,7 +446,7 @@ lemma replace_aux (φ : V) :
       suffices T.internalize V ⊢
           ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 (t ≐ u).subst ![#'1] 🡒 (t ≐ u).subst ![#'0]) by
         have := (tprovable_iff_provable (T := T)).mp this
-        simpa [-substs_equals, veq, val_all] using! this
+        simpa [-substs_equals, veq] using! this
       simpa using replace_eq T t u
     · let t : Semiterm V ℒₒᵣ 1 := ⟨v.[0], by simpa using hv.nth (by simp)⟩
       let u : Semiterm V ℒₒᵣ 1 := ⟨v.[1], by simpa using hv.nth (by simp)⟩
@@ -454,7 +454,7 @@ lemma replace_aux (φ : V) :
       suffices T.internalize V ⊢
           ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 (t <' u).subst ![#'1] 🡒 (t <' u).subst ![#'0]) by
         have := (tprovable_iff_provable (T := T)).mp this
-        simpa [-substs_lessThan, veq, val_all] using! this
+        simpa [-substs_lessThan, veq] using! this
       simpa using replace_lt T t u
   | nrel k R v hR hv =>
     rcases isRel_iff_LOR.mp hR with (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
@@ -464,7 +464,7 @@ lemma replace_aux (φ : V) :
       suffices T.internalize V ⊢
           ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 (t ≉ u).subst ![#'1] 🡒 (t ≉ u).subst ![#'0]) by
         have := (tprovable_iff_provable (T := T)).mp this
-        simpa [-substs_notEquals, veq, val_all] using! this
+        simpa [-substs_notEquals, veq] using! this
       simpa using replace_ne T t u
     · let t : Semiterm V ℒₒᵣ 1 := ⟨v.[0], by simpa using hv.nth (by simp)⟩
       let u : Semiterm V ℒₒᵣ 1 := ⟨v.[1], by simpa using hv.nth (by simp)⟩
@@ -472,7 +472,7 @@ lemma replace_aux (φ : V) :
       suffices T.internalize V ⊢
           ∀¹ ∀¹ ((#'1 ≐ #'0) 🡒 (t ≮' u).subst ![#'1] 🡒 (t ≮' u).subst ![#'0]) by
         have := (tprovable_iff_provable (T := T)).mp this
-        simpa [-substs_notLessThan, veq, val_all] using! this
+        simpa [-substs_notLessThan, veq] using! this
       simpa using replace_nlt T t u
   | all p hp ih =>
     let φ : Semiformula V ℒₒᵣ 2 := ⟨p, hp⟩
@@ -489,7 +489,7 @@ lemma replace_aux (φ : V) :
     suffices
         T.internalize V ⊢ (&'1 ≐ &'0) 🡒 ∀¹ φ⤉⤉.subst ![#'0, &'1] 🡒 ∀¹ φ⤉⤉.subst ![#'0, &'0] by
       apply TProof.all₂!;
-      simpa [Semiformula.free, SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
+      simpa [SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
     apply deduct'
     apply TProof.all_imp_all!
     apply deductInv'
@@ -511,7 +511,7 @@ lemma replace_aux (φ : V) :
     suffices
         T.internalize V ⊢ (&'1 ≐ &'0) 🡒 ∃¹ φ⤉⤉.subst ![#'0, &'1] 🡒 ∃¹ φ⤉⤉.subst ![#'0, &'0] by
       apply TProof.all₂!;
-      simpa [Semiformula.free, SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
+      simpa [SemitermVec.q, Semiformula.shift_substs, Semiformula.substs_substs]
     apply deduct'
     apply TProof.exs_imp_exs!
     apply deductInv'

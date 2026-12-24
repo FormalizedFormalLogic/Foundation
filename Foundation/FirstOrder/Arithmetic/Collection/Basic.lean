@@ -37,8 +37,7 @@ lemma collection {R : V → V → Prop}
     Theory.models (T := CollectionScheme C) V (by simpa using mem_CollectionScheme_of_mem hφ)
   have h' : ∀ (e : ℕ → V) (a : V), (∀ x < a, ∃ y, φ.Eval ![x, y] e) →
       ∃ b, ∀ x < a, ∃ y < b, φ.Eval ![x, y] e := by
-    simpa [models_iff, Semiformula.eval_univCl, collectionAxiom, Semiformula.eval_ballLT,
-      Semiformula.eval_bexsLT, Semiformula.eval_substs] using this
+    simpa [collectionAxiom] using this
   apply h' e a ?_ |>.imp
   · grind
   · grind
@@ -53,8 +52,7 @@ lemma CollectionScheme.models_of_collection
   rintro _ ⟨φ, hφ, rfl⟩
   suffices ∀ e : ℕ → V, ∀ a : V,
       (∀ x < a, ∃ y, φ.Eval ![x, y] e) → ∃ b, ∀ x < a, ∃ y < b, φ.Eval ![x, y] e by
-    simpa [models_iff, Semiformula.eval_univCl, collectionAxiom, Semiformula.eval_ballLT,
-      Semiformula.eval_bexsLT, Semiformula.eval_substs] using this
+    simpa [collectionAxiom] using this
   intro e a
   exact H (Bounding.definableRel_of_hierarchy hφ e) a
 

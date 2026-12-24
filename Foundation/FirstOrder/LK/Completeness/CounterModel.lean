@@ -135,7 +135,7 @@ lemma GenericForces.henkin {p : ℙ} {φ : Semiproposition K 1} : p ⊫ ∃¹ φ
 @[simp] lemma GenericForces.fal {p : ℙ} : p ⊫ ∀¹ φ ↔ ∀ t, p ⊫ φ/[t] := calc
   p ⊫ ∀¹ φ ↔ p ⊫ ∼(∃¹ ∼φ) := by simp
   _         ↔ ¬p ⊫ ∃¹ ∼φ := by rw [GenericForces.neg]
-  _         ↔ ∀ t, p ⊫ φ/[t] := by simp [GenericForces.exs]
+  _         ↔ ∀ t, p ⊫ φ/[t] := by simp
 
 @[simp] lemma GenericForces.and {p : ℙ} {φ ψ : Proposition K} : p ⊫ φ ⋏ ψ ↔ p ⊫ φ ∧ p ⊫ ψ := by
   constructor
@@ -210,7 +210,7 @@ lemma satisfiable_of_irrefutable (σ : Sentence L) (h : 𝐋𝐊¹ ⊬ ∼(σ : 
     contradiction
   have : Satisfiable {π} :=
     ⟨⟨_, inferInstance, termModelOf (ConsistentSequent.ofUnprovable π (by simpa using this))⟩, by
-      simpa [models_iff] using refl (π : Proposition K) (by simpa using this)⟩
+      simpa using refl (π : Proposition K) (by simpa using this)⟩
   simpa [Theory.lMap, π] using satisfiable_lMap L.unsub this
 
 end LK

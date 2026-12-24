@@ -269,8 +269,8 @@ instance : ForcingRelation.IntKripke W (· ≥ ·) where
   falsum w := by rintro ⟨⟩
   and w := by simp [forces₀_def]
   or w := by simp [forces₀_def]
-  imply w := by simp [forces₀_def, Forces.imply]
-  not w := by simp [forces₀_def, Forces.not]
+  imply w := by simp [forces₀_def]
+  not w := by simp [forces₀_def]
   monotone := monotone
 
 open Semantics

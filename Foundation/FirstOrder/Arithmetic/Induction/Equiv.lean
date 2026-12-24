@@ -52,7 +52,7 @@ lemma succ_induction_forall_sigma [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 𝚷 (n + 1
     apply forall_congr'
     intro w
     apply Iff.trans (show Q x w ↔ χ.Eval ![x, w] f by simpa using hiff ![x, w])
-    simp [Semiformula.eval_substs]
+    simp
   exact InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1))
     ⟨f, _, (hχ.rew _).all, hP⟩ zero succ
 
@@ -69,7 +69,7 @@ lemma succ_induction_exists_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡�
       apply exists_congr
       intro w
       apply Iff.trans (show Q x w ↔ χ.Eval ![x, w] f by simpa using hiff ![x, w])
-      simp [Semiformula.eval_substs]
+      simp
     exact InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (n + 1))
       ⟨f, _, (hχ.rew _).exs, hP⟩ zero succ
   · have neg_succ_induction {P : V → Prop} {Q : V → V → Prop} (hQ : 𝚺ᴬ_[n].DefinableRel Q)
@@ -185,8 +185,7 @@ lemma models_IBroadSigma_of_models_InductionOnPrenexHierarchy (Γ : Polarity) (n
     rintro _ ⟨φ, hφ, rfl⟩
     suffices ∀ f : ℕ → V, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
         ∀ x, φ.Eval ![x] f by
-      simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
-        Matrix.constant_eq_singleton] using this
+      simpa [succInd, Matrix.constant_eq_singleton] using this
     intro f
     obtain ⟨Q, hQ, hiff⟩ := exists_pi_definableRel_iff (Bounding.definablePred_of_hierarchy hφ f)
     exact succ_induction_exists_pi Γ hQ hiff
@@ -264,8 +263,7 @@ lemma models_InductionOnPrenexHierarchy_of_models_LeastNumberOnPrenexHierarchy (
   rintro _ ⟨φ, hφ, rfl⟩
   suffices ∀ f : ℕ → V, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
       ∀ x, φ.Eval ![x] f by
-    simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
-      Matrix.constant_eq_singleton] using this
+    simpa [succInd, Matrix.constant_eq_singleton] using this
   intro f
   exact LeastNumberOnPrenexHierarchy.succ_induction Γ n hφ f
 

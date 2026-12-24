@@ -202,7 +202,7 @@ lemma Semiformula.eval_uLift {e : Fin n → ULift.{v'} M} {f : ξ → ULift.{v'}
 variable (L M)
 
 lemma uLift_elementaryEquiv [Nonempty M] : ULift.{v'} M ≡ₑ[L] M := ⟨by
-  intro σ; simp [models_iff, Semiformula.eval_uLift, Matrix.empty_eq, Empty.eq_elim]⟩
+  intro σ; simp [Semiformula.eval_uLift, Matrix.empty_eq, Empty.eq_elim]⟩
 
 end ULift
 

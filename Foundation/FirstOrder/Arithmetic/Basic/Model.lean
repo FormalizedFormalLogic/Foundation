@@ -98,7 +98,7 @@ lemma provable_iff_of_models_iff {T : ArithmeticTheory} [𝗘𝗤 ℒₒᵣ ⪯ 
     T ⊢ ∀¹* (φ 🡘 ψ) := by
   apply Arithmetic.complete T _
   intro V _ _
-  simpa [models_iff] using h V
+  simpa using h V
 
 lemma models_iff_of_provable_iff {T : ArithmeticTheory} [𝗘𝗤 ℒₒᵣ ⪯ T] {n}
     {φ ψ : ArithmeticSemisentence n} (h : T ⊢ ∀¹* (φ 🡘 ψ)) (V : Type*)

@@ -100,7 +100,7 @@ variable {hD} {S : { S // ¬D S }} {x C A B : Formula α}
 
 lemma subset_saturateStep : S.val ⊆ (saturateStep hD x S).val := by
   obtain ⟨S, hS⟩ := S;
-  cases x <;> simp only [saturateStep] <;> (try split_ifs) <;> simp [Finset.subset_insert];
+  cases x <;> simp only [saturateStep] <;> (try split_ifs) <;> simp;
 
 lemma saturateStep_new :
     (C ∈ (saturateStep hD x S).val.ant → C ∈ S.val.ant ∨ C.complexity < x.complexity) ∧

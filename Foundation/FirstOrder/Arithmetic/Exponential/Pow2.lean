@@ -25,7 +25,7 @@ def _root_.FFL.FirstOrder.Arithmetic.pow2Def : 𝚺ᴬ₀.Semisentence 1 :=
   .mkSigma “a. 0 < a ∧ ∀ r <⁺ a, 1 < r → r ∣ a → 2 ∣ r”
 
 instance pow2_defined : 𝚺ᴬ₀-Predicate (Pow2 : V → Prop) via pow2Def := .mk fun v ↦ by
-  simp [Semiformula.eval_substs, Pow2, pow2Def]
+  simp [Pow2, pow2Def]
 
 instance pow2_definable : 𝚺ᴬ₀-Predicate (Pow2 : V → Prop) := pow2_defined.to_definable
 
@@ -80,7 +80,7 @@ lemma Pow2.elim {p : V} : Pow2 p ↔ p = 1 ∨ ∃ q, p = 2 * q ∧ Pow2 q :=
         right; exact ⟨q, rfl, pow2_mul_two.mp H⟩
       · have : p = 1 := le_antisymm (by simpa using hp) (pos_iff_one_le.mp H.pos)
         left; exact this,
-   by rintro (rfl | ⟨q, rfl, hq⟩) <;> simp [pow2_one, pow2_mul_two, *]⟩
+   by rintro (rfl | ⟨q, rfl, hq⟩) <;> simp [pow2_mul_two, *]⟩
 
 @[simp] lemma pow2_two : Pow2 (2 : V) := Pow2.elim.mpr (Or.inr ⟨1, by simp⟩)
 

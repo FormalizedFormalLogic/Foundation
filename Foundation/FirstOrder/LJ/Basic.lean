@@ -273,7 +273,7 @@ def rewrite (f : ℕ → SyntacticTerm L) {Γ : Sequent L} {Ξ : Head L} : Γ �
       (Ξ := Head.rewrite f Ξ) (φ := Rew.rewrite (Rew.bShift ∘ f) ▹ φ) <|
       (rewrite g d).cast
         (by simp [g, Rewriting.shifts, free_rewrite_eq, shift_rewrite_eq, Function.comp_def])
-        (by cases Ξ <;> simp [g, Head.rewrite, Head.shift, shift_rewrite_eq]))
+        (by cases Ξ <;> simp [g, Head.rewrite, shift_rewrite_eq]))
       |>.cast (by simp [Rew.q_rewrite])
 
 /-- Height of an LJ derivation, with initial rules at height zero (standard definition). -/

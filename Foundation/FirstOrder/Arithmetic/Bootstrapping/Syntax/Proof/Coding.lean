@@ -60,7 +60,7 @@ omit [L.DecidableEq] in
   by_cases hp : φ ∈ Γ
   · simp [Sequent.mem_quote_iff, hp, insert_eq_self_of_mem]
   · have : (⌜insert φ Γ⌝ : V) = Exp.exp ⌜φ⌝ + ⌜Γ⌝ := by simp [Sequent.quote_def, hp]
-    simp [Sequent.mem_quote_iff, this, insert_eq, bitInsert, hp, add_comm]
+    simp [this, insert_eq, bitInsert, hp, add_comm]
 
 omit [L.DecidableEq] in
 lemma Sequent.mem_quote [L.DecidableEq] {x : V} {Γ : Finset (Proposition L)}
@@ -75,7 +75,7 @@ lemma Sequent.mem_quote_iff' {x : V} {Γ : Finset (Proposition L)} :
     x ∈ (⌜Γ⌝ : V) ↔ (∃ φ ∈ Γ, x = ⌜φ⌝) := by
   constructor
   · intro h; exact Sequent.mem_quote h
-  · rintro ⟨p, hp, rfl⟩; simp [Sequent.mem_quote_iff, hp]
+  · rintro ⟨p, hp, rfl⟩; simp [hp]
 
 @[simp] lemma Sequent.quote_subset_quote {Γ Δ : Finset (Proposition L)} :
     (⌜Γ⌝ : V) ⊆ ⌜Δ⌝ ↔ Γ ⊆ Δ :=
@@ -91,11 +91,11 @@ lemma setShift_quote (Γ : Finset (Proposition L)) :
   · rintro ⟨x, hx, rfl⟩
     rcases Sequent.mem_quote hx with ⟨p, _, rfl⟩
     rw [←Semiformula.quote_shift, Sequent.mem_quote_iff]
-    simpa using ⟨p, by simpa [Sequent.mem_quote_iff] using hx, rfl⟩
+    simpa using ⟨p, by simpa using hx, rfl⟩
   · intro hx
     rcases Sequent.mem_quote hx with ⟨p', hp', rfl⟩
     rcases by simpa using hp' with ⟨p, hp, rfl⟩
-    exact ⟨⌜p⌝, by simpa [Sequent.mem_quote_iff] using hp, by simp [Semiformula.quote_def]⟩
+    exact ⟨⌜p⌝, by simpa using hp, by simp [Semiformula.quote_def]⟩
 
 @[simp] lemma formulaSet_quote_finset (Γ : Finset (Proposition L)) :
     IsFormulaSet L (⌜Γ⌝ : V) := by
@@ -141,7 +141,7 @@ lemma Sequent.coe_eq (Γ : Finset (Proposition L)) : (↑(⌜Γ⌝ : ℕ) : V) =
   induction Γ using Finset.induction
   · simp
   case insert φ s h ih =>
-    simp [insert_absolute, ih, Semiformula.coe_quote_eq_quote]
+    simp [insert_absolute, ih]
 
 @[simp] lemma Sequent.typed_quote_subset_typed_quote {Γ Δ : Finset (Proposition L)} :
     (⌜Γ⌝ : Bootstrapping.Sequent V L) ⊆ ⌜Δ⌝ ↔ Γ ⊆ Δ := Sequent.quote_subset_quote
@@ -165,7 +165,7 @@ lemma isFormulaSet_sound {s : ℕ} : IsFormulaSet L s → ∃ S : Finset (Propos
       simpa [hps x hxs] using hxs
     · intro h
       rw [←hps x h]
-      simpa [LK2.Derivation.Sequent.mem_quote_iff] using
+      simpa using
         ⟨x, Nat.mem_bitIndices.mp (mem_iff_mem_bitIndices.mp h), rfl⟩⟩
 
 variable (V)
@@ -360,14 +360,14 @@ lemma Derivation.sound {d : ℕ} (h : Derivation T d) : ∃ Γ, ⌜Γ⌝ = fstId
     rcases fpq.2.sound with ⟨ψ, rfl⟩
     rcases ih d (by simp) hd with ⟨Δ, hΔ, ⟨b⟩⟩
     refine ⟨LK2.Derivation.or (φ := φ) (ψ := ψ)
-      (by simp [←Sequent.mem_quote_iff (V := ℕ), Semiformula.quote_or, hpq])
+      (by simp [←Sequent.mem_quote_iff (V := ℕ), hpq])
       (b.cast <| Sequent.quote_inj (V := ℕ) (by simp [hΔ, h]))⟩
   · rcases by simpa using hΓ
     have : IsSemiformula L 1 φ := by simpa using hs (^∀ φ) (by simp [hps])
     rcases this.sound with ⟨φ, rfl⟩
     rcases ih d (by simp) dd with ⟨Δ, hΔ, ⟨b⟩⟩
     refine ⟨LK2.Derivation.all (φ := φ)
-      (by simp [←Sequent.mem_quote_iff (V := ℕ), Semiformula.quote_all, hps])
+      (by simp [←Sequent.mem_quote_iff (V := ℕ), hps])
       (b.cast <| Sequent.quote_inj (V := ℕ) <| by
         simp [hΔ, hd, setShift_quote, Semiformula.quote_def])⟩
   · rcases by simpa using hΓ
@@ -376,7 +376,7 @@ lemma Derivation.sound {d : ℕ} (h : Derivation T d) : ∃ Γ, ⌜Γ⌝ = fstId
     rcases ht.sound with ⟨t, rfl⟩
     rcases ih d (by simp) dd with ⟨Δ, hΔ, ⟨b⟩⟩
     refine ⟨LK2.Derivation.exs (φ := φ)
-      (by simp [←Sequent.mem_quote_iff (V := ℕ), Semiformula.quote_ex, hps]) t
+      (by simp [←Sequent.mem_quote_iff (V := ℕ), hps]) t
       (b.cast <| Sequent.quote_inj (V := ℕ) <| by
         simp [hΔ, hd, substs1, Matrix.constant_eq_singleton, Semiformula.quote_def,
           Semiterm.quote_def])⟩

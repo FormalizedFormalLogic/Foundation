@@ -353,7 +353,7 @@ def sound {Γ : LJ.Sequent L} {Ξ : LJ.Head L}
       let dt : Γ + ⦃φ/[t]⦄ ⊢ᴸᴶ¹ Ξ := (d.rewrite f).cast
         (by simp [f, Rewriting.shifts, Multiset.map_map, rewrite_shift_eq,
           rewrite_free_eq_subst])
-        (by cases Ξ <;> simp [f, LJ.Head.shift, LJ.Head.rewrite, rewrite_shift_eq])
+        (by cases Ξ <;> simp [f, LJ.Head.rewrite, rewrite_shift_eq])
       let bΓ := b.ofSubset (by intro θ hθ; simp_all)
       sound dt p tp <| bΓ.cons bt
   termination_by d.height
@@ -432,7 +432,7 @@ protected def refl : (φ : Proposition L) → ⦃φ⦄ ⊩ φᴺ
       by simpa using ihψ.monotone (.K_right (p := 0) φ ψ)⟩
   |     φ ⋎ ψ => refl.or (Forces.refl φ) (Forces.refl ψ)
   |      ∀¹ φ => allEquiv.symm fun t ↦
-    let b : ⦃φ/[t]⦄ ⊩ φᴺ/[t] := by simpa [Semiformula.rew_doubleNegation] using Forces.refl (φ/[t])
+    let b : ⦃φ/[t]⦄ ⊩ φᴺ/[t] := by simpa using Forces.refl (φ/[t])
     by simpa using b.monotone (StrongerThan.all (p := 0) φ t)
   |      ∃¹ φ => refl.exs fun x ↦ Forces.refl (φ/[&x])
   termination_by φ => φ.complexity

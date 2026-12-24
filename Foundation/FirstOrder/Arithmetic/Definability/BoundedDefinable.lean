@@ -41,7 +41,7 @@ namespace Bounded
 
 @[simp] lemma term_retraction [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (t : ArithmeticSemiterm V n) (e : Fin n → Fin k) :
     Bounded fun v : Fin k → V ↦ t.val (fun x ↦ v (e x)) id :=
-  ⟨Rew.subst (fun x ↦ #(e x)) t, by intro _; simp [Semiterm.val_substs, Function.comp_def]⟩
+  ⟨Rew.subst (fun x ↦ #(e x)) t, by intro _; simp [Function.comp_def]⟩
 
 @[simp] lemma term [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (t : ArithmeticSemiterm V k) :
     Bounded fun v : Fin k → V => t.val v id :=
@@ -51,7 +51,7 @@ lemma retraction {f : (Fin k → V) → V} (hf : Bounded f) (e : Fin k → Fin n
     Bounded fun v ↦ f (fun i ↦ v (e i)) := by
   rcases hf with ⟨t, ht⟩
   exact ⟨Rew.subst (fun x ↦ #(e x)) t,
-    by intro _; simp [Semiterm.val_substs, Function.comp_def, ht]⟩
+    by intro _; simp [Function.comp_def, ht]⟩
 
 lemma comp [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {k} {f : (Fin l → V) → V} {g : Fin l → (Fin k → V) → V}
     (hf : Bounded f) (hg : ∀ i, Bounded (g i)) :
@@ -61,7 +61,7 @@ lemma comp [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {k} {f : (Fin l → V) → V} {g :
     choose tg htg using fun i ↦ (hg i).bounded
     exact ⟨Rew.subst tg tf, by
       intro v
-      simpa [Semiterm.val_substs, Function.comp_def]
+      simpa [Function.comp_def]
         using! le_trans (htf (g · v))
           (Tarski.Structure.Monotone.term_monotone tf (fun i ↦ htg i v) (by simp))⟩
 

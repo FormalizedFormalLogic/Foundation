@@ -343,8 +343,8 @@ def bLeft (f : Fin N₂ → Fin N₃) (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ) : Re
 lemma bLeft_q (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ) (f : Fin N₂ → Fin N₃) :
     (Ω.bLeft f)𐞥 = Ω𐞥.bLeft (Fin.retrusion f) := by
   ext X
-  · cases X using Fin.cases <;> simp [q_bv_succ, bLeft_bv, bmap_comp]
-  · simp [q_fv, bLeft_fv, bmap_comp]
+  · cases X using Fin.cases <;> simp [bmap_comp]
+  · simp [bmap_comp]
 
 lemma app_bmap_eq_bLeft (f : Fin N₂ → Fin N₃) (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ)
     (φ : Semiformula L Ξ₁ ξ N₁ n) :
@@ -364,8 +364,8 @@ def bRight (f : Fin N₀ → Fin N₁) (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ) : R
 lemma bRight_q (f : Fin N₀ → Fin N₁) (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ) :
     (Ω.bRight f)𐞥 = Ω𐞥.bRight (Fin.retrusion f) := by
   ext X
-  · cases X using Fin.cases <;> simp [bRight_bv]
-  · simp [bRight_fv]
+  · cases X using Fin.cases <;> simp
+  · simp
 
 lemma bmap_app_eq (f : Fin N₀ → Fin N₁) (Ω : Rew L Ξ₁ N₁ Ξ₂ N₂ ξ) (φ : Semiformula L Ξ₁ ξ N₀ n) :
     Ω • φ.bmap f = Ω.bRight f • φ := by
@@ -413,7 +413,7 @@ section free
     case succ X =>
       simp
       cases X using Fin.lastCases <;> simp [-Fin.castSucc_succ, Fin.succ_castSucc]
-  · simp [free]
+  · simp
 
 end free
 
@@ -481,8 +481,8 @@ section subst
 lemma q_subst (Φ : Fin N₁ → Semiformula L Ξ₁ ξ N₂ 1) :
     (subst Φ)𐞥 = subst ((#0 ∈# 0) :> fun X ↦ (Φ X).bmap .succ) := by
   ext X
-  · cases X using Fin.cases <;> simp [subst]
-  · simp [subst]
+  · cases X using Fin.cases <;> simp
+  · simp
 
 end subst
 

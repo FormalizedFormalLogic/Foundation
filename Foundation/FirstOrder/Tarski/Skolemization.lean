@@ -77,7 +77,7 @@ lemma closed {v : Fin k → M} (hv : ∀ i, v i ∈ SkolemHull L s)
   let t : Term L.skolemFunction₁ s := .func φ.skolem₁ u
   refine ⟨t.val ![] (↑), by simp, ?_⟩
   suffices φ.Evalb ((Classical.epsilon fun z ↦ φ.Evalb (z :> v)) :> v) by
-    simpa [t, Semiterm.val_func, Function.comp_def, hu]
+    simpa [t, Function.comp_def, hu]
   exact Classical.epsilon_spec H
 
 variable [L.Eq] [Tarski.Structure.Eq L M]
@@ -86,9 +86,9 @@ lemma closed_func {v : Fin k → M} (hv : ∀ i, v i ∈ SkolemHull L s)
     {f : L.Func k} : Tarski.Structure.func f v ∈ SkolemHull L s := by
   have : ∃ z ∈ SkolemHull L s, “#0 = !!(Semiterm.func f fun i ↦ #i.succ)”.Evalb (z :> v) :=
     closed hv (φ := “#0 = !!(Semiterm.func f fun i ↦ #i.succ)”)
-      (by simp [Semiterm.val_func]; simp [Function.comp_def])
+      (by simp; simp [Function.comp_def])
   rcases this with ⟨z, hz, e⟩
-  have : z = func f v := by simpa [Semiterm.val_func] using! e
+  have : z = func f v := by simpa using! e
   rcases this; assumption
 
 variable (𝓼 s)
@@ -126,7 +126,7 @@ variable {𝓼 s}
     φ.Evalb (M := SkolemHull L s) b ↔ φ.Evalb (M := M) (b ·) :=
   match φ with
   | .rel R v | .nrel R v => by
-    simp [Semiformula.eval_rel, Semiformula.eval_nrel, Empty.eq_elim, Function.comp_def]
+    simp [Empty.eq_elim, Function.comp_def]
   | ⊤ | ⊥ => by simp
   | φ ⋏ ψ | φ ⋎ ψ => by simp [str_eval (φ := φ), str_eval (φ := ψ)]
   | ∀¹ φ => by
@@ -149,7 +149,7 @@ variable {𝓼 s}
 
 /-- Downward Löwenheim-Skolem theorem for countable language (1) -/
 instance (priority := 50) elementaryEquiv : (SkolemHull L s) ≡ₑ[L] M where
-  models {φ} := by simp [models_iff, Matrix.empty_eq]
+  models {φ} := by simp [Matrix.empty_eq]
 
 instance (priority := 50) eq : Tarski.Structure.Eq L (SkolemHull L s) := ⟨fun x y ↦ by
   rw [Subtype.ext_iff]

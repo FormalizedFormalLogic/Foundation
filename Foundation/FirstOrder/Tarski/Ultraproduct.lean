@@ -45,7 +45,7 @@ variable {n : ℕ} (e : Fin n → Uprod A 𝓤) (ε : ξ → Uprod A 𝓤)
 
 lemma val_Uprod (t : Semiterm L ξ n) :
     t.val e ε = ⟨fun i ↦ t.val (fun x ↦ (e x).val i) (fun x ↦ (ε x).val i)⟩ := by
-  induction t <;> simp [*, val_func, Function.comp_def]
+  induction t <;> simp [*, Function.comp_def]
 
 end Semiterm
 
@@ -72,7 +72,7 @@ lemma eval_Uprod [(i : I) → Nonempty (A i)] {φ : Semiformula L ξ n} :
   case hrel k r v =>
     simp [Semiterm.val_Uprod, Function.comp_def]
   case hnrel k r v =>
-    simpa [*, eval_nrel, Semiterm.val_Uprod, Function.comp_def]
+    simpa [*, Semiterm.val_Uprod, Function.comp_def]
       using! Ultrafilter.compl_mem_iff_notMem.symm
   case hand =>
     simpa [*, -Filter.inter_mem_iff, Function.comp_def] using! Filter.inter_mem_iff.symm
@@ -124,7 +124,7 @@ end Semiformula
 
 lemma models_Uprod [Nonempty I] [(i : I) → Nonempty (A i)] {φ : Sentence L} :
     (Uprod A 𝓤)↓[L] ⊧ φ ↔ {i | (A i)↓[L] ⊧ φ} ∈ 𝓤 := by
-  simp [models_iff, Semiformula.val_Uprod, Empty.eq_elim]
+  simp [Semiformula.val_Uprod, Empty.eq_elim]
 
 variable (A)
 

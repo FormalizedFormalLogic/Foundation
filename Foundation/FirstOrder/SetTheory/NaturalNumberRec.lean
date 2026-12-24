@@ -73,7 +73,7 @@ lemma cseq_defined :
 instance cseq_definable_param (v : Fin k → V) : ℒₛₑₜ-relation (c.CSeq v) := by
   use (Rew.embSubsts (#1 :> #0 :> fun i : Fin k ↦ &(v i))) ▹ p.cseqDef
   intro w
-  simpa [Semiformula.eval_embSubsts, Matrix.comp_vecCons', Function.comp_def]
+  simpa [Matrix.comp_vecCons', Function.comp_def]
     using c.cseq_defined.iff (w 1 :> w 0 :> v)
 
 namespace CSeq
@@ -89,14 +89,14 @@ lemma index_mem (h : c.CSeq v n s) (hz : ⟨i, z⟩ₖ ∈ s) : i ∈ (ω : V) :
 
 lemma initial (v : Fin k → V) : c.CSeq v 0 {⟨0, c.zero v⟩ₖ} :=
   ⟨zero_mem_ω, inferInstance, by
-    ext x; simp [mem_domain_iff, zero_def, kpair_iff, SetTheory.succ],
+    ext x; simp [zero_def, SetTheory.succ],
     by simp, by simp [zero_def]⟩
 
 lemma successor (h : c.CSeq v n s) (hz : ⟨n, z⟩ₖ ∈ s) :
     c.CSeq v (SetTheory.succ n) (insert ⟨SetTheory.succ n, c.succ v n z⟩ₖ s) where
   nat := ω_succ_closed h.nat
   isFunction := IsFunction.insert s _ _ (by simp [h.domain_eq]) (hf := h.isFunction)
-  domain_eq := by simp [domain_insert, h.domain_eq, SetTheory.succ]
+  domain_eq := by simp [h.domain_eq, SetTheory.succ]
   zero := by simp [h.zero]
   succ := by
     intro i hi y hiy

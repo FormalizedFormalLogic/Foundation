@@ -40,7 +40,7 @@ protected abbrev cast (d : ⊢ᴸᴷ⁰ Δ) (e : Δ = Γ := by abel) : ⊢ᴸᴷ
 
 @[simp] lemma height_cast (d : ⊢ᴸᴷ⁰ Δ) (e : Δ = Γ) :
     height (LK.Derivation.cast d e) = height d := by
-  rcases e with rfl; simp [LK.Derivation.cast]
+  rcases e with rfl; simp
 
 instance : Structural (LK.Derivation (α := α)) where
   weakening d := d.weakening

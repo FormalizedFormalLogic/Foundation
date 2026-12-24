@@ -121,16 +121,16 @@ lemma comp_vecCons' (f : α → β) (a : α) (s : Fin n → α) :
 
 @[simp] lemma comp₀ {f : α → β} : f ∘ (![] : Fin 0 → α) = ![] := by simp [Matrix.empty_eq]
 
-@[simp] lemma comp₁ {f : α → β} (a : α) : f ∘ ![a] = ![f a] := by simp [comp_vecCons'']
+@[simp] lemma comp₁ {f : α → β} (a : α) : f ∘ ![a] = ![f a] := by simp
 
 @[simp] lemma comp₂ {f : α → β} (a₁ a₂ : α) :
-    f ∘ ![a₁, a₂] = ![f a₁, f a₂] := by simp [comp_vecCons'']
+    f ∘ ![a₁, a₂] = ![f a₁, f a₂] := by simp
 
 @[simp] lemma comp₃ {f : α → β} (a₁ a₂ a₃ : α) :
-    f ∘ ![a₁, a₂, a₃] = ![f a₁, f a₂, f a₃] := by simp [comp_vecCons'']
+    f ∘ ![a₁, a₂, a₃] = ![f a₁, f a₂, f a₃] := by simp
 
 @[simp] lemma comp₄ {f : α → β} (a₁ a₂ a₃ a₄ : α) :
-    f ∘ ![a₁, a₂, a₃, a₄] = ![f a₁, f a₂, f a₃, f a₄] := by simp [comp_vecCons'']
+    f ∘ ![a₁, a₂, a₃, a₄] = ![f a₁, f a₂, f a₃, f a₄] := by simp
 
 lemma comp_vecConsLast (f : α → β) (a : α) (s : Fin n → α) :
     (fun x => f <| (s <: a) x) = f ∘ s <: f a :=
