@@ -50,18 +50,18 @@ instance unit : Tarski.Structure L Unit where
   func := fun _ _ _ ↦ ()
   rel := fun _ _ _ ↦ True
 
-protected abbrev lMap {L₁ L₂ : Language} (φ : L₁ →ᵥ L₂) {M : Type w} (S : Tarski.Structure L₂ M) :
+protected abbrev lMap {L₁ L₂ : Language} (Λ : L₁ →ᵥ L₂) {M : Type w} (S : Tarski.Structure L₂ M) :
     Tarski.Structure L₁ M where
-  func  _ f := S.func (φ.func f)
-  rel _ r := S.rel (φ.rel r)
+  func  _ f := S.func (Λ.func f)
+  rel _ r := S.rel (Λ.rel r)
 
-variable (φ : L₁ →ᵥ L₂) {M : Type w} (s₂ : Tarski.Structure L₂ M)
+variable (Λ : L₁ →ᵥ L₂) {M : Type w} (s₂ : Tarski.Structure L₂ M)
 
 @[simp] lemma lMap_func {k} {f : L₁.Func k} {v : Fin k → M} :
-    (s₂.lMap φ).func f v = s₂.func (φ.func f) v := rfl
+    (s₂.lMap Λ).func f v = s₂.func (Λ.func f) v := rfl
 
 @[simp] lemma lMap_rel {k} {r : L₁.Rel k} {v : Fin k → M} :
-    (s₂.lMap φ).rel r v ↔ s₂.rel (φ.rel r) v := of_eq rfl
+    (s₂.lMap Λ).rel r v ↔ s₂.rel (Λ.rel r) v := of_eq rfl
 
 abbrev ofEquiv {M : Type w} [Tarski.Structure L M] {N : Type*} (Θ : M ≃ N) :
     Tarski.Structure L N where
@@ -150,11 +150,11 @@ lemma val_embSubsts (w : Fin k → Semiterm L ξ n) (t : Semiterm L Empty k) :
 
 section Language
 
-variable (φ : L₁ →ᵥ L₂) (b : Fin n → M) (f : ξ → M)
+variable (Λ : L₁ →ᵥ L₂) (b : Fin n → M) (f : ξ → M)
 
-lemma val_lMap (φ : L₁ →ᵥ L₂) (s₂ : Tarski.Structure L₂ M) (b : Fin n → M) (f : ξ → M)
+lemma val_lMap (Λ : L₁ →ᵥ L₂) (s₂ : Tarski.Structure L₂ M) (b : Fin n → M) (f : ξ → M)
     {t : Semiterm L₁ ξ n} :
-    (t.lMap φ).val (s := s₂) b f = t.val (s := s₂.lMap φ) b f := by
+    (t.lMap Λ).val (s := s₂) b f = t.val (s := s₂.lMap Λ) b f := by
   induction t <;> simp [*, val_func, Semiterm.lMap_func, Function.comp_def]
 
 end Language
