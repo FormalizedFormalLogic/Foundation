@@ -38,9 +38,7 @@ lemma succ_induction {P : V → Prop}
     refine ⟨φ.enumerateFVar, Rew.rewriteMap φ.idxOfFVar ▹ φ, by simp [hp], ?_⟩
     intro x
     simp only [hhp, Nat.succ_eq_add_one, Nat.reduceAdd, Semiformula.eval_rewriteMap]
-    exact Semiformula.eval_iff_of_funEqOn φ (by
-      intro z hz
-      simp [Semiformula.enumerateFVar_idxOfFVar (Semiformula.mem_fvarList_iff_fvar?.mpr hz)]))
+    simp)
     zero succ
 
 lemma least_number {P : V → Prop}

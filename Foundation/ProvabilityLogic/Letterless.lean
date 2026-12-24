@@ -82,15 +82,9 @@ def trace (A : LetterlessFormula) : Set ℕ := A.spectrumᶜ
 @[simp, grind =] lemma spectrum_bot : spectrum ⊥ = ∅ := rfl
 @[simp, grind =] lemma spectrum_imp : spectrum (A 🡒 B) = A.spectrumᶜ ∪ B.spectrum := rfl
 @[simp, grind =] lemma spectrum_box : spectrum (□A) = { n | ∀ i < n, i ∈ A.spectrum } := rfl
-@[simp, grind =] lemma spectrum_top : spectrum ⊤ = Set.univ := by
-  change (∅ : Set ℕ)ᶜ ∪ ∅ = _;
-  simp;
-@[simp, grind =] lemma spectrum_neg : spectrum (∼A) = A.spectrumᶜ := by
-  change A.spectrumᶜ ∪ ∅ = _;
-  simp;
-@[simp, grind =] lemma spectrum_and : spectrum (A ⋏ B) = A.spectrum ∩ B.spectrum := by
-  change (A.spectrumᶜ ∪ (B.spectrumᶜ ∪ ∅))ᶜ ∪ ∅ = _;
-  simp;
+@[simp, grind =] lemma spectrum_top : spectrum ⊤ = Set.univ := by grind
+@[simp, grind =] lemma spectrum_neg : spectrum (∼A) = A.spectrumᶜ := by grind
+@[simp, grind =] lemma spectrum_and : spectrum (A ⋏ B) = A.spectrum ∩ B.spectrum := by grind
 
 @[simp, grind =]
 lemma spectrum_boxItr_bot : spectrum (□^[n]⊥) = Set.Iio n := by

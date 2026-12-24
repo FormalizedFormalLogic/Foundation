@@ -44,8 +44,7 @@ omit [L.DecidableEq] in
         simpa [insert, bitInsert, (not_iff_not.mpr ih.symm).mp ha, add_comm]
       rw [Sequent.quote_def]
     simp only [quote_def, ha, not_false_eq_true, Finset.sum_insert, Finset.mem_insert]
-    rw [this]
-    simp [←ih]
+    simp_all
 
 lemma Sequent.quote_inj {Γ Δ : Finset (Proposition L)} :
     (⌜Γ⌝ : V) = ⌜Δ⌝ → Γ = Δ := fun h ↦ by
@@ -70,10 +69,7 @@ lemma Sequent.mem_quote [L.DecidableEq] {x : V} {Γ : Finset (Proposition L)}
   case empty => simp at hx
   case insert a Γ _ ih =>
     have : x = ⌜a⌝ ∨ x ∈ (⌜Γ⌝ : V) := by simpa using hx
-    rcases this with (rfl | hx)
-    · exact ⟨a, by simp⟩
-    · rcases ih hx with ⟨p, hx, rfl⟩
-      exact ⟨p, by simp [*]⟩
+    grind
 
 lemma Sequent.mem_quote_iff' {x : V} {Γ : Finset (Proposition L)} :
     x ∈ (⌜Γ⌝ : V) ↔ (∃ φ ∈ Γ, x = ⌜φ⌝) := by

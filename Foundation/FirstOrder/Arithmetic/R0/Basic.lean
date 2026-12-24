@@ -61,8 +61,7 @@ lemma lt_numeral_iff {x : M} {n : ℕ} : x < numeral n ↔ ∃ i : Fin n, x = nu
   · intro hx
     rcases (this x).mp hx with ⟨i, hi, rfl⟩
     exact ⟨⟨i, hi⟩, by simp⟩
-  · rintro ⟨i, rfl⟩
-    exact (this (numeral i)).mpr ⟨i, by simp, rfl⟩
+  grind
 
 lemma not_numeral_lt_self (n : ℕ) : ¬(numeral n : M) < numeral n := by
   induction n using Nat.strong_induction_on with

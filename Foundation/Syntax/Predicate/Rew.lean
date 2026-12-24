@@ -812,10 +812,7 @@ lemma fvar?_rew [DecidableEq ξ₁] [DecidableEq ξ₂]
     intro h; right; exact ⟨z, by simp [h]⟩
   case func k F v ih =>
     simp only [Rew.func, fvar?_func, forall_exists_index]
-    intro i hx
-    rcases ih i hx with (h | ⟨z, hi, hz⟩)
-    · left; exact h
-    · right; exact ⟨z, ⟨i, hi⟩, hz⟩
+    grind
 
 @[simp] lemma fvar?_bShift [DecidableEq ξ] {t : Semiterm L ξ n} {x} :
     (Rew.bShift t).FVar? x ↔ t.FVar? x := by
@@ -1126,7 +1123,6 @@ lemma emb_injective [Rewriting L ο O ξ F] [InjMapRewriting L ο O ξ F] :
     ω ▹ (emb (ξ := ξ₁) φ) = emb (ξ := ξ₂) φ := by
   unfold emb
   rw [←comp_app]
-  congr 2
   simp
 
 /-- `coe_subst_eq_subst_coe` -/

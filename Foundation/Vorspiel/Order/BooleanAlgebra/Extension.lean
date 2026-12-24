@@ -135,8 +135,7 @@ variable {e : A ≃o B} {a : α} {b : β}
 lemma IsCompanion.symm (h : IsCompanion e a b) : IsCompanion e.symm b a := by
   intro v
   have := h (e.symm v)
-  rw [OrderIso.apply_symm_apply] at this
-  exact ⟨this.1.symm, this.2.symm⟩
+  simp_all
 
 lemma exists_companionPiece [DenselyOrdered β] (e : A ≃o B) (a : α) (p : A) :
     ∃ c : β, c ≤ (e p : β) ∧ (c = ⊥ ↔ (p : α) ⊓ a = ⊥) ∧ (c = (e p : β) ↔ (p : α) ≤ a) := by
@@ -148,11 +147,7 @@ lemma exists_companionPiece [DenselyOrdered β] (e : A ≃o B) (a : α) (p : A) 
     · rw [eq_comm, val_map_eq_bot]
       exact ⟨fun h => le_of_eq_of_le h bot_le, fun h => by rw [← h₁, inf_eq_left.2 h]⟩
   by_cases h₂ : (p : α) ≤ a
-  · use e p
-    and_intros
-    · exact le_rfl
-    · exact ⟨fun h => by simp_all, fun h => absurd h h₁⟩
-    · exact iff_of_true rfl h₂
+  · simp_all
   have : ⊥ < (e p : β) := bot_lt_iff_ne_bot.2 fun h => h₁ (by simp [(val_map_eq_bot e p).1 h])
   obtain ⟨c, hc₁, hc₂⟩ := exists_between this
   exact ⟨c, hc₂.le, iff_of_false hc₁.ne' h₁, iff_of_false hc₂.ne h₂⟩

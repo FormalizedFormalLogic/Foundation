@@ -72,9 +72,7 @@ lemma succ_induction {P : V → Prop} (hP : Γ.altᴬ_[n].DefinablePred P)
   ) ha
   push Not at hmin
   obtain ⟨z, rfl⟩ := Arithmetic.exists_succ_of_ne_zero <|
-    show y ≠ 0 by
-    rintro rfl
-    contradiction
+    show y ≠ 0 by grind
   apply hy
   apply succ
   apply hmin

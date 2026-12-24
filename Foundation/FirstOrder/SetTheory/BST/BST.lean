@@ -48,8 +48,7 @@ lemma SSubset.iff {x y : V} : x ⊊ y ↔ x ⊆ y ∧ ∃ z ∈ y, z ∉ x := by
     apply subset_antisymm ss eq
   · rintro ⟨ss, ⟨z, hzy, hzx⟩⟩
     refine ⟨ss, ?_⟩
-    rintro rfl
-    contradiction
+    grind
 
 lemma SSubset.exists_not_mem {x y : V} (hxy : x ⊊ y) : ∃ z ∈ y, z ∉ x := (SSubset.iff.mp hxy).2
 

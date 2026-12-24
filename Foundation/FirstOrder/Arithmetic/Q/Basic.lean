@@ -15,9 +15,7 @@ lemma Nat.iff_lt_exists_add_succ {n m : ℕ} : n < m ↔ ∃ k, m = n + (k + 1) 
   · intro h;
     use m - n - 1;
     omega;
-  · rintro ⟨k, rfl⟩;
-    apply Nat.lt_add_of_pos_right;
-    omega;
+  grind
 
 namespace FFL.FirstOrder.Arithmetic
 
@@ -51,8 +49,7 @@ open ORingStructure
     · intro h;
       use (b - a - 1);
       omega;
-    · rintro ⟨c, hc⟩;
-      omega;
+    grind
   case zeroOrSucc =>
     simp [models_iff]
     omega;
@@ -120,8 +117,7 @@ protected lemma lt_def {a b : M} : a < b ↔ ∃ c : M, c + (a + 1) = b := by
 lemma one_ne_zero : (1 : M) ≠ 0 := by
   by_contra h;
   apply Arithmetic.succ_ne_zero (M := M) (a := 0);
-  rw [h];
-  apply Arithmetic.add_zero;
+  simp_all
 
 @[simp]
 lemma one_add_zero : (1 : M) + 0 = 1 := by simp;

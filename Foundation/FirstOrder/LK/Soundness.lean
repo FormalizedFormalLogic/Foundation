@@ -27,27 +27,19 @@ lemma sound {M : Type*} [s : Tarski.Structure L M] [Nonempty M] (f : ℕ → M) 
     rcases Multiset.mem_add.mp hr with hr | hr
     · exact ⟨r, by simp [hr], hhr⟩
     · rcases Multiset.mem_add.mp hr with hr | hr
-      · have : r = φ := by simpa using hr
-        subst r
-        exact ⟨φ ⋎ ψ, by simp, by simp [hhr]⟩
-      · have : r = ψ := by simpa using hr
-        subst r
-        exact ⟨φ ⋎ ψ, by simp, by simp [hhr]⟩
+      · simp_all
+      simp_all
   | and (Γ := Γ) (φ := φ) (ψ := ψ) dp dq => by
     have : (∃ r ∈ Γ, Evalf f r) ∨ Evalf f φ := by simpa using sound f dp
     rcases this with (⟨r, hr, hhr⟩ | hp)
     · exact ⟨r, by simp [hr], hhr⟩
     · have : (∃ r ∈ Γ, Evalf f r) ∨ Evalf f ψ := by simpa using sound f dq
-      rcases this with (⟨r, hr, hhr⟩ | hq)
-      · exact ⟨r, by simp [hr], hhr⟩
-      · exact ⟨φ ⋏ ψ, by simp, by simp [hp, hq]⟩
+      simp_all
   | all (Γ := Γ) (φ := φ) d => by
     have : (∃ ψ ∈ Γ, Evalf f ψ) ∨ ∀ a : M, Eval ![a] f φ := by
       simpa [Rewriting.shifts, forall_or_left]
         using fun a : M ↦ sound (a :>ₙ f) d
-    rcases this with (⟨ψ, hq, hhq⟩ | hp)
-    · exact ⟨ψ, by simp [hq], hhq⟩
-    · exact ⟨∀¹ φ, by simp, hp⟩
+    simp_all
   | exs (Γ := Γ) (φ := φ) (t := t) d => by
     have : (∃ φ ∈ Γ, Evalf f φ) ∨ Eval ![t.val ![] f] f φ := by
       simpa [eval_substs, Matrix.constant_eq_singleton] using sound f d
@@ -61,11 +53,7 @@ lemma sound {M : Type*} [s : Tarski.Structure L M] [Nonempty M] (f : ℕ → M) 
   | cut (Γ := Γ) (Δ := Δ) (φ := φ) d dn => by
     have h : (∃ ψ ∈ Γ, Evalf f ψ) ∨ Evalf f φ := by simpa using sound f d
     have hn : (∃ ψ ∈ Δ, Evalf f ψ) ∨ ¬Evalf f φ := by simpa using sound f dn
-    rcases h with (⟨ψ, h, hq⟩ | h)
-    · exact ⟨ψ, by simp [h], hq⟩
-    · rcases hn with (⟨ψ, hn, hq⟩ | hn)
-      · exact ⟨ψ, by simp [hn], hq⟩
-      · contradiction
+    grind
 
 @[simp] lemma nil_empty : IsEmpty (⊢ᴸᴷ¹ (0 : LK.Sequent L)) := by
   refine ⟨fun b ↦ ?_⟩

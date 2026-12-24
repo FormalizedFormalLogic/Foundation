@@ -185,9 +185,7 @@ lemma stepVec_eq_zero {T : List ℕ} {l : List ℕ} {j : ℕ} (hj : j ∈ l)
   | nil => simp at hj
   | cons b l ih =>
     rw [stepVec_cons]
-    rcases List.mem_cons.mp hj with rfl | hj'
-    · exact ite_eq_left (Or.inl h)
-    · exact ite_eq_left (Or.inr (ih hj'))
+    grind
 
 -- `primrec` cannot unify `Primrec.list_foldr` with a concrete fold, so its arguments are named.
 lemma primrec₂_stepVec : Primrec₂ stepVec :=

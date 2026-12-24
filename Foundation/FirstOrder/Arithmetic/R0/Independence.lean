@@ -24,10 +24,7 @@ private lemma numeral_eq_of_succ {M : Type*} [ORingStructure M] {f : ℕ → M}
       rw [numeral_eq_of_succ h0 h1 hs (n + 1)];
       exact (hs (n + 1)).symm;
 
-private lemma lt_iff_exists_lt {x n : ℕ} : x < n ↔ ∃ i < n, x = i := by
-  constructor;
-  · intro hx; exact ⟨x, hx, rfl⟩;
-  · rintro ⟨i, hi, rfl⟩; exact hi;
+private lemma lt_iff_exists_lt {x n : ℕ} : x < n ↔ ∃ i < n, x = i := by simp
 
 end Countermodel
 

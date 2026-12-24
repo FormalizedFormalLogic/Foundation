@@ -193,8 +193,7 @@ lemma complete {φ : Proposition L} : ℙ ∀⊩ᶜ φ ↔ 𝐋𝐊¹ ⊢ φ := 
     have hp : p ⊩ φᴺ := h p
     have hn : p ⊩ᶜ ∼φ := ⟨Forces.refl (∼φ)⟩
     have : ∀ q ≤ p, ¬q ⊩ φᴺ := by simpa [not] using! hn
-    have : ¬p ⊩ φᴺ := this p (by simp)
-    contradiction
+    grind
   · intro b
     let : L.DecidableEq := ⟨fun _ ↦ Classical.decEq _, fun _ ↦ Classical.decEq _⟩
     exact IsForced.sound <| Provable.gödel_gentzen b

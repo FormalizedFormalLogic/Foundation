@@ -27,9 +27,7 @@ abbrev Bounded₂ (f : V → V → V) : Prop := Bounded (k := 2) (fun v ↦ f (v
 
 abbrev Bounded₃ (f : V → V → V → V) : Prop := Bounded (k := 3) (fun v ↦ f (v 0) (v 1) (v 2))
 
-instance (f : (Fin k → V) → V) [h : Bounded f] : Bounded f := by
-  rcases h with ⟨t, ht⟩
-  exact ⟨t, by simpa⟩
+instance (f : (Fin k → V) → V) [h : Bounded f] : Bounded f := by grind
 
 variable {ℌ}
 
@@ -168,8 +166,7 @@ lemma retraction {f : (Fin k → V) → V} (hf : DefinableBoundedFunction f) (e 
 lemma of_iff {f g : (Fin k → V) → V} (H : DefinableBoundedFunction f) (h : ∀ v, f v = g v) :
     DefinableBoundedFunction g := by
   have : f = g := by funext v; simp [h]
-  rcases this
-  exact H
+  grind
 
 variable [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 

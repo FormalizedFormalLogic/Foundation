@@ -55,10 +55,7 @@ variable [DecidableEq α]
 @[grind]
 def subfmls (S : Sequent α) : FormulaFinset α := S.ant.subfmls ∪ S.suc.subfmls
 
-@[grind .] lemma subset_subfmls : S.ant ∪ S.suc ⊆ S.subfmls := by
-  have := FormulaFinset.subset_subfmls (Γ := S.ant);
-  have := FormulaFinset.subset_subfmls (Γ := S.suc);
-  grind;
+@[grind .] lemma subset_subfmls : S.ant ∪ S.suc ⊆ S.subfmls := by grind
 
 @[grind →]
 lemma mem_subfmls_subfmls (hB : B ∈ S.subfmls) (hC : C ∈ B.subfmls) : C ∈ S.subfmls := by

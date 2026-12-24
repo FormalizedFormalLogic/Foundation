@@ -63,8 +63,7 @@ noncomputable def construction : PR.Construction V (blueprint T) where
   zero_defined := .mk fun v ↦ by simp [blueprint]
   succ_defined := .mk fun v ↦ by
     simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma];
-    rw [Semiformula.eval_substs];
-    exact Bounding.HierarchySymbol.Defined.iff (h := next_defined (V := V) T);
+    simp
 
 end Walk
 
@@ -108,8 +107,7 @@ lemma walk_eq_or_isAccessible_of_le (h : n ≤ m) :
   revert h;
   apply ISigma1.succ_induction 𝚺 (P := fun m ↦ n ≤ m →
     walk T c m = walk T c n ∨ IsAccessible (walk T c n) (walk T c m)) (by definability) _ _ m;
-  · intro h;
-    simp [nonpos_iff_eq_zero.mp h];
+  · simp_all
   · intro m IH h;
     rcases eq_or_lt_of_le h with rfl | hlt;
     · simp;

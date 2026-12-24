@@ -135,8 +135,7 @@ variable {𝓼 s}
       apply not_iff_not.mp
       simpa [str_eval (φ := φ), Matrix.comp_vecCons']
     constructor
-    · rintro ⟨x, _, H⟩
-      exact ⟨x, H⟩
+    · grind
     · intro h
       exact closed (s := s) (by simp) h
   | ∃¹ φ => by
@@ -144,8 +143,7 @@ variable {𝓼 s}
         (∃ x ∈ SkolemHull L s, φ.Evalb (x :> (b ·))) ↔ (∃ x : M, φ.Evalb (x :> (b ·))) by
       simpa [str_eval (φ := φ), Matrix.comp_vecCons']
     constructor
-    · rintro ⟨x, _, H⟩
-      exact ⟨x, H⟩
+    · grind
     · intro h
       exact closed (s := s) (by simp) h
 

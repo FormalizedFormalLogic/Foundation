@@ -62,8 +62,7 @@ theorem arithmetical_completeness (H : ∀ f : Realization α ℒₒᵣ, ℕ↓[
     models_of_provable inferInstance <| (rfl_mainlemma T h₂ Formula.mem_subfmls_self).2 h₁;
   have h₄ : ℕ↓[ℒₒᵣ] ⊧ T.solovay M.extendRoot none :=
     models_iff.mpr <| val_solovay.mpr <| solovay_root_sound T (M := M.extendRoot);
-  simp only [Semantics.Imp.models_imply, Semantics.Not.models_not] at h₃;
-  exact h₃ h₄;
+  simp_all
 
 /-- - [AB05, Theorem 3] -/
 theorem arithmetical_completeness_iff : 𝐒 ⊢ A ↔ ∀ f : Realization α ℒₒᵣ, ℕ↓[ℒₒᵣ] ⊧ f T A :=

@@ -482,10 +482,7 @@ lemma eval_toEmpty [DecidableEq ξ] {n} {φ : Semiformula L ξ n} (hp : φ.freeV
   · intro h g
     refine (eval_iff_of_funEqOn φ ?_).mp (h (fun x ↦ g x))
     intro x hx; simp [Rew.fixitr_fvar, lt_fvSup_of_fvar? hx]
-  · intro h g
-    refine (eval_iff_of_funEqOn φ ?_).mp
-      (h (fun x ↦ if hx : x < φ.fvSup then g ⟨x, by simp [hx]⟩ else f 0))
-    intro x hx; simp [Rew.fixitr_fvar, lt_fvSup_of_fvar? hx]
+  grind
 
 @[simp] lemma eval_univCl [Nonempty M] (φ : Proposition L) :
     Realize M φ.univCl ↔ ∀ f : ℕ → M, Evalf f φ := by
@@ -704,10 +701,7 @@ lemma models_of_le {T₁ T₂ : Theory L} (h : M↓[L] ⊧* T₂) (le : T₁ ⊆
   Semantics.ModelsSet.of_subset h le
 
 instance models_theory_sup (T₁ T₂ : Theory L) [M↓[L] ⊧* T₁] [M↓[L] ⊧* T₂] : M↓[L] ⊧* T₁ ∪ T₂ := by
-  simp only [Semantics.ModelsSet.union_iff]
-  constructor
-  · infer_instance
-  · infer_instance
+  simp_all
 
 lemma models_of_mem_theory {T : Theory L} [h : M↓[L] ⊧* T] (hf : φ ∈ T) : M↓[L] ⊧ φ :=
   h.models _ hf

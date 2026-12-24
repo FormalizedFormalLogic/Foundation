@@ -50,36 +50,9 @@ lemma iff_subst_self (s) :
   induction φ with
   | hatom a => simp [val, models_iff_val];
   | hfalsum => simp;
-  | himp φ ψ ihφ ihψ =>
-    constructor;
-    · intro hφψ hφ;
-      apply ihψ.mp;
-      apply hφψ;
-      apply ihφ.mpr;
-      exact hφ;
-    · intro hφψs hφ;
-      apply ihψ.mpr;
-      apply hφψs;
-      apply ihφ.mp;
-      exact hφ;
-  | hand φ ψ ihφ ihψ =>
-    constructor;
-    · rintro ⟨hφ, hψ⟩;
-      constructor;
-      · apply ihφ.mp hφ;
-      · apply ihψ.mp hψ;
-    · rintro ⟨hφ, hψ⟩;
-      constructor;
-      · apply ihφ.mpr hφ;
-      · apply ihψ.mpr hψ;
-  | hor φ ψ ihφ ihψ =>
-    constructor;
-    · rintro (hφ | hψ);
-      · left; apply ihφ.mp hφ;
-      · right; apply ihψ.mp hψ;
-    · rintro (hφ | hψ);
-      · left; apply ihφ.mpr hφ;
-      · right; apply ihψ.mpr hψ;
+  | himp φ ψ ihφ ihψ => grind
+  | hand φ ψ ihφ ihψ => grind
+  | hor φ ψ ihφ ihψ => grind
 
 @[grind =>]
 lemma equiv_of_letterless (hl : φ.Letterless) : ∀ v w : Valuation _, v ⊧ φ ↔ w ⊧ φ := by
@@ -87,21 +60,9 @@ lemma equiv_of_letterless (hl : φ.Letterless) : ∀ v w : Valuation _, v ⊧ φ
   induction φ with
   | hatom a => grind;
   | hfalsum => grind;
-  | himp φ ψ ihφ ihψ =>
-    simp only [Formula.Letterless] at hl;
-    replace ihφ := ihφ hl.1;
-    replace ihψ := ihψ hl.2;
-    simp_all;
-  | hand φ ψ ihφ ihψ =>
-    simp only [Formula.Letterless] at hl;
-    replace ihφ := ihφ hl.1;
-    replace ihψ := ihψ hl.2;
-    simp_all;
-  | hor φ ψ ihφ ihψ =>
-    simp only [Formula.Letterless] at hl;
-    replace ihφ := ihφ hl.1;
-    replace ihψ := ihψ hl.2;
-    simp_all;
+  | himp φ ψ ihφ ihψ => grind
+  | hand φ ψ ihφ ihψ => grind
+  | hor φ ψ ihφ ihψ => grind
 
 end Formula
 
@@ -161,15 +122,11 @@ lemma tautology_of_letterless_of_not_neg_isTautology (hl : φ.Letterless) :
     ¬((∼φ).IsTautology) → φ.IsTautology := by
   intro h v;
   obtain ⟨w, hw⟩ : ∃ x : Tarski.Valuation _, x ⊧ φ := by simpa [IsTautology, Valid] using h;
-  have H := Formula.equiv_of_letterless hl;
-  apply H w v |>.mp;
-  assumption;
+  grind
 
 @[grind =>]
 lemma neg_isTautology_of_letterless_of_isTautology (hl : φ.Letterless) :
-    ¬φ.IsTautology → (∼φ).IsTautology := by
-  contrapose;
-  apply tautology_of_letterless_of_not_neg_isTautology hl;
+    ¬φ.IsTautology → (∼φ).IsTautology := by grind
 
 end Formula
 

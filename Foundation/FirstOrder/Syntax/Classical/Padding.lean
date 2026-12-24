@@ -66,9 +66,7 @@ open Entailment
     · apply C_id
     · apply dhyp
       apply Conj_intro
-      intro φ hφ
-      have : k ≠ 0 ∧ φ = ⊤ := by simpa using hφ
-      exact this.2 ▸ verum
+      simp
 
 end FFL.FirstOrder
 

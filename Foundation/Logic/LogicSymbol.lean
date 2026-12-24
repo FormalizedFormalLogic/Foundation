@@ -298,13 +298,7 @@ Homomorphisms commute with `k`-ary conjunctions.
   | zero => simp [*]
   | succ k ih =>
     suffices (f (φ k) ∧ ∀ i < k, f (φ i)) ↔ ∀ i < k + 1, f (φ i) by simp [*]
-    constructor
-    · rintro ⟨hk, h⟩
-      intro i hi
-      rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hi) with (rfl | hi)
-      · exact hk
-      · exact h i hi
-    · grind
+    grind
 
 def disjLt (φ : ℕ → α) : ℕ → α
   | 0     => ⊥

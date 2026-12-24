@@ -164,7 +164,6 @@ lemma injective_vecCons {f : Fin n → α} (h : Function.Injective f) {a} (ha : 
 
 @[simp] lemma vecCons_empty_eq_singleton (v : Fin 0 → α) (x : α) : x :> v = ![x] := by
   ext i
-  rcases Fin.fin_one_eq_zero i
   simp
 
 @[simp] lemma vecConsLast_empty_eq_singleton (v : Fin 0 → α) (x : α) : v <: x = ![x] := by
@@ -297,8 +296,7 @@ lemma eq_iff_eq_vecHead_of_eq_vecTail {n : ℕ} {v₁ v₂ : Fin (n + 1) → α}
   constructor
   · rintro ⟨h, t⟩
     exact funext <| Fin.cases h (congr_fun t)
-  · rintro rfl
-    simp
+  grind
 
 section vecToNat
 

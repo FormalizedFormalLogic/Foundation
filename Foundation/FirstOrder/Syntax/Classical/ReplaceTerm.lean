@@ -59,14 +59,10 @@ lemma rew_replaceTerm_rew [DecidableEq ξ₁] [DecidableEq ξ₂] {ξ₃ : Type*
   induction r with
   | bvar i =>
     rw [replaceTerm_of_complexity_eq_zero (hb i), replaceTerm_bvar];
-    by_cases e : #i = t;
-    · subst e; simp [hx]
-    · simp only [hω.ne e, e, ↓reduceIte, hσ]
+    grind
   | fvar y =>
     rw [replaceTerm_of_complexity_eq_zero (hf y), replaceTerm_fvar];
-    by_cases e : &y = t;
-    · subst e; simp [hx]
-    · simp only [hω.ne e, e, ↓reduceIte, hσ]
+    grind
   | func f v ih =>
     rw [Rew.func', replaceTerm_func, ← Rew.func', replaceTerm_func];
     by_cases e : func f v = t;
@@ -108,10 +104,8 @@ lemma Occurs.of_replaceTerm (h : (s.replaceTerm t u).Occurs w) (hw : ¬w.Occurs 
     · have hv : ∀ i, ¬(v i).Occurs t := fun i hi ↦
         hw (h ▸ occurs_func_of_occurs _ _ i hi.occurs_replaceTerm)
       have : w = func f v := by simp [← h, replaceTerm_of_not_occurs (hv _)];
-      subst this;
-      exact ⟨occurs_self _, by simp [occurs_func, he, hv]⟩
-    · obtain ⟨h₁, h₂⟩ := ih i hi;
-      exact ⟨occurs_func_of_occurs _ _ i h₁, h₂⟩
+      grind
+    grind
 
 end replaceTerm
 

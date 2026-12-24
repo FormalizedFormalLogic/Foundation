@@ -55,10 +55,7 @@ end
 
 lemma lh_exists_uniq (s : V) : ∃! l, (Seq s → domain s = l) ∧ (¬Seq s → l = 0) := by
   by_cases h : Seq s
-  · rcases h with ⟨h, l, hl⟩
-    exact ExistsUnique.intro l
-      (by simp [show Seq s from ⟨h, l, hl⟩, hl])
-      (by simp [show Seq s from ⟨h, l, hl⟩, hl])
+  · simp_all
   · simp [h]
 
 /--
@@ -183,10 +180,7 @@ lemma Seq.isempty_of_lh_eq_zero {s : V} (hs : Seq s) (h : lh s = ∅) : s = ∅ 
 
 @[simp] lemma Seq.subset_seqCons (s x : V) : s ⊆ s ⁀' x := by simp [seqCons]
 
-lemma Seq.subseteq_seqCons {s} (_ : Seq s) (x : V) : s ⊆ s ⁀' x := by
-  intro z hz
-  simp only [seqCons, mem_insert]
-  exact Or.inr hz
+lemma Seq.subseteq_seqCons {s} (_ : Seq s) (x : V) : s ⊆ s ⁀' x := by simp
 
 @[simp] lemma Seq.mem_seqCons (s x : V) : ⟨lh s, x⟩ₖ ∈ s ⁀' x := by simp [seqCons]
 

@@ -64,8 +64,7 @@ lemma pair_mem_union_iff {s t x y : V} :
   constructor
   · intro h
     obtain ⟨z, hz, hp⟩ := mem_union_iff.mp h
-    obtain ⟨rfl, hy⟩ := pair_ext_iff.mp hp
-    exact ⟨hz, hy⟩
+    simp_all
   · rintro ⟨hx, rfl⟩
     exact mem_union_iff.mpr ⟨x, hx, rfl⟩
 

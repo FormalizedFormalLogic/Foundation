@@ -115,9 +115,7 @@ lemma termShiftVec_eq_self_iff_forall (hv : IsUTermVec L k v) :
     rw [← nth_termShiftVec hv hi, h]
   · intro h
     apply nth_ext' k (by simp [hv]) hv.lh.symm
-    intro i hi
-    rw [nth_termShiftVec hv hi]
-    exact h i hi
+    simp_all
 
 lemma termShift_eq_self_iff (ht : IsUTerm L t) : termShift L t = t ↔ termFreeVariables L t = ∅ := by
   induction ht using IsUTerm.induction 𝚺 with

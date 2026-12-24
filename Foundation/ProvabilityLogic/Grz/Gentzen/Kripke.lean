@@ -133,8 +133,7 @@ lemma bot_not_mem_ant : ⊥ ∉ S.ant := fun h ↦ S.unprovable (Gentzen.botL_me
 
 lemma ext {S T : SaturatedSequent BS} (ha : S.ant = T.ant) (hs : S.suc = T.suc) : S = T := by
   obtain ⟨⟨_, _⟩, _⟩ := S;
-  obtain ⟨⟨_, _⟩, _⟩ := T;
-  grind;
+  simp_all
 
 instance : Finite (SaturatedSequent BS) :=
   Finite.of_injective

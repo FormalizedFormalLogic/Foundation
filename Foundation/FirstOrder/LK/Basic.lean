@@ -33,9 +33,7 @@ lemma not_fvar?_newVar {φ : Proposition L} {Γ : LK.Sequent L} (h : φ ∈ Γ) 
     | empty => simp at h
     | @cons ψ Γ ih =>
       simp only [Multiset.map_cons, Multiset.foldr_cons]
-      rcases Multiset.mem_cons.mp h with (rfl | h)
-      · exact Nat.le_max_left _ _
-      · exact (ih h).trans (Nat.le_max_right _ _)
+      grind
 
 def IsClosed (Γ : LK.Sequent L) : Prop := ∃ φ ∈ Γ, ∼φ ∈ Γ
 

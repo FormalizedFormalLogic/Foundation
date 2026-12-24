@@ -55,8 +55,7 @@ noncomputable instance : QPF.{u + 1, u + 1, u + 1} UniverseFunctor.{u} where
   abs_repr f := by
     ext a; simp only [Set.mem_range, PLift.exists]
     constructor
-    · rintro ⟨x, rfl⟩
-      simp
+    · grind
     · intro ha
       refine ⟨equivShrink _ ⟨a, ha⟩, by simp⟩
   abs_map m p := by
@@ -96,8 +95,7 @@ noncomputable instance : SetLike Universe.{u} Universe.{u} where
   coe x := x.dest.set
   coe_injective x y e := by
     have h (x : Universe.{u}) : mk x.dest.set = x := QPF.Fix.mk_dest _
-    have : mk x.dest.set = mk y.dest.set := by simp_all
-    simpa [h] using this
+    grind
 
 lemma mem_def {x y : Universe.{u}} : x ∈ y ↔ x ∈ y.dest.set := by rfl
 
@@ -212,8 +210,7 @@ lemma choice_existsUnique {𝓧 X : Universe}
     have : X = Y :=
       pairwise_disjoint X hX Y hY ⟨Y.choice₁, hyx,
         choice₁_mem_self <| isNonempty_iff_ne_empty.mpr <| by rintro rfl; contradiction⟩
-    rcases this
-    rfl
+    grind
 
 noncomputable def sep (x : Universe.{u}) (p : Universe.{u} → Prop) : Universe.{u} :=
   mk {z ∈ x | p z}

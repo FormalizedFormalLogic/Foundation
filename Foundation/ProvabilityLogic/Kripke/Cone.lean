@@ -24,10 +24,7 @@ def cone (M : Model κ α) (r : M.World) : RootedModel { x : M.World // x = r �
   Rel' x y := x.val ≺ y.val
   Val' x a := M x.val a
   root := ⟨r, .inl rfl⟩
-  root_rel := by
-    rintro ⟨x, rfl | h⟩ hx;
-    · exact absurd rfl hx;
-    · exact h;
+  root_rel := by grind
 
 instance [M.IsFiniteGL] : (M.cone r).IsFiniteGL where
   trans _ _ _ h₁ h₂ := IsTrans.trans (r := M.Rel) _ _ _ h₁ h₂

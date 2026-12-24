@@ -340,14 +340,8 @@ lemma sub {n} (i j : Fin n) : Arithmetic₁ (fun v => v.get i - v.get j) := by
     simp only [head_cons, get_cons_succ, orNat_pos_iff, isEqNat_pos_iff, and_pos_iff,
       isLtNat_pos_iff, Bool.decide_or, Bool.decide_and, PFun.coe_val, eq_some_iff, F]
     refine Nat.mem_rfind.mpr ⟨?_, ?_⟩ <;> simp only [Part.mem_some_iff]
-    · suffices v.get i - v.get j + v.get j = v.get i ∨ v.get i < v.get j ∧ v.get i - v.get j = 0 by
-        symm; simpa
-      omega
-    · intro m hm; symm
-      simp only [Bool.or_eq_false_eq_eq_false_and_eq_false,
-        decide_eq_false_iff_not, Bool.and_eq_false_eq_eq_false_or_eq_false, not_lt]
-      have : m + v.get j < v.get i := add_lt_of_lt_sub hm
-      exact ⟨ne_of_lt this, by left; exact le_trans le_add_self (le_of_lt this)⟩
+    · grind
+    grind
 
 protected lemma pair {n} (i j : Fin n) : Arithmetic₁ (fun v => (v.get i).pair (v.get j)) := by
   have := if_pos (lt i j)
@@ -414,8 +408,7 @@ lemma dvd {n : ℕ} (i j : Fin n) : Arithmetic₁ (fun v => isDvdNat (v.get i) (
       use k
       and_intros
       · grind [mul_comm]
-      · intro m hm
-        simp [mul_comm m, Ne.symm (hkm m hm), le_of_lt (lt_of_lt_of_le hm hkvj)]
+      · grind
       · simp [isLeNat, hkvj]
     · simp only [hv, ↓reduceIte]
       use v.get j + 1
@@ -437,8 +430,7 @@ lemma rem {n : ℕ} (i j : Fin n) : Arithmetic₁ (fun v => v.get i % v.get j) :
       simp only [F, PFun.coe_val, Part.eq_some_iff]
       refine Nat.mem_rfind.mpr ⟨?_, ?_⟩
       · simp [Nat.dvd_sub_mod]
-      · intro m hm
-        simpa [F] using this m hm
+      simp_all
     intro m hm A
     have hmvi : m < v.get i := lt_of_lt_of_le hm <| Nat.mod_le (v.get i) (v.get j)
     have hsub : v.get j ∣ v.get i % v.get j - m := by

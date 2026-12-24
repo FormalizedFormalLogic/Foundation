@@ -244,8 +244,7 @@ lemma quantItr_succ' {k} (φ : α (n + (k + 1))) :
   | zero => simp [quantItr_one];
   | succ k ih =>
     rw [quantItr_succ, ih, quantItr_succ, altItr_succ']
-    congr 2;
-    grind;
+    grind
 
 end Polarity
 

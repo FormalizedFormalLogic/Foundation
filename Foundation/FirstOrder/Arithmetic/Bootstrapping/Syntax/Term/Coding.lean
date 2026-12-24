@@ -242,8 +242,7 @@ lemma freeVariables_castLE (t : SyntacticSemiterm L n) :
   | func f v ih =>
       intro n' h
       simp only [Rew.func, freeVariables_func]
-      apply Finset.biUnion_congr rfl
-      intro i _; exact ih i h
+      grind
 
 end FFL.FirstOrder.Semiterm
 

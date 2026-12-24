@@ -35,9 +35,7 @@ def substCode {k : ℕ} (t : ArithmeticSemiterm ℕ k) : ℕ :=
 lemma substCode_eq {k : ℕ} (t : ArithmeticSemiterm ℕ k) :
     substCode t = SemitermVec.val (![⌜t⌝] : SemitermVec ℕ ℒₒᵣ 1 k) := by
   rw [substCode, ← natCast_nat (Matrix.vecToNat _), ← Semiterm.quote_eq_encode' (V := ℕ) ![t]];
-  congr 1;
-  funext i;
-  simp [Matrix.cons_val_fin_one];
+  simp
 
 noncomputable def indBodyVal (k : V) : V :=
   imp ℒₒᵣ (subst ℒₒᵣ ↑(substCode (‘0’ : ArithmeticSemiterm ℕ 0)) k)
@@ -50,8 +48,7 @@ lemma indBodyVal_quote (γ : ArithmeticSemiproposition 1) :
       ⌜γ ⇜ ![(‘0’ : ArithmeticSemiterm ℕ 0)]⌝
         🡒 ((∀¹ (⌜γ⌝ 🡒 ⌜γ ⇜ ![(‘#0 + 1’ : ArithmeticSemiterm ℕ 1)]⌝)) 🡒 ∀¹ ⌜γ⌝) := by
     unfold succInd;
-    rw [show γ ⇜ (![#0] : Fin 1 → ArithmeticSemiterm ℕ 1) = γ by simp];
-    simp;
+    simp
   change _ = (⌜succInd γ⌝ : Bootstrapping.Semiformula ℕ ℒₒᵣ 0).val;
   rw [e];
   simp [indBodyVal, substCode_eq, Matrix.constant_eq_singleton];

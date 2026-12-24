@@ -352,7 +352,6 @@ lemma bitRemove_lt_of_mem {i a : V} (h : i ∈ a) : bitRemove i a < a := by
 
 lemma pos_of_nonempty {i a : V} (h : i ∈ a) : 0 < a := by
   by_contra A
-  rcases show a = 0 by simpa using A
   simp_all
 
 @[simp] lemma mem_insert (i a : V) : i ∈ insert i a := by simp
@@ -551,10 +550,7 @@ lemma lt_of_lt_log {a b : V} (pos : 0 < b) (h : ∀ i ∈ a, i < log b) : a < b 
 
 lemma insert_remove {i a : V} (h : i ∈ a) : insert i (bitRemove i a) = a := mem_ext <| by
   suffices ∀ j, j = i ∨ j ≠ i ∧ j ∈ a ↔ j ∈ a by simpa
-  intro j
-  constructor
-  · rintro (rfl | ⟨_, hj⟩) <;> assumption
-  · intro hj; simp [hj, eq_or_ne j i]
+  grind
 
 end model
 

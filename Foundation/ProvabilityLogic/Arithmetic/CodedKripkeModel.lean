@@ -27,8 +27,7 @@ lemma isFrame_iff {r : V} :
   · rintro ⟨hlt, htr⟩ p hp;
     have hp' : ⟪π₁ p, π₂ p⟫ ∈ r := by simpa using hp;
     refine ⟨hlt hp', fun q hq e ↦ htr hp' ?_⟩;
-    rw [e];
-    simpa using hq;
+    simp_all
   · intro h;
     constructor;
     · intro i j hij;

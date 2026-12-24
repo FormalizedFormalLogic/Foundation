@@ -28,8 +28,7 @@ instance : HasSubset (Option α) := ⟨IsSubsetOf⟩
   constructor
   · rintro ⟨⟩
     rfl
-  · rintro rfl
-    exact IsSubsetOf.some a
+  simp_all
 
 lemma subset_iff (o₁ o₂ : Option α) : o₁ ⊆ o₂ ↔ ∀ a, a ∈ o₁ → a ∈ o₂ := by
   cases o₁ <;> cases o₂ <;> simp [eq_comm]

@@ -37,8 +37,7 @@ section under
       simpa using h (mem_under_iff.mpr this),
    by intro hij x
       simp only [mem_under_iff]
-      intro hx
-      exact lt_of_lt_of_le hx hij⟩
+      grind⟩
 
 end under
 
@@ -224,9 +223,7 @@ lemma mem_product_iff {x a b : V} : x ∈ a ×ʰᶠ b ↔ ∃ y ∈ a, ∃ z ∈
 
 lemma mem_product_iff' {x a b : V} : x ∈ a ×ʰᶠ b ↔ π₁ x ∈ a ∧ π₂ x ∈ b := by
   suffices (∃ y ∈ a, ∃ z ∈ b, x = ⟪y, z⟫) ↔ π₁ x ∈ a ∧ π₂ x ∈ b by simpa [mem_product_iff]
-  constructor
-  · rintro ⟨y, hy, z, hz, rfl⟩; simp [*]
-  · rintro ⟨h₁, h₂⟩; exact ⟨π₁ x, h₁, π₂ x, h₂, by simp⟩
+  grind
 
 @[simp] lemma pair_mem_product_iff {x y a b : V} : ⟪x, y⟫ ∈ a ×ʰᶠ b ↔ x ∈ a ∧ y ∈ b := by
   simp [mem_product_iff']
@@ -344,13 +341,7 @@ instance domain_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
 @[simp] lemma domain_union (a b : V) : domain (a ∪ b) = domain a ∪ domain b := mem_ext (by
   suffices ∀ i, (∃ y, ⟪i, y⟫ ∈ a ∨ ⟪i, y⟫ ∈ b) ↔
       (∃ y, ⟪i, y⟫ ∈ a) ∨ ∃ y, ⟪i, y⟫ ∈ b by simpa [mem_domain_iff]
-  intro x; constructor
-  · rintro ⟨y, (hy | hy)⟩
-    · left; exact ⟨y, hy⟩
-    · right; exact ⟨y, hy⟩
-  · rintro (⟨y, hy⟩ | ⟨y, hy⟩)
-    · exact ⟨y, Or.inl hy⟩
-    · exact ⟨y, Or.inr hy⟩)
+  grind)
 
 @[simp] lemma domain_singleton (x y : V) : (domain {⟪x, y⟫} : V) = {x} :=
   mem_ext (by simp [mem_domain_iff])
@@ -648,8 +639,7 @@ lemma IsMapping.surjective_iff_bounded {m : V} :
   · intro y hy
     have hylt : y < m :=
       lt_of_le_of_lt (le_pair_right _ y) (lt_of_mem (Classical.choose_spec (mem_range_iff.mp hy)))
-    obtain ⟨x, _, hx⟩ := h y hylt hy
-    exact ⟨x, hx⟩
+    grind
 
 instance IsMapping.surjective_defined :
     𝚺ᴬ₀-Predicate[V] IsMapping.Surjective via IsMapping.surjectiveDef :=

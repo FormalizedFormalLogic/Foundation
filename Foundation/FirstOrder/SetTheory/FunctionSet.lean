@@ -237,8 +237,7 @@ lemma mem_eq_kpair {f : V} [hf : IsFunction f] {p : V} (hpf : p ∈ f) : ∃ x y
   have hsubset := (mem_function_iff.mp hfXY).1
   apply hsubset at hpf
   simp only [mem_prod_iff] at hpf
-  rcases hpf with ⟨x, hxX, y, hyY, hpxy⟩
-  exact ⟨x, y, hpxy⟩
+  grind
 
 @[grind ->] lemma ofSubset (f g : V) [hf : IsFunction f] : g ⊆ f → IsFunction g := by
   intro hgf
@@ -289,8 +288,7 @@ protected theorem insert (f x y : V) (hx : x ∉ domain f) [hf : IsFunction f] :
       apply ExistsUnique.intro v (by simp [hzv])
       rintro w Hw
       rcases show z = x ∧ w = y ∨ ⟨z, w⟩ₖ ∈ f by simpa using Hw with (⟨rfl, rfl⟩ | Hw)
-      · have : z ∈ domain f := mem_domain_of_kpair_mem hzv
-        contradiction
+      · grind
       exact hf.unique Hw hzv
 
 @[simp] instance (x y : V) : IsFunction ({⟨x, y⟩ₖ} : V) := by
@@ -349,8 +347,7 @@ noncomputable def identity (X : V) : V := {p ∈ X ×ˢ X ; ∃ x ∈ X, p = ⟨
 
 lemma mem_identity_iff {X p : V} : p ∈ identity X ↔ ∃ x ∈ X, p = ⟨x, x⟩ₖ := by
   suffices ∀ x ∈ X, p = ⟨x, x⟩ₖ → p ∈ X ×ˢ X by simpa [identity]
-  rintro x hx rfl
-  simp [hx]
+  simp_all
 
 def identity.dfn : SetTheorySemisentence 2 := f“i X. ∀ p, p ∈ i ↔ ∃ x ∈ X, p = !kpair.dfn x x”
 
@@ -369,10 +366,7 @@ instance identity.definable : ℒₛₑₜ-function₁[V] identity := defined.to
     have : ∃ x ∈ X, p = ⟨x, x⟩ₖ := by simpa [mem_identity_iff] using hp
     rcases this with ⟨x, hx, rfl⟩
     simp_all
-  · intro x hx
-    apply ExistsUnique.intro x (by simp [hx])
-    simp only [kpair_mem_identity_iff, and_imp]
-    grind
+  simp_all
 
 instance IsFunction.identity (X : V) : IsFunction (identity X) :=
   IsFunction.of_mem (identity_mem_function X)
