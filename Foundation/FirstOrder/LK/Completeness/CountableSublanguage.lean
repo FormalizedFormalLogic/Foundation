@@ -182,6 +182,21 @@ lemma comm_sq : A.push₁.comp A.pull₁ = A.push₂.comp A.pull₂ := by
   · exact (A.func_eq_iff _ _).mpr ⟨x, rfl, rfl⟩
   · exact (A.rel_eq_iff _ _).mpr ⟨x, rfl, rfl⟩
 
+open Classical in
+/-- Two copies of `L` glued along the image of `Φ`. -/
+noncomputable def double {L₀ : Language.{u₀}} (Φ : L₀ →ᵥ L) : L.Amalgam L where
+  inter := L₀
+  union := L.add L
+  pull₁ := Φ
+  pull₂ := Φ
+  push₁ := .add₁ L L
+  push₂.func f := if f ∈ Set.range Φ.func then .inl f else .inr f
+  push₂.rel r := if r ∈ Set.range Φ.rel then .inl r else .inr r
+  push₁_injective := ⟨fun _ ↦ Sum.inl_injective, fun _ ↦ Sum.inl_injective⟩
+  push₂_injective := ⟨fun _ _ _ _ ↦ by grind, fun _ _ _ _ ↦ by grind⟩
+  func_eq_iff f₁ f₂ := by simp only [Hom.func_add₁]; grind
+  rel_eq_iff r₁ r₂ := by simp only [Hom.rel_add₁]; grind
+
 end Amalgam
 
 end Language

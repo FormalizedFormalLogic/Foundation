@@ -250,6 +250,24 @@ lemma mem_relationSymbols_conj {r : Σ k, L.Rel k} {s : Finset (Semiformula L ξ
 
 end relationSymbols
 
+section lMap
+
+variable {k : ℕ} {Φ : L₁ →ᵥ L₂} {φ : Semiformula L₁ ξ n}
+
+lemma mem_range_func_of_mem_functionSymbols_lMap {f : L₂.Func k}
+    (h : ⟨k, f⟩ ∈ (φ.lMap Φ).functionSymbols) : f ∈ Set.range Φ.func := by
+  obtain ⟨⟨_, g⟩, _, e⟩ := Multiset.mem_map.mp (functionSymbols_lMap Φ φ ▸ h)
+  cases e
+  exact ⟨g, rfl⟩
+
+lemma mem_range_rel_of_mem_relationSymbols_lMap {r : L₂.Rel k}
+    (h : ⟨k, r⟩ ∈ (φ.lMap Φ).relationSymbols) : r ∈ Set.range Φ.rel := by
+  obtain ⟨⟨_, g⟩, _, e⟩ := Multiset.mem_map.mp (relationSymbols_lMap Φ φ ▸ h)
+  cases e
+  exact ⟨g, rfl⟩
+
+end lMap
+
 lemma exists_lMap_eq {Φ : L₁ →ᵥ L₂} {φ : Semiformula L₂ ξ n}
     (hf : ∀ {k} (f : L₂.Func k), ⟨k, f⟩ ∈ φ.functionSymbols → f ∈ Set.range Φ.func)
     (hr : ∀ {k} (r : L₂.Rel k), ⟨k, r⟩ ∈ φ.relationSymbols → r ∈ Set.range Φ.rel) :

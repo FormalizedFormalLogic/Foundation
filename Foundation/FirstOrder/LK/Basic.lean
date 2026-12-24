@@ -357,6 +357,25 @@ lemma allClosure_fixitr {φ : Proposition L} (dp : 𝐋𝐊¹ ⊢ φ) :
     simp only [LawfulSyntacticRewriting.allClosure_fixitr]
     apply all; simpa using allClosure_fixitr dp m
 
+open Entailment in
+lemma subst_of_allClosure {k : ℕ} {φ : Semiproposition L k} (h : 𝐋𝐊¹ ⊢ ∀¹* φ)
+    (w : Fin k → SyntacticTerm L) : 𝐋𝐊¹ ⊢ φ⇜w := by
+  induction k with
+  | zero => simpa [Matrix.empty_eq] using h
+  | succ k ih =>
+    have h₁ : 𝐋𝐊¹ ⊢ ∀¹ (Rew.subst (w ·.succ)).q ▹ φ := by
+      simpa [Rewriting.subst] using ih (φ := ∀¹ φ) h (w ·.succ)
+    have h₂ : 𝐋𝐊¹ ⊢ ((Rew.subst (w ·.succ)).q ▹ φ)/[w 0] := by
+      generalize (Rew.subst (w ·.succ)).q ▹ φ = ψ at h₁
+      have d : ⊢ᴸᴷ¹ ⦃ψ/[w 0]⦄ + ⦃(∼ψ)/[w 0]⦄ := (LK.Derivation.eta (ψ/[w 0])).cast (by simp)
+      have : 𝐋𝐊¹ ⊢ ∀¹ ψ 🡒 ψ/[w 0] := ⟨imply (d.exs.cast (by simp [add_comm]))⟩
+      exact this ⨀ h₁
+    have : (Rew.subst ![w 0]).comp (Rew.subst (w ·.succ)).q = Rew.subst w := by
+      ext x
+      · cases x using Fin.cases <;> simp [Rew.comp_app]
+      · simp [Rew.comp_app]
+    simpa [Rewriting.subst, ← TransitiveRewriting.comp_app, this] using h₂
+
 lemma univCl' {φ : Proposition L} (b : 𝐋𝐊¹ ⊢ φ) : 𝐋𝐊¹ ⊢ φ.univCl' :=
   allClosure_fixitr b φ.fvSup
 

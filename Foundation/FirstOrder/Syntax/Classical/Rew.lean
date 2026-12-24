@@ -513,6 +513,20 @@ def toEmpty [DecidableEq ξ] {n : ℕ} :
   | hexs φ ih => simp only [toEmpty, Rewriting.app_exs, Rew.q_emb]; congr 1; exact ih hp
   | _ => simp [toEmpty, Function.comp_def, *]
 
+lemma exists_subst_fvar_eq {k : ℕ} {φ : Proposition L} (h : ∀ x, φ.FVar? x → x < k) :
+    ∃ ψ : Semisentence L k, (ψ : Semiproposition L k)⇜(fun i ↦ (&i : SyntacticTerm L)) = φ := by
+  let ω : Rew L ℕ 0 ℕ k := Rew.bind ![] fun x ↦ if h : x < k then #⟨x, h⟩ else &x
+  have hω : (ω ▹ φ).freeVariables = ∅ := by
+    ext x
+    suffices ¬(ω ▹ φ).FVar? x by simpa
+    intro hx
+    rcases fvar?_rew hx with ⟨i, _⟩ | ⟨z, hz, hx⟩
+    · exact i.elim0
+    · simp [ω, h z hz] at hx
+  use (ω ▹ φ).toEmpty hω
+  rw [emb_toEmpty, Rewriting.subst, ← TransitiveRewriting.comp_app]
+  exact rew_eq_self_of (fun i ↦ i.elim0) fun x hx ↦ by simp [Rew.comp_app, ω, h x hx]
+
 @[simp] lemma toEmpty_emb [DecidableEq ξ] (φ : Semisentence L n) :
     (Rewriting.emb φ : Semiformula L ξ n).toEmpty (by simp) = φ := by
   induction φ using rec' <;> simp [toEmpty, *]
