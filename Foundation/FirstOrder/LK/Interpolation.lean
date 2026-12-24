@@ -1049,7 +1049,11 @@ abbrev commonLanguage : Language :=
   L.sublanguage (fun k f ↦ ⟨k, f⟩ ∈ T₁.functionSymbols ∩ T₂.functionSymbols)
     (fun k r ↦ ⟨k, r⟩ ∈ T₁.relationSymbols ∩ T₂.relationSymbols)
 
-/-- Robinson's joint consistency theorem. -/
+/--
+Robinson's joint consistency theorem.
+
+- [Rob56]
+-/
 theorem joint_consistency (T : Theory (commonLanguage T₁ T₂)) [Entailment.Complete T]
     [Consistent T₁] [Consistent T₂] [T.lMap L.unsub ⪯ T₁] [T.lMap L.unsub ⪯ T₂] :
     Consistent (T₁ ∪ T₂) := by
