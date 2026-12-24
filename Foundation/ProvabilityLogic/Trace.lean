@@ -214,9 +214,7 @@ variable {X : Set ℕ} (hX : Xᶜ.Finite)
 instance : (𝐆𝐋α X : Logic α) ⪯ 𝐆𝐋β X hX :=
   ⟨fun _ h ↦ GLBeta.mem_iff.mpr (mem_iff.mp h).2⟩
 
-lemma eq_inter_GLBeta : (𝐆𝐋α X : Logic α) = 𝐆𝐋α Set.univ ∩ 𝐆𝐋β X hX := by
-  ext A;
-  simp;
+lemma eq_inter_GLBeta : (𝐆𝐋α X : Logic α) = 𝐆𝐋α Set.univ ∩ 𝐆𝐋β X hX := by grind
 
 end GLAlpha
 

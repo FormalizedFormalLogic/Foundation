@@ -143,9 +143,7 @@ theorem bold_sigma_one_complete {n} {φ : ArithmeticSemisentence n}
     intro h
     suffices T.internalize V ⊢ (toNumVec w ⤔ ⌜φ⌝) ⋎ (toNumVec w ⤔ ⌜ψ⌝) by simpa
     have : V ⊧/w φ ∨ V ⊧/w ψ := by simpa using h
-    rcases this with (h | h)
-    · apply A_intro_left (ihφ h)
-    · apply A_intro_right (ihψ h)
+    grind
   | ball R hR n t φ _ ih =>
     obtain rfl := Set.mem_singleton_iff.mp hR
     intro h

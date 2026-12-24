@@ -793,9 +793,7 @@ theorem sigma₁_replacement {f : V → V} (hf : 𝚺ᴬ₁-Function₁ f) (s : 
     apply mem_ext; intro y
     suffices (∃ x, (∃ y, ⟪x, y⟫ ∈ F) ∧ y = f x) ↔ ∃ x, ⟪x, y⟫ ∈ F by
       simpa [hs', mem_domain_iff, mem_range_iff]
-    constructor
-    · rintro ⟨x, ⟨y, hxy⟩, rfl⟩; exact ⟨x, by rcases hF _ _ hxy; exact hxy⟩
-    · rintro ⟨x, hxy⟩; exact ⟨x, ⟨y, hxy⟩, hF _ _ hxy⟩
+    grind
 
 theorem sigma₁_replacement₂ {f : V → V → V} (hf : 𝚺ᴬ₁-Function₂ f) (s₁ s₂ : V) :
     ∃! t : V, ∀ y, y ∈ t ↔ ∃ x₁ ∈ s₁, ∃ x₂ ∈ s₂, y = f x₁ x₂ := by

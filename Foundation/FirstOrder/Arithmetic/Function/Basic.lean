@@ -96,7 +96,6 @@ def minimalPairGraph (θ : 𝚺ᴬ₀.Semisentence (k + 2)) : ArithmeticSemisent
 noncomputable def minimalGraph (φ : 𝚺ᴬ₁.Semisentence (k + 1)) : 𝚺ᴬ₁.Semisentence (k + 1) :=
   .mkSigma (minimalPairGraph (minimalGraphMatrix φ)) (by
     unfold minimalPairGraph pairGraph existsAtSum
-    apply Bounding.Hierarchy.exs
     simp)
 
 private lemma definablePred_existsAtSum (θ : 𝚺ᴬ₀.Semisentence (k + 2)) (v : Fin k → V) :

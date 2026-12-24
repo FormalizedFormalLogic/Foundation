@@ -38,9 +38,7 @@ lemma collection {R : V → V → Prop}
   have h' : ∀ (e : ℕ → V) (a : V), (∀ x < a, ∃ y, φ.Eval ![x, y] e) →
       ∃ b, ∀ x < a, ∃ y < b, φ.Eval ![x, y] e := by
     simpa [collectionAxiom] using this
-  apply h' e a ?_ |>.imp
-  · grind
-  · grind
+  simp_all
 
 end CollectionScheme
 

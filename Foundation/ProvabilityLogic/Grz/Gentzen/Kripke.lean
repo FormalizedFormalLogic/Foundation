@@ -99,10 +99,8 @@ lemma mem_closure_of_box (h : □A ∈ BS.subfmls) : □(A 🡒 □A) ∈ closur
 lemma mem_subfmls_of_imp_mem_closure (h : A 🡒 B ∈ closure BS) :
     A ∈ BS.subfmls ∧ B ∈ BS.subfmls := by
   rcases mem_closure.mp h with h | ⟨C, hC, h⟩ | ⟨C, hC, h⟩;
-  · exact ⟨BS.mem_subfmls_subfmls h Formula.mem_subfmls_imp_left,
-      BS.mem_subfmls_subfmls h Formula.mem_subfmls_imp_right⟩;
-  · obtain ⟨rfl, rfl⟩ := Formula.imp_inj.mp h;
-    exact ⟨BS.mem_subfmls_subfmls hC Formula.mem_subfmls_box, hC⟩;
+  · grind;
+  · grind
   · cases h;
 
 @[grind →]

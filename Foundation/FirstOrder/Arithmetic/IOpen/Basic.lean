@@ -49,11 +49,8 @@ lemma least_number {P : V → Prop}
     intro x; induction x using succ_induction
     · exact hP
     case zero => exact zero
-    case succ n ih =>
-      have : ∀ (x : V), P x → P (x + 1) := by simpa using A
-      exact this n ih
-  have : P a := this a
-  contradiction
+    grind
+  grind
 
 /-! ### Division -/
 
@@ -330,8 +327,7 @@ lemma mod_mul_add_of_lt (a b : V) {r} (hr : r < b) : (a * b + r) % b = r := by
 @[simp] lemma mod_lt (a : V) {b} (pos : 0 < b) : a % b < b := by
   rcases div_spec_of_pos' a pos with ⟨r, hr, ha⟩
   have : ((a / b) * b + r) % b = r := mod_mul_add_of_lt _ _ hr
-  have : a % b = r := by simpa [←ha] using this
-  simp [this, hr]
+  grind
 
 @[simp] lemma mod_le (a b : V) : a % b ≤ a := by
   simp [mod_def]
@@ -551,9 +547,7 @@ meta def pairUnexpander : Lean.PrettyPrinter.Unexpander
 lemma pair_graph {a b c : V} :
     c = ⟪a, b⟫ ↔ (a < b ∧ c = b * b + a) ∨ (b ≤ a ∧ c = a * a + a + b) := by
   simp [pair]
-  by_cases h : a < b
-  · simp [h, show ¬b ≤ a from by simpa using h]
-  · simp [h, show b ≤ a from by simpa using h]
+  grind
 
 def _root_.FFL.FirstOrder.Arithmetic.pairDef : 𝚺ᴬ₀.Semisentence 3 :=
   .mkSigma “c a b. (a < b ∧ c = b * b + a) ∨ (b ≤ a ∧ c = a * a + a + b)”
@@ -584,12 +578,7 @@ prefix: 80 "π₂" => pi₂
   · simp [pair, h]
   · suffices √a * √a + √a + (a - √a * √a - √a) = a by
       simpa [pair, not_lt.mpr (show a - √a * √a - √a ≤ √a by simp [add_comm (2 * √a), ←two_mul])]
-    have : √a ≤ a - √a * √a := by simpa using h
-    calc
-      √a * √a + √a + (a - √a * √a - √a) = √a * √a + (√a + (a - √a * √a - √a)) := by simp [add_assoc]
-      _                                 = √a * √a + (a - √a * √a)             := by
-        simp [add_tsub_self_of_le this]
-      _                                 = a := add_tsub_self_of_le (by simp)
+    simp_all
 
 @[simp, grind =] lemma unpair_pair (a b : V) : unpair ⟪a, b⟫ = (a, b) := by
   simp only [pair]; split_ifs with h

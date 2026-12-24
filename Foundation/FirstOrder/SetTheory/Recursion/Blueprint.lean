@@ -89,8 +89,7 @@ lemma eval_map_faf {x : V} :
   intro z h
   suffices Semiformula.Evalb (z :> x :> v) p.graph by
     apply (c.map_defined.iff (z :> x :> v)).mp at this
-    simp at this
-    exact this.symm
+    simp_all
   simp only [Semiformula.eval_nestFormulaeFunc, Nat.succ_eq_add_one, ← Semiformula.Evalb.eq_1] at h
   specialize h (x :> v)
   refine h ?_

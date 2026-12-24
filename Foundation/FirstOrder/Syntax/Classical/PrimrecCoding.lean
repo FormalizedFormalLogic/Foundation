@@ -241,9 +241,7 @@ omit [L.Primcodable] in
 
 omit [L.Primcodable] in
 lemma table_getD {n e j : ℕ} (h : j < e) :
-    (table (L := L) (ξ := ξ) n e).getD j 0 = encode (ofNat (L := L) (ξ := ξ) n j) := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range h]
-  rfl
+    (table (L := L) (ξ := ξ) n e).getD j 0 = encode (ofNat (L := L) (ξ := ξ) n j) := by grind
 
 omit [L.Primcodable] in
 /-- On the table of all previously computed values, the step function returns the next one — the
@@ -326,12 +324,7 @@ theorem step_table (n e : ℕ) :
             rw [hl]; exact stepVec_ofFn hT
           rw [ite_eq_left ⟨hlen, by simp, by rw [hsv]; simp⟩, hsv]
           simp [hg, encode_eq_toNat, toNat]
-  · rw [ite_eq_right h0, ite_eq_right h1, ite_eq_right h2]
-    match hi : (Nat.unpair d).1 with
-    | 0 => exact absurd hi h0
-    | 1 => exact absurd hi h1
-    | 2 => exact absurd hi h2
-    | k + 3 => simp
+  simp_all
 
 /-- `fun n e ↦ encode (Semiterm.ofNat n e)` is primitive recursive: the term half of
 issue #506. -/
@@ -411,9 +404,7 @@ lemma stepVecT_eq_zero {n : ℕ} {l : List ℕ} {j : ℕ} (hj : j ∈ l)
   | nil => simp at hj
   | cons b l ih =>
     rw [stepVecT_cons]
-    rcases List.mem_cons.mp hj with rfl | hj'
-    · exact ite_eq_left (Or.inl h)
-    · exact ite_eq_left (Or.inr (ih hj'))
+    grind
 
 -- See `Semiterm.primrec₂_stepVec`.
 lemma primrec₂_stepVecT : Primrec₂ (stepVecT (L := L) (ξ := ξ)) :=

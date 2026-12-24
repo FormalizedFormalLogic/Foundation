@@ -126,9 +126,7 @@ private lemma quote_eq_encode'_aux {k : ℕ} (v : Fin k → Semiterm L ℕ n)
         SemitermVec.val (fun i ↦ ⌜v i.succ⌝) = ↑(Matrix.vecToNat fun i ↦ encode (v i.succ) : V) by
       simpa [Matrix.vecToNat, coe_pair_eq_pair_coe, adjoin_def, Matrix.vecHead, Matrix.vecTail,
         Function.comp_def]
-    constructor
-    · exact H 0
-    · exact ih (fun i ↦ v i.succ) (fun i ↦ by simpa using H i.succ)
+    simp_all
 
 lemma quote_eq_encode (t : SyntacticSemiterm L n) : (⌜t⌝ : V) = ↑(encode t) := by
   match t with

@@ -380,9 +380,7 @@ lemma IsHierarchy.of_all (h : IsHierarchy Γ (n + 1) (^∀ p)) :
   · simp [qqAll, qqBex, qqExs] at h;
   · cases Γ;
     · simp [qqAll, qqExs] at h;
-    · right;
-      obtain rfl : p = q := (qqAll_inj _ _).mp h;
-      exact ⟨hq, by left; rfl⟩;
+    simp_all
 
 lemma IsHierarchy.of_ex (h : IsHierarchy Γ (n + 1) (^∃ p)) :
     IsHierarchy Γ.alt n (^∃ p) ∨
@@ -399,9 +397,7 @@ lemma IsHierarchy.of_ex (h : IsHierarchy Γ (n + 1) (^∃ p)) :
     exact ⟨IsHierarchy.and_iff.mpr ⟨by simp [Arithmetic.qqLT], hq⟩,
       by right; exact ⟨t, q, ht, rfl⟩⟩;
   · cases Γ;
-    · right;
-      obtain rfl : p = q := (qqExs_inj _ _).mp h;
-      exact ⟨hq, by left; rfl⟩;
+    · simp_all
     · simp [qqAll, qqExs] at h;
 
 /-! ### Negation -/
@@ -525,14 +521,8 @@ private lemma hierarchy_of_isHierarchy (ψ : ArithmeticSemiproposition n) :
   | zero => exact fun h ↦ .bounded _ _ _ ((isBounded_quote_iff_s ψ).mp h);
   | succ s ihs =>
     induction ψ using Semiformula.rec' with
-    | hand φ ψ ihφ ihψ =>
-      intro h;
-      rw [Semiformula.quote_and] at h;
-      exact (ihφ (IsHierarchy.and_iff.mp h).1).and (ihψ (IsHierarchy.and_iff.mp h).2);
-    | hor φ ψ ihφ ihψ =>
-      intro h;
-      rw [Semiformula.quote_or] at h;
-      exact (ihφ (IsHierarchy.or_iff.mp h).1).or (ihψ (IsHierarchy.or_iff.mp h).2);
+    | hand φ ψ ihφ ihψ => simp_all
+    | hor φ ψ ihφ ihψ => simp_all
     | hall φ ih =>
       intro h;
       rw [Semiformula.quote_all] at h;

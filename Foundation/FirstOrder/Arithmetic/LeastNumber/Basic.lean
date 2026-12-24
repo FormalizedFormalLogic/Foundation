@@ -72,11 +72,7 @@ lemma succ_induction {P : V → Prop} (hP : Γ.altᴬ_[n].DefinablePred P)
   push Not at hmin
   obtain ⟨z, rfl⟩ := Arithmetic.exists_succ_of_ne_zero <|
     show y ≠ 0 by grind
-  apply hy
-  apply succ
-  apply hmin
-  apply lt_succ_iff_le.mpr
-  apply le_rfl
+  simp_all
 
 lemma models_alt : V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗⁺ Γ.alt n := by
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory ‹V↓[ℒₒᵣ] ⊧* 𝗟⁺ Γ n›

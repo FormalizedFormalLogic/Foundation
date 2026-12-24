@@ -181,8 +181,7 @@ lemma isLimit_or_exists_isAccessible_isLimit (h : walk T c n = x) :
   rcases walk_eq_or_isAccessible_of_le T (c := c) (le_max_left n N) with e | e;
   · left;
     use N;
-    intro j hj;
-    rw [hN j hj, ← hM, e, h];
+    grind
   · right;
     rw [hM, h] at e;
     exact ⟨z, e, N, hN⟩;

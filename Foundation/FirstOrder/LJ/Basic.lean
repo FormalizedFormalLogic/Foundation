@@ -462,8 +462,7 @@ def deduct : (adjoin φ T).Proof ψ → T.Proof (φ 🡒 ψ)
         intro θ hθ
         rcases Multiset.mem_map.mp hθ with ⟨χ, hχ, rfl⟩
         by_cases h : χ = φ
-        · subst χ
-          simp
+        · simp_all
         · exact Multiset.mem_add.mpr <| Or.inl <|
             Multiset.mem_map_of_mem Rewriting.emb <| Multiset.mem_filter_of_mem hχ h)⟩
 

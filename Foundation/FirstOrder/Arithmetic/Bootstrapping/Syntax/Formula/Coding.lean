@@ -615,8 +615,7 @@ lemma bv_quote_fixitr (χ : Semiproposition L 0) :
   rcases Semiformula.fvar?_rew hfv with (⟨i, hi⟩ | ⟨z, hz, _⟩)
   · have : χ.fvSup - 1 = (i : ℕ) := by
       simpa [Semiterm.FVar?] using hi
-    have := i.isLt
-    omega
+    grind
   · simp [Semiformula.FVar?, hγfree] at hz
 
 lemma subst_fvarVec_quote' {m : ℕ} (β : ArithmeticSemiproposition m) :

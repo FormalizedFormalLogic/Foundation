@@ -35,9 +35,7 @@ theorem arithmetical_soundness (h : 𝐒 ⊢ A) (f : Realization α ℒₒᵣ) :
     obtain ⟨B, rfl⟩ := h;
     simp only [Formula.interpret, Semantics.Imp.models_imply];
     exact fun h ↦ models_of_provable inferInstance (𝔅.sound_on h);
-  | mdp _ _ ih₁ ih₂ =>
-    simp only [Formula.interpret, Semantics.Imp.models_imply] at ih₁;
-    exact ih₁ f (ih₂ f);
+  | mdp _ _ ih₁ ih₂ => simp_all
   | subst _ ih => simpa [Formula.interpret_subst] using ih _;
 
 end

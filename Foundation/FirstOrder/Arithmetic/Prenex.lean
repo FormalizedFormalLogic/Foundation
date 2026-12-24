@@ -187,9 +187,7 @@ private theorem models_ball :
     simp only [iha (Rew.bShift u), Semiterm.val_bShift, models_bexs_witness ihb φ,
       models_sigmaInv φ];
     constructor;
-    · rintro ⟨w, hw⟩ x hx;
-      obtain ⟨y, -, hy⟩ := hw x hx;
-      exact ⟨y, hy⟩;
+    · grind
     · intro h;
       exact (CollectionOnPrenexHierarchy.collection 𝚷 s
         (.of_prenexHierarchy φ.sigmaInv.val_prenexHierarchy e f) (u.val e f) h).imp
@@ -273,8 +271,7 @@ private theorem models_and :
       simp [Semiformula.eval_insert1, -Semiformula.eval_substs];
     simp only [iha, models_sigmaInv φ, models_sigmaInv ψ, hbexs];
     constructor;
-    · rintro ⟨z, ⟨x, -, hx⟩, ⟨y, -, hy⟩⟩;
-      exact ⟨⟨x, hx⟩, ⟨y, hy⟩⟩;
+    · grind
     · rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩;
       exact ⟨max x y, ⟨x, le_max_left x y, hx⟩, ⟨y, le_max_right x y, hy⟩⟩;
   | 𝚷, s + 1, _, _, φ, ψ, e => by
@@ -346,8 +343,7 @@ private lemma models_exs [V↓[ℒₒᵣ] ⊧* 𝗕𝚷s] (φ : ℬ[<, ℒₒᵣ
     simp;
   simp only [hβeval, models_bexs_witness models_bexs φ, models_sigmaInv φ];
   constructor;
-  · rintro ⟨z, y, -, x, -, hx⟩;
-    exact ⟨y, x, hx⟩;
+  · grind
   · rintro ⟨y, x, hx⟩;
     exact ⟨max x y, y, le_max_right x y, x, le_max_left x y, hx⟩;
 

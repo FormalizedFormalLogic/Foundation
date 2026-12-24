@@ -29,9 +29,7 @@ lemma Formula.rflSubfmls_imp (A B : Formula α) :
 namespace Logic.S
 
 lemma atoms_rflSubfmls_subset (A : Formula α) : A.rflSubfmls.atoms ⊆ A.atoms :=
-  Finset.biUnion_subset.mpr <| Finset.forall_mem_image.mpr fun B hB ↦ by
-    simpa using Formula.atoms_subset_of_mem_subfmls
-      (Formula.subfmls_trans (FormulaFinset.mem_prebox.mp hB) Formula.mem_subfmls_box)
+  Finset.biUnion_subset.mpr <| Finset.forall_mem_image.mpr fun B hB ↦ by grind
 
 lemma provable_fconj_rflSubfmls (A : Formula α) : 𝐒 ⊢ A.rflSubfmls.conj :=
   FConj_iff_forall_provable.mpr fun φ hφ ↦ by

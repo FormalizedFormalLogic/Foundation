@@ -60,12 +60,7 @@ lemma graft.exists_forces_boxItr_bot {N : RootedModel κ α} [N.IsFiniteGL] {a :
       Sum.inl x ⊩[(N.graft a ℕ).toModel] □^[k]⊥ := by
     induction k with
     | zero => exact fun _ _ h ↦ absurd h not_forces_bot;
-    | succ k ih =>
-      rintro x hx h;
-      apply forces_boxItr_succ.mpr;
-      rintro (y | i) R;
-      · exact ih y (fun h ↦ not_rel_root (h ▸ R)) (forces_boxItr_succ.mp h y R);
-      · exact absurd R hx;
+    | succ k ih => grind
   have h₂ : ∀ x, x ≠ N.root → Sum.inl x ⊩[(N.graft a ℕ).toModel] □^[N.height + 1]⊥ :=
     fun x hx ↦ h₁ _ x hx <| forces_boxItr_bot_iff.mpr <| Nat.lt_add_one_of_le rank_le_height;
   have h₃ (i : ℕ) : Sum.inr i ⊩[(N.graft a ℕ).toModel] □^[i + N.height + 2]⊥ := by
@@ -172,10 +167,7 @@ theorem exists_bisimulation_of_forces_almostDefiningFormula {K : RootedModel κ'
         rcases x with x | i;
         · obtain ⟨y, R₁, h'⟩ := (forces_charFormulaUnder_iff.mp h).2.2 z' R';
           exact ⟨.inl y, h', R₁⟩;
-        · have hz' : K.root ≺ z' := by
-            rcases h with ⟨-, rfl⟩ | ⟨m, rfl, -, h₂⟩;
-            · exact R';
-            · exact IsTrans.trans _ _ _ (hroot h₂) R';
+        · have hz' : K.root ≺ z' := by grind
           obtain ⟨k, hk⟩ := hK z' fun h ↦ not_rel_root (h ▸ hz');
           obtain ⟨m', h₁', h₂'⟩ := exists_depth_of_forces_boxItr_bot hk;
           by_cases hm : m' < M.height + 1;

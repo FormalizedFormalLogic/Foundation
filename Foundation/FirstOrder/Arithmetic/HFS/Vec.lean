@@ -489,8 +489,7 @@ lemma graph_unique {xs y₁ y₂ : V} : c.Graph param ⟪xs, y₁⟫ → c.Graph
     simp only [graph_nil]; rintro rfl rfl; rfl
   case adjoin x v ih =>
     simp only [graph_adjoin, forall_exists_index, and_imp]
-    rintro l₁ rfl h₁ l₂ rfl h₂
-    rcases ih h₁ h₂; rfl
+    grind
 
 variable (param)
 
@@ -776,9 +775,7 @@ noncomputable def adjointruction : VecRec.Construction V blueprint where
       (len (v 2) < v 4 → v 0 = v 1 ∷ v 2) ∧ (v 4 ≤ len (v 2) → v 0 = v 3) ↔
       (v 0 = if len (v 2) < v 4 then v 1 ∷ v 2 else v 3) by
       simpa [blueprint, Fin.isValue]
-    rcases lt_or_ge (len (v 2)) (v 4) with (hv | hv)
-    · simp [hv]
-    · simp [hv, not_lt_of_ge hv]
+    grind
 
 end TakeLast
 

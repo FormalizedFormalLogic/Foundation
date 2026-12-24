@@ -143,9 +143,7 @@ lemma IsPure.replaceTerm_rew [DecidableEq ξ₁] [DecidableEq ξ₂] {ω ω' : R
     (ht₁ : t₁.IsForeign F V₁) (ht₂ : t₂.IsForeign F V₂) {r : Semiterm L ξ₁ n₁} (hr : r.IsPure F) :
     (ω r).replaceTerm t₂ u₂ = ω' (r.replaceTerm t₁ u₁) := by
   induction r with
-  | bvar i =>
-    have : #i ≠ t₁ := by rintro rfl; simp at ht₁;
-    simp [replaceTerm_bvar, this, hb]
+  | bvar i => grind
   | fvar x =>
     by_cases he : &x = t₁;
     · subst he; simp [ht, hu]

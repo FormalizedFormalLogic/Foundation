@@ -33,8 +33,7 @@ def decidablePoints (φ : Proposition K) : DenseSet ℙ where
     classical
     intro p
     have : p ⊩ᶜ φ ⋎ ∼φ := IsWeaklyForced.complete.mpr Entailment.lem p
-    have : ∀ q ≤ p, ∃ r ≤ q, r ⊩ᶜ φ ∨ r ⊩ᶜ ∼φ := by simpa using this
-    simpa using this p (by rfl)
+    simp_all
 
 @[simp] lemma mem_decidablePoints_def (p : ℙ) (φ : Proposition K) :
     p ∈ decidablePoints φ ↔ p ⊩ᶜ φ ∨ p ⊩ᶜ ∼φ := by rfl
@@ -55,8 +54,7 @@ def henkinPoints (φ : Semiproposition K 1) : DenseSet ℙ where
     · refine ⟨q, hqp, ?_⟩
       intro r hrq hA
       rcases hA r (by rfl) with ⟨s, hsr, u, hu⟩
-      have : ¬s ⊩ᶜ φ/[u] := h u s (le_trans hsr hrq)
-      contradiction
+      grind
 
 @[simp] lemma mem_henkinPoints_def (p : ℙ) (φ : Semiproposition K 1) :
     p ∈ henkinPoints φ ↔ ∀ q ≤ p, q ⊩ᶜ ∃¹ φ → ∃ t, q ⊩ᶜ φ/[t] := by rfl
@@ -100,8 +98,7 @@ lemma GenericForces.em (p : ℙ) (φ : Proposition K) : p ⊫ φ ∨ p ⊫ ∼φ
   rintro ⟨q₁, hG₁, h₁⟩
   rcases (genericFilter p).directed _ hG₀ _ hG₁ with ⟨r, hG, hr₀, hr₁⟩
   have : r ⊩ᶜ φ := h₁.monotone hr₁
-  have : ¬r ⊩ᶜ φ := IsWeaklyForced.not.mp h₀ r (by assumption)
-  contradiction
+  simp_all
 
 @[simp] lemma GenericForces.verum (p : ℙ) : p ⊫ ⊤ :=
   ⟨p, by simp⟩

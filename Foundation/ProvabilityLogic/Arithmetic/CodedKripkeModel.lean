@@ -30,10 +30,8 @@ lemma isFrame_iff {r : V} :
     simp_all
   · intro h;
     constructor;
-    · intro i j hij;
-      simpa using (h _ hij).1;
-    · intro i j k h₁ h₂;
-      simpa using (h _ h₁).2 _ h₂ (by simp);
+    · grind
+    grind
 
 /-- A world other than the root is `⟪r, v, i⟫ + 1` for a frame code `r`, a valuation `v` holding
 the pairs `⟪i, a⟫` of an index and an atom forced there, and an index `i`. -/
@@ -71,9 +69,7 @@ lemma isAccessible_iff : IsAccessible x y ↔ IsWorld y ∧ (x ≠ 0 →
 lemma isAccessible_zero_iff : IsAccessible 0 y ↔ IsWorld y := by simp [isAccessible_iff]
 
 @[simp]
-lemma not_isAccessible_zero : ¬IsAccessible x 0 := by
-  intro h;
-  exact h.ne_zero rfl;
+lemma not_isAccessible_zero : ¬IsAccessible x 0 := by grind
 
 lemma IsAccessible.lt (hx : x ≠ 0) (h : IsAccessible x y) : y < x := by
   obtain ⟨⟨hy, hs⟩, h₁, h₂, h₃⟩ := h;

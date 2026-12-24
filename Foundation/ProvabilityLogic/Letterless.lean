@@ -131,9 +131,7 @@ lemma spectrum_finite_or_cofinite : A.spectrum.Finite ∨ A.spectrumᶜ.Finite :
     · obtain ⟨k, hk⟩ := not_forall.mp h;
       left;
       apply (Set.finite_Iic k).subset;
-      intro n hn;
-      by_contra hkn;
-      exact hk (hn k (not_le.mp hkn));
+      grind
 
 end LetterlessFormula
 
@@ -176,18 +174,11 @@ lemma exists_finset_of_spectrum_subset (hXA : X.spectrum ⊆ spectrum A)
     rcases h with ⟨B, hB, hfin⟩ | hfin;
     · exact ⟨{B}, by simpa, hfin.subset fun n hn ↦ by simpa using hn.1⟩;
     · exact ⟨∅, by simp, by simpa [trace, Set.compl_def] using hfin⟩;
-  have hC : ∀ n, (∀ C ∈ Y₀, n ∈ spectrum C) ∧ n ∉ spectrum A → ∃ C ∈ X, n ∉ spectrum C := by
-    intro n hn;
-    by_contra! hc;
-    exact hn.2 (hXA (LetterlessFormulaSet.mem_spectrum.mpr hc));
+  have hC : ∀ n, (∀ C ∈ Y₀, n ∈ spectrum C) ∧ n ∉ spectrum A → ∃ C ∈ X, n ∉ spectrum C := by grind
   choose f hfX hf using hC;
   use Y₀ ∪ hfin.toFinset.attach.image fun n ↦ f n.val (hfin.mem_toFinset.mp n.property);
   and_intros;
-  · intro C hC;
-    rcases Finset.mem_union.mp hC with hC | hC;
-    · exact hY₀ hC;
-    · obtain ⟨n, -, rfl⟩ := Finset.mem_image.mp hC;
-      exact hfX _ _;
+  · grind
   · intro n hn;
     by_contra hA;
     have hn' : (∀ C ∈ Y₀, n ∈ spectrum C) ∧ n ∉ spectrum A := ⟨fun C hC ↦ hn C (by simp [hC]), hA⟩;

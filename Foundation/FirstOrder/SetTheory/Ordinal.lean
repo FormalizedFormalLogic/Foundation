@@ -94,11 +94,7 @@ lemma sInter {X : V} (h : ∀ x ∈ X, IsTransitive x) : IsTransitive (⋂ˢ X) 
   · definability
   case zero =>
     simp [zero_def]
-  case succ =>
-    intro x hx ih z hz
-    rcases show z = x ∨ z ∈ x by simpa using hz with (rfl | hz)
-    · exact hx
-    · exact ih z hz⟩
+  grind⟩
 
 end IsTransitive
 
@@ -170,9 +166,7 @@ lemma mem_of_ssubset [hα : IsOrdinal α] [hβ : IsOrdinal β] : α ⊊ β → �
   have Hγα : γ ⊆ α := by
     intro ξ hξγ
     have hξβ : ξ ∈ β := hβ.transitive γ hγβ _ hξγ
-    by_contra hξα
-    have : ξ ∉ γ := Hγ ξ hξβ hξα
-    contradiction
+    grind
   have Hαγ : α ⊆ γ := by
     intro ξ hξα
     have : ξ ∈ β := ss.subset _ hξα
@@ -184,9 +178,7 @@ lemma mem_of_ssubset [hα : IsOrdinal α] [hβ : IsOrdinal β] : α ⊊ β → �
         · assumption
         · exact hα.transitive _ hξα _ h
       contradiction
-  have : α = γ := subset_antisymm Hαγ Hγα
-  rcases this
-  assumption
+  grind
 
 @[grind =] lemma ssubset_iff [hα : IsOrdinal α] [hβ : IsOrdinal β] : α ⊊ β ↔ α ∈ β :=
   ⟨mem_of_ssubset, fun hαβ ↦ ⟨hβ.transitive _ hαβ, ne_of_mem hαβ⟩⟩

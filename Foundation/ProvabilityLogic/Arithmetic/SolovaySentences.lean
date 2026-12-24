@@ -395,14 +395,10 @@ private lemma mainlemma_aux (hri : M.root ≠ i) :
     constructor;
     · exact fun h ↦ right_Fdisj'_intro _ _ (by simpa using h);
     · exact fun h ↦ CN_of_CN_right <| left_Fdisj'_intro _ _ fun j hj ↦
-        provable_solovay_imp_not_solovay T <| by
-          rintro rfl;
-          simp_all;
+        provable_solovay_imp_not_solovay T <| by grind
   | imp A B ihA ihB => exact Formula.interpret_imp_of (ihA hri) (ihB hri);
   | box A ihA =>
-    have hrj {j : M.World} (Rij : i ≺ j) : M.root ≠ j := by
-      rintro rfl;
-      exact Std.Irrefl.irrefl i <| IsTrans.trans _ _ _ Rij (M.root_rel i hri.symm);
+    have hrj {j : M.World} (Rij : i ≺ j) : M.root ≠ j := by grind
     constructor;
     · intro h;
       exact C_trans (provable_solovay_imp_box_disjunction T hri) <|

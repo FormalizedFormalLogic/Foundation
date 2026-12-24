@@ -279,9 +279,7 @@ lemma lt_iff_two_mul_le {a b : V} (ha : Pow2 a) (hb : Pow2 b) : a < b ↔ 2 * a 
   · rw [←hb.two_mul_div_two eb]; simp [le_iff_lt_two ha (hb.div_two eb)]
 
 lemma sq_or_dsq {a : V} (pa : Pow2 a) : ∃ b, a = b^2 ∨ a = 2 * b^2 := by
-  suffices ∃ b ≤ a, a = b^2 ∨ a = 2 * b^2 by
-    rcases this with ⟨b, _, h⟩
-    exact ⟨b, h⟩
+  suffices ∃ b ≤ a, a = b^2 ∨ a = 2 * b^2 by grind
   induction a using ISigma0.order_induction
   · definability
   case ind a IH =>
@@ -419,8 +417,7 @@ lemma lenbit_sub_pow2_iff_of_lenbit {a i j : V} (pi : Pow2 i) (pj : Pow2 j) (h :
   have : a = a' + j := by simp [←ha', sub_add_self_of_le h.le]
   rcases this with rfl
   have e : LenBit i (a' + j) ↔ i = j ∨ LenBit i a' := lenbit_add_pow2_iff_of_not_lenbit pi pj h'
-  suffices LenBit i a' → ¬i = j by simpa [e, and_or_left]
-  rintro _ rfl; contradiction
+  grind
 
 end ISigma0
 

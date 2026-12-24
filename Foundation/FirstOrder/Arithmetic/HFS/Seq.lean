@@ -260,8 +260,7 @@ lemma Seq.restr {s : V} (H : Seq s) {i : V} (hi : i ≤ lh s) : Seq (s ↾ under
   intro x₁
   constructor
   · rintro ⟨y₁, hy₁, hx₁y₁⟩; exact ⟨by rintro rfl; exact hy₁ rfl (hs.uniq hx₁y₁ hxy), y₁, hx₁y₁⟩
-  · intro ⟨hx, y₁, hx₁y₁⟩
-    exact ⟨y₁, by intro _; contradiction, hx₁y₁⟩
+  grind
 
 lemma Seq.eq_of_eq_of_subset {s₁ s₂ : V} (H₁ : Seq s₁) (H₂ : Seq s₂)
     (hl : lh s₁ = lh s₂) (h : s₁ ⊆ s₂) : s₁ = s₂ := by
@@ -274,8 +273,7 @@ lemma Seq.eq_of_eq_of_subset {s₁ s₂ : V} (H₁ : Seq s₁) (H₂ : Seq s₂)
     have : ∃ y, ⟪π₁ u, y⟫ ∈ s₁ := H₁.exists this
     rcases this with ⟨y, hy⟩
     have : y = π₂ u := H₂.isMapping.uniq (h hy) (show ⟪π₁ u, π₂ u⟫ ∈ s₂ from by simpa using hu)
-    rcases this with rfl
-    simpa using hy
+    grind
 
 lemma subset_pair {s t : V} (h : ∀ i x, ⟪i, x⟫ ∈ s → ⟪i, x⟫ ∈ t) : s ⊆ t := by
   intro u hu

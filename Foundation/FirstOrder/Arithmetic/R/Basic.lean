@@ -68,8 +68,7 @@ instance : ℕ↓[ℒₒᵣ] ⊧* 𝗥 := by
   apply models_iff_models_R0.mpr;
   and_intros
   · infer_instance
-  · intro n x
-    simpa using Nat.lt_trichotomy x n |>.elim (Or.inr ∘ Or.inl) (Or.imp_right Or.inr)
+  grind
 
 instance : Entailment.Consistent 𝗥 := Sound.consistent_of_satisfiable ⟨_,
   show ℕ↓[ℒₒᵣ] ⊧* 𝗥 by exact inferInstance

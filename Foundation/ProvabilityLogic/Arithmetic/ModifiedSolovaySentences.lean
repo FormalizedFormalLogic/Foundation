@@ -350,9 +350,7 @@ lemma Move.unique {y₁ y₂ : M.extendRoot.World} (h₁ : Move T M σ θ V x y�
   exfalso;
   obtain ⟨w₁, hw₁, hy₂⟩ := h₁.2.2 y₂ h₂.1 hlt.le;
   obtain ⟨w₂, hw₂, hy₁⟩ := h₂.2.1 y₁ h₁.1 hlt;
-  rcases lt_or_ge w₂ w₁ with hw | hw;
-  · exact hy₂ w₂ hw hw₂;
-  · exact hy₁ w₁ hw hw₁;
+  grind
 
 lemma Reach.provable (hx : x ≠ none) (hu : x ≠ some M.u) (h : Reach T M σ θ V x) :
     Provable T (⌜∼T.modifiedSolovay M σ θ x⌝ : V) := by
@@ -528,9 +526,7 @@ private lemma mainlemma_aux (hi : i ≠ none) {B : ProvabilityLogic.Formula α}
     constructor;
     · exact fun h ↦ right_Fdisj'_intro _ _ (by simpa using h);
     · exact fun h ↦ CN_of_CN_right <| left_Fdisj'_intro _ _ fun j hj ↦
-        provable_modifiedSolovay_imp_not_modifiedSolovay T hθ <| by
-          rintro rfl;
-          simp_all;
+        provable_modifiedSolovay_imp_not_modifiedSolovay T hθ <| by grind
   | imp B C ihB ihC =>
     exact Formula.interpret_imp_of (ihB hi (Formula.subfmls_trans hB (by grind)))
       (ihC hi (Formula.subfmls_trans hB (by grind)));

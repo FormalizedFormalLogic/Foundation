@@ -107,12 +107,7 @@ lemma root_forces_of_forces_pseudoTail {κ : Type*} [Nonempty κ] {M : RootedMod
   obtain ⟨x, Rx, hx⟩ : ∃ x, M.root ≺ x ∧ ∀ B ∈ Δ, ¬x ⊩ □B := by
     have h₁ := forces_conj.mp hΓ _ (Finset.mem_image.mpr
       ⟨Δ, Finset.mem_powerset.mpr (Finset.filter_subset _ _), rfl⟩);
-    have h₂ : ¬M.root ⊩ (FormulaFinset.box Δ).disj := by
-      simp only [forces_disj, Finset.mem_image];
-      rintro ⟨_, ⟨B, hB, rfl⟩, h⟩;
-      exact (Finset.mem_filter.mp hB).2 h;
-    obtain ⟨x, Rx, hx⟩ := not_forces_box.mp fun h ↦ h₂ (h₁ h);
-    exact ⟨x, Rx, fun B hB h ↦ hx (forces_disj.mpr ⟨□B, Finset.mem_image_of_mem _ hB, h⟩)⟩;
+    grind
   have hbox : ∀ B, □B ∈ A.subfmls → (x ⊩ □B ↔ M.root ⊩ □B) := fun B hB ↦
     ⟨fun h ↦ by_contra fun hr ↦
       hx B (Finset.mem_filter.mpr ⟨FormulaFinset.mem_prebox.mpr hB, hr⟩) h,
@@ -125,9 +120,7 @@ lemma root_forces_of_forces_pseudoTail {κ : Type*} [Nonempty κ] {M : RootedMod
     intro B hB;
     induction B with
     | atom | falsum => rfl;
-    | imp B C ihB ihC =>
-      exact imp_congr (ihB (Formula.subfmls_trans hB (by grind)))
-        (ihC (Formula.subfmls_trans hB (by grind)));
+    | imp B C ihB ihC => grind;
     | box B _ =>
       constructor;
       · exact fun h ↦ (hbox B hB).mp <| by

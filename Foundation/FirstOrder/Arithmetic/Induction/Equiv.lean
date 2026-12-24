@@ -88,9 +88,7 @@ lemma succ_induction_exists_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡�
               (by definability) (by definability)
           · apply Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₂
               (by definability) (by definability)
-        · intro x
-          rw [imp_congr_right fun _ ↦ hPQ (a - x)]
-          exact imp_forall_iff
+        · grind
         · intro _; simpa using ha
         · intro x ih hx
           have h : P (a - x) := ih (le_of_add_le_left hx)
@@ -102,8 +100,7 @@ lemma succ_induction_exists_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡�
     have h := neg_succ_induction (P := fun x ↦ ¬P x) (Q := fun x w ↦ ¬Q x w)
       (Bounding.HierarchySymbol.Definable.not (Γ := 𝚺) hQ) (fun x ↦ by simp [hPQ x])
       (by simpa using zero) (fun x hx ↦ by simpa using succ x (by simpa using hx))
-    intro x
-    simpa using h x
+    grind
 
 /-! ### Collection from induction over prenex formulas -/
 
@@ -137,14 +134,10 @@ lemma exists_bound_of_definable_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜�
       use max w u₀
       intro x hx _
       rcases le_iff_lt_or_eq.mp (Arithmetic.lt_succ_iff_le.mp hx) with hx | rfl
-      · obtain ⟨u, hu, hu'⟩ := hw x hx (lt_trans hx hya)
-        exact ⟨u, le_trans hu (le_max_left w u₀), hu'⟩
+      · grind
       · exact ⟨u₀, le_max_right w u₀, hu₀⟩
     · use w
-      intro x hx hxa
-      rcases le_iff_lt_or_eq.mp (Arithmetic.lt_succ_iff_le.mp hx) with hx | rfl
-      · exact hw x hx hxa
-      · exact absurd hxa (not_lt.mpr hya)
+      grind
   obtain ⟨w, hw⟩ := key (a + 1)
   exact ⟨w, fun x hx ↦ hw x (lt_trans hx (lt_add_one a)) hx⟩
 

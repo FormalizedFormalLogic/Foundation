@@ -456,12 +456,7 @@ private lemma not_fvar?_fixitr_fvSup (φ : Proposition L) {x : ℕ} :
     simp [Rew.comp_app, Rew.fixitr_fvar, Semiformula.lt_fvSup_of_fvar? hx]
 
 @[simp] lemma subst_comp_fixitr (φ : Proposition L) :
-    (Rew.fixitr 0 φ.fvSup ▹ φ)⇜(fun x ↦ (&x : SyntacticTerm L)) = φ := by
-  unfold Rewriting.subst; rw [← TransitiveRewriting.comp_app]
-  apply rew_eq_self_of
-  · simp
-  · intro x hx
-    simp [Rew.comp_app, Rew.fixitr_fvar, Semiformula.lt_fvSup_of_fvar? hx]
+    (Rew.fixitr 0 φ.fvSup ▹ φ)⇜(fun x ↦ (&x : SyntacticTerm L)) = φ := by simp_all
 
 def univCl' (φ : Proposition L) : Proposition L := ∀¹* (@Rew.fixitr L 0 φ.fvSup ▹ φ)
 
@@ -494,15 +489,11 @@ def toEmpty [DecidableEq ξ] {n : ℕ} :
   |        ⊤, _ => ⊤
   |        ⊥, _ => ⊥
   |    φ ⋏ ψ, h =>
-    φ.toEmpty (by simp [show φ.freeVariables = ∅ ∧ ψ.freeVariables = ∅ by
-      simpa [Finset.union_eq_empty] using h]) ⋏
-    ψ.toEmpty (by simp [show φ.freeVariables = ∅ ∧ ψ.freeVariables = ∅ by
-      simpa [Finset.union_eq_empty] using h])
+    φ.toEmpty (by simp_all) ⋏
+    ψ.toEmpty (by simp_all)
   |    φ ⋎ ψ, h =>
-    φ.toEmpty (by simp [show φ.freeVariables = ∅ ∧ ψ.freeVariables = ∅ by
-      simpa [Finset.union_eq_empty] using h]) ⋎
-    ψ.toEmpty (by simp [show φ.freeVariables = ∅ ∧ ψ.freeVariables = ∅ by
-      simpa [Finset.union_eq_empty] using h])
+    φ.toEmpty (by simp_all) ⋎
+    ψ.toEmpty (by simp_all)
   |     ∀¹ φ, h => ∀¹ φ.toEmpty (by simpa using h)
   |     ∃¹ φ, h => ∃¹ φ.toEmpty (by simpa using h)
 
@@ -543,9 +534,7 @@ def univCl (φ : Proposition L) : Sentence L := φ.univCl'.toEmpty (by simp)
 
 @[simp] lemma univCl_coe_sentence (σ : Sentence L) : univCl (↑σ : Proposition L) = σ := by
   unfold univCl
-  refine (Semiformula.coe_inj _ _).mp ?_
-  rw [emb_toEmpty]
-  simp
+  simp_all
 
 def toEmpty' [DecidableEq ξ] {n : ℕ} (φ : Semiformula L ξ n) : Semisentence L n :=
   if h : φ.freeVariables = ∅ then φ.toEmpty h else ⊥

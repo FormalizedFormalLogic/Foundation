@@ -102,13 +102,7 @@ lemma shift_mem_setShift {p s : V} (h : p ∈ s) : shift L p ∈ setShift L s :=
 @[simp] lemma mem_setShift_union {s t : V} :
     setShift L (s ∪ t) = setShift L s ∪ setShift L t := mem_ext <| by
   simp only [mem_setShift_iff, mem_cup_iff]; intro x
-  constructor
-  · rintro ⟨z, (hz | hz), rfl⟩
-    · left; exact ⟨z, hz, rfl⟩
-    · right; exact ⟨z, hz, rfl⟩
-  · rintro (⟨z, hz, rfl⟩ | ⟨z, hz, rfl⟩)
-    · exact ⟨z, Or.inl hz, rfl⟩
-    · exact ⟨z, Or.inr hz, rfl⟩
+  grind
 
 @[simp] lemma mem_setShift_insert {x s : V} :
     setShift L (insert x s) = insert (shift L x) (setShift L s) := mem_ext <| by

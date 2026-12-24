@@ -581,9 +581,7 @@ lemma least_number {P : V → Prop} (hP : Γᴬ_[n].DefinablePred P)
       intro w hx hw
       rcases le_iff_lt_or_eq.mp (lt_succ_iff_le.mp hx) with (hx | rfl)
       · exact IH w hx hw
-      · have : ∃ v < w, P v := A w hw
-        rcases this with ⟨v, hvw, hv⟩
-        exact IH v hvw hv
+      grind
     case inst => infer_instance
   exact this (x + 1) x (by simp) h
 

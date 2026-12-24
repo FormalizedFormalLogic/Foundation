@@ -515,8 +515,7 @@ private lemma substitution_sigma {f : Fin k → (Fin l → V) → V}
   exact of_iff this <| by
     intro v
     constructor
-    · intro hP
-      exact ⟨(f · v), by simp, hP⟩
+    · grind
     · rintro ⟨ys, hys, hP⟩
       have : ys = fun i ↦ f i v := funext hys
       rcases this; exact hP
@@ -557,8 +556,7 @@ lemma DefinableRel.comp {P : V → V → Prop} {k} {f g : (Fin k → V) → V}
     (hP : Γ-[ℬ, m + 1].DefinableRel P)
     (hf : 𝚺-[ℬ, m + 1].DefinableFunction f) (hg : 𝚺-[ℬ, m + 1].DefinableFunction g) :
     Γ-[ℬ, m + 1].Definable fun v ↦ P (f v) (g v) :=
-  Definable.substitution (f := ![f, g]) hP (by simp [Fin.forall_fin_succ, hf,
-    hg])
+  Definable.substitution (f := ![f, g]) hP (by simp_all)
 
 lemma DefinableRel₃.comp {k} {P : V → V → V → Prop} {f₁ f₂ f₃ : (Fin k → V) → V}
     (hP : Γ-[ℬ, m + 1].DefinableRel₃ P)

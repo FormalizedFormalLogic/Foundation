@@ -244,9 +244,7 @@ lemma neg {φ : Semiformula L ξ n} :
     case bounded h =>
       rcases hq with rfl;
       exact .bounded _ _ _ ((FFL.FirstOrder.Bounding.Closure.bexs_iff (ℬ := ℬ) hR ht).mp h);
-    case bexs hR' φ t pt hp ih =>
-      rcases hq with ⟨_, rfl⟩;
-      assumption;
+    case bexs hR' φ t pt hp ih => grind
     case exs hp ih =>
       rcases hq with rfl;
       exact (and_iff.mp hp).2;

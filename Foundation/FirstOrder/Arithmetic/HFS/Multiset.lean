@@ -176,8 +176,7 @@ private lemma union_graph {u s t : V} :
       exact mem_union_iff.mpr ⟨x, hx, rfl⟩
     · intro hp
       obtain ⟨x, hx, rfl⟩ := mem_union_iff.mp hp
-      obtain ⟨_, _, rfl, _, _, rfl, p, hp, rfl⟩ := h₂ x hx
-      exact hp
+      grind
   · rintro rfl
     exact ⟨domain s, by simp, rfl, domain t, by simp, rfl,
       domain s ∪ domain t, by simp, rfl,

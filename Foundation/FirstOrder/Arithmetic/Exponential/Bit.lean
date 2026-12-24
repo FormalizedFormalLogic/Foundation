@@ -578,17 +578,13 @@ lemma finset_comprehension_aux (Γ : Polarity) {P : V → Prop} (hP : Γᴬ_[m]-
   have : ∃ t, (∀ i < a, P i → i ∈ t) ∧ ∀ t' < t, ∃ x < a, P x ∧ x ∉ (t' : V) := by
     simpa using InductionOnHierarchy.least_number Γ.alt m this hs
   rcases this with ⟨t, ht, t_minimal⟩
-  have t_le_s : t ≤ s := not_lt.mp (by
-    intro lt
-    rcases t_minimal s lt with ⟨i, hin, hi, his⟩
-    exact his (hs i hin hi))
+  have t_le_s : t ≤ s := not_lt.mp (by grind)
   have : ∀ i < a, i ∈ t → P i := by
     intro i _ hit
     by_contra Hi
     have : ∃ j < a, P j ∧ (j ∈ t → j = i) := by
       simpa [not_imp_not] using t_minimal (bitRemove i t) (bitRemove_lt_of_mem hit)
-    rcases this with ⟨j, hjn, Hj, hm⟩
-    rcases hm (ht j hjn Hj); contradiction
+    grind
   exact ⟨t, lt_of_le_of_lt t_le_s hsn, fun i hi ↦ ⟨this i hi, ht i hi⟩⟩
 
 theorem finset_comprehension {Γ} {P : V → Prop} (hP : Γᴬ_[m]-Predicate P) (a : V) :

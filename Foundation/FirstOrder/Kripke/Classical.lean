@@ -116,10 +116,8 @@ lemma generic {p : ℙ} {n} {bv : Fin n → Name} {fv : ξ → Name} {φ : Semif
       (∀ q ≤ p, ∃ r ≤ q, r ⊩ᶜ[bv|fv] φ ∧ r ⊩ᶜ[bv|fv] ψ) → p ⊩ᶜ[bv|fv] φ ∧ p ⊩ᶜ[bv|fv] ψ by simpa
     intro h
     refine ⟨generic fun q hqp ↦ ?_, generic fun q hqp ↦ ?_⟩
-    · rcases h q hqp with ⟨r, hrq, h, _⟩
-      exact ⟨r, hrq, h⟩
-    · rcases h q hqp with ⟨r, hrq, _, h⟩
-      exact ⟨r, hrq, h⟩
+    · grind
+    grind
   | φ ⋎ ψ => by
     suffices
       (∀ q ≤ p, ∃ r ≤ q, ∀ q ≤ r, ∃ r ≤ q, r ⊩ᶜ[bv|fv] φ ∨ r ⊩ᶜ[bv|fv] ψ) →
@@ -251,12 +249,7 @@ lemma generic_iff_not' {φ : Semiformula L ξ n} :
     rcases h r (le_trans hrq hqp) with ⟨s, hsr, (H | H)⟩
     · exact H s (by rfl) (Hqφ.monotone s (le_trans hsr hrq))
     · exact Hr s hsr H
-  · intro h q hqp
-    have : ¬q ⊩ᶜ[bv|fv] φ ∨ q ⊩ᶜ[bv|fv] ψ := not_or_of_imp (h q hqp)
-    rcases this with (H | H)
-    · rcases generic_iff_not.mp H with ⟨r, hrq, H⟩
-      exact ⟨r, hrq, Or.inl H⟩
-    · exact ⟨q, by rfl, Or.inr H⟩
+  grind
 
 @[simp] lemma iff {φ ψ : Semiformula L ξ n} :
     p ⊩ᶜ[bv|fv] φ 🡘 ψ ↔ ∀ q ≤ p, q ⊩ᶜ[bv|fv] φ ↔ q ⊩ᶜ[bv|fv] ψ := by

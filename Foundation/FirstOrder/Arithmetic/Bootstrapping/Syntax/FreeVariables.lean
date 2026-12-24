@@ -104,9 +104,7 @@ instance termFreeVariablesVec.definable' :
 end
 
 lemma termFreeVariablesVec_eq_empty_iff (hv : IsUTermVec L k v) :
-    listUnion (termFreeVariablesVec L k v) = ∅ ↔ ∀ i < k, termFreeVariables L v.[i] = ∅ := by
-  rw [listUnion_eq_empty_iff, len_termFreeVariablesVec hv]
-  exact forall₂_congr fun i hi ↦ by rw [nth_termFreeVariablesVec hv hi]
+    listUnion (termFreeVariablesVec L k v) = ∅ ↔ ∀ i < k, termFreeVariables L v.[i] = ∅ := by grind
 
 lemma termShiftVec_eq_self_iff_forall (hv : IsUTermVec L k v) :
     termShiftVec L k v = v ↔ ∀ i < k, termShift L v.[i] = v.[i] := by

@@ -42,10 +42,7 @@ lemma subset_of_eq {x y : V} (h : x = y) : x ⊆ y := h ▸ subset_refl x
 lemma SSubset.iff {x y : V} : x ⊊ y ↔ x ⊆ y ∧ ∃ z ∈ y, z ∉ x := by
   constructor
   · rintro ⟨ss, eq⟩
-    refine ⟨ss, ?_⟩
-    contrapose eq
-    push Not at *
-    apply subset_antisymm ss eq
+    grind
   · rintro ⟨ss, ⟨z, hzy, hzx⟩⟩
     refine ⟨ss, ?_⟩
     grind

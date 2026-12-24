@@ -163,8 +163,7 @@ lemma monotone
 @[simp] lemma all_of_constantDomain [ConstantDomain W] {φ : Semiformulaᵢ L ξ (n + 1)} :
     w ⊩[bv|fv] ∀¹ φ ↔ ∀ x : C, w ⊩[x :> bv|fv] φ := by
   constructor
-  · intro h x
-    exact all.mp h w (by rfl) ⟨x, by simp⟩
+  · simp_all
   · rintro h v hvw ⟨x, _⟩
     simpa using monotone (h x) v hvw
 
@@ -192,8 +191,7 @@ theorem sound {Γ : LJ.Sequent L} {Ξ : LJ.Head L} :
       exact sound d w fv hfv <| Multiset.forall_mem_add.mpr
         ⟨hΔ, by simpa using sound dφ w fv hfv hΓ⟩
   | .contraction d, w, fv, hfv, hΓ =>
-      sound d w fv hfv (by simpa only [Multiset.forall_mem_add,
-        Multiset.forall_mem_atom, and_self] using hΓ)
+      sound d w fv hfv (by grind)
   | .weakening d, w, fv, hfv, hΓ =>
       sound d w fv hfv fun φ hφ ↦ hΓ φ (Multiset.mem_add.mpr (Or.inl hφ))
   | .weakeningRight d, w, fv, hfv, hΓ => (sound d w fv hfv hΓ).elim
@@ -244,8 +242,7 @@ theorem sound {Γ : LJ.Sequent L} {Ξ : LJ.Head L} :
         rcases Multiset.mem_add.mp hθ with hθ | hθ
         · rcases Multiset.mem_map.mp hθ with ⟨ψ, hψ, rfl⟩
           simpa [Rewriting.shift, Forces.rew] using hΓ ψ (by simp [hψ])
-        · have : θ = Rewriting.free φ := by simpa using hθ
-          simpa [this] using hx)
+        simp_all)
       cases Ξ with
       | none => exact hd
       | some ψ =>
