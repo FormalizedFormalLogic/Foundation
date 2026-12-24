@@ -1008,7 +1008,7 @@ namespace Theory
 
 open Entailment
 
-variable {T₁ T₂ : Theory L}
+variable {T T₁ T₂ : Theory L}
 
 /-- Separation of jointly inconsistent theories by a sentence in their common language. -/
 theorem exists_separator (h : Inconsistent (T₁ ∪ T₂)) :
@@ -1041,6 +1041,19 @@ theorem exists_separator (h : Inconsistent (T₁ ∪ T₂)) :
       have := @hn r
       grind [Multiset.mem_inter]
     grind [relationSymbols, Semiformula.mem_relationSymbols_conj]
+
+/-- Robinson's joint consistency theorem. -/
+theorem joint_consistency [Consistent T₁] [Consistent T₂] [T ⪯ T₁] [T ⪯ T₂]
+    (hT : ∀ σ : Sentence L,
+      {f | f ∈ σ.functionSymbols} ⊆ T₁.functionSymbols ∩ T₂.functionSymbols →
+      {r | r ∈ σ.relationSymbols} ⊆ T₁.relationSymbols ∩ T₂.relationSymbols →
+      T ⊢ σ ∨ T ⊢ ∼σ) :
+    Consistent (T₁ ∪ T₂) := by
+  by_contra h
+  obtain ⟨χ, h₁, h₂, hf, hr⟩ := exists_separator (not_consistent_iff_inconsistent.mp h)
+  rcases hT χ hf hr with h | h
+  · exact Consistent.not_bot (neg_mdp h₂ (WeakerThan.pbl h))
+  · exact Consistent.not_bot (neg_mdp (WeakerThan.pbl h) h₁)
 
 end Theory
 
