@@ -10,7 +10,7 @@ namespace FFL
 
 namespace FirstOrder
 
-universe u
+universe u v w
 
 variable {L : Language.{u}}
 
@@ -268,8 +268,9 @@ lemma lMap_models_lMap_iff (Φ : L₁ →ᵥ L₂) [Φ.Injective] {T : Theory L�
     exact (Tarski.Structure.extendStructure.models_lMap s₁.struc Φ σ).mpr (hs₁.models _ hσ)
   · exact lMap_models_lMap
 
-lemma satisfiable_lMap (Φ : L₁ →ᵥ L₂) [Φ.Injective] {T : Theory L₁} (s : Satisfiable T) :
-    Satisfiable (T.lMap Φ) := by
+lemma satisfiable_lMap {L₁ : Language.{u}} {L₂ : Language.{v}} (Φ : L₁ →ᵥ L₂) [Φ.Injective]
+    {T : Theory L₁} (s : Semantics.Satisfiable (Tarski.Struc.{w, u} L₁) T) :
+    Semantics.Satisfiable (Tarski.Struc.{w, v} L₂) (T.lMap Φ) := by
   rcases s with ⟨⟨M, i, s⟩, hM⟩
   exact ⟨⟨M, i, s.extendStructure Φ⟩, by
     have : ∀ φ ∈ T, (Tarski.Structure.extendStructure Φ s).toStruc ⊧ φ.lMap Φ :=

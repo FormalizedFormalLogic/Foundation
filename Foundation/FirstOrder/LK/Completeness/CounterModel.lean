@@ -242,8 +242,8 @@ lemma satisfiable_iff_consistent :
     exact satisfiable_iff.mpr
       ⟨ULift.{w} M, inferInstance, inferInstance, ((uLift_elementaryEquiv L M).modelsTheory).mpr h⟩
 
-lemma consistent_lMap {L₁ L₂ : Language.{u}} (Φ : L₁ →ᵥ L₂) [Φ.Injective] {T : Theory L₁}
-    (h : Consistent T) : Consistent (T.lMap Φ) :=
+lemma consistent_lMap {L₁ : Language.{u}} {L₂ : Language.{v}} (Φ : L₁ →ᵥ L₂) [Φ.Injective]
+    {T : Theory L₁} (h : Consistent T) : Consistent (T.lMap Φ) :=
   consistent_of_satisfiable (satisfiable_lMap Φ (small_satisfiable_of_consistent h))
 
 /-- Completeness theorem (II) -/
