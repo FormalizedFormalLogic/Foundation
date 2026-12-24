@@ -606,6 +606,21 @@ lemma compact_add_left (h : T ∪ U ⊢ φ) :
     ∃ s : { s : Finset (Sentence L) // ↑s ⊆ T }, U ⊢ s.val.conj 🡒 φ :=
   compact_add_right <| Set.union_comm T U ▸ h
 
+lemma compact_add_right_lMap {L₁ : Language} {L₂ : Language} {Φ : L₁ →ᵥ L₂} {T : Theory L₁}
+    {U : Theory L₂} {σ : Sentence L₂} (h : U ∪ T.lMap Φ ⊢ σ) :
+    ∃ τ : Sentence L₁, T ⊢ τ ∧ U ⊢ τ.lMap Φ 🡒 σ := by
+  classical
+  let : L₂.DecidableEq := ⟨fun _ ↦ Classical.decEq _, fun _ ↦ Classical.decEq _⟩
+  obtain ⟨⟨_, hs⟩, h⟩ := compact_add_right h
+  obtain ⟨s, hsT, rfl⟩ := Finset.subset_set_image_iff.mp hs
+  use s.conj
+  and_intros
+  · exact FConj_iff_forall_provable.mpr fun ψ hψ ↦ by_axm (hsT hψ)
+  · have (ψ) (hψ : ψ ∈ s) : U ⊢ s.conj.lMap Φ 🡒 ψ.lMap Φ := by
+      have : (∅ : Theory L₁) ⊢ s.conj 🡒 ψ := left_Fconj_intro hψ
+      simpa using wk (by simp [lMap]) (Proof.lMap Φ this)
+    exact C_trans (right_Fconj_intro _ _ (by simpa using this)) h
+
 end compact
 
 end Theory

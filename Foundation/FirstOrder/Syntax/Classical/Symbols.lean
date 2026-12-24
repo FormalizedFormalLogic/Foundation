@@ -195,14 +195,6 @@ lemma functionSymbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = 0)
     exact (map_sum (Multiset.mapAddMonoidHom _) _ _).symm
   | _ => simp_all
 
-lemma mem_functionSymbols_conj {f : Σ k, L.Func k} {s : Finset (Semiformula L ξ n)} :
-    f ∈ s.conj.functionSymbols ↔ ∃ φ ∈ s, f ∈ φ.functionSymbols := by
-  suffices ∀ l : List (Semiformula L ξ n),
-      f ∈ l.conj₂.functionSymbols ↔ ∃ φ ∈ l, f ∈ φ.functionSymbols by
-    simpa [Finset.conj] using this s.toList
-  intro l
-  induction l using List.induction_with_singleton' <;> simp [*]
-
 end functionSymbols
 
 section relationSymbols
@@ -239,14 +231,6 @@ variable {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) (φ ψ : Semifo
 @[simp, grind =] lemma relationSymbols_lMap (Φ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
     (φ.lMap Φ).relationSymbols = φ.relationSymbols.map (Sigma.map id fun _ ↦ Φ.rel) := by
   induction φ using rec' <;> simp_all [Sigma.map]
-
-lemma mem_relationSymbols_conj {r : Σ k, L.Rel k} {s : Finset (Semiformula L ξ n)} :
-    r ∈ s.conj.relationSymbols ↔ ∃ φ ∈ s, r ∈ φ.relationSymbols := by
-  suffices ∀ l : List (Semiformula L ξ n),
-      r ∈ l.conj₂.relationSymbols ↔ ∃ φ ∈ l, r ∈ φ.relationSymbols by
-    simpa [Finset.conj] using this s.toList
-  intro l
-  induction l using List.induction_with_singleton' <;> simp [*]
 
 end relationSymbols
 

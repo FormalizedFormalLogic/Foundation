@@ -1044,27 +1044,6 @@ namespace Theory
 
 open Entailment
 
-lemma compact_lMap {L₁ : Language} {L₂ : Language} {Φ : L₁ →ᵥ L₂} [Φ.Injective]
-    {T : Theory L₁} {U : Theory L₂} {σ : Sentence L₂} (h : U ∪ T.lMap Φ ⊢ σ) :
-    ∃ τ : Sentence L₁, T ⊢ τ ∧ U ⊢ τ.lMap Φ 🡒 σ := by
-  let : L₂.DecidableEq := ⟨fun _ ↦ Classical.decEq _, fun _ ↦ Classical.decEq _⟩
-  obtain ⟨⟨s, hs⟩, h⟩ := compact_add_right h
-  obtain ⟨τ, hτ⟩ : ∃ τ : Sentence L₁, τ.lMap Φ = s.conj := by
-    apply Semiformula.exists_lMap_eq
-    · intro k f hf
-      obtain ⟨_, hσ, hf⟩ := Semiformula.mem_functionSymbols_conj.mp hf
-      obtain ⟨σ, _, rfl⟩ := hs hσ
-      exact Semiformula.mem_range_func_of_mem_functionSymbols_lMap hf
-    · intro k r hr
-      obtain ⟨_, hσ, hr⟩ := Semiformula.mem_relationSymbols_conj.mp hr
-      obtain ⟨σ, _, rfl⟩ := hs hσ
-      exact Semiformula.mem_range_rel_of_mem_relationSymbols_lMap hr
-  use τ
-  and_intros
-  · apply (Proof.lMap_iff Φ).mp
-    exact hτ ▸ FConj_iff_forall_provable.mpr fun σ hσ ↦ by_axm (hs hσ)
-  · exact hτ ▸ h
-
 /-- Interpolation relative to theories in the two languages of an amalgam. -/
 theorem exists_interpolant {L₁ : Language} {L₂ : Language} {k : ℕ} (A : L₁.Amalgam L₂)
     {T₁ : Theory L₁} {T₂ : Theory L₂} {φ₁ : Semisentence L₁ k} {φ₂ : Semisentence L₂ k}
@@ -1072,8 +1051,8 @@ theorem exists_interpolant {L₁ : Language} {L₂ : Language} {k : ℕ} (A : L�
     ∃ θ : Semisentence A.inter k,
       T₁ ⊢ ∀¹* (φ₁ 🡒 θ.lMap A.pull₁) ∧ T₂ ⊢ ∀¹* (θ.lMap A.pull₂ 🡒 φ₂) := by
   let : A.union.DecidableEq := ⟨fun _ ↦ Classical.decEq _, fun _ ↦ Classical.decEq _⟩
-  obtain ⟨σ₂, hσ₂, h₂⟩ := compact_lMap h
-  obtain ⟨σ₁, hσ₁, h₁⟩ := compact_lMap (U := ∅) (Set.empty_union (T₁.lMap A.push₁) ▸ h₂)
+  obtain ⟨σ₂, hσ₂, h₂⟩ := compact_add_right_lMap h
+  obtain ⟨σ₁, hσ₁, h₁⟩ := compact_add_right_lMap (U := ∅) (Set.empty_union (T₁.lMap A.push₁) ▸ h₂)
   let ψ₁ : Semisentence L₁ k := Rew.castLE k.zero_le ▹ σ₁ ⋏ φ₁
   let ψ₂ : Semisentence L₂ k := Rew.castLE k.zero_le ▹ σ₂ 🡒 φ₂
   have h₃ : (∅ : Theory A.union) ⊢ ∀¹* (ψ₁.lMap A.push₁ 🡒 ψ₂.lMap A.push₂) := by
