@@ -11,7 +11,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 namespace FFL.FirstOrder
 
-variable {L L₁ L₂ : Language} {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ} {ω : Rew L ξ₁ n₁ ξ₂ n₂}
+variable {L : Language} {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ} {ω : Rew L ξ₁ n₁ ξ₂ n₂}
 
 namespace Semiterm
 
@@ -55,17 +55,6 @@ lemma symbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = 0)
 @[simp, grind =] lemma symbols_rewriteMap (f : ξ₁ → ξ₂) (t : Semiterm L ξ₁ n) :
     (Rew.rewriteMap f t).symbols = t.symbols :=
   symbols_rew_eq_of (by simp) (by simp) t
-
-lemma exists_lMap_eq {Φ : L₁ →ᵥ L₂} {t : Semiterm L₂ ξ n}
-    (h : ∀ {k} (f : L₂.Func k), ⟨k, f⟩ ∈ t.symbols → f ∈ Set.range Φ.func) :
-    ∃ s : Semiterm L₁ ξ n, s.lMap Φ = t := by
-  induction t with
-  | bvar x => exact ⟨#x, rfl⟩
-  | fvar x => exact ⟨&x, rfl⟩
-  | func f v ih =>
-    obtain ⟨g, rfl⟩ := h f (by simp)
-    choose w hw using fun i ↦ ih i fun f hf ↦ h f (lang_func_ss _ v i hf)
-    exact ⟨func g w, by simp [lMap_func, Function.comp_def, hw]⟩
 
 end Semiterm
 
@@ -228,33 +217,6 @@ lemma mem_relationSymbols_conj {r : Σ k, L.Rel k} {s : Finset (Semiformula L ξ
   induction l using List.induction_with_singleton' <;> simp [*]
 
 end relationSymbols
-
-lemma exists_lMap_eq {Φ : L₁ →ᵥ L₂} {φ : Semiformula L₂ ξ n}
-    (hf : ∀ {k} (f : L₂.Func k), ⟨k, f⟩ ∈ φ.functionSymbols → f ∈ Set.range Φ.func)
-    (hr : ∀ {k} (r : L₂.Rel k), ⟨k, r⟩ ∈ φ.relationSymbols → r ∈ Set.range Φ.rel) :
-    ∃ ψ : Semiformula L₁ ξ n, ψ.lMap Φ = φ := by
-  induction φ using rec' with
-  | hverum => exact ⟨⊤, by simp⟩
-  | hfalsum => exact ⟨⊥, by simp⟩
-  | hrel r v | hnrel r v =>
-    obtain ⟨r, rfl⟩ := hr r (by simp)
-    choose w hw using fun i ↦ Semiterm.exists_lMap_eq (Φ := Φ) (t := v i)
-      fun f h ↦ hf f (Multiset.mem_sum.mpr ⟨i, by simp, h⟩)
-    have : Semiterm.lMap Φ ∘ w = v := funext hw
-    first
-    | exact ⟨rel r w, this ▸ rfl⟩
-    | exact ⟨nrel r w, this ▸ rfl⟩
-  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
-    obtain ⟨φ, rfl⟩ := ihφ (fun f h ↦ hf f (by simp [h])) (fun r h ↦ hr r (by simp [h]))
-    obtain ⟨ψ, rfl⟩ := ihψ (fun f h ↦ hf f (by simp [h])) (fun r h ↦ hr r (by simp [h]))
-    first
-    | exact ⟨φ ⋏ ψ, rfl⟩
-    | exact ⟨φ ⋎ ψ, rfl⟩
-  | hall φ ih | hexs φ ih =>
-    obtain ⟨φ, rfl⟩ := ih hf hr
-    first
-    | exact ⟨∀¹ φ, rfl⟩
-    | exact ⟨∃¹ φ, rfl⟩
 
 end Semiformula
 

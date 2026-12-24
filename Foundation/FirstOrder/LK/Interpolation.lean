@@ -1,5 +1,6 @@
 module
 
+public import Foundation.FirstOrder.LK.Completeness.CountableSublanguage
 public import Foundation.FirstOrder.LK.CutFree
 public import Foundation.FirstOrder.LK.Hauptsatz
 public import Foundation.FirstOrder.Syntax.Classical.ReplaceTerm
@@ -1008,7 +1009,7 @@ namespace Theory
 
 open Entailment
 
-variable {T T₁ T₂ : Theory L}
+variable {T₁ T₂ : Theory L}
 
 /-- Separation of jointly inconsistent theories by a sentence in their common language. -/
 theorem exists_separator (h : Inconsistent (T₁ ∪ T₂)) :
@@ -1042,18 +1043,24 @@ theorem exists_separator (h : Inconsistent (T₁ ∪ T₂)) :
       grind [Multiset.mem_inter]
     grind [relationSymbols, Semiformula.mem_relationSymbols_conj]
 
+variable (T₁ T₂) in
+/-- The language of the function and relation symbols occurring in both `T₁` and `T₂`. -/
+abbrev commonLanguage : Language :=
+  L.sublanguage (fun k f ↦ ⟨k, f⟩ ∈ T₁.functionSymbols ∩ T₂.functionSymbols)
+    (fun k r ↦ ⟨k, r⟩ ∈ T₁.relationSymbols ∩ T₂.relationSymbols)
+
 /-- Robinson's joint consistency theorem. -/
-theorem joint_consistency [Consistent T₁] [Consistent T₂] [T ⪯ T₁] [T ⪯ T₂]
-    (hT : ∀ σ : Sentence L,
-      {f | f ∈ σ.functionSymbols} ⊆ T₁.functionSymbols ∩ T₂.functionSymbols →
-      {r | r ∈ σ.relationSymbols} ⊆ T₁.relationSymbols ∩ T₂.relationSymbols →
-      T ⊢ σ ∨ T ⊢ ∼σ) :
+theorem joint_consistency (T : Theory (commonLanguage T₁ T₂)) [Entailment.Complete T]
+    [Consistent T₁] [Consistent T₂] [T.lMap L.unsub ⪯ T₁] [T.lMap L.unsub ⪯ T₂] :
     Consistent (T₁ ∪ T₂) := by
   by_contra h
   obtain ⟨χ, h₁, h₂, hf, hr⟩ := exists_separator (not_consistent_iff_inconsistent.mp h)
-  rcases hT χ hf hr with h | h
-  · exact Consistent.not_bot (neg_mdp h₂ (WeakerThan.pbl h))
-  · exact Consistent.not_bot (neg_mdp (WeakerThan.pbl h) h₁)
+  obtain ⟨χ, rfl⟩ : ∃ χ₀ : Sentence (commonLanguage T₁ T₂), χ₀.lMap L.unsub = χ :=
+    ⟨χ.toSublanguage _ _ (fun _ _ h ↦ hf h) (fun _ _ h ↦ hr h), by simp⟩
+  rcases Complete.con (𝓢 := T) χ with h | h
+  · exact Consistent.not_bot (neg_mdp h₂ (WeakerThan.pbl (Proof.lMap L.unsub h)))
+  · have : T.lMap L.unsub ⊢ ∼χ.lMap L.unsub := by simpa using Proof.lMap L.unsub h
+    exact Consistent.not_bot (neg_mdp (WeakerThan.pbl this) h₁)
 
 end Theory
 
