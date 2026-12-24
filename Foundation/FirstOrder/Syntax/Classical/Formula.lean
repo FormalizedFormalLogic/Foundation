@@ -538,27 +538,27 @@ lemma ne_of_ne_complexity {φ ψ : Semiformula L ξ n} (h : φ.complexity ≠ ψ
 
 @[simp] lemma ne_or_right (φ ψ : Semiformula L ξ n) : ψ ≠ φ ⋎ ψ := ne_of_ne_complexity (by simp)
 
-variable {L : Language} {L₁ : Language} {L₂ : Language} {L₃ : Language} {ξ : Type*} {Λ : L₁ →ᵥ L₂}
+variable {L : Language} {L₁ : Language} {L₂ : Language} {L₃ : Language} {ξ : Type*} {Φ : L₁ →ᵥ L₂}
 
-def lMapAux (Λ : L₁ →ᵥ L₂) {n} : Semiformula L₁ ξ n → Semiformula L₂ ξ n
+def lMapAux (Φ : L₁ →ᵥ L₂) {n} : Semiformula L₁ ξ n → Semiformula L₂ ξ n
   |        ⊤ => ⊤
   |        ⊥ => ⊥
-  |  rel r v => rel (Λ.rel r) (Semiterm.lMap Λ ∘ v)
-  | nrel r v => nrel (Λ.rel r) (Semiterm.lMap Λ ∘ v)
-  |    φ ⋏ ψ => lMapAux Λ φ ⋏ lMapAux Λ ψ
-  |    φ ⋎ ψ => lMapAux Λ φ ⋎ lMapAux Λ ψ
-  |     ∀¹ φ => ∀¹ lMapAux Λ φ
-  |     ∃¹ φ => ∃¹ lMapAux Λ φ
+  |  rel r v => rel (Φ.rel r) (Semiterm.lMap Φ ∘ v)
+  | nrel r v => nrel (Φ.rel r) (Semiterm.lMap Φ ∘ v)
+  |    φ ⋏ ψ => lMapAux Φ φ ⋏ lMapAux Φ ψ
+  |    φ ⋎ ψ => lMapAux Φ φ ⋎ lMapAux Φ ψ
+  |     ∀¹ φ => ∀¹ lMapAux Φ φ
+  |     ∃¹ φ => ∃¹ lMapAux Φ φ
 
 lemma lMapAux_neg {n} (φ : Semiformula L₁ ξ n) :
-    (∼φ).lMapAux Λ = ∼φ.lMapAux Λ := by
+    (∼φ).lMapAux Φ = ∼φ.lMapAux Φ := by
   induction φ using Semiformula.rec' <;> simp [*, lMapAux]
 
 /--
 The map on semiformulas induced by a homomorphism between languages.
 -/
-def lMap (Λ : L₁ →ᵥ L₂) {n} : Semiformula L₁ ξ n →ˡᶜ Semiformula L₂ ξ n where
-  toTr := lMapAux Λ
+def lMap (Φ : L₁ →ᵥ L₂) {n} : Semiformula L₁ ξ n →ˡᶜ Semiformula L₂ ξ n where
+  toTr := lMapAux Φ
   map_top' := by simp [lMapAux]
   map_bot' := by simp [lMapAux]
   map_and' := by simp [lMapAux]
@@ -567,44 +567,44 @@ def lMap (Λ : L₁ →ᵥ L₂) {n} : Semiformula L₁ ξ n →ˡᶜ Semiformul
   map_imply' := by simp [Semiformula.imp_eq, lMapAux_neg, ←Semiformula.neg_eq, lMapAux]
 
 @[simp] lemma lMap_rel {k} (r : L₁.Rel k) (v : Fin k → Semiterm L₁ ξ n) :
-    lMap Λ (rel r v) = rel (Λ.rel r) (Semiterm.lMap Λ ∘ v) := rfl
+    lMap Φ (rel r v) = rel (Φ.rel r) (Semiterm.lMap Φ ∘ v) := rfl
 
 @[simp] lemma lMap_nrel {k} (r : L₁.Rel k) (v : Fin k → Semiterm L₁ ξ n) :
-    lMap Λ (nrel r v) = nrel (Λ.rel r) (Semiterm.lMap Λ ∘ v) := rfl
+    lMap Φ (nrel r v) = nrel (Φ.rel r) (Semiterm.lMap Φ ∘ v) := rfl
 
 @[simp] lemma lMap_all (φ : Semiformula L₁ ξ (n + 1)) :
-    lMap Λ (∀¹ φ) = ∀¹ lMap Λ φ := rfl
+    lMap Φ (∀¹ φ) = ∀¹ lMap Φ φ := rfl
 
 @[simp] lemma lMap_exs (φ : Semiformula L₁ ξ (n + 1)) :
-    lMap Λ (∃¹ φ) = ∃¹ lMap Λ φ := rfl
+    lMap Φ (∃¹ φ) = ∃¹ lMap Φ φ := rfl
 
-lemma lMap_comp {L₃ : Language} (Λ₂ : L₂ →ᵥ L₃) (Λ₁ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
-    lMap (Λ₂.comp Λ₁) φ = lMap Λ₂ (lMap Λ₁ φ) := by
+lemma lMap_comp {L₃ : Language} (Ψ : L₂ →ᵥ L₃) (Φ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
+    lMap (Ψ.comp Φ) φ = lMap Ψ (lMap Φ φ) := by
   induction φ using rec' with
-  | hrel r v => exact congrArg (rel _) (funext fun i ↦ Semiterm.lMap_comp Λ₂ Λ₁ (v i))
-  | hnrel r v => exact congrArg (nrel _) (funext fun i ↦ Semiterm.lMap_comp Λ₂ Λ₁ (v i))
+  | hrel r v => exact congrArg (rel _) (funext fun i ↦ Semiterm.lMap_comp Ψ Φ (v i))
+  | hnrel r v => exact congrArg (nrel _) (funext fun i ↦ Semiterm.lMap_comp Ψ Φ (v i))
   | _ => simp [*]
 
 @[simp] lemma lMap_ball (φ ψ : Semiformula L₁ ξ (n + 1)) :
-    lMap Λ (∀¹[φ] ψ) = ∀¹[lMap Λ φ] lMap Λ ψ := by simp [ball]
+    lMap Φ (∀¹[φ] ψ) = ∀¹[lMap Φ φ] lMap Φ ψ := by simp [ball]
 
 @[simp] lemma lMap_bexs (φ ψ : Semiformula L₁ ξ (n + 1)) :
-    lMap Λ (∃¹[φ] ψ) = ∃¹[lMap Λ φ] lMap Λ ψ := by simp [bexs]
+    lMap Φ (∃¹[φ] ψ) = ∃¹[lMap Φ φ] lMap Φ ψ := by simp [bexs]
 
 @[simp] lemma lMap_allClosure (φ : Semiformula L₁ ξ n) :
-    lMap Λ (∀¹* φ) = ∀¹* lMap Λ φ := by induction n <;> simp [*, allClosure_succ]
+    lMap Φ (∀¹* φ) = ∀¹* lMap Φ φ := by induction n <;> simp [*, allClosure_succ]
 
 @[simp] lemma lMap_exsClosure (φ : Semiformula L₁ ξ n) :
-    lMap Λ (∃¹* φ) = ∃¹* lMap Λ φ := by induction n <;> simp [*, exsClosure_succ]
+    lMap Φ (∃¹* φ) = ∃¹* lMap Φ φ := by induction n <;> simp [*, exsClosure_succ]
 
 @[simp] lemma lMap_allItr {k} (φ : Semiformula L₁ ξ (n + k)) :
-    lMap Λ (∀¹^[k] φ) = ∀¹^[k] lMap Λ φ := by induction k <;> simp [*, allItr_succ];
+    lMap Φ (∀¹^[k] φ) = ∀¹^[k] lMap Φ φ := by induction k <;> simp [*, allItr_succ];
 
 @[simp] lemma lMap_exsItr {k} (φ : Semiformula L₁ ξ (n + k)) :
-    lMap Λ (∃¹^[k] φ) = ∃¹^[k] lMap Λ φ := by induction k <;> simp [*, exsItr_succ];
+    lMap Φ (∃¹^[k] φ) = ∃¹^[k] lMap Φ φ := by induction k <;> simp [*, exsItr_succ];
 
-@[simp] lemma freeVariables_lMap [DecidableEq ξ] (Λ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
-    (Semiformula.lMap Λ φ).freeVariables = φ.freeVariables := by
+@[simp] lemma freeVariables_lMap [DecidableEq ξ] (Φ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
+    (Semiformula.lMap Φ φ).freeVariables = φ.freeVariables := by
   induction φ using Semiformula.rec' <;>
     simp [lMap_rel, lMap_nrel, freeVariables_rel, freeVariables_nrel, *]
 
@@ -643,7 +643,7 @@ abbrev Theory (L : Language) := Set (Sentence L)
 
 namespace Theory
 
-def lMap (Λ : L₁ →ᵥ L₂) (T : Theory L₁) : Theory L₂ := Semiformula.lMap Λ '' T
+def lMap (Φ : L₁ →ᵥ L₂) (T : Theory L₁) : Theory L₂ := Semiformula.lMap Φ '' T
 
 end Theory
 

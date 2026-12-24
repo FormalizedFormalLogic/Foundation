@@ -559,44 +559,44 @@ end univCl
 section lMap
 
 variable {L : Language.{u}} {L₁ : Language.{u₁}} {L₂ : Language.{u₂}} {L₃ : Language.{u₃}}
-    {ξ : Type*} {Λ : L₁ →ᵥ L₂}
+    {ξ : Type*} {Φ : L₁ →ᵥ L₂}
 
 lemma lMap_bind (b : Fin n₁ → Semiterm L₁ ξ₂ n₂) (e : ξ₁ → Semiterm L₁ ξ₂ n₂)
     (φ : Semiformula L₁ ξ₁ n₁) :
-    lMap Λ (Rew.bind b e ▹ φ) =
-        Rew.bind (Semiterm.lMap Λ ∘ b) (Semiterm.lMap Λ ∘ e) ▹ (lMap Λ φ) := by
+    lMap Φ (Rew.bind b e ▹ φ) =
+        Rew.bind (Semiterm.lMap Φ ∘ b) (Semiterm.lMap Φ ∘ e) ▹ (lMap Φ φ) := by
   induction φ using rec' generalizing ξ₂ n₂ <;>
   simp [*, lMap_rel, lMap_nrel, Semiterm.lMap_bind, Rew.q_bind, Matrix.comp_vecCons',
       Semiterm.lMap_bShift, Function.comp_def]
 
 lemma lMap_map (b : Fin n₁ → Fin n₂) (e : ξ₁ → ξ₂) (φ : Semiformula L₁ ξ₁ n₁) :
-    lMap Λ (Rew.map (L := L₁) b e ▹ φ) = Rew.map (L := L₂) b e ▹ lMap Λ φ := lMap_bind _ _ _
+    lMap Φ (Rew.map (L := L₁) b e ▹ φ) = Rew.map (L := L₂) b e ▹ lMap Φ φ := lMap_bind _ _ _
 
 lemma lMap_rewrite (f : ξ₁ → Semiterm L₁ ξ₂ n) (φ : Semiformula L₁ ξ₁ n) :
-    lMap Λ (Rew.rewrite f ▹ φ) = Rew.rewrite (Semiterm.lMap Λ ∘ f) ▹ lMap Λ φ := by
+    lMap Φ (Rew.rewrite f ▹ φ) = Rew.rewrite (Semiterm.lMap Φ ∘ f) ▹ lMap Φ φ := by
   simp [Rew.rewrite, lMap_bind, Function.comp_def]
 
 lemma lMap_subst {k : ℕ} (w : Fin k → Semiterm L₁ ξ n) (φ : Semiformula L₁ ξ k) :
-    lMap Λ (φ ⇜ w) = (lMap Λ φ)⇜(Semiterm.lMap Λ ∘ w) := lMap_bind _ _ _
+    lMap Φ (φ ⇜ w) = (lMap Φ φ)⇜(Semiterm.lMap Φ ∘ w) := lMap_bind _ _ _
 
 lemma lMap_shift (φ : Semiproposition L₁ n) :
-    lMap Λ (@Rew.shift L₁ n ▹ φ) = @Rew.shift L₂ n ▹ lMap Λ φ := lMap_bind _ _ _
+    lMap Φ (@Rew.shift L₁ n ▹ φ) = @Rew.shift L₂ n ▹ lMap Φ φ := lMap_bind _ _ _
 
 lemma lMap_free (φ : Semiproposition L₁ (n + 1)) :
-    lMap Λ (@Rew.free L₁ n ▹ φ) = @Rew.free L₂ n ▹ lMap Λ φ := by
+    lMap Φ (@Rew.free L₁ n ▹ φ) = @Rew.free L₂ n ▹ lMap Φ φ := by
   simp [Rew.free, lMap_bind, Function.comp_def, Matrix.comp_vecConsLast]
 
 lemma lMap_fix (φ : Semiproposition L₁ n) :
-    lMap Λ (@Rew.fix L₁ n ▹ φ) = @Rew.fix L₂ n ▹ lMap Λ φ := by
+    lMap Φ (@Rew.fix L₁ n ▹ φ) = @Rew.fix L₂ n ▹ lMap Φ φ := by
   simp only [Rew.fix, lMap_bind, Function.comp_def, Semiterm.lMap_bvar]
   congr; { funext x; cases x <;> simp }
 
 lemma lMap_emb {ο : Type _} [IsEmpty ο] (φ : Semiformula L₁ ο n) :
-    (lMap Λ (Rewriting.emb φ : Semiformula L₁ ξ n)) = Rewriting.emb (lMap Λ φ) := lMap_bind _ _ _
+    (lMap Φ (Rewriting.emb φ : Semiformula L₁ ξ n)) = Rewriting.emb (lMap Φ φ) := lMap_bind _ _ _
 
 lemma lMap_rewriteMap (φ : Semiformula L₁ ξ₁ n) (f : ξ₁ → ξ₂) :
-    lMap Λ (Rew.rewriteMap (L := L₁) (n := n) f ▹ φ) =
-        (Rew.rewriteMap (L := L₂) (n := n) f) ▹ (lMap Λ φ) := by
+    lMap Φ (Rew.rewriteMap (L := L₁) (n := n) f ▹ φ) =
+        (Rew.rewriteMap (L := L₂) (n := n) f) ▹ (lMap Φ φ) := by
   simp [Rew.rewriteMap, lMap_rewrite, Function.comp_def]
 
 end lMap

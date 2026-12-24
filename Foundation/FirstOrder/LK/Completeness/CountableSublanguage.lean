@@ -148,9 +148,9 @@ end Semiformula
 
 namespace Language
 
-class Hom.Injective (Λ : L₁ →ᵥ L₂) : Prop where
-  func : ∀ k, Function.Injective (Λ.func : L₁.Func k → L₂.Func k)
-  rel  : ∀ k, Function.Injective (Λ.rel  : L₁.Rel k → L₂.Rel k)
+class Hom.Injective (Φ : L₁ →ᵥ L₂) : Prop where
+  func : ∀ k, Function.Injective (Φ.func : L₁.Func k → L₂.Func k)
+  rel  : ∀ k, Function.Injective (Φ.rel  : L₁.Rel k → L₂.Rel k)
 
 instance unsub_injective (pf : ∀ k, L.Func k → Prop) (pr : ∀ k, L.Rel k → Prop) :
     (L.unsub : L.sublanguage pf pr →ᵥ L).Injective :=
@@ -188,56 +188,56 @@ end Language
 
 namespace Tarski.Structure
 
-noncomputable abbrev extendStructure (Λ : L₁ →ᵥ L₂) {M : Type*} [Nonempty M]
+noncomputable abbrev extendStructure (Φ : L₁ →ᵥ L₂) {M : Type*} [Nonempty M]
     (s : Tarski.Structure L₁ M) : Tarski.Structure L₂ M where
-  func {k} f₂ v := Classical.epsilon (∃ f₁ : L₁.Func k, Λ.func f₁ = f₂ ∧ · = s.func f₁ v)
-  rel {k} r₂ v := ∃ r₁ : L₁.Rel k, Λ.rel r₁ = r₂ ∧ s.rel r₁ v
+  func {k} f₂ v := Classical.epsilon (∃ f₁ : L₁.Func k, Φ.func f₁ = f₂ ∧ · = s.func f₁ v)
+  rel {k} r₂ v := ∃ r₁ : L₁.Rel k, Φ.rel r₁ = r₂ ∧ s.rel r₁ v
 
 namespace extendStructure
 
 variable {M : Type*} [Nonempty M] (s₁ : Tarski.Structure L₁ M)
 
 protected lemma func
-    (Λ : L₁ →ᵥ L₂) [hΛ : Λ.Injective]
+    (Φ : L₁ →ᵥ L₂) [hΦ : Φ.Injective]
     (f₁ : L₁.Func k) (v : Fin k → M) :
-    (s₁.extendStructure Λ).func (Λ.func f₁) v = s₁.func f₁ v := by
-  have : ∃ y, ∃ f₁' : L₁.Func k, Λ.func f₁' = Λ.func f₁ ∧ y = s₁.func f₁' v :=
+    (s₁.extendStructure Φ).func (Φ.func f₁) v = s₁.func f₁ v := by
+  have : ∃ y, ∃ f₁' : L₁.Func k, Φ.func f₁' = Φ.func f₁ ∧ y = s₁.func f₁' v :=
     ⟨s₁.func f₁ v, f₁, rfl, rfl⟩
   rcases Classical.epsilon_spec this with ⟨f', f'eq, h⟩
-  rcases hΛ.func k f'eq with rfl; exact h
+  rcases hΦ.func k f'eq with rfl; exact h
 
 protected lemma rel
-    (Λ : L₁ →ᵥ L₂) [hΛ : Λ.Injective]
+    (Φ : L₁ →ᵥ L₂) [hΦ : Φ.Injective]
     (r₁ : L₁.Rel k) (v : Fin k → M) :
-    (s₁.extendStructure Λ).rel (Λ.rel r₁) v ↔ s₁.rel r₁ v := by
-  refine ⟨by intros h; rcases h with ⟨r₁', bv, h⟩; rcases hΛ.rel k bv with rfl; exact h,
+    (s₁.extendStructure Φ).rel (Φ.rel r₁) v ↔ s₁.rel r₁ v := by
+  refine ⟨by intros h; rcases h with ⟨r₁', bv, h⟩; rcases hΦ.rel k bv with rfl; exact h,
     by intros h; refine ⟨r₁, rfl, h⟩⟩
 
 lemma val_lMap
-    (Λ : L₁ →ᵥ L₂) [Λ.Injective]
+    (Φ : L₁ →ᵥ L₂) [Φ.Injective]
     (bv : Fin n → M) (fv : ξ → M)
     (t : Semiterm L₁ ξ n) :
-    (t.lMap Λ).val (s := s₁.extendStructure Λ) bv fv = t.val bv fv := by
+    (t.lMap Φ).val (s := s₁.extendStructure Φ) bv fv = t.val bv fv := by
   induction t
   case func k f v ih =>
-    simpa [ih, Function.comp_def] using extendStructure.func s₁ Λ f fun i ↦ (v i).val bv fv
+    simpa [ih, Function.comp_def] using extendStructure.func s₁ Φ f fun i ↦ (v i).val bv fv
   case _ => simp [*]
   case _ => simp [*]
 
 open Semiformula
 
-lemma eval_lMap (Λ : L₁ →ᵥ L₂) [Λ.Injective]
+lemma eval_lMap (Φ : L₁ →ᵥ L₂) [Φ.Injective]
     (bv : Fin n → M) (fv : ξ → M)
     {φ : Semiformula L₁ ξ n} :
-    (lMap Λ φ).Eval (s := s₁.extendStructure Λ) bv fv ↔ φ.Eval bv fv := by
+    (lMap Φ φ).Eval (s := s₁.extendStructure Φ) bv fv ↔ φ.Eval bv fv := by
   induction φ using Semiformula.rec'
   case hrel k r v =>
-    simp only [Semiformula.lMap_rel, eval_rel, val_lMap s₁ Λ bv fv, Function.comp_def]
-    exact extendStructure.rel s₁ Λ r (fun i ↦ (v i).val bv fv)
+    simp only [Semiformula.lMap_rel, eval_rel, val_lMap s₁ Φ bv fv, Function.comp_def]
+    exact extendStructure.rel s₁ Φ r (fun i ↦ (v i).val bv fv)
   case hnrel k r v =>
-    simp only [lMap_nrel, eval_nrel, val_lMap s₁ Λ bv fv, Function.comp_def]
+    simp only [lMap_nrel, eval_nrel, val_lMap s₁ Φ bv fv, Function.comp_def]
     simpa [not_iff_not] using
-      extendStructure.rel s₁ Λ r (fun i ↦ (v i).val bv fv)
+      extendStructure.rel s₁ Φ r (fun i ↦ (v i).val bv fv)
   case _ => simp [*]
   case _ => simp [*]
   case _ => simp [*]
@@ -245,9 +245,9 @@ lemma eval_lMap (Λ : L₁ →ᵥ L₂) [Λ.Injective]
   case _ => simp [*]
   case _ => simp [*]
 
-lemma models_lMap (Λ : L₁ →ᵥ L₂) [Λ.Injective] (φ : Sentence L₁) :
-    (s₁.extendStructure Λ).toStruc ⊧ φ.lMap Λ ↔ s₁.toStruc ⊧ φ := by
-  simp [Semantics.Models, eval_lMap s₁ Λ]
+lemma models_lMap (Φ : L₁ →ᵥ L₂) [Φ.Injective] (φ : Sentence L₁) :
+    (s₁.extendStructure Φ).toStruc ⊧ φ.lMap Φ ↔ s₁.toStruc ⊧ φ := by
+  simp [Semantics.Models, eval_lMap s₁ Φ]
 
 end extendStructure
 
@@ -255,25 +255,25 @@ end Tarski.Structure
 
 section lMap
 
-lemma lMap_models_lMap_iff {L₁ : Language.{u}} {L₂ : Language.{v}} (Λ : L₁ →ᵥ L₂) [Λ.Injective]
+lemma lMap_models_lMap_iff {L₁ : Language.{u}} {L₂ : Language.{v}} (Φ : L₁ →ᵥ L₂) [Φ.Injective]
     {T : Theory L₁} {φ : Sentence L₁} :
-    T.lMap Λ ⊨[Tarski.Struc.{w, v} L₂] φ.lMap Λ ↔ T ⊨[Tarski.Struc.{w, u} L₁] φ := by
+    T.lMap Φ ⊨[Tarski.Struc.{w, v} L₂] φ.lMap Φ ↔ T ⊨[Tarski.Struc.{w, u} L₁] φ := by
   constructor
   · intro h s₁ hs₁
-    refine (Tarski.Structure.extendStructure.models_lMap s₁.struc Λ φ).mp <| h ?_
-    suffices ∀ σ ∈ T, (Tarski.Structure.extendStructure Λ s₁.struc).toStruc ⊧ σ.lMap Λ by
+    refine (Tarski.Structure.extendStructure.models_lMap s₁.struc Φ φ).mp <| h ?_
+    suffices ∀ σ ∈ T, (Tarski.Structure.extendStructure Φ s₁.struc).toStruc ⊧ σ.lMap Φ by
       simpa [Semantics.modelsSet_iff, Theory.lMap, Semantics.models]
     intro σ hσ
-    exact (Tarski.Structure.extendStructure.models_lMap s₁.struc Λ σ).mpr (hs₁.models _ hσ)
+    exact (Tarski.Structure.extendStructure.models_lMap s₁.struc Φ σ).mpr (hs₁.models _ hσ)
   · exact lMap_models_lMap
 
-lemma satisfiable_lMap {L₁ : Language.{u}} {L₂ : Language.{v}} (Λ : L₁ →ᵥ L₂) [Λ.Injective]
+lemma satisfiable_lMap {L₁ : Language.{u}} {L₂ : Language.{v}} (Φ : L₁ →ᵥ L₂) [Φ.Injective]
     {T : Theory L₁} (s : Semantics.Satisfiable (Tarski.Struc.{w, u} L₁) T) :
-    Semantics.Satisfiable (Tarski.Struc.{w, v} L₂) (T.lMap Λ) := by
+    Semantics.Satisfiable (Tarski.Struc.{w, v} L₂) (T.lMap Φ) := by
   rcases s with ⟨⟨M, i, s⟩, hM⟩
-  exact ⟨⟨M, i, s.extendStructure Λ⟩, by
-    have : ∀ φ ∈ T, (Tarski.Structure.extendStructure Λ s).toStruc ⊧ φ.lMap Λ :=
-      fun φ hφ ↦ (Tarski.Structure.extendStructure.models_lMap s Λ φ).mpr (hM.models _ hφ)
+  exact ⟨⟨M, i, s.extendStructure Φ⟩, by
+    have : ∀ φ ∈ T, (Tarski.Structure.extendStructure Φ s).toStruc ⊧ φ.lMap Φ :=
+      fun φ hφ ↦ (Tarski.Structure.extendStructure.models_lMap s Φ φ).mpr (hM.models _ hφ)
     simpa [Theory.lMap] using this⟩
 
 end lMap

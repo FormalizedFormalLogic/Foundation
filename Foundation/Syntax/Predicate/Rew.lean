@@ -774,28 +774,28 @@ lemma rew_eq_of_funEqOn [DecidableEq ξ₁] (ω₁ ω₂ : Rew L ξ₁ n₁ ξ�
 
 section lMap
 
-variable (Λ : L₁ →ᵥ L₂)
+variable (Φ : L₁ →ᵥ L₂)
 open Rew
 
 lemma lMap_bind (b : Fin n₁ → Semiterm L₁ ξ₂ n₂) (e : ξ₁ → Semiterm L₁ ξ₂ n₂) (t) :
-    lMap Λ (bind b e t) = bind (lMap Λ ∘ b) (lMap Λ ∘ e) (t.lMap Λ) := by
+    lMap Φ (bind b e t) = bind (lMap Φ ∘ b) (lMap Φ ∘ e) (t.lMap Φ) := by
   induction t <;> simp [*, -lMap_func, lMap_func', -Rew.func, Rew.func']
 
 lemma lMap_map (b : Fin n₁ → Fin n₂) (e : ξ₁ → ξ₂) (t) :
-    (map b e t).lMap Λ = map b e (t.lMap Λ) := by
+    (map b e t).lMap Φ = map b e (t.lMap Φ) := by
   simp [map, lMap_bind, Function.comp_def]
 
-lemma lMap_bShift (t : Semiterm L₁ ξ₁ n) : (bShift t).lMap Λ = bShift (t.lMap Λ) := by
+lemma lMap_bShift (t : Semiterm L₁ ξ₁ n) : (bShift t).lMap Φ = bShift (t.lMap Φ) := by
   simp [bShift, lMap_map]
 
-lemma lMap_shift (t : SyntacticSemiterm L₁ n) : (shift t).lMap Λ = shift (t.lMap Λ) := by
+lemma lMap_shift (t : SyntacticSemiterm L₁ n) : (shift t).lMap Φ = shift (t.lMap Φ) := by
   simp [shift, lMap_map]
 
-lemma lMap_free (t : SyntacticSemiterm L₁ (n + 1)) : (free t).lMap Λ = free (t.lMap Λ) := by
+lemma lMap_free (t : SyntacticSemiterm L₁ (n + 1)) : (free t).lMap Φ = free (t.lMap Φ) := by
   simp only [free, Nat.succ_eq_add_one, lMap_bind]
   congr; exact funext <| Fin.lastCases (by simp) (by simp)
 
-lemma lMap_fix (t : SyntacticSemiterm L₁ n) : (fix t).lMap Λ = fix (t.lMap Λ) := by
+lemma lMap_fix (t : SyntacticSemiterm L₁ n) : (fix t).lMap Φ = fix (t.lMap Φ) := by
   simp only [fix, lMap_bind]
   congr; funext x; cases x <;> simp
 

@@ -191,37 +191,37 @@ end freeVariables
 
 section lMap
 
-variable (Λ : L₁ →ᵥ L₂)
+variable (Φ : L₁ →ᵥ L₂)
 
 /--
 The map on terms induced from a homomorphism between languages.
 -/
-def lMap (Λ : L₁ →ᵥ L₂) : Semiterm L₁ ξ n → Semiterm L₂ ξ n
+def lMap (Φ : L₁ →ᵥ L₂) : Semiterm L₁ ξ n → Semiterm L₂ ξ n
   |       #x => #x
   |       &x => &x
-  | func f v => func (Λ.func f) fun i ↦ lMap Λ (v i)
+  | func f v => func (Φ.func f) fun i ↦ lMap Φ (v i)
 
-@[simp] lemma lMap_bvar (x : Fin n) : (#x : Semiterm L₁ ξ n).lMap Λ = #x := rfl
+@[simp] lemma lMap_bvar (x : Fin n) : (#x : Semiterm L₁ ξ n).lMap Φ = #x := rfl
 
-@[simp] lemma lMap_fvar (x : ξ) : (&x : Semiterm L₁ ξ n).lMap Λ = &x := rfl
+@[simp] lemma lMap_fvar (x : ξ) : (&x : Semiterm L₁ ξ n).lMap Φ = &x := rfl
 
 @[simp] lemma lMap_func {k} (f : L₁.Func k) (v : Fin k → Semiterm L₁ ξ n) :
-    (func f v).lMap Λ = func (Λ.func f) (lMap Λ ∘ v) := rfl
+    (func f v).lMap Φ = func (Φ.func f) (lMap Φ ∘ v) := rfl
 
 lemma lMap_func' {k} (f : L₁.Func k) (v : Fin k → Semiterm L₁ ξ n) :
-    (func f v).lMap Λ = func (Λ.func f) fun i ↦ lMap Λ (v i) := rfl
+    (func f v).lMap Φ = func (Φ.func f) fun i ↦ lMap Φ (v i) := rfl
 
-lemma lMap_comp {L₃ : Language} (Λ₂ : L₂ →ᵥ L₃) (Λ₁ : L₁ →ᵥ L₂) (t : Semiterm L₁ ξ n) :
-    t.lMap (Λ₂.comp Λ₁) = (t.lMap Λ₁).lMap Λ₂ := by
+lemma lMap_comp {L₃ : Language} (Ψ : L₂ →ᵥ L₃) (Φ : L₁ →ᵥ L₂) (t : Semiterm L₁ ξ n) :
+    t.lMap (Ψ.comp Φ) = (t.lMap Φ).lMap Ψ := by
   induction t with
   | func f v ih => exact congrArg (func _) (funext ih)
   | _ => rfl
 
-@[simp] lemma lMap_positive (t : Semiterm L₁ ξ (n + 1)) : (t.lMap Λ).Positive ↔ t.Positive := by
+@[simp] lemma lMap_positive (t : Semiterm L₁ ξ (n + 1)) : (t.lMap Φ).Positive ↔ t.Positive := by
   induction t <;> simp [lMap_func, *]
 
-@[simp] lemma freeVariables_lMap [DecidableEq ξ] (Λ : L₁ →ᵥ L₂) (t : Semiterm L₁ ξ n) :
-    (Semiterm.lMap Λ t).freeVariables = t.freeVariables := by
+@[simp] lemma freeVariables_lMap [DecidableEq ξ] (Φ : L₁ →ᵥ L₂) (t : Semiterm L₁ ξ n) :
+    (Semiterm.lMap Φ t).freeVariables = t.freeVariables := by
   induction t
   case bvar => simp
   case fvar => simp

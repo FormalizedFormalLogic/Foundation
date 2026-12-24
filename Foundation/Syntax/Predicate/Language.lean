@@ -343,7 +343,7 @@ first-order languages.
 scoped[FFL.FirstOrder] infix:25 " →ᵥ " => FFL.FirstOrder.Language.Hom
 
 namespace Hom
-variable (L L₁ L₂ L₃ : Language) (Λ : Hom L₁ L₂) {k : ℕ}
+variable (L L₁ L₂ L₃ : Language) (Φ : Hom L₁ L₂) {k : ℕ}
 
 protected def id : L →ᵥ L where
   func := id
@@ -351,9 +351,9 @@ protected def id : L →ᵥ L where
 
 variable {L L₁ L₂ L₃}
 
-def comp (Λ₂ : L₂ →ᵥ L₃) (Λ₁ : L₁ →ᵥ L₂) : L₁ →ᵥ L₃ where
-  func := Λ₂.func ∘ Λ₁.func
-  rel  := Λ₂.rel ∘ Λ₁.rel
+def comp (Ψ : L₂ →ᵥ L₃) (Φ : L₁ →ᵥ L₂) : L₁ →ᵥ L₃ where
+  func := Ψ.func ∘ Φ.func
+  rel  := Ψ.rel ∘ Φ.rel
 
 def add₁ (L₁ : Language) (L₂ : Language) : L₁ →ᵥ L₁.add L₂ := ⟨Sum.inl, Sum.inl⟩
 

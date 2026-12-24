@@ -246,39 +246,39 @@ section Hom
 
 variable {L₁ : Language} {L₂ : Language} {Δ₁ : LK.Sequent L₁}
 
-lemma shifts_image (Λ : L₁ →ᵥ L₂) {Δ : Multiset (Proposition L₁)} :
-     (Δ.map <| Semiformula.lMap Λ)⁺ = (Δ⁺.map <| Semiformula.lMap Λ) := by
+lemma shifts_image (Φ : L₁ →ᵥ L₂) {Δ : Multiset (Proposition L₁)} :
+     (Δ.map <| Semiformula.lMap Φ)⁺ = (Δ⁺.map <| Semiformula.lMap Φ) := by
   simp [Rewriting.shifts, Semiformula.lMap_shift]
 
-def lMap (Λ : L₁ →ᵥ L₂) {Γ} : ⊢ᴸᴷ¹ Γ → ⊢ᴸᴷ¹ Γ.map (.lMap Λ)
+def lMap (Φ : L₁ →ᵥ L₂) {Γ} : ⊢ᴸᴷ¹ Γ → ⊢ᴸᴷ¹ Γ.map (.lMap Φ)
   | identity r v =>
-    .cast (identity (Λ.rel r) (fun i ↦ .lMap Λ (v i)))
+    .cast (identity (Φ.rel r) (fun i ↦ .lMap Φ (v i)))
     (by simp [Function.comp_def])
   | cut (Γ := Γ) (Δ := Δ) (φ := φ) d dn =>
-    (cut (Γ := Γ.map (.lMap Λ)) (Δ := Δ.map (.lMap Λ))
-      (φ := .lMap Λ φ) (LK.Derivation.cast (lMap Λ d) (by simp))
-      (LK.Derivation.cast (lMap Λ dn) (by simp))).cast (by simp)
+    (cut (Γ := Γ.map (.lMap Φ)) (Δ := Δ.map (.lMap Φ))
+      (φ := .lMap Φ φ) (LK.Derivation.cast (lMap Φ d) (by simp))
+      (LK.Derivation.cast (lMap Φ dn) (by simp))).cast (by simp)
   | contraction (Γ := Γ) (φ := φ) d =>
-      (contraction (Γ := Γ.map (.lMap Λ)) (φ := .lMap Λ φ)
-        ((lMap Λ d).cast (by simp))).cast (by simp)
+      (contraction (Γ := Γ.map (.lMap Φ)) (φ := .lMap Φ φ)
+        ((lMap Φ d).cast (by simp))).cast (by simp)
   | weakening (φ := φ) d =>
-      (weakening (φ := .lMap Λ φ) (lMap Λ d)).cast (by simp)
+      (weakening (φ := .lMap Φ φ) (lMap Φ d)).cast (by simp)
   | verum => by simpa using verum
   | or (Γ := Γ) (φ := φ) (ψ := ψ) d =>
-    (or (Γ := Γ.map (.lMap Λ)) (φ := .lMap Λ φ) (ψ := .lMap Λ ψ)
-      (LK.Derivation.cast (lMap Λ d) (by simp))).cast (by simp)
+    (or (Γ := Γ.map (.lMap Φ)) (φ := .lMap Φ φ) (ψ := .lMap Φ ψ)
+      (LK.Derivation.cast (lMap Φ d) (by simp))).cast (by simp)
   | and (Γ := Γ) (φ := φ) (ψ := ψ) dp dq =>
-    (and (Γ := Γ.map (.lMap Λ)) (φ := .lMap Λ φ) (ψ := .lMap Λ ψ)
-      (LK.Derivation.cast (lMap Λ dp) (by simp))
-      (LK.Derivation.cast (lMap Λ dq) (by simp))).cast (by simp)
+    (and (Γ := Γ.map (.lMap Φ)) (φ := .lMap Φ φ) (ψ := .lMap Φ ψ)
+      (LK.Derivation.cast (lMap Φ dp) (by simp))
+      (LK.Derivation.cast (lMap Φ dq) (by simp))).cast (by simp)
   | all (Γ := Γ) (φ := φ) d =>
-    (all (Γ := Γ.map (.lMap Λ)) (φ := .lMap Λ φ)
-      (LK.Derivation.cast (lMap Λ d)
+    (all (Γ := Γ.map (.lMap Φ)) (φ := .lMap Φ φ)
+      (LK.Derivation.cast (lMap Φ d)
         (by simp [←Semiformula.lMap_free, shifts_image]))).cast (by simp)
   | exs (Γ := Γ) (φ := φ) (t := t) d =>
-    (exs (Γ := Γ.map (.lMap Λ)) (φ := .lMap Λ φ)
-      (t := Semiterm.lMap Λ t)
-      (.cast (lMap Λ d) (by simp [Semiformula.lMap_subst]))).cast (by simp)
+    (exs (Γ := Γ.map (.lMap Φ)) (φ := .lMap Φ φ)
+      (t := Semiterm.lMap Φ t)
+      (.cast (lMap Φ d) (by simp [Semiformula.lMap_subst]))).cast (by simp)
 
 end Hom
 
@@ -360,11 +360,11 @@ lemma allClosure_fixitr {φ : Proposition L} (dp : 𝐋𝐊¹ ⊢ φ) :
 lemma univCl' {φ : Proposition L} (b : 𝐋𝐊¹ ⊢ φ) : 𝐋𝐊¹ ⊢ φ.univCl' :=
   allClosure_fixitr b φ.fvSup
 
-lemma lMap (Λ : L₁ →ᵥ L₂) {φ : Proposition L₁} :
-    𝐋𝐊¹ ⊢ φ → 𝐋𝐊¹ ⊢ φ.lMap Λ := by
+lemma lMap (Φ : L₁ →ᵥ L₂) {φ : Proposition L₁} :
+    𝐋𝐊¹ ⊢ φ → 𝐋𝐊¹ ⊢ φ.lMap Φ := by
   rintro ⟨d⟩
   have : ⊢ᴸᴷ¹ ⦃φ⦄ := d
-  have : ⊢ᴸᴷ¹ ⦃.lMap Λ φ⦄ := this.lMap Λ
+  have : ⊢ᴸᴷ¹ ⦃.lMap Φ φ⦄ := this.lMap Φ
   exact ⟨this⟩
 
 end LK.Proof
@@ -461,14 +461,14 @@ lemma provable_iff :
   · rintro ⟨Γ, hΓ, ⟨d⟩⟩
     exact ⟨Γ, hΓ, by simpa [OneSidedLK.Pullback, LK.Sequent.embed, Multiset.map_tilde_comm] using d⟩
 
-lemma lMap (Λ : L₁ →ᵥ L₂) {T : Theory L₁} {σ : Sentence L₁} (h : T ⊢ σ) :
-    T.lMap Λ ⊢ σ.lMap Λ := by
+lemma lMap (Φ : L₁ →ᵥ L₂) {T : Theory L₁} {σ : Sentence L₁} (h : T ⊢ σ) :
+    T.lMap Φ ⊢ σ.lMap Φ := by
   obtain ⟨Γ, hΓ, ⟨d⟩⟩ := provable_iff.mp h
   apply provable_iff.mpr
-  use Γ.map (.lMap Λ)
+  use Γ.map (.lMap Φ)
   and_intros
   · simpa [Theory.lMap] using fun ψ hψ ↦ Set.mem_image_of_mem _ (hΓ ψ hψ)
-  · exact ⟨(d.lMap Λ).cast (by
+  · exact ⟨(d.lMap Φ).cast (by
       simp [LK.Sequent.embed, Multiset.tilde_def, Semiformula.lMap_emb])⟩
 
 lemma inconsistent_iff :
