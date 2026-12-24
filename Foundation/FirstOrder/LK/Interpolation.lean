@@ -1048,7 +1048,7 @@ Robinson's joint consistency theorem.
 
 - [Rob56]
 -/
-theorem joint_consistency {L₁ L₂ : Language} {T₁ : Theory L₁} {T₂ : Theory L₂}
+theorem joint_consistency {L₁ : Language} {L₂ : Language} {T₁ : Theory L₁} {T₂ : Theory L₂}
     (A : L₁.Amalgam L₂) (T : Theory A.inter) [Entailment.Complete T]
     [Consistent T₁] [Consistent T₂] [T.lMap A.fst ⪯ T₁] [T.lMap A.snd ⪯ T₂] :
     Consistent (T₁.lMap A.inl ∪ T₂.lMap A.inr) := by

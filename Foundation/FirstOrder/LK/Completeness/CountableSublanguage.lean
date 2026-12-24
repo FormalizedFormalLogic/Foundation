@@ -10,7 +10,7 @@ namespace FFL
 
 namespace FirstOrder
 
-universe u v w
+universe u v w u₀ u₁ u₂
 
 variable {L : Language.{u}}
 
@@ -157,9 +157,9 @@ instance unsub_injective (pf : ∀ k, L.Func k → Prop) (pr : ∀ k, L.Rel k �
   ⟨fun _ ↦ Subtype.val_injective, fun _ ↦ Subtype.val_injective⟩
 
 /-- An amalgam of `L₁` and `L₂` over their common part `inter`. -/
-structure Amalgam (L₁ L₂ : Language.{u}) where
-  inter : Language.{u}
-  union : Language.{u}
+structure Amalgam (L₁ : Language.{u₁}) (L₂ : Language.{u₂}) where
+  inter : Language.{u₀}
+  union : Language.{w}
   fst : inter →ᵥ L₁
   snd : inter →ᵥ L₂
   inl : L₁ →ᵥ union
@@ -175,7 +175,7 @@ namespace Amalgam
 
 attribute [instance] inl_injective inr_injective
 
-variable {L₁ L₂ : Language.{u}} (A : L₁.Amalgam L₂)
+variable {L₁ : Language.{u₁}} {L₂ : Language.{u₂}} (A : L₁.Amalgam L₂)
 
 lemma inl_comp_fst : A.inl.comp A.fst = A.inr.comp A.snd := by
   ext k x
