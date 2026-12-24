@@ -154,28 +154,32 @@ lemma bv_eq_empty_of_positive {t : Semiterm L ξ 1} (ht : t.Positive) : t.bv = �
 
 section freeVariables
 
-variable [DecidableEq ξ]
-
 /--
 The set of free variables occuring in a semiterm.
 -/
-def freeVariables : Semiterm L ξ n → Finset ξ
-  |       #_ => ∅
-  |       &x => {x}
-  | func _ v => .biUnion .univ fun i ↦ freeVariables (v i)
+def freeVariables : Semiterm L ξ n → Multiset ξ
+  |       #_ => 0
+  |       &x => ⦃x⦄
+  | func _ v => ∑ i, freeVariables (v i)
 
-@[simp] lemma freeVariables_bvar (x : Fin n) : (#x : Semiterm L ξ n).freeVariables = ∅ := rfl
+def freeVariablesTraversal (t : Semiterm L ξ n) : (freeVariables t).Traversal :=
+  match t with
+  |       #_ => Multiset.Traversal.zero
+  |       &x => Multiset.Traversal.atom x
+  | func _ v => Multiset.Traversal.sum fun i ↦ freeVariablesTraversal (v i)
 
-@[simp] lemma freeVariables_fvar (x : ξ) : (&x : Semiterm L ξ n).freeVariables = {x} := rfl
+@[simp] lemma freeVariables_bvar (x : Fin n) : (#x : Semiterm L ξ n).freeVariables = 0 := rfl
+
+@[simp] lemma freeVariables_fvar (x : ξ) : (&x : Semiterm L ξ n).freeVariables = ⦃x⦄ := rfl
 
 lemma freeVariables_func {k} (f : L.Func k) (v : Fin k → Semiterm L ξ n) :
-    (func f v).freeVariables = .biUnion .univ fun i ↦ (v i).freeVariables := rfl
+    (func f v).freeVariables = ∑ i, (v i).freeVariables := rfl
 
 @[simp] lemma freeVariables_constant (f : L.Func 0) (v : Fin 0 → Semiterm L ξ n) :
-    (func f v).freeVariables = ∅ := rfl
+    (func f v).freeVariables = 0 := rfl
 
 @[simp] lemma freeVariables_empty {ο : Type*} [IsEmpty ο] {t : Semiterm L ο n} :
-    t.freeVariables = ∅ := by
+    t.freeVariables = 0 := by
   ext x; exact IsEmpty.elim inferInstance x
 
 abbrev FVar? (t : Semiterm L ξ n) (x : ξ) : Prop := x ∈ t.freeVariables
@@ -214,13 +218,13 @@ lemma lMap_func' {k} (f : L₁.Func k) (v : Fin k → Semiterm L₁ ξ n) :
 @[simp] lemma lMap_positive (t : Semiterm L₁ ξ (n + 1)) : (t.lMap Φ).Positive ↔ t.Positive := by
   induction t <;> simp [lMap_func, *]
 
-@[simp] lemma freeVariables_lMap [DecidableEq ξ] (Φ : L₁ →ᵥ L₂) (t : Semiterm L₁ ξ n) :
+@[simp] lemma freeVariables_lMap (Φ : L₁ →ᵥ L₂) (t : Semiterm L₁ ξ n) :
     (Semiterm.lMap Φ t).freeVariables = t.freeVariables := by
   induction t
   case bvar => simp
   case fvar => simp
   case func k f v ih =>
-    ext x; simp [lMap_func, freeVariables_func, ih]
+    simp [lMap_func, freeVariables_func, ih]
 
 end lMap
 
@@ -236,10 +240,7 @@ end
 
 section idxOfFVar
 
-def fvarList : Semiterm L ξ n → List ξ
-  |       #_ => []
-  |       &x => [x]
-  | func _ v => List.flatten <| Matrix.toList fun i ↦ fvarList (v i)
+def fvarList (t : Semiterm L ξ n) : List ξ := t.freeVariablesTraversal.toList
 
 def idxOfFVar [DecidableEq ξ] (t : Semiterm L ξ n) : ξ → ℕ := t.fvarList.idxOf
 
@@ -251,10 +252,9 @@ lemma enumerateFVar_idxOfFVar [DecidableEq ξ] [Inhabited ξ] {t : Semiterm L ξ
   simpa [enumerateFVar, idxOfFVar]
   using fun h ↦ False.elim <| not_le.mpr (List.idxOf_lt_length_iff.mpr <| hx) h
 
-lemma mem_fvarList_iff_fvar? [DecidableEq ξ] {t : Semiterm L ξ n} {x : ξ} :
+lemma mem_fvarList_iff_fvar? {t : Semiterm L ξ n} {x : ξ} :
     x ∈ t.fvarList ↔ t.FVar? x := by
-  induction t <;> simp [fvarList, *]
-  tauto
+  simp [fvarList]
 
 end idxOfFVar
 

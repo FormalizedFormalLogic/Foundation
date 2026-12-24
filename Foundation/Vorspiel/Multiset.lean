@@ -28,7 +28,29 @@ meta def pairUnexpander : Lean.PrettyPrinter.Unexpander
   | `($_ $term) => `(⦃$term⦄)
   | _ => throw ()
 
+@[simp] lemma atom_ne_zero (a : α) : ⦃a⦄ ≠ 0 := by simp [atom]
+
+@[simp] lemma zero_ne_atom (a : α) : 0 ≠ ⦃a⦄ := by simp [atom]
+
 lemma atom_eq_singleton (a : α) : ⦃a⦄ = {a} := rfl
+
+@[simp] lemma sum_eq_zero_iff {ι : Type*} [Fintype ι] {f : ι → Multiset α} :
+    (∑ i, f i) = 0 ↔ ∀ i, f i = 0 := by
+  constructor
+  · intro h i
+    apply eq_zero_iff_forall_notMem.mpr
+    intro a ha
+    have : a ∈ ∑ j, f j := mem_sum.mpr ⟨i, Finset.mem_univ i, ha⟩
+    simp [h] at this
+  · intro h
+    simp [h]
+
+@[simp] lemma add_eq_zero_iff {s t : Multiset α} : s + t = 0 ↔ s = 0 ∧ t = 0 := by
+  constructor
+  · intro h
+    exact ⟨le_zero.mp <| h ▸ le_add_right s t, le_zero.mp <| h ▸ le_add_left t s⟩
+  · rintro ⟨rfl, rfl⟩
+    rfl
 
 lemma add_atom_eq_cons (a : α) (s : Multiset α) : s + ⦃a⦄ = a ::ₘ s :=
   (add_comm s ⦃a⦄).trans (singleton_add a s)

@@ -237,7 +237,7 @@ variable (e : ξ₁ → ξ₂)
 
 @[simp] lemma rewriteMap_id : rewriteMap (L := L) (n := n) (id : ξ → ξ) = Rew.id := by ext <;> simp
 
-lemma eq_rewriteMap_of_funEqOn_fv [DecidableEq ξ₁] (t : Semiterm L ξ₁ n₁)
+lemma eq_rewriteMap_of_funEqOn_fv (t : Semiterm L ξ₁ n₁)
     (f g : ξ₁ → Semiterm L ξ₂ n₂) (h : Function.funEqOn t.FVar? f g) :
     Rew.rewriteMap f t = Rew.rewriteMap g t := by
   induction t
@@ -752,15 +752,15 @@ variable {L L' L₁ L₂ L₃ : Language} {ξ ξ' ξ₁ ξ₂ ξ₃ : Type*} {n 
 
 instance : Coe (ClosedSemiterm L n) (SyntacticSemiterm L n) := ⟨Rew.emb⟩
 
-@[simp] lemma freeVariables_emb {ο : Type*} [IsEmpty ο] [DecidableEq ξ] {t : Semiterm L ο n} :
+@[simp] lemma freeVariables_emb {ο : Type*} [IsEmpty ο] {t : Semiterm L ο n} :
     (Rew.emb t : Semiterm L ξ n).freeVariables = ∅ := by
   induction t
   case bvar => simp
   case fvar x => exact IsEmpty.elim inferInstance x
   case func k f v ih =>
-    ext x; simp [Rew.func, freeVariables_func, ih]
+    simp [Rew.func, freeVariables_func, ih]
 
-lemma rew_eq_of_funEqOn [DecidableEq ξ₁] (ω₁ ω₂ : Rew L ξ₁ n₁ ξ₂ n₂) (t : Semiterm L ξ₁ n₁)
+lemma rew_eq_of_funEqOn (ω₁ ω₂ : Rew L ξ₁ n₁ ξ₂ n₂) (t : Semiterm L ξ₁ n₁)
   (hb : ∀ x, ω₁ #x = ω₂ #x)
   (he : Function.funEqOn t.FVar? (ω₁ ∘ Semiterm.fvar) (ω₂ ∘ Semiterm.fvar)) :
     ω₁ t = ω₂ t := by
@@ -801,7 +801,7 @@ lemma lMap_fix (t : SyntacticSemiterm L₁ n) : (fix t).lMap Φ = fix (t.lMap Φ
 
 end lMap
 
-lemma fvar?_rew [DecidableEq ξ₁] [DecidableEq ξ₂]
+lemma fvar?_rew
     {ω : Rew L ξ₁ n₁ ξ₂ n₂}
     {t : Semiterm L ξ₁ n₁} {x} :
     (ω t).FVar? x → (∃ i : Fin n₁, (ω #i).FVar? x) ∨ (∃ z : ξ₁, t.FVar? z ∧ (ω &z).FVar? x) := by
@@ -817,12 +817,12 @@ lemma fvar?_rew [DecidableEq ξ₁] [DecidableEq ξ₂]
     · left; exact h
     · right; exact ⟨z, ⟨i, hi⟩, hz⟩
 
-@[simp] lemma fvar?_bShift [DecidableEq ξ] {t : Semiterm L ξ n} {x} :
+@[simp] lemma fvar?_bShift {t : Semiterm L ξ n} {x} :
     (Rew.bShift t).FVar? x ↔ t.FVar? x := by
   induction t <;> simp [Rew.func, *]
 
 def toEmpty [DecidableEq ξ] {n : ℕ} :
-    (t : Semiterm L ξ n) → t.freeVariables = ∅ → ClosedSemiterm L n
+    (t : Semiterm L ξ n) → t.freeVariables = 0 → ClosedSemiterm L n
   |       #x, _ => #x
   |       &x, h => by simp at h
   | func f v, h =>

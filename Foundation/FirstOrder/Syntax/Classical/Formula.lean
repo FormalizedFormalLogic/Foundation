@@ -421,33 +421,42 @@ end Open
 
 section FreeVariables
 
-variable [DecidableEq ξ]
-
-def freeVariables {n} : Semiformula L ξ n → Finset ξ
-  |  rel _ v => .biUnion .univ fun i ↦ (v i).freeVariables
-  | nrel _ v => .biUnion .univ fun i ↦ (v i).freeVariables
-  |        ⊤ => ∅
-  |        ⊥ => ∅
-  |    φ ⋏ ψ => freeVariables φ ∪ freeVariables ψ
-  |    φ ⋎ ψ => freeVariables φ ∪ freeVariables ψ
+def freeVariables {n} : Semiformula L ξ n → Multiset ξ
+  |  rel _ v => ∑ i, (v i).freeVariables
+  | nrel _ v => ∑ i, (v i).freeVariables
+  |        ⊤ => 0
+  |        ⊥ => 0
+  |    φ ⋏ ψ => freeVariables φ + freeVariables ψ
+  |    φ ⋎ ψ => freeVariables φ + freeVariables ψ
   |     ∀¹ φ => freeVariables φ
   |     ∃¹ φ => freeVariables φ
 
+def freeVariablesTraversal {n} (φ : Semiformula L ξ n) : φ.freeVariables.Traversal :=
+  match φ with
+  |  rel _ v => Multiset.Traversal.sum fun i ↦ (v i).freeVariablesTraversal
+  | nrel _ v => Multiset.Traversal.sum fun i ↦ (v i).freeVariablesTraversal
+  |        ⊤ => Multiset.Traversal.zero
+  |        ⊥ => Multiset.Traversal.zero
+  |    φ ⋏ ψ => Multiset.Traversal.add φ.freeVariablesTraversal ψ.freeVariablesTraversal
+  |    φ ⋎ ψ => Multiset.Traversal.add φ.freeVariablesTraversal ψ.freeVariablesTraversal
+  |     ∀¹ φ => φ.freeVariablesTraversal
+  |     ∃¹ φ => φ.freeVariablesTraversal
+
 lemma freeVariables_rel {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) :
-    (rel r v).freeVariables = .biUnion .univ fun i ↦ (v i).freeVariables := rfl
+    (rel r v).freeVariables = ∑ i, (v i).freeVariables := rfl
 
 lemma freeVariables_nrel {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) :
-    (nrel r v).freeVariables = .biUnion .univ fun i ↦ (v i).freeVariables := rfl
+    (nrel r v).freeVariables = ∑ i, (v i).freeVariables := rfl
 
 @[simp] lemma freeVariables_verum : (⊤ : Semiformula L ξ n).freeVariables = ∅ := rfl
 
 @[simp] lemma freeVariables_falsum : (⊥ : Semiformula L ξ n).freeVariables = ∅ := rfl
 
 @[simp] lemma freeVariables_and (φ ψ : Semiformula L ξ n) :
-    (φ ⋏ ψ).freeVariables = φ.freeVariables ∪ ψ.freeVariables := rfl
+    (φ ⋏ ψ).freeVariables = φ.freeVariables + ψ.freeVariables := rfl
 
 @[simp] lemma freeVariables_or (φ ψ : Semiformula L ξ n) :
-    (φ ⋎ ψ).freeVariables = φ.freeVariables ∪ ψ.freeVariables := rfl
+    (φ ⋎ ψ).freeVariables = φ.freeVariables + ψ.freeVariables := rfl
 
 @[simp] lemma freeVariables_all (φ : Semiformula L ξ (n + 1)) :
     (∀¹ φ).freeVariables = φ.freeVariables := rfl
@@ -459,7 +468,7 @@ lemma freeVariables_nrel {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) :
   induction φ using rec' <;> simp [*, freeVariables_rel, freeVariables_nrel]
 
 @[simp] lemma freeVariables_imp (φ ψ : Semiformula L ξ n) :
-    (φ 🡒 ψ).freeVariables = φ.freeVariables ∪ ψ.freeVariables := by simp [imp_eq]
+    (φ 🡒 ψ).freeVariables = φ.freeVariables + ψ.freeVariables := by simp [imp_eq]
 
 @[simp] lemma freeVariables_allClosure (φ : Semiformula L ξ n) :
     (∀¹* φ).freeVariables = φ.freeVariables := by
@@ -496,15 +505,17 @@ abbrev FVar? (φ : Semiformula L ξ n) (x : ξ) : Prop := x ∈ φ.freeVariables
 @[simp] lemma fvar?_allClosure (x) (φ : Semiformula L ξ n) :
     (∀¹* φ).FVar? x ↔ φ.FVar? x := by simp [FVar?]
 
-def fvSup (φ : Semiproposition L n) : ℕ := (φ.freeVariables.max).recBotCoe 0 .succ
+def fvSup (φ : Semiproposition L n) : ℕ := φ.freeVariables.toFinset.max.recBotCoe 0 .succ
 
 lemma lt_fvSup_of_fvar? {φ : Semiproposition L n} : φ.FVar? m → m < φ.fvSup := by
   unfold fvSup FVar?
   intro hm
-  have : ∃ s : ℕ, φ.freeVariables.max = s := Finset.max_of_mem hm
+  have : ∃ s : ℕ, φ.freeVariables.toFinset.max = s := Finset.max_of_mem (by simpa using hm)
   rcases this with ⟨s, hs⟩
   have : m ≤ s := by
-    have : (m : WithBot ℕ) ≤ ↑s := by simpa [hs, -Nat.cast_le] using Finset.le_max hm
+    have : (m : WithBot ℕ) ≤ ↑s := by
+      simpa [hs, -Nat.cast_le] using
+        Finset.le_max (show m ∈ φ.freeVariables.toFinset by simpa using hm)
     exact WithBot.coe_le_coe.mp this
   simpa [hs, WithBot.recBotCoe] using Nat.lt_add_one_of_le this
 
@@ -596,22 +607,14 @@ def lMap (Φ : L₁ →ᵥ L₂) {n} : Semiformula L₁ ξ n →ˡᶜ Semiformul
 @[simp] lemma lMap_exsItr {k} (φ : Semiformula L₁ ξ (n + k)) :
     lMap Φ (∃¹^[k] φ) = ∃¹^[k] lMap Φ φ := by induction k <;> simp [*, exsItr_succ];
 
-@[simp] lemma freeVariables_lMap [DecidableEq ξ] (Φ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
+@[simp] lemma freeVariables_lMap (Φ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
     (Semiformula.lMap Φ φ).freeVariables = φ.freeVariables := by
   induction φ using Semiformula.rec' <;>
     simp [lMap_rel, lMap_nrel, freeVariables_rel, freeVariables_nrel, *]
 
 section enumerateFVar
 
-def fvarList {n : ℕ} : Semiformula L ξ n → List ξ
-  |        ⊤ => []
-  |        ⊥ => []
-  |  rel _ v => List.flatten <| Matrix.toList fun i ↦ (v i).fvarList
-  | nrel _ v => List.flatten <| Matrix.toList fun i ↦ (v i).fvarList
-  |    p ⋏ q => p.fvarList ++ q.fvarList
-  |    p ⋎ q => p.fvarList ++ q.fvarList
-  |     ∀¹ p => p.fvarList
-  |     ∃¹ p => p.fvarList
+def fvarList (φ : Semiformula L ξ n) : List ξ := φ.freeVariablesTraversal.toList
 
 def idxOfFVar [DecidableEq ξ] (φ : Semiformula L ξ n) : ξ → ℕ := φ.fvarList.idxOf
 
@@ -624,9 +627,9 @@ lemma enumerateFVar_idxOfFVar [DecidableEq ξ] [Inhabited ξ] {φ : Semiformula 
   simpa [enumerateFVar, idxOfFVar]
   using fun h ↦ False.elim <| not_le.mpr (List.idxOf_lt_length_iff.mpr hx) h
 
-lemma mem_fvarList_iff_fvar? [DecidableEq ξ] {φ : Semiformula L ξ n} :
+lemma mem_fvarList_iff_fvar? {φ : Semiformula L ξ n} :
     x ∈ φ.fvarList ↔ φ.FVar? x := by
-  induction φ using rec' <;> simp [fvarList, Semiterm.mem_fvarList_iff_fvar?, *]
+  simp [fvarList]
 
 end enumerateFVar
 
