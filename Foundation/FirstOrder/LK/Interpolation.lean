@@ -1038,7 +1038,7 @@ lemma exists_interpolant_allClosure {k : ℕ} {φ ψ : Semisentence L k}
 
 end LK
 
-/-! ### Joint consistency -/
+/-! ### Interpolation over an amalgam -/
 
 namespace Theory
 
@@ -1094,81 +1094,6 @@ theorem exists_interpolant {L₁ : Language} {L₂ : Language} {k : ℕ} (A : L�
     have h₇ : s ⊧ _ := Proof.sound_small h₅ ⟨by simp⟩
     suffices ∀ v, (θ.lMap A.pull₂).Evalb v → φ₂.Evalb v by simpa [Semantics.Models]
     simp_all [Semantics.Models, ψ₂, Matrix.empty_eq]
-
-/--
-Robinson's joint consistency theorem.
-
-- [Rob56]
--/
-theorem joint_consistency {L₁ : Language} {L₂ : Language} {T₁ : Theory L₁} {T₂ : Theory L₂}
-    (A : L₁.Amalgam L₂) (T : Theory A.inter) [Entailment.Complete T]
-    [Consistent T₁] [Consistent T₂] [T.lMap A.pull₁ ⪯ T₁] [T.lMap A.pull₂ ⪯ T₂] :
-    Consistent (T₁.lMap A.push₁ ∪ T₂.lMap A.push₂) := by
-  by_contra h
-  obtain ⟨χ, h₁, h₂⟩ := exists_interpolant A (φ₁ := (⊤ : Sentence L₁)) (φ₂ := ⊥)
-    (not_consistent_iff_inconsistent.mp h _)
-  rcases Complete.con (𝓢 := T) χ with h | h
-  · have h₃ : T₂ ⊢ χ.lMap A.pull₂ := WeakerThan.pbl (Proof.lMap A.pull₂ h)
-    exact ‹Consistent T₂›.not_bot (h₂ ⨀ h₃)
-  · have h₃ : T₁ ⊢ ∼χ.lMap A.pull₁ := by
-      simpa using WeakerThan.pbl (𝓣 := T₁) (Proof.lMap A.pull₁ h)
-    exact ‹Consistent T₁›.not_bot (neg_mdp h₃ (h₁ ⨀ (by simp)))
-
-/-! ### Definability -/
-
-section definability
-
-universe u
-
-variable {L₀ : Language} {L : Language.{u}} {k : ℕ}
-
-/-- `ψ` has the same interpretation in any two models of `T` with the same domain and the same
-reduct along `Φ`. -/
-def ImplicitlyDefinable (T : Theory L) (Φ : L₀ →ᵥ L) (ψ : Semisentence L k) : Prop :=
-  ∀ (M : Type u) [Nonempty M] (s₁ s₂ : Tarski.Structure L M),
-    s₁.toStruc ⊧* T → s₂.toStruc ⊧* T → s₁.lMap Φ = s₂.lMap Φ →
-      ∀ v : Fin k → M, ψ.Evalb (s := s₁) v ↔ ψ.Evalb (s := s₂) v
-
-/-- `ψ` is equivalent over `T` to a formula of `L₀`. -/
-def ExplicitlyDefinable (T : Theory L) (Φ : L₀ →ᵥ L) (ψ : Semisentence L k) : Prop :=
-  ∃ θ : Semisentence L₀ k, T ⊢ ∀¹* (ψ 🡘 θ.lMap Φ)
-
-/--
-Beth's definability theorem.
-
-- [Bet53]
--/
-theorem beth_definability {T : Theory L} {Φ : L₀ →ᵥ L} {ψ : Semisentence L k} :
-    T.ImplicitlyDefinable Φ ψ ↔ T.ExplicitlyDefinable Φ ψ := by
-  constructor
-  · intro h
-    let A : L.Amalgam L := .double Φ
-    have h₁ : T.lMap A.push₁ ∪ T.lMap A.push₂ ⊢ ∀¹* (ψ.lMap A.push₁ 🡒 ψ.lMap A.push₂) := by
-      apply Proof.small_complete
-      intro s hs
-      have hs₁ : (s.struc.lMap A.push₁).toStruc ⊧* T :=
-        ⟨fun _ h ↦ Semiformula.models_lMap.mp <|
-          hs.models _ (Set.mem_union_left _ (Set.mem_image_of_mem _ h))⟩
-      have hs₂ : (s.struc.lMap A.push₂).toStruc ⊧* T :=
-        ⟨fun _ h ↦ Semiformula.models_lMap.mp <|
-          hs.models _ (Set.mem_union_right _ (Set.mem_image_of_mem _ h))⟩
-      have := h s.Dom _ _ hs₁ hs₂ (congrArg (s.struc.lMap ·) A.comm_sq)
-      simpa [Semantics.Models, Semiformula.eval_lMap] using fun v ↦ (this v).mp
-    obtain ⟨θ, hθ₁, hθ₂⟩ : ∃ θ : Semisentence L₀ k,
-        T ⊢ ∀¹* (ψ 🡒 θ.lMap Φ) ∧ T ⊢ ∀¹* (θ.lMap Φ 🡒 ψ) := exists_interpolant A h₁
-    use θ
-    apply Proof.small_complete
-    intro s hs
-    have h₂ := Proof.sound_small hθ₁ hs
-    have h₃ := Proof.sound_small hθ₂ hs
-    simp_all [Semantics.Models, iff_def]
-  · rintro ⟨θ, hθ⟩ M _ s₁ s₂ h₁ h₂ e v
-    have H (s : Tarski.Structure L M) (hs : s.toStruc ⊧* T) :
-        ∀ v : Fin k → M, ψ.Evalb (s := s) v ↔ θ.Evalb (s := s.lMap Φ) v := by
-      simpa [Semantics.Models, Semiformula.eval_lMap] using Proof.sound_small hθ hs
-    rw [H s₁ h₁, H s₂ h₂, e]
-
-end definability
 
 end Theory
 
