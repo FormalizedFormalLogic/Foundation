@@ -70,7 +70,8 @@ private noncomputable def notProvableIterateBotTheory : ArithmeticTheory :=
 variable [𝗜𝚺₁ ⪯ T]
 
 theorem exists_prenex_axiomatization_turingOmega :
-    ∃ (U : ArithmeticTheory) (_ : U.Presentation 𝚺 1), (∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 σ) ∧
+    ∃ (U : ArithmeticTheory) (_ : U.Presentation 𝚺 1),
+      (∀ σ ∈ U, ∃ φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 1 Empty 0, σ = φ.val) ∧
       T ∪ T.Conω ≊ T ∪ U := by
   have : (notProvableIterateBotTheory T).RE := .range_subst_numeral _;
   use notProvableIterateBotTheory T, Theory.RE.sigma1_presentation _;

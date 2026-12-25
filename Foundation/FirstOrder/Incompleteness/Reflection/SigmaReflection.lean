@@ -24,7 +24,7 @@ open FFL.Entailment Bootstrapping
 variable (T : ArithmeticTheory) [T.Presentation 𝚺 1] (n : ℕ)
 
 private noncomputable def sigmaReflectionPremise : 𝚺ᴬ₁.Semisentence 1 := .mkSigma
-  “x. !(isSentence ℒₒᵣ).sigma x ∧ !(isPrenexHierarchy 𝚺 (n + 1)).sigma x ∧ !(provable T) x”
+  “x. !(isSentence ℒₒᵣ).sigma x ∧ !(isPrenex 𝚺 (n + 1)).sigma x ∧ !(provable T) x”
 
 variable {T n}
 
@@ -39,7 +39,7 @@ private noncomputable def sigmaReflectionFormula : ArithmeticSemisentence 1 :=
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 private lemma eval_sigmaReflectionFormula (x : V) :
     V ⊧/![x] (sigmaReflectionFormula T n) ↔
-      ((ℒₒᵣ).IsSentence x ∧ IsPrenexHierarchy 𝚺 (n + 1) x ∧ Provable T x →
+      ((ℒₒᵣ).IsSentence x ∧ IsPrenex 𝚺 (n + 1) x ∧ Provable T x →
         PartialTrue 𝚺 (n + 1) x) := by
   simp [sigmaReflectionFormula, sigmaReflectionPremise,
     (PartialTrue.sigma_defined (V := V) n).df];
@@ -53,7 +53,7 @@ private lemma provable_sigmaReflectionFormula_of_not_code {m : ℕ}
       rintro ⟨hm, hpre, -⟩;
       obtain ⟨σ, rfl⟩ := Language.IsSemisentence.sound_natCast (n := 0) (by simpa using hm);
       rw [Sentence.coe_quote_eq_quote] at hpre;
-      obtain ⟨φ, rfl⟩ := (isPrenexHierarchy_quote_iff σ).mp hpre;
+      obtain ⟨φ, rfl⟩ := (isPrenex_quote_iff σ).mp hpre;
       exact absurd rfl (h φ);
     simpa [models_iff, numeral_eq_natCast] using hV
 
@@ -64,7 +64,7 @@ private lemma provable_sigmaReflectionFormula_iff (φ : ℬ[<, ℒₒᵣ].Prenex
     have h : V ⊧/![(⌜φ.val⌝ : V)] (sigmaReflectionFormula T n) ↔
         (Provable T (⌜φ.val⌝ : V) → V↓[ℒₒᵣ] ⊧ φ.val) := by
       rw [eval_sigmaReflectionFormula, ← partialTrue_quote_iff φ];
-      simp [isPrenexHierarchy_quote_iff, -Bounding.Prenex.val_sigmaInv];
+      simp [isPrenex_quote_iff, -Bounding.Prenex.val_sigmaInv];
     simpa [models_iff, Arithmetic.standardProvability_def, numeral_eq_natCast,
       -Bounding.Prenex.val_sigmaInv] using h
 
@@ -115,7 +115,7 @@ private lemma provable_sigmaReflectionFormulaPrenex_iff (m : ℕ) :
 
 theorem exists_prenex_axiomatization_localReflectionOn_Sigma :
     ∃ (U : ArithmeticTheory) (_ : U.Presentation 𝚺 1),
-      (∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 2) σ) ∧
+      (∀ σ ∈ U, ∃ φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 2) Empty 0, σ = φ.val) ∧
       T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1)] T ≊ T ∪ U := by
   have : (sigmaReflectionTheory T n).RE := .range_subst_numeral _;
   use sigmaReflectionTheory T n, Theory.RE.sigma1_presentation _;
