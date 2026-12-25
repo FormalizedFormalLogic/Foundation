@@ -5,9 +5,9 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Boun
 /-!
 # Internal arithmetical hierarchy
 
-The internal predicates `IsHierarchy Γ n` and `IsPrenexHierarchy Γ n` on codes of formulas: they
-are `𝚫ᴬ₁`-definable and agree with `ℬ[<, ℒₒᵣ].Hierarchy` and `ℬ[<, ℒₒᵣ].PrenexHierarchy` on
-quoted formulas.
+The internal predicates `IsHierarchy Γ n`, `IsPrenexHierarchy Γ n` and `IsPrenex Γ n` on codes of
+formulas: they are `𝚫ᴬ₁`-definable and agree with `ℬ[<, ℒₒᵣ].Hierarchy`,
+`ℬ[<, ℒₒᵣ].PrenexHierarchy` and `ℬ[<, ℒₒᵣ].Prenex` on quoted formulas.
 
 ## References
 
@@ -429,31 +429,94 @@ lemma IsHierarchy.neg (hp : IsUFormula ℒₒᵣ p) (h : IsHierarchy Γ n p) :
 
 end isHierarchy
 
+/-! ## Internal prenex normal forms -/
+
+section isPrenex
+
+def IsPrenex : Polarity → ℕ → V → Prop
+  | _, 0 => IsBounded
+  | Γ, n + 1 => fun p ↦ ∃ q, p = qqQuant Γ q ∧ IsPrenex Γ.alt n q
+
+noncomputable def isPrenex : Polarity → ℕ → 𝚫ᴬ₁.Semisentence 1
+  | _, 0 => isBounded
+  | Γ, n + 1 => .mkDelta
+      (.mkSigma “p. ∃ q < p, !(qqQuantDef Γ) p q ∧ !(isPrenex Γ.alt n).sigma q”)
+      (.mkPi “p. ∃ q < p, !(qqQuantDef Γ) p q ∧ !(isPrenex Γ.alt n).pi q”)
+
+instance IsPrenex.defined : (Γ : Polarity) → (n : ℕ) →
+    𝚫ᴬ₁-Predicate (IsPrenex (V := V) Γ n) via isPrenex Γ n
+  | _, 0 => IsBounded.defined
+  | Γ, n + 1 =>
+    have : 𝚫ᴬ₁-Predicate (IsPrenex (V := V) Γ.alt n) via isPrenex Γ.alt n :=
+      IsPrenex.defined Γ.alt n
+    .mk ⟨fun v ↦ by
+        simp [isPrenex, Bounding.HierarchySymbol.Semiformula.val_sigma],
+      fun v ↦ by
+        simp [isPrenex, IsPrenex, (qqQuant_defined Γ).df];
+        grind [lt_qqQuant]⟩
+
+end isPrenex
+
 /-! ## Internal prenex classes -/
 
 section isPrenexHierarchy
 
-def IsPrenexHierarchy : Polarity → ℕ → V → Prop
-  | _, 0 => IsBounded
-  | Γ, n + 1 => fun p ↦ ∃ q, p = qqQuant Γ q ∧ IsPrenexHierarchy Γ.alt n q
+namespace IsPrenexHierarchyF
+
+def Phi (Γ : Polarity) (P : V → Prop) (C : Set V) (p : V) : Prop :=
+  ∃ q, (P q ∨ q ∈ C) ∧ p = qqQuant Γ q
+
+noncomputable def blueprint (Γ : Polarity) (θ : 𝚫ᴬ₁.Semisentence 1) :
+    Fixpoint.Blueprint 0 := ⟨.mkDelta
+  (.mkSigma “p C. ∃ q < p, (!θ.sigma q ∨ q ∈ C) ∧ !(qqQuantDef Γ) p q”)
+  (.mkPi “p C. ∃ q < p, (!θ.pi q ∨ q ∈ C) ∧ !(qqQuantDef Γ) p q”)⟩
+
+def construction (Γ : Polarity) {P : V → Prop} {θ : 𝚫ᴬ₁.Semisentence 1}
+    (hP : 𝚫ᴬ₁-Predicate P via θ) : Fixpoint.Construction V (blueprint Γ θ) where
+  Φ := fun _ ↦ Phi Γ P
+  defined := .mk <| by
+    have := hP;
+    constructor;
+    · intro v;
+      simp [blueprint, Bounding.HierarchySymbol.Semiformula.val_sigma];
+    · intro v;
+      simp [blueprint, Phi, (qqQuant_defined Γ).df];
+      grind [lt_qqQuant];
+  monotone := by
+    unfold Phi;
+    intro C C' hC _ x;
+    grind;
+
+instance (Γ : Polarity) {P : V → Prop} {θ : 𝚫ᴬ₁.Semisentence 1}
+    (hP : 𝚫ᴬ₁-Predicate P via θ) : (construction Γ hP).StrongFinite V where
+  strong_finite := by
+    rintro C _ x ⟨q, hq, rfl⟩;
+    exact ⟨q, by simp_all, rfl⟩;
+
+end IsPrenexHierarchyF
 
 noncomputable def isPrenexHierarchy : Polarity → ℕ → 𝚫ᴬ₁.Semisentence 1
   | _, 0 => isBounded
-  | Γ, n + 1 => .mkDelta
-      (.mkSigma “p. ∃ q < p, !(qqQuantDef Γ) p q ∧ !(isPrenexHierarchy Γ.alt n).sigma q”)
-      (.mkPi “p. ∃ q < p, !(qqQuantDef Γ) p q ∧ !(isPrenexHierarchy Γ.alt n).pi q”)
+  | Γ, n + 1 => (IsPrenexHierarchyF.blueprint Γ (isPrenexHierarchy Γ.alt n)).fixpointDefΔ₁
 
-instance IsPrenexHierarchy.defined : (Γ : Polarity) → (n : ℕ) →
-    𝚫ᴬ₁-Predicate (IsPrenexHierarchy (V := V) Γ n) via isPrenexHierarchy Γ n
-  | _, 0 => IsBounded.defined
+namespace IsPrenexHierarchyF
+
+-- The predicate of each level is bundled with its definability, which the construction of the
+-- next level depends on.
+noncomputable def pred :
+    (Γ : Polarity) → (n : ℕ) → {P : V → Prop // 𝚫ᴬ₁-Predicate P via isPrenexHierarchy Γ n}
+  | _, 0 => ⟨IsBounded, IsBounded.defined⟩
   | Γ, n + 1 =>
-    have : 𝚫ᴬ₁-Predicate (IsPrenexHierarchy (V := V) Γ.alt n) via isPrenexHierarchy Γ.alt n :=
-      IsPrenexHierarchy.defined Γ.alt n
-    .mk ⟨fun v ↦ by
-        simp [isPrenexHierarchy, Bounding.HierarchySymbol.Semiformula.val_sigma],
-      fun v ↦ by
-        simp [isPrenexHierarchy, IsPrenexHierarchy, (qqQuant_defined Γ).df];
-        grind [lt_qqQuant]⟩
+    ⟨(construction Γ (pred Γ.alt n).property).Fixpoint ![],
+      (construction Γ (pred Γ.alt n).property).fixpoint_definedΔ₁⟩
+
+end IsPrenexHierarchyF
+
+def IsPrenexHierarchy (Γ : Polarity) (n : ℕ) (p : V) : Prop := (IsPrenexHierarchyF.pred Γ n).val p
+
+instance IsPrenexHierarchy.defined (Γ : Polarity) (n : ℕ) :
+    𝚫ᴬ₁-Predicate (IsPrenexHierarchy (V := V) Γ n) via isPrenexHierarchy Γ n :=
+  (IsPrenexHierarchyF.pred Γ n).property
 
 instance IsPrenexHierarchy.definable (Γ : Polarity) (n : ℕ) :
     𝚫ᴬ₁-Predicate (IsPrenexHierarchy (V := V) Γ n) :=
@@ -461,22 +524,31 @@ instance IsPrenexHierarchy.definable (Γ : Polarity) (n : ℕ) :
 
 variable {Γ : Polarity} {n : ℕ} {p : V}
 
+lemma IsPrenexHierarchy.zero_iff : IsPrenexHierarchy Γ 0 p ↔ IsBounded p := by rfl
+
+lemma IsPrenexHierarchy.succ_iff :
+    IsPrenexHierarchy Γ (n + 1) p ↔
+      ∃ q, (IsPrenexHierarchy Γ.alt n q ∨ IsPrenexHierarchy Γ (n + 1) q) ∧ p = qqQuant Γ q :=
+  (IsPrenexHierarchyF.construction Γ (IsPrenexHierarchyF.pred Γ.alt n).property).case
+
 @[simp] lemma IsPrenexHierarchy.quant_iff :
-    IsPrenexHierarchy Γ (n + 1) (qqQuant Γ p) ↔ IsPrenexHierarchy Γ.alt n p := by
-  simp [IsPrenexHierarchy];
+    IsPrenexHierarchy Γ (n + 1) (qqQuant Γ p) ↔
+      IsPrenexHierarchy Γ.alt n p ∨ IsPrenexHierarchy Γ (n + 1) p := by
+  simp [IsPrenexHierarchy.succ_iff (p := qqQuant Γ p)];
 
-lemma isPrenexHierarchy_iff_exists_qqToPrenex :
-    IsPrenexHierarchy Γ n p ↔ ∃ θ, p = qqToPrenex Γ n θ ∧ IsBounded θ := by
-  induction n generalizing Γ p <;> simp [IsPrenexHierarchy, *];
-
-lemma IsPrenexHierarchy.neg (hp : IsUFormula ℒₒᵣ p) (h : IsPrenexHierarchy Γ n p) :
-    IsPrenexHierarchy Γ.alt n (neg ℒₒᵣ p) := by
-  induction n generalizing Γ p with
-  | zero => exact IsBounded.neg hp h;
-  | succ n ih =>
-    obtain ⟨q, rfl, hq⟩ := h;
-    have hq' : IsUFormula ℒₒᵣ q := isUFormula_qqQuant.mp hp;
-    exact ⟨neg ℒₒᵣ q, neg_qqQuant hq', ih hq' hq⟩;
+@[elab_as_elim]
+lemma IsPrenexHierarchy.succ_induction (Γ' : Polarity)
+    {motive : (p : V) → IsPrenexHierarchy Γ (n + 1) p → Prop}
+    (definable : Γ'ᴬ_[1]-Predicate fun p ↦ ∀ h : IsPrenexHierarchy Γ (n + 1) p, motive p h)
+    (alt : ∀ q (hq : IsPrenexHierarchy Γ.alt n q), motive (qqQuant Γ q) (by simp [hq]))
+    (quant : ∀ q (hq : IsPrenexHierarchy Γ (n + 1) q),
+      motive q hq → motive (qqQuant Γ q) (by simp [hq]))
+    {p : V} (hp : IsPrenexHierarchy Γ (n + 1) p) : motive p hp :=
+  (IsPrenexHierarchyF.construction Γ (IsPrenexHierarchyF.pred Γ.alt n).property).induction
+    (P := fun p ↦ ∀ h, motive p h) (v := ![]) definable (by
+    rintro C hC x ⟨q, hq | hq, rfl⟩ _
+    · exact alt q hq
+    · exact quant q (hC q hq).1 ((hC q hq).2 _)) p hp hp
 
 end isPrenexHierarchy
 
@@ -576,34 +648,87 @@ theorem isSigma_quote_iff (σ : ArithmeticSemisentence n) :
 theorem isPi_quote_iff (σ : ArithmeticSemisentence n) :
     IsPi s (⌜σ⌝ : V) ↔ ℬ[<, ℒₒᵣ].Hierarchy 𝚷 s σ := isHierarchy_quote_iff σ
 
-/-! ### `IsPrenexHierarchy` and `ℬ[<, ℒₒᵣ].PrenexHierarchy` -/
+/-! ### `IsPrenex` and `ℬ[<, ℒₒᵣ].Prenex` -/
 
-lemma isPrenexHierarchy_quote_iff_s (ψ : ArithmeticSemiproposition n) :
-    IsPrenexHierarchy Γ s (⌜ψ⌝ : V) ↔ ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s ψ := by
+theorem isPrenex_quote_iff (σ : ArithmeticSemisentence n) :
+    IsPrenex Γ s (⌜σ⌝ : V) ↔ ∃ φ : ℬ[<, ℒₒᵣ].Prenex Γ s Empty n, σ = φ.val := by
   induction s generalizing Γ n with
-  | zero => exact (isBounded_quote_iff_s ψ).trans Bounding.PrenexHierarchy.zero_iff_bounded.symm;
+  | zero =>
+    apply (isBounded_quote_iff σ).trans;
+    constructor;
+    · exact fun h ↦ ⟨⟨⟨σ, h⟩⟩, rfl⟩;
+    · rintro ⟨φ, rfl⟩;
+      exact φ.matrix.bounded;
   | succ s ih =>
     cases Γ;
     · constructor;
       · rintro ⟨q, heq, hq⟩;
-        cases ψ using Semiformula.cases' with
-        | hexs φ =>
-          obtain rfl : ⌜φ⌝ = q := by simpa [Semiformula.quote_ex] using heq;
-          exact ((ih φ).mp hq).exs;
-        | _ => simp [qqVerum, qqFalsum, qqRel, qqNRel, qqAnd, qqOr, qqAll, qqExs] at heq;
-      · intro h;
-        obtain ⟨φ, hφ, rfl⟩ := Bounding.PrenexHierarchy.sigma_succ_iff.mp h;
-        exact ⟨⌜φ⌝, by simp [Semiformula.quote_ex], (ih φ).mpr hφ⟩;
+        cases σ using Semiformula.cases' with
+        | hexs τ =>
+          obtain rfl : ⌜τ⌝ = q := by simpa using heq;
+          obtain ⟨φ, rfl⟩ := (ih τ).mp hq;
+          exact ⟨φ.sigma, φ.val_sigma.symm⟩;
+        | _ =>
+          simp [Sentence.quote_def, qqVerum, qqFalsum, qqRel, qqNRel, qqAnd, qqOr, qqAll,
+            qqExs] at heq;
+      · rintro ⟨φ, rfl⟩;
+        exact ⟨⌜φ.sigmaInv.val⌝, by simp, (ih _).mpr ⟨φ.sigmaInv, rfl⟩⟩;
     · constructor;
       · rintro ⟨q, heq, hq⟩;
-        cases ψ using Semiformula.cases' with
-        | hall φ =>
-          obtain rfl : ⌜φ⌝ = q := by simpa [Semiformula.quote_all] using heq;
-          exact ((ih φ).mp hq).all;
-        | _ => simp [qqVerum, qqFalsum, qqRel, qqNRel, qqAnd, qqOr, qqAll, qqExs] at heq;
-      · intro h;
-        obtain ⟨φ, hφ, rfl⟩ := Bounding.PrenexHierarchy.pi_succ_iff.mp h;
-        exact ⟨⌜φ⌝, by simp [Semiformula.quote_all], (ih φ).mpr hφ⟩;
+        cases σ using Semiformula.cases' with
+        | hall τ =>
+          obtain rfl : ⌜τ⌝ = q := by simpa using heq;
+          obtain ⟨φ, rfl⟩ := (ih τ).mp hq;
+          exact ⟨φ.pi, φ.val_pi.symm⟩;
+        | _ =>
+          simp [Sentence.quote_def, qqVerum, qqFalsum, qqRel, qqNRel, qqAnd, qqOr, qqAll,
+            qqExs] at heq;
+      · rintro ⟨φ, rfl⟩;
+        exact ⟨⌜φ.piInv.val⌝, by simp, (ih _).mpr ⟨φ.piInv, rfl⟩⟩;
+
+/-! ### `IsPrenexHierarchy` and `ℬ[<, ℒₒᵣ].PrenexHierarchy` -/
+
+private lemma isPrenexHierarchy_of_prenexHierarchy {ψ : ArithmeticSemiproposition n}
+    (h : ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s ψ) : IsPrenexHierarchy Γ s (⌜ψ⌝ : V) := by
+  induction h with
+  | zero _ h => exact IsPrenexHierarchy.zero_iff.mpr ((isBounded_quote_iff_s _).mpr h);
+  | sigma _ ih => exact (IsPrenexHierarchy.quant_iff (Γ := 𝚺)).mpr <| by left; exact ih;
+  | pi _ ih => exact (IsPrenexHierarchy.quant_iff (Γ := 𝚷)).mpr <| by left; exact ih;
+  | exs _ ih => exact (IsPrenexHierarchy.quant_iff (Γ := 𝚺)).mpr <| by right; exact ih;
+  | all _ ih => exact (IsPrenexHierarchy.quant_iff (Γ := 𝚷)).mpr <| by right; exact ih;
+
+private lemma prenexHierarchy_of_isPrenexHierarchy (ψ : ArithmeticSemiproposition n) :
+    IsPrenexHierarchy Γ s (⌜ψ⌝ : V) → ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s ψ := by
+  induction s generalizing Γ n ψ with
+  | zero => exact fun h ↦ .zero Γ ((isBounded_quote_iff_s ψ).mp h);
+  | succ s ihs =>
+    induction ψ using Semiformula.rec' with
+    | hall φ ih =>
+      intro h;
+      obtain ⟨q, hq, heq⟩ := IsPrenexHierarchy.succ_iff.mp h;
+      cases Γ;
+      · simp [Semiformula.quote_all, qqAll, qqExs] at heq;
+      · obtain rfl : ⌜φ⌝ = q := by simpa [Semiformula.quote_all] using heq;
+        rcases hq with hq | hq;
+        · exact (ihs φ hq).pi;
+        · exact (ih hq).all;
+    | hexs φ ih =>
+      intro h;
+      obtain ⟨q, hq, heq⟩ := IsPrenexHierarchy.succ_iff.mp h;
+      cases Γ;
+      · obtain rfl : ⌜φ⌝ = q := by simpa [Semiformula.quote_ex] using heq;
+        rcases hq with hq | hq;
+        · exact (ihs φ hq).sigma;
+        · exact (ih hq).exs;
+      · simp [Semiformula.quote_ex, qqAll, qqExs] at heq;
+    | _ =>
+      intro h;
+      obtain ⟨q, -, heq⟩ := IsPrenexHierarchy.succ_iff.mp h;
+      cases Γ <;> simp [qqVerum, qqFalsum, qqRel, qqNRel, qqAnd, qqOr, qqAll, qqExs] at heq;
+
+lemma isPrenexHierarchy_quote_iff_s (ψ : ArithmeticSemiproposition n) :
+    IsPrenexHierarchy Γ s (⌜ψ⌝ : V) ↔ ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s ψ :=
+  ⟨prenexHierarchy_of_isPrenexHierarchy ψ, isPrenexHierarchy_of_prenexHierarchy⟩
 
 theorem isPrenexHierarchy_quote_iff (σ : ArithmeticSemisentence n) :
     IsPrenexHierarchy Γ s (⌜σ⌝ : V) ↔ ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s σ := by
