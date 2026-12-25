@@ -12,6 +12,9 @@ quantifiers, and `ℬ.PrenexHierarchy Γ s` is its subclass of formulas in prene
 We may insert bounded quantifiers wherever we like in a `ℬ.Hierarchy Γ s` formula, however
 this is not allowed for `ℬ.PrenexHierarchy Γ s` formulas.
 
+`ℬ.PrenexHierarchy Γ s` allows several like quantifiers in a block, whereas `ℬ.Prenex Γ s` has
+exactly one quantifier in each block.
+
 ## References
 
 - [HP98]
@@ -787,12 +790,27 @@ lemma provable_iff_piInv {T : Theory L} {φ : Semisentence L n} {φ' : ℬ.Prene
 
 end Prenex
 
-def PrenexHierarchy (ℬ : Bounding L) (Γ : Polarity) (s : ℕ) (φ : Semiformula L ξ n) : Prop :=
-  ∃ ψ : ℬ.Prenex Γ s ξ n, φ = ψ.val
+inductive PrenexHierarchy (ℬ : Bounding L) : Polarity → ℕ → {n : ℕ} → Semiformula L ξ n → Prop
+  | zero (Γ : Polarity) {n : ℕ} {φ : Semiformula L ξ n} :
+    ℬ.Closure φ → ℬ.PrenexHierarchy Γ 0 φ
+  | sigma {s n : ℕ} {φ : Semiformula L ξ (n + 1)} :
+    ℬ.PrenexHierarchy 𝚷 s φ → ℬ.PrenexHierarchy 𝚺 (s + 1) (∃¹ φ)
+  | pi {s n : ℕ} {φ : Semiformula L ξ (n + 1)} :
+    ℬ.PrenexHierarchy 𝚺 s φ → ℬ.PrenexHierarchy 𝚷 (s + 1) (∀¹ φ)
+  | exs {s n : ℕ} {φ : Semiformula L ξ (n + 1)} :
+    ℬ.PrenexHierarchy 𝚺 (s + 1) φ → ℬ.PrenexHierarchy 𝚺 (s + 1) (∃¹ φ)
+  | all {s n : ℕ} {φ : Semiformula L ξ (n + 1)} :
+    ℬ.PrenexHierarchy 𝚷 (s + 1) φ → ℬ.PrenexHierarchy 𝚷 (s + 1) (∀¹ φ)
 
 @[simp, grind .]
 lemma Prenex.val_prenexHierarchy {ℬ : Bounding L} {φ : ℬ.Prenex Γ s ξ n} :
-    ℬ.PrenexHierarchy Γ s φ.val := ⟨φ, rfl⟩
+    ℬ.PrenexHierarchy Γ s φ.val := by
+  induction s generalizing Γ n with
+  | zero => exact .zero Γ φ.matrix.bounded;
+  | succ s ih =>
+    rcases Γ with _ | _;
+    · exact φ.val_sigmaInv ▸ .sigma ih;
+    · exact φ.val_piInv ▸ .pi ih;
 
 namespace PrenexHierarchy
 
@@ -802,49 +820,50 @@ section
 
 variable {φ : Semiformula L ξ n}
 
-lemma zero_iff_bounded : ℬ.PrenexHierarchy Γ 0 φ ↔ ℬ.Closure φ := by
-  constructor;
-  · rintro ⟨ψ, rfl⟩;
-    exact ψ.matrix.bounded;
-  · exact fun h ↦ ⟨⟨⟨φ, h⟩⟩, rfl⟩;
+lemma zero_iff_bounded : ℬ.PrenexHierarchy Γ 0 φ ↔ ℬ.Closure φ :=
+  ⟨fun | .zero _ h => h, .zero Γ⟩
 
 lemma zero_iff : ℬ.PrenexHierarchy Γ 0 φ ↔ ℬ.Hierarchy 𝚺 0 φ :=
   zero_iff_bounded.trans Hierarchy.zero_iff_bounded.symm
 
 lemma sigma_succ_iff :
-    ℬ.PrenexHierarchy 𝚺 (s + 1) φ ↔ ∃ ψ, ℬ.PrenexHierarchy 𝚷 s ψ ∧ φ = ∃¹ ψ := by
+    ℬ.PrenexHierarchy 𝚺 (s + 1) φ ↔
+      ∃ ψ, (ℬ.PrenexHierarchy 𝚷 s ψ ∨ ℬ.PrenexHierarchy 𝚺 (s + 1) ψ) ∧ φ = ∃¹ ψ := by
   constructor;
-  · rintro ⟨χ, rfl⟩;
-    exact ⟨_, χ.sigmaInv.val_prenexHierarchy, χ.val_sigmaInv⟩;
-  · rintro ⟨_, ⟨χ, rfl⟩, rfl⟩;
-    exact ⟨χ.sigma, χ.val_sigma.symm⟩;
+  · rintro (_ | h | _ | h) <;> exact ⟨_, by tauto, rfl⟩;
+  · rintro ⟨ψ, h | h, rfl⟩;
+    · exact h.sigma;
+    · exact h.exs;
 
 lemma pi_succ_iff :
-    ℬ.PrenexHierarchy 𝚷 (s + 1) φ ↔ ∃ ψ, ℬ.PrenexHierarchy 𝚺 s ψ ∧ φ = ∀¹ ψ := by
+    ℬ.PrenexHierarchy 𝚷 (s + 1) φ ↔
+      ∃ ψ, (ℬ.PrenexHierarchy 𝚺 s ψ ∨ ℬ.PrenexHierarchy 𝚷 (s + 1) ψ) ∧ φ = ∀¹ ψ := by
   constructor;
-  · rintro ⟨χ, rfl⟩;
-    exact ⟨_, χ.piInv.val_prenexHierarchy, χ.val_piInv⟩;
-  · rintro ⟨_, ⟨χ, rfl⟩, rfl⟩;
-    exact ⟨χ.pi, χ.val_pi.symm⟩;
+  · rintro (_ | _ | h | _ | h) <;> exact ⟨_, by tauto, rfl⟩;
+  · rintro ⟨ψ, h | h, rfl⟩;
+    · exact h.pi;
+    · exact h.all;
 
 lemma hierarchy (h : ℬ.PrenexHierarchy Γ s φ) : ℬ.Hierarchy Γ s φ := by
-  obtain ⟨ψ, rfl⟩ := h;
-  exact ψ.val_hierarchy;
+  induction h with
+  | zero Γ h => exact .bounded Γ 0 _ h;
+  | sigma _ ih => exact ih.sigma;
+  | pi _ ih => exact ih.pi;
+  | exs _ ih => exact ih.exs;
+  | all _ ih => exact ih.all;
 
 lemma neg (h : ℬ.PrenexHierarchy Γ s φ) : ℬ.PrenexHierarchy Γ.alt s (∼φ) := by
-  obtain ⟨ψ, rfl⟩ := h;
-  exact ⟨∼ψ, (Prenex.val_neg ψ).symm⟩;
+  induction h with
+  | zero Γ h => exact .zero _ h.neg;
+  | sigma _ ih => simpa using ih.pi;
+  | pi _ ih => simpa using ih.sigma;
+  | exs _ ih => simpa using ih.all;
+  | all _ ih => simpa using ih.exs;
 
 @[simp] lemma neg_iff : ℬ.PrenexHierarchy Γ s (∼φ) ↔ ℬ.PrenexHierarchy Γ.alt s φ :=
   ⟨fun h ↦ by simpa using h.neg, fun h ↦ by simpa using h.neg⟩
 
 end
-
-lemma exs {φ : Semiformula L ξ (n + 1)} (h : ℬ.PrenexHierarchy 𝚷 s φ) :
-    ℬ.PrenexHierarchy 𝚺 (s + 1) (∃¹ φ) := sigma_succ_iff.mpr ⟨φ, h, rfl⟩
-
-lemma all {φ : Semiformula L ξ (n + 1)} (h : ℬ.PrenexHierarchy 𝚺 s φ) :
-    ℬ.PrenexHierarchy 𝚷 (s + 1) (∀¹ φ) := pi_succ_iff.mpr ⟨φ, h, rfl⟩
 
 section
 
@@ -852,23 +871,34 @@ variable {φ : Semiformula L ξ₁ n₁}
 
 lemma rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) (h : ℬ.PrenexHierarchy Γ s φ) :
     ℬ.PrenexHierarchy Γ s (ω ▹ φ) := by
-  obtain ⟨ψ, rfl⟩ := h;
-  exact ⟨ψ.rew ω, (ψ.val_rew ω).symm⟩;
+  induction h generalizing n₂ with
+  | zero Γ h => exact .zero Γ (h.rew ω);
+  | sigma _ ih => simpa using (ih ω.q).sigma;
+  | pi _ ih => simpa using (ih ω.q).pi;
+  | exs _ ih => simpa using (ih ω.q).exs;
+  | all _ ih => simpa using (ih ω.q).all;
 
 variable [ℬ.SymbolLike ξ₁ ξ₂]
 
 lemma of_rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} (h : ℬ.PrenexHierarchy Γ s (ω ▹ φ)) :
     ℬ.PrenexHierarchy Γ s φ := by
-  induction s generalizing Γ n₁ n₂ with
-  | zero => exact zero_iff_bounded.mpr (Closure.rew_iff.mp (zero_iff_bounded.mp h));
-  | succ s ih =>
-    rcases Γ with _ | _;
-    · obtain ⟨ψ, hψ, e⟩ := sigma_succ_iff.mp h;
-      obtain ⟨φ', rfl, rfl⟩ := (Semiformula.eq_exs_iff _).mp e;
-      exact (ih hψ).exs;
-    · obtain ⟨ψ, hψ, e⟩ := pi_succ_iff.mp h;
-      obtain ⟨φ', rfl, rfl⟩ := (Semiformula.eq_all_iff _).mp e;
-      exact (ih hψ).all;
+  generalize e : ω ▹ φ = χ at h;
+  induction h generalizing n₁ with
+  | zero Γ h =>
+    subst e;
+    exact .zero Γ (Closure.rew_iff.mp h);
+  | sigma _ ih =>
+    obtain ⟨φ', rfl, rfl⟩ := (Semiformula.eq_exs_iff _).mp e;
+    exact (ih rfl).sigma;
+  | pi _ ih =>
+    obtain ⟨φ', rfl, rfl⟩ := (Semiformula.eq_all_iff _).mp e;
+    exact (ih rfl).pi;
+  | exs _ ih =>
+    obtain ⟨φ', rfl, rfl⟩ := (Semiformula.eq_exs_iff _).mp e;
+    exact (ih rfl).exs;
+  | all _ ih =>
+    obtain ⟨φ', rfl, rfl⟩ := (Semiformula.eq_all_iff _).mp e;
+    exact (ih rfl).all;
 
 @[simp] lemma rew_iff {ω : Rew L ξ₁ n₁ ξ₂ n₂} :
     ℬ.PrenexHierarchy Γ s (ω ▹ φ) ↔ ℬ.PrenexHierarchy Γ s φ := ⟨of_rew, rew ω⟩
@@ -879,16 +909,36 @@ section
 
 variable {φ : Semiformula L ξ n}
 
+lemma exists_eval_iff_of_deltaZero (h : ℬ.Hierarchy 𝚺 0 φ) (Γ : Polarity) (s : ℕ) :
+    ∃ ψ, ℬ.PrenexHierarchy Γ s ψ ∧
+      ∀ (M : Type*) [Tarski.Structure L M] [Nonempty M] (e : Fin n → M) (f : ξ → M),
+        Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ := by
+  have hφ : ℬ.Closure φ := Hierarchy.zero_iff_bounded.mp h;
+  exact ⟨_, (Prenex.ofΔ₀ ⟨φ, hφ⟩ Γ s).val_prenexHierarchy,
+    fun _ _ _ e _ ↦ (Prenex.models_ofΔ₀ ⟨φ, hφ⟩ e).symm⟩;
+
 lemma exists_eval_iff_of_le (h : ℬ.PrenexHierarchy Γ s φ) {s' : ℕ} (hs : s ≤ s') :
     ∃ ψ, ℬ.PrenexHierarchy Γ s' ψ ∧
       ∀ (M : Type*) [Tarski.Structure L M] [Nonempty M] (e : Fin n → M) (f : ξ → M),
         Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ := by
-  induction s', hs using Nat.le_induction with
-  | base => exact ⟨φ, h, fun _ _ _ _ _ ↦ Iff.rfl⟩;
-  | succ s' _ ih =>
-    obtain ⟨_, ⟨χ, rfl⟩, hχ⟩ := ih;
-    exact ⟨χ.succ.val, χ.succ.val_prenexHierarchy,
-      fun M _ _ e f ↦ (hχ M e f).trans (χ.models_succ e).symm⟩;
+  induction h generalizing s' with
+  | zero Γ h => exact exists_eval_iff_of_deltaZero (Hierarchy.zero_iff_bounded.mpr h) Γ s';
+  | sigma _ ih =>
+    obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hs;
+    obtain ⟨ψ, hψ, H⟩ := ih (Nat.le_add_left _ t);
+    exact ⟨_, hψ.sigma, fun M _ _ e f ↦ by simp [H M]⟩;
+  | pi _ ih =>
+    obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hs;
+    obtain ⟨ψ, hψ, H⟩ := ih (Nat.le_add_left _ t);
+    exact ⟨_, hψ.pi, fun M _ _ e f ↦ by simp [H M]⟩;
+  | exs _ ih =>
+    obtain ⟨ψ, hψ, H⟩ := ih hs;
+    obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hs;
+    exact ⟨_, hψ.exs, fun M _ _ e f ↦ by simp [H M]⟩;
+  | all _ ih =>
+    obtain ⟨ψ, hψ, H⟩ := ih hs;
+    obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hs;
+    exact ⟨_, hψ.all, fun M _ _ e f ↦ by simp [H M]⟩;
 
 lemma exists_eval_iff_of_lt (h : ℬ.PrenexHierarchy Γ s φ) (Γ' : Polarity) {s' : ℕ}
     (hs : s < s') :
@@ -898,17 +948,10 @@ lemma exists_eval_iff_of_lt (h : ℬ.PrenexHierarchy Γ s φ) (Γ' : Polarity) {
   obtain rfl | rfl : Γ' = Γ ∨ Γ' = Γ.alt := by rcases Γ <;> rcases Γ' <;> simp;
   · exact h.exists_eval_iff_of_le hs.le;
   obtain ⟨t, rfl⟩ : ∃ t, s' = t + 1 := ⟨s' - 1, by omega⟩;
-  obtain ⟨_, ⟨χ, rfl⟩, hχ⟩ := h.exists_eval_iff_of_le (Nat.le_of_lt_succ hs);
-  exact ⟨χ.altUp.val, χ.altUp.val_prenexHierarchy,
-    fun M _ _ e f ↦ (hχ M e f).trans (χ.models_altUp e).symm⟩;
-
-lemma exists_eval_iff_of_deltaZero (h : ℬ.Hierarchy 𝚺 0 φ) (Γ : Polarity) (s : ℕ) :
-    ∃ ψ, ℬ.PrenexHierarchy Γ s ψ ∧
-      ∀ (M : Type*) [Tarski.Structure L M] [Nonempty M] (e : Fin n → M) (f : ξ → M),
-        Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ := by
-  have hφ : ℬ.Closure φ := Hierarchy.zero_iff_bounded.mp h;
-  exact ⟨_, (Prenex.ofΔ₀ ⟨φ, hφ⟩ Γ s).val_prenexHierarchy,
-    fun _ _ _ e _ ↦ (Prenex.models_ofΔ₀ ⟨φ, hφ⟩ e).symm⟩;
+  obtain ⟨ψ, hψ, H⟩ := h.exists_eval_iff_of_le (Nat.le_of_lt_succ hs);
+  rcases Γ with _ | _;
+  · exact ⟨_, (hψ.rew Rew.bShift).pi, fun M _ _ e f ↦ (H M e f).trans (by simp)⟩;
+  · exact ⟨_, (hψ.rew Rew.bShift).sigma, fun M _ _ e f ↦ (H M e f).trans (by simp)⟩;
 
 end
 
