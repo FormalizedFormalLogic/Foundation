@@ -28,7 +28,7 @@ scoped prefix:max "^&" => qqFvar
 
 scoped prefix:max "^func " => qqFunc
 
-lemma qqFuncN_eq_qqFunc (k f v : ℕ) : qqFuncN k f v = qqFunc k f v := by
+@[simp] lemma qqFuncN_eq_qqFunc (k f v : ℕ) : qqFuncN k f v = qqFunc k f v := by
   simp [qqFunc, qqFuncN, nat_pair_eq]
 
 @[simp] lemma var_lt_qqBvar (z : V) : z < ^#z := lt_succ_iff_le.mpr <| le_pair_right 0 z
@@ -620,7 +620,7 @@ lemma resultVec_cons {k w t : V} (hw : IsUTermVec L k w) (ht : IsUTerm L t) :
     c.resultVec L param (k + 1) (t ∷ w) = c.result L param t ∷ c.resultVec L param k w :=
   nth_ext (by simp [hw, hw.adjoin ht]) (by
     intro i hi
-    have hi : i < k + 1 := by simpa [hw.adjoin ht, resultVec_lh] using hi
+    have hi : i < k + 1 := by simpa [hw.adjoin ht] using hi
     rw [c.nth_resultVec L param (hw.adjoin ht) hi]
     rcases zero_or_succ i with (rfl | ⟨i, rfl⟩)
     · simp
@@ -808,7 +808,7 @@ lemma IsSemitermVec.iff {k n v : V} :
   · intro ⟨hk, h⟩; exact ⟨⟨hk.symm, fun i hi ↦ h i hi |>.isUTerm⟩, fun hi ↦ h _ hi |>.bv⟩
 
 @[simp] lemma IsSemiterm.bvar {n z : V} :
-    IsSemiterm L n ^#z ↔ z < n := by simp [IsSemiterm.def, succ_le_iff_lt]
+    IsSemiterm L n ^#z ↔ z < n := by simp [IsSemiterm.def]
 
 @[simp] lemma IsSemiterm.fvar (n x : V) :
     IsSemiterm L n ^&x := by simp [IsSemiterm.def]
@@ -820,7 +820,7 @@ lemma IsSemitermVec.iff {k n v : V} :
   · rintro ⟨⟨hf, hbv⟩, hv⟩
     exact ⟨hf, hbv, by
       intro i hi
-      have : listMax (termBVVec L k v) ≤ n := by simpa [termBV_func, hf, hbv] using hv
+      have : listMax (termBVVec L k v) ≤ n := by simpa [hf, hbv] using hv
       simpa [hbv, hi] using listMaxss_le_iff.mp this i (by simp [hbv, hi])⟩
   · rintro ⟨hf, h⟩
     exact ⟨⟨hf, h.isUTerm⟩, by
@@ -902,7 +902,7 @@ lemma IsSemiterm.case_iff {n t : V} :
   constructor
   · intro h
     rcases h.isUTerm.case with (⟨z, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, _, rfl⟩)
-    · disj 1; exact ⟨z, by simpa [succ_le_iff_lt] using h.bv, rfl⟩;
+    · disj 1; exact ⟨z, by simpa using h.bv, rfl⟩;
     · disj 2; exact ⟨x, rfl⟩;
     · disj 3; exact ⟨k, f, v, hf, by simp_all, rfl⟩;
   · rintro (⟨z, hz, rfl⟩ | ⟨x, rfl⟩ | ⟨k, f, v, hf, hv, rfl⟩)

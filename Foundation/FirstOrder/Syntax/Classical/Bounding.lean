@@ -91,9 +91,7 @@ lemma neg {φ : Semiformula L ξ n} : ℬ.Closure φ → ℬ.Closure (∼φ) := 
     intro h;
     cases h <;> simp only [FFL.FirstOrder.ball, FFL.FirstOrder.bexs,
       all_inj, imp_inj, reduceCtorEq] at hq;
-    case ball hR' ht h =>
-      rcases hq with ⟨_, rfl⟩;
-      exact h;
+    grind
   · exact ball hR ht
 
 @[simp] lemma bexs_iff {φ : Semiformula L ξ (n + 1)} {t : Semiterm L ξ (n + 1)}
@@ -103,9 +101,7 @@ lemma neg {φ : Semiformula L ξ n} : ℬ.Closure φ → ℬ.Closure (∼φ) := 
     intro h;
     cases h <;> simp only [FFL.FirstOrder.ball, FFL.FirstOrder.bexs,
       exs_inj, Semiformula.and_inj, reduceCtorEq] at hq;
-    case bexs hR' ht h =>
-      rcases hq with ⟨_, rfl⟩;
-      exact h;
+    grind
   · exact bexs hR ht
 
 lemma rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) {φ : Semiformula L ξ₁ n₁} :

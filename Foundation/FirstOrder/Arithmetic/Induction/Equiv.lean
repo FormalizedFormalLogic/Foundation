@@ -52,7 +52,7 @@ lemma succ_induction_forall_sigma [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 𝚷 (n + 1
     apply forall_congr'
     intro w
     apply Iff.trans (show Q x w ↔ χ.Eval ![x, w] f by simpa using hiff ![x, w])
-    simp [Semiformula.eval_substs]
+    simp
   exact InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1))
     ⟨f, _, (hχ.rew _).pi, hP⟩ zero succ
 
@@ -69,7 +69,7 @@ lemma succ_induction_exists_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡�
       apply exists_congr
       intro w
       apply Iff.trans (show Q x w ↔ χ.Eval ![x, w] f by simpa using hiff ![x, w])
-      simp [Semiformula.eval_substs]
+      simp
     exact InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (n + 1))
       ⟨f, _, (hχ.rew _).sigma, hP⟩ zero succ
   · have neg_succ_induction {P : V → Prop} {Q : V → V → Prop} (hQ : 𝚺ᴬ_[n].DefinableRel Q)
@@ -88,9 +88,7 @@ lemma succ_induction_exists_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡�
               (by definability) (by definability)
           · apply Bounding.HierarchySymbol.Definable.arithmetic_bounded_comp₂
               (by definability) (by definability)
-        · intro x
-          rw [imp_congr_right fun _ ↦ hPQ (a - x)]
-          exact imp_forall_iff
+        · grind
         · intro _; simpa using ha
         · intro x ih hx
           have h : P (a - x) := ih (le_of_add_le_left hx)
@@ -102,8 +100,7 @@ lemma succ_induction_exists_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡�
     have h := neg_succ_induction (P := fun x ↦ ¬P x) (Q := fun x w ↦ ¬Q x w)
       (Bounding.HierarchySymbol.Definable.not (Γ := 𝚺) hQ) (fun x ↦ by simp [hPQ x])
       (by simpa using zero) (fun x hx ↦ by simpa using succ x (by simpa using hx))
-    intro x
-    simpa using h x
+    grind
 
 /-! ### Collection from induction over prenex formulas -/
 
@@ -137,14 +134,10 @@ lemma exists_bound_of_definable_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜�
       use max w u₀
       intro x hx _
       rcases le_iff_lt_or_eq.mp (Arithmetic.lt_succ_iff_le.mp hx) with hx | rfl
-      · obtain ⟨u, hu, hu'⟩ := hw x hx (lt_trans hx hya)
-        exact ⟨u, le_trans hu (le_max_left w u₀), hu'⟩
+      · grind
       · exact ⟨u₀, le_max_right w u₀, hu₀⟩
     · use w
-      intro x hx hxa
-      rcases le_iff_lt_or_eq.mp (Arithmetic.lt_succ_iff_le.mp hx) with hx | rfl
-      · exact hw x hx hxa
-      · exact absurd hxa (not_lt.mpr hya)
+      grind
   obtain ⟨w, hw⟩ := key (a + 1)
   exact ⟨w, fun x hx ↦ hw x (lt_trans hx (lt_add_one a)) hx⟩
 
@@ -185,8 +178,7 @@ lemma models_IBroadSigma_of_models_InductionOnPrenexHierarchy (Γ : Polarity) (n
     rintro _ ⟨φ, hφ, rfl⟩
     suffices ∀ f : ℕ → V, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
         ∀ x, φ.Eval ![x] f by
-      simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
-        Matrix.constant_eq_singleton] using this
+      simpa [succInd, Matrix.constant_eq_singleton] using this
     intro f
     obtain ⟨Q, hQ, hiff⟩ := exists_pi_definableRel_iff (Bounding.definablePred_of_hierarchy hφ f)
     exact succ_induction_exists_pi Γ hQ hiff
@@ -264,8 +256,7 @@ lemma models_InductionOnPrenexHierarchy_of_models_LeastNumberOnPrenexHierarchy (
   rintro _ ⟨φ, hφ, rfl⟩
   suffices ∀ f : ℕ → V, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
       ∀ x, φ.Eval ![x] f by
-    simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
-      Matrix.constant_eq_singleton] using this
+    simpa [succInd, Matrix.constant_eq_singleton] using this
   intro f
   exact LeastNumberOnPrenexHierarchy.succ_induction Γ n hφ f
 

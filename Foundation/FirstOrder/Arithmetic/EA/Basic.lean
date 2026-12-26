@@ -33,7 +33,7 @@ noncomputable section
 variable {V : Type*} [ORingStructure V]
 
 lemma models_expAxiom_iff [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] :
-    V↓[ℒₒᵣ] ⊧ expAxiom ↔ ∀ x : V, ∃ y, Exponential x y := by simp [models_iff, expAxiom]
+    V↓[ℒₒᵣ] ⊧ expAxiom ↔ ∀ x : V, ∃ y, Exponential x y := by simp [expAxiom]
 
 instance [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : V↓[ℒₒᵣ] ⊧* 𝗘𝗔 :=
   Semantics.ModelsSet.union_iff.mpr

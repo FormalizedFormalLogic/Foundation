@@ -43,9 +43,9 @@ lemma adjoin_def (x v : V) : x ∷ v = ⟪x, v⟫ + 1 := rfl
 
 lemma succ_eq_adjoin (x : V) : x + 1 = π₁ x ∷ π₂ x := by simp [adjoin_def]
 
-@[simp] lemma lt_adjoin (x v : V) : x < x ∷ v := by simp [adjoin_def, lt_succ_iff_le]
+@[simp] lemma lt_adjoin (x v : V) : x < x ∷ v := by simp [adjoin_def]
 
-@[simp] lemma lt_adjoin' (x v : V) : v < x ∷ v := by simp [adjoin_def, lt_succ_iff_le]
+@[simp] lemma lt_adjoin' (x v : V) : v < x ∷ v := by simp [adjoin_def]
 
 @[simp] lemma zero_lt_adjoin (x v : V) : 0 < x ∷ v := by simp [adjoin_def]
 
@@ -489,8 +489,7 @@ lemma graph_unique {xs y₁ y₂ : V} : c.Graph param ⟪xs, y₁⟫ → c.Graph
     simp only [graph_nil]; rintro rfl rfl; rfl
   case adjoin x v ih =>
     simp only [graph_adjoin, forall_exists_index, and_imp]
-    rintro l₁ rfl h₁ l₂ rfl h₂
-    rcases ih h₁ h₂; rfl
+    grind
 
 variable (param)
 
@@ -776,9 +775,7 @@ noncomputable def adjointruction : VecRec.Construction V blueprint where
       (len (v 2) < v 4 → v 0 = v 1 ∷ v 2) ∧ (v 4 ≤ len (v 2) → v 0 = v 3) ↔
       (v 0 = if len (v 2) < v 4 then v 1 ∷ v 2 else v 3) by
       simpa [blueprint, Fin.isValue]
-    rcases lt_or_ge (len (v 2)) (v 4) with (hv | hv)
-    · simp [hv]
-    · simp [hv, not_lt_of_ge hv]
+    grind
 
 end TakeLast
 
@@ -816,7 +813,7 @@ lemma len_takeLast {v k : V} (h : k ≤ len v) : len (takeLast v k) = k := by
     have : k = len v + 1 ∨ k ≤ len v := by
       rcases eq_or_lt_of_le h with (h | h)
       · left; simpa using h
-      · right; simpa [lt_succ_iff_le] using h
+      · right; simpa using h
     rcases this with (rfl | hkv)
     · simp [takeLast_adjoin]
     · simp [takeLast_adjoin, not_lt_of_ge hkv, ih hkv]
@@ -840,7 +837,7 @@ lemma takeLast_succ_of_lt {i v : V} (h : i < len v) :
   · definability
   case nil => simp at h
   case adjoin x v ih =>
-    rcases show i = len v ∨ i < len v from eq_or_lt_of_le (by simpa [lt_succ_iff_le] using h) with
+    rcases show i = len v ∨ i < len v from eq_or_lt_of_le (by simpa using h) with
       (rfl | hi)
     · simp [takeLast_adjoin]
     · have : len v - i = len v - (i + 1) + 1 := by
@@ -994,11 +991,9 @@ def _root_.FFL.FirstOrder.Arithmetic.subsetVecDef : 𝚫ᴬ₁.Semisentence 2 :=
 
 set_option linter.flexible false in
 instance subsetVec_defined : 𝚫ᴬ₁-Relation (SubsetVec : V → V → Prop) via subsetVecDef :=
-  ⟨by intro v; simp [subsetVecDef, Bounding.HierarchySymbol.Semiformula.val_sigma,
-    memVec_defined.proper.iff'],
+  ⟨by intro v; simp [subsetVecDef, memVec_defined.proper.iff'],
    by intro v
-      simp [subsetVecDef, Bounding.HierarchySymbol.Semiformula.val_sigma,
-        memVec_defined.proper.iff']
+      simp [subsetVecDef, memVec_defined.proper.iff']
       constructor
       · intro h x hx; exact h x (le_of_memVec hx) hx
       · intro h x _; exact h x⟩

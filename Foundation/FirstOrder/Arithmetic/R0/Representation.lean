@@ -27,9 +27,9 @@ lemma term_primrec {k f} : (t : ArithmeticSemiterm ξ k) →
   | .func Language.Zero.zero _ => by simpa using Primrec.const 0
   |   .func Language.One.one _ => by simpa using Primrec.const 1
   |   .func Language.Add.add v => by
-    simpa [Semiterm.val_func] using Primrec.nat_add.comp (term_primrec (v 0)) (term_primrec (v 1))
+    simpa using Primrec.nat_add.comp (term_primrec (v 0)) (term_primrec (v 1))
   |   .func Language.Mul.mul v => by
-    simpa [Semiterm.val_func] using Primrec.nat_mul.comp (term_primrec (v 0)) (term_primrec (v 1))
+    simpa using Primrec.nat_mul.comp (term_primrec (v 0)) (term_primrec (v 1))
 
 lemma primrecPred_ball (ε : ξ → ℕ) {n} (t : ArithmeticSemiterm ξ n)
     {ψ : ArithmeticSemiformula ξ (n + 1)}
@@ -75,7 +75,7 @@ lemma delta0_primrec (ε : ξ → ℕ) {k} {φ : ArithmeticSemiformula ξ k}
   | ball R hR n t φ _ ih =>
     obtain rfl := Set.mem_singleton_iff.mp hR
     exact (primrecPred_ball ε t (ih ((Bounding.Hierarchy.ball_iff hR (by simp)).mp hp))).of_eq
-      fun v ↦ by simp [Semiformula.Operator.lt_def]
+      fun v ↦ by simp
   | exs n ψ _ ih =>
     cases Bounding.Hierarchy.zero_iff_bounded.mp hp with
     | bexs hR ht hφ =>
@@ -87,7 +87,7 @@ lemma delta0_primrec (ε : ξ → ℕ) {k} {φ : ArithmeticSemiformula ξ k}
   | operator R hR n t =>
     obtain rfl := Set.mem_singleton_iff.mp hR
     exact (Primrec.nat_lt.comp (term_primrec (f := ε) #0)
-      (term_primrec (f := ε) (Rew.bShift t))).of_eq fun v ↦ by simp [Semiformula.Operator.lt_def]
+      (term_primrec (f := ε) (Rew.bShift t))).of_eq fun v ↦ by simp
 
 lemma sigma1_re (ε : ξ → ℕ) {k} {φ : ArithmeticSemiformula ξ k} (hp : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
     REPred fun v : List.Vector ℕ k ↦ φ.Eval v.get ε := by
@@ -233,8 +233,8 @@ private lemma models_codeAux {c : Code k} {f : List.Vector ℕ k →. ℕ} (hc :
 
 lemma models_code {c : Code k} {f : List.Vector ℕ k →. ℕ} (hc : c.eval f) (y : ℕ) (v : Fin k → ℕ) :
     (code c).Evalb (y :> v) ↔ y ∈ f (List.Vector.ofFn v) := by
-  simpa [code, models_iff, Semiformula.eval_rew, Matrix.empty_eq, Function.comp_def,
-    Matrix.comp_vecCons', ←Part.eq_some_iff] using models_codeAux hc y v
+  simpa [code, Semiformula.eval_rew, Matrix.empty_eq, Function.comp_def, Matrix.comp_vecCons',
+    ←Part.eq_some_iff] using models_codeAux hc y v
 
 noncomputable def codeOfPartrec' {k} (f : List.Vector ℕ k →. ℕ) : ArithmeticSemisentence (k + 1) :=
   code <| Classical.epsilon fun c ↦ ∀ y v, (code c).Evalb (y :> v) ↔ y ∈ f (List.Vector.ofFn v)
@@ -298,9 +298,7 @@ private lemma codeAux_uniq {k} {c : Code k} {v : Fin k → M} {z z' : M} :
     case rfind.isFalse =>
       have : z' < z := lt_of_le_of_ne (not_lt.mp h) (Ne.symm hz)
       exact Hz (k := k) c ih h₂ hm₂ h₁ hm₁ (Ne.symm hz) this
-    have : ∃ x, x ≠ 0 ∧ (codeAux c).Evalf (M := M) (x :> z :> fun i => v i) := hm₂ z h
-    rcases this with ⟨x, xz, hx⟩
-    exact xz (ih hx h₁)
+    grind
 
 lemma code_uniq {k} {c : Code k} {v : Fin k → M} {z z' : M} :
     (code c).Evalb (M := M) (z :> v) → (code c).Evalb (M := M) (z' :> v) → z = z' := by
@@ -326,7 +324,7 @@ lemma codeOfREPred_spec {p : ℕ → Prop} (hp : REPred p) {x : ℕ} :
       p x from this
   have : Partrec fun v : List.Vector ℕ 1 ↦ (f (v.get 0)).map fun _ ↦ 0 := by
     refine Partrec.map (Partrec.comp hp (Primrec.to_comp (by primrec))) (Computable.const 0).to₂
-  simpa [Semiformula.eval_substs, Matrix.comp_vecCons', Matrix.constant_eq_singleton]
+  simpa [Matrix.comp_vecCons', Matrix.constant_eq_singleton]
     using (codeOfPartrec'_spec (Nat.Partrec'.of_part this) (v := ![x]) (y := 0)).trans (by simp [f])
 
 variable {T : ArithmeticTheory} [𝗥₀ ⪯ T] [T.SoundOnHierarchy 𝚺 1]
@@ -334,7 +332,7 @@ variable {T : ArithmeticTheory} [𝗥₀ ⪯ T] [T.SoundOnHierarchy 𝚺 1]
 /-- Weak representation of a r.e. predicate -/
 theorem rePred_weak_representation {p : ℕ → Prop} (hp : REPred p) {x : ℕ} :
     p x ↔ T ⊢ (codeOfREPred p)/[x] := Iff.trans
-  (by simpa [models_iff, Semiformula.eval_substs, Matrix.constant_eq_singleton]
+  (by simpa [Matrix.constant_eq_singleton]
       using (codeOfREPred_spec hp (x := x)).symm)
   (sigma_one_completeness_iff <| by simp [codeOfREPred, codeOfPartrec'])
 
@@ -374,10 +372,9 @@ theorem codeOfComputablePred_provable [𝗥₀ ⪯ T] (hp : ComputablePred p) (h
     T ⊢ (codeOfComputablePred p)/[↑x] :=
   sigma_one_completeness (by simp) (by
     have : (codeOfComputablePred p).Evalb ![x] ↔ p x := by
-      simpa [codeOfComputablePred, Semiformula.eval_substs, Matrix.comp_vecCons',
-        Matrix.constant_eq_singleton]
+      simpa [codeOfComputablePred, Matrix.comp_vecCons', Matrix.constant_eq_singleton]
         using (codeOfComputablePred_val_spec hp x 1).trans (by by_cases hx : p x <;> simp [hx])
-    simpa [models_iff, Semiformula.eval_substs, Matrix.constant_eq_singleton] using this.mpr h)
+    simpa [Matrix.constant_eq_singleton] using this.mpr h)
 
 open scoped Classical in
 /-- Negative representation of a computable predicate. -/
@@ -399,11 +396,10 @@ theorem codeOfComputablePred_provable_neg [𝗣𝗔⁻ ⪯ T] (hp : ComputablePr
         (by simp [codeOfPartrec']) h0
     have h2 : (codeOfPartrec' (fun v ↦ Part.some (if p (v.get 0) then 1 else 0))).Evalb (M := M)
         ((1 : M) :> ![ORingStructure.numeral x]) := by
-      simpa [codeOfComputablePred, Semiformula.eval_substs, Matrix.comp_vecCons',
-        Matrix.constant_eq_singleton]
+      simpa [codeOfComputablePred, Matrix.comp_vecCons', Matrix.constant_eq_singleton]
         using hM
     exact absurd (code_uniq h1 h2) (ne_of_lt zero_lt_one)
-  simpa [models_iff, Semiformula.eval_substs, Matrix.constant_eq_singleton] using hNotEval
+  simpa [Matrix.constant_eq_singleton] using hNotEval
 
 end codeOfComputablePred
 

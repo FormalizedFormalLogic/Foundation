@@ -124,10 +124,7 @@ theorem forces_iff [DecidableEq α] {X : FormulaFinset α} (hX : ∀ B ∈ X, B.
     (∀ i, Sum.inr i ⊩[(M.graft a ι).toModel] A ↔ a.val ⊩ A) := by
   induction A with
   | atom | falsum => exact ⟨fun _ ↦ Iff.rfl, fun _ ↦ Iff.rfl⟩;
-  | imp B C ihB ihC =>
-    obtain ⟨hB₁, hB₂⟩ := ihB (hX _ hA (by grind));
-    obtain ⟨hC₁, hC₂⟩ := ihC (hX _ hA (by grind));
-    exact ⟨fun x ↦ imp_congr (hB₁ x) (hC₁ x), fun i ↦ imp_congr (hB₂ i) (hC₂ i)⟩;
+  | imp B C ihB ihC => grind
   | box B ih =>
     obtain ⟨ih₁, ih₂⟩ := ih (hX _ hA (by grind));
     and_intros;
@@ -137,14 +134,7 @@ theorem forces_iff [DecidableEq α] {X : FormulaFinset α} (hX : ∀ B ∈ X, B.
       · rintro h (y | i) Rxy;
         · exact (ih₁ y).mpr (h y Rxy);
         · exact (ih₂ i).mpr (h a.val (Rxy ▸ M.root_rel a.val a.property));
-    · intro i;
-      constructor;
-      · exact fun h y Ray ↦ (ih₁ y).mp (h (.inl y) (.inr Ray));
-      · rintro h (y | j) Riy;
-        · rcases Riy with rfl | Ray;
-          · exact (ih₁ _).mpr (ha B hA h);
-          · exact (ih₁ y).mpr (h y Ray);
-        · exact (ih₂ j).mpr (ha B hA h);
+    grind
 
 lemma not_forces_boxItr_bot (n : ℕ) : (M.graft a ℕ).root ⊮ □^[n]⊥ := by
   have h : ∀ m : ℕ, (M.graft a ℕ).RelItr m (.inr m) (.inr 0) := by
@@ -189,9 +179,7 @@ lemma rank_inr (i : Fin k) :
     apply le_antisymm;
     · apply cwfHeight_le;
       rintro (y | j) R;
-      · have hy : y ≠ M.root := by
-          rcases R with rfl | R;
-          exacts [a.property, fun h ↦ not_rel_root (h ▸ R)];
+      · have hy : y ≠ M.root := by grind
         have := rank_inl (a := a) (k := k) hy;
         have : World.rank (M := M.toModel) y ≤ a.val.rank := by
           rcases R with rfl | R;

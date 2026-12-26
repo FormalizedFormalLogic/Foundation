@@ -29,9 +29,7 @@ private lemma nat_mem_of_lt {m n : ℕ} (h : m < n) :
   | zero => omega
   | succ n ih =>
     rw [num_succ_def, mem_succ_iff]
-    rcases Nat.lt_succ_iff_lt_or_eq.mp h with h | rfl
-    · right; exact ih h
-    · left; rfl
+    grind
 
 private lemma nat_injective : Function.Injective (fun n : ℕ ↦ (n : Universe.{0})) := by
   intro m n h

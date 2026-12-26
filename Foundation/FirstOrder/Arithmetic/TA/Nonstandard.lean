@@ -34,12 +34,12 @@ lemma satisfiable_trueArithWithStarUnbounded (c : ℕ) :
   have : Tarski.Structure.LT ℒₒᵣ⋆ ℕ := ⟨fun _ _ => iff_of_eq rfl⟩
   have : ℕ↓[ℒₒᵣ⋆] ⊧* starUnbounded c := by
     have : ∀ (i : Fin c), (↑i : ℕ) < Semiterm.Operator.Star.star.val (L := ℒₒᵣ⋆) ![] := Fin.prop
-    simp [starUnbounded, models_iff, this]
+    simp [starUnbounded, this]
   have hEq : ∀ φ, Theory.IsEqAxiom ℒₒᵣ⋆ φ → ℕ↓[ℒₒᵣ⋆] ⊧ φ := by
     intro φ hφ
     exact Theory.models ℕ (𝗘𝗤 ℒₒᵣ⋆) hφ
   have : ℕ↓[ℒₒᵣ⋆] ⊧* trueArithWithStarUnbounded c := by
-    simpa [trueArithWithStarUnbounded, models_iff] using ⟨hEq, this⟩
+    simpa [trueArithWithStarUnbounded] using ⟨hEq, this⟩
   exact satisfiable_intro ℕ this
 
 lemma satisfiable_union_trueArithWithStarUnbounded :
@@ -96,7 +96,7 @@ lemma star_unbounded (n : ℕ) : n < ⋆ := by
       <| Set.mem_iUnion_of_mem (n + 1)
       <| Set.mem_union_right _
       <| Set.mem_range_self (Fin.last n)
-  simpa [models_iff, numeral_eq_natCast] using! this
+  simpa using! this
 
 end Nonstandard
 

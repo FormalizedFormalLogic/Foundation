@@ -29,10 +29,7 @@ def extendRoot : RootedModel (Option κ) α where
     | some x => M x a
     | none => M M.root a
   root := none
-  root_rel x hx := by
-    rcases x with _ | x;
-    · exact absurd rfl hx;
-    · trivial;
+  root_rel x hx := by grind
 
 namespace extendRoot
 
@@ -99,8 +96,7 @@ lemma relItr_some_iff {n : ℕ} {y : M.extendRoot.World} :
     constructor;
     · rintro ⟨(_ | z), Rxz, Rzy⟩;
       · exact absurd Rxz not_rel_none;
-      · obtain ⟨y', rfl, h⟩ := ih.mp Rzy;
-        exact ⟨y', rfl, z, Rxz, h⟩;
+      grind
     · rintro ⟨y', rfl, z, Rxz, Rzy⟩;
       exact ⟨some z, Rxz, ih.mpr ⟨y', rfl, Rzy⟩⟩;
 

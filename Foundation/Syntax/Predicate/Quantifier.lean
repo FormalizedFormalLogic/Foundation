@@ -241,11 +241,10 @@ lemma cast_quant {m₁ m₂ : ℕ} (h : m₁ = m₂) (Γ : Polarity) (φ : α (m
 lemma quantItr_succ' {k} (φ : α (n + (k + 1))) :
     quantItr Γ (k + 1) φ = quantItr Γ k ((Γ.altItr k).quant φ) := by
   induction k generalizing n Γ with
-  | zero => simp [quantItr_one];
+  | zero => simp;
   | succ k ih =>
     rw [quantItr_succ, ih, quantItr_succ, altItr_succ']
-    congr 2;
-    grind;
+    grind
 
 end Polarity
 

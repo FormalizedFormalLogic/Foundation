@@ -44,8 +44,7 @@ lemma cons_iff {a b c : α} {l : List α} :
   · rintro (_ | ⟨hR, h⟩)
     · simp
     · exact ⟨rfl, h.cons hR⟩
-  · rintro ⟨rfl, h⟩
-    exact h
+  grind
 
 lemma cons_cons_iff {a b c d : α} {l : List α} :
     ChainI R a b (c :: d :: l) ↔ a = c ∧ R c d ∧ ChainI R d b (d :: l) := by
@@ -127,9 +126,7 @@ lemma rel_of_infix {a b : α} {l : List α} (hC : ChainI R a b l) (x y) (h : [x,
 lemma prefix_suffix {a b : α} {l : List α} : ChainI R a b l → [a] <+: l ∧ [b] <:+ l := by
   match l with
   | [] => simp
-  | [x] =>
-    rintro (_ | ⟨_, ⟨⟩⟩)
-    simp
+  | [x] => simp_all
   | x :: y :: l₁ =>
     rintro (_ | ⟨_, h⟩)
     simpa using h.prefix_suffix.2.trans (suffix_cons _ _)

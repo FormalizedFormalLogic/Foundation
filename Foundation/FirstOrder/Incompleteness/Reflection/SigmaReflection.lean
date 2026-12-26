@@ -54,7 +54,7 @@ private lemma provable_sigmaReflectionFormula_of_not_code {m : ℕ}
       obtain ⟨σ, rfl⟩ := Language.IsSemisentence.sound_natCast (n := 0) (by simpa using hm);
       rw [Sentence.coe_quote_eq_quote] at hpre;
       exact absurd rfl (h σ ((isPrenexHierarchy_quote_iff σ).mp hpre));
-    simpa [models_iff, numeral_eq_natCast] using hV
+    simpa using hV
 
 private lemma provable_sigmaReflectionFormula_iff {σ : ArithmeticSentence}
     (hσ : ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (n + 1) σ) :
@@ -64,7 +64,7 @@ private lemma provable_sigmaReflectionFormula_iff {σ : ArithmeticSentence}
         (Provable T (⌜σ⌝ : V) → V↓[ℒₒᵣ] ⊧ σ) := by
       rw [eval_sigmaReflectionFormula, ← partialTrue_quote_iff hσ];
       simp [isPrenexHierarchy_quote_iff, hσ];
-    simpa [models_iff, Arithmetic.standardProvability_def, numeral_eq_natCast] using h
+    simpa [Arithmetic.standardProvability_def] using h
 
 variable (T n) in
 private noncomputable def sigmaReflectionBody : 𝚺ᴬ_[n + 1].Semisentence 2 := .mkSigma
@@ -112,7 +112,7 @@ private lemma provable_sigmaReflectionFormulaAlternatingPrenex_iff (m : ℕ) :
             Semiformula.eval_ex, LogicalConnective.Prop.iff_eq] at h;
           simp [sigmaReflectionBody, sigmaReflectionFormula, sigmaReflectionPremiseMatrix, h,
             imp_iff_not_or, forall_or_right];
-    simpa [models_iff, numeral_eq_natCast, -Bounding.AlternatingPrenex.val_piInv] using h (m : V)
+    simpa [-Bounding.AlternatingPrenex.val_piInv] using h (m : V)
 
 theorem exists_prenex_axiomatization_localReflectionOn_Sigma :
     ∃ (U : ArithmeticTheory) (_ : U.Presentation 𝚺 1),

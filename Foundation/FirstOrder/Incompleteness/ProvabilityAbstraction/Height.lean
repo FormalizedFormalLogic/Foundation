@@ -97,7 +97,7 @@ section
 variable {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] {n : ℕ}
 
 lemma models_boxBot_iff : ℕ↓[ℒₒᵣ] ⊧ T.standardProvability^[n + 1] ⊥ ↔ T.height ≤ n := by
-  simpa [Function.iterate_succ_apply', models_standardProvability_iff] using
+  simpa [Function.iterate_succ_apply', models_standardProvability_iff, -models_iff] using
     Provability.height_le_iff_boxBot.symm;
 
 open _root_.FFL.Entailment in

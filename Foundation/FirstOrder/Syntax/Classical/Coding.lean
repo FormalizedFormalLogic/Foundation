@@ -76,7 +76,7 @@ lemma toNat_func {k} (f : L.Func k) (v : Fin k → Semiterm L ξ n) :
   induction t
   · simp [toNat]
   · contradiction
-  · simp [Rew.func, toNat_func, *]
+  · simp [toNat_func, *]
 
 end Semiterm
 

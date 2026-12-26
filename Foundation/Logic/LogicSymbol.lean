@@ -125,7 +125,7 @@ instance : TildeInvolutive Prop where
 instance : LogicalConnective.DeMorgan Prop where
   imply := fun _ _ => by simp [imp_iff_not_or]
   and := fun _ _ => by simp [-not_and, not_and_or]
-  or := fun _ _ => by simp [not_or]
+  or := fun _ _ => by simp
 
 instance : LogicalNeutral.DeMorgan Prop where
   verum := by simp
@@ -298,13 +298,7 @@ Homomorphisms commute with `k`-ary conjunctions.
   | zero => simp [*]
   | succ k ih =>
     suffices (f (φ k) ∧ ∀ i < k, f (φ i)) ↔ ∀ i < k + 1, f (φ i) by simp [*]
-    constructor
-    · rintro ⟨hk, h⟩
-      intro i hi
-      rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hi) with (rfl | hi)
-      · exact hk
-      · exact h i hi
-    · grind
+    grind
 
 def disjLt (φ : ℕ → α) : ℕ → α
   | 0     => ⊥
@@ -377,7 +371,7 @@ Homomorphisms commute with `k`-ary conjunctions (vector version).
     [FunLike F α Prop] [LogicalConnective.HomClass F α Prop]
     (f : F) (v : Fin n → α) : f (conj v) = ∀ i, f (v i) := by
   induction n with
-  | zero => simp [conj]
+  | zero => simp
   | succ n ih =>
     suffices (f (v 0) ∧ ∀ (i : Fin n), f (vecTail v i)) ↔ ∀ (i : Fin (n + 1)), f (v i) by
       simpa [conj, ih]
@@ -392,7 +386,7 @@ Homomorphisms commute with `k`-ary disjunctions (vector version).
     [FunLike F α Prop] [LogicalConnective.HomClass F α Prop]
     (f : F) (v : Fin n → α) : f (disj v) = ∃ i, f (v i) := by
   induction n with
-  | zero => simp [disj]
+  | zero => simp
   | succ n ih =>
     suffices (f (v 0) ∨ ∃ i, f (vecTail v i)) ↔ ∃ i, f (v i) by simpa [disj, ih]
     constructor
@@ -694,6 +688,7 @@ instance [TildeInvolutive α] : TildeInvolutive (Multiset α) where
 
 end
 
+@[simp]
 lemma map_tilde_comm {α β : Type*} [LogicalNeutral α] [LogicalConnective α] [LogicalNeutral β]
     [LogicalConnective β] {Γ : Multiset α} (f : α →ˡᶜ β) :
     (∼Γ).map f = ∼Γ.map f := by simp [Multiset.tilde_def]
@@ -870,7 +865,7 @@ lemma map_uconj [FunLike F α β] [LogicalConnective.HomClass F α β]
 
 lemma map_disj_union [DecidableEq α] [FunLike F α Prop] [LogicalConnective.HomClass F α Prop]
     (f : F) (s₁ s₂ : Finset α) : f (s₁ ∪ s₂).disj ↔ f (s₁.disj ⋎ s₂.disj) := by
-  suffices (∃ a, (a ∈ s₁ ∨ a ∈ s₂) ∧ f a) ↔ (∃ a ∈ s₁, f a) ∨ ∃ a ∈ s₂, f a by simpa [map_disj_prop]
+  suffices (∃ a, (a ∈ s₁ ∨ a ∈ s₂) ∧ f a) ↔ (∃ a ∈ s₁, f a) ∨ ∃ a ∈ s₂, f a by simpa
   grind
 
 lemma map_disj' [FunLike F α β] [LogicalConnective.HomClass F α β]

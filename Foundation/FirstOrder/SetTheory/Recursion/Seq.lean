@@ -55,10 +55,7 @@ end
 
 lemma lh_exists_uniq (s : V) : ∃! l, (Seq s → domain s = l) ∧ (¬Seq s → l = 0) := by
   by_cases h : Seq s
-  · rcases h with ⟨h, l, hl⟩
-    exact ExistsUnique.intro l
-      (by simp [show Seq s from ⟨h, l, hl⟩, hl])
-      (by simp [show Seq s from ⟨h, l, hl⟩, hl])
+  · simp_all
   · simp [h]
 
 /--
@@ -123,7 +120,7 @@ lemma Seq.lh_eq_domain_of {s : V} (h : Seq s) : lh s = domain s := by
 lemma Seq.lt_lh_iff {s : V} (h : Seq s) {α : V} : α ∈ lh s ↔ α ∈ domain s := by simp [h.domain_eq]
 
 lemma Seq.lt_lh_of_mem {s : V} (h : Seq s) {α x : V} (hαx : ⟨α, x⟩ₖ ∈ s) : α ∈ lh s := by
-  simpa [h.lt_lh_iff, mem_domain_iff] using ⟨x, hαx⟩
+  simpa [h.lt_lh_iff] using ⟨x, hαx⟩
 
 noncomputable def seqCons (s x : V) : V := insert ⟨lh s, x⟩ₖ s
 
@@ -156,7 +153,7 @@ def _root_.FFL.FirstOrder.SetTheory.znth.dfn : SetTheorySemisentence 3 :=
 private lemma znth_graph {x s α : V} :
     (∃ l, l = lh s ∧ (Seq s ∧ α ∈ l → ⟨α, x⟩ₖ ∈ s) ∧ (¬(Seq s ∧ α ∈ l) → x = ∅)) ↔
       x = znth s α := by
-  simp [znth, Classical.choose!_eq_iff_right]
+  simp [znth]
 
 instance znth.defined : ℒₛₑₜ-function₂ (znth : V → V → V) via znth.dfn := .mk fun v ↦ by
   simpa [znth.dfn, -not_and, not_and_or] using znth_graph (V := V)
@@ -183,10 +180,7 @@ lemma Seq.isempty_of_lh_eq_zero {s : V} (hs : Seq s) (h : lh s = ∅) : s = ∅ 
 
 @[simp] lemma Seq.subset_seqCons (s x : V) : s ⊆ s ⁀' x := by simp [seqCons]
 
-lemma Seq.subseteq_seqCons {s} (_ : Seq s) (x : V) : s ⊆ s ⁀' x := by
-  intro z hz
-  simp only [seqCons, mem_insert]
-  exact Or.inr hz
+lemma Seq.subseteq_seqCons {s} (_ : Seq s) (x : V) : s ⊆ s ⁀' x := by simp
 
 @[simp] lemma Seq.mem_seqCons (s x : V) : ⟨lh s, x⟩ₖ ∈ s ⁀' x := by simp [seqCons]
 

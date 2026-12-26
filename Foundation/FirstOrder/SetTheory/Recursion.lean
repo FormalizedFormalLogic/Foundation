@@ -97,13 +97,13 @@ lemma isAttempt_restrict_eq_of_le
 --     (hlh₁ : lh f = α) (hlh₂ : lh g = β)
 --     (h₁₂ : α ≤ β) {γ} (hγα : γ < α) {y₁ y₂} :
 --     ⟨γ.val, y₁⟩ₖ ∈ f → ⟨γ.val, y₂⟩ₖ ∈ g → y₁ = y₂ := by
---   have hγα' : γ.val ∈ α.val := by simpa [Ordinal.lt_def] using hγα
+--   have hγα' : γ.val ∈ α.val := by simpa using hγα
 --   have hrestrict : f ↾ α = g ↾ α :=
 --     isAttempt_coherent (α := α) (β := β) hf hg hlh₁ hlh₂ α (by aesop)
 --   intro hy₁ hy₂
 --   have h := (mem_ext_iff.mp hrestrict) ⟨γ, y₁⟩ₖ
 --   have hy₁g : ⟨γ.val, y₁⟩ₖ ∈ g := by
---     simpa [kpair_mem_restrict_iff, hy₁, hγα'] using fun h₂ ↦ h.mp h₂
+--     simpa [hy₁, hγα'] using fun h₂ ↦ h.mp h₂
 --   exact hg.1.1.unique hy₁g hy₂
 
 lemma eq_of_isAttempt
@@ -125,14 +125,14 @@ lemma eq_of_isAttempt
     have h₁ := (mem_ext_iff.mp hrestrict) ⟨γ, y₁⟩ₖ
     have h₂ := (mem_ext_iff.mp hrestrict) ⟨γ, y₂⟩ₖ
     have hy₁g : ⟨γ.val, y₁⟩ₖ ∈ g := by
-      simpa [kpair_mem_restrict_iff, hy₁, hγα] using h₁.mp
+      simpa [hy₁, hγα] using h₁.mp
     exact hg.1.1.unique hy₁g hy₂
   · have hrestrict : f ↾ β.val = g ↾ β.val :=
       Eq.symm <| isAttempt_coherent (α := β) (β := α) hg hf rfl rfl β (by aesop)
     have h₁ := (mem_ext_iff.mp hrestrict) ⟨γ, y₁⟩ₖ
     have h₂ := (mem_ext_iff.mp hrestrict) ⟨γ, y₂⟩ₖ
     have hy₂f : ⟨γ.val, y₂⟩ₖ ∈ f := by
-      simpa [kpair_mem_restrict_iff, hy₂, hγβ] using h₂.mpr
+      simpa [hy₂, hγβ] using h₂.mpr
     exact hf.1.1.unique hy₁ hy₂f
 
 /-! #### Various facts about attempt functions -/

@@ -104,8 +104,7 @@ lemma IsPure.rew_of {V : Set ξ₁} (hb : ∀ i, (ω #i).IsPure F) (hf : ∀ x, 
     · by_cases hF : ⟨_, f⟩ ∈ F
       · left; exact hF
       · right; exact bv_rew_eq_empty (ht.1.resolve_left hF) (h _ (occurs_self _) hF)
-    · intro i;
-      exact ih i (ht.2 i) fun s hs ↦ h s (by grind)
+    grind
 
 lemma IsPure.rew (hb : ∀ i, (ω #i).IsPure F) (hf : ∀ x, (ω &x).bv = ∅)
     {t : Semiterm L ξ₁ n₁} : t.IsPure F → (ω t).IsPure F := fun ht ↦
@@ -123,10 +122,7 @@ lemma IsPure.occurs_rew {V : Set ξ₂} {r : Semiterm L ξ₁ n₁} {t : Semiter
     · left;
       subst h;
       exact ⟨func f v, occurs_self _, hr.1.resolve_left ht, Rew.func' _ _ _⟩
-    · rcases ih i (hr.2 i) hi with ⟨w, hw, hb, he⟩ | h | h
-      · left; exact ⟨w, by grind, hb, he⟩
-      · right; left; exact h
-      · right; right; exact h
+    grind
 
 end rew
 
@@ -147,9 +143,7 @@ lemma IsPure.replaceTerm_rew [DecidableEq ξ₁] [DecidableEq ξ₂] {ω ω' : R
     (ht₁ : t₁.IsForeign F V₁) (ht₂ : t₂.IsForeign F V₂) {r : Semiterm L ξ₁ n₁} (hr : r.IsPure F) :
     (ω r).replaceTerm t₂ u₂ = ω' (r.replaceTerm t₁ u₁) := by
   induction r with
-  | bvar i =>
-    have : #i ≠ t₁ := by rintro rfl; simp at ht₁;
-    simp [replaceTerm_bvar, this, hb]
+  | bvar i => grind
   | fvar x =>
     by_cases he : &x = t₁;
     · subst he; simp [ht, hu]

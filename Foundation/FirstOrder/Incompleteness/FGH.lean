@@ -78,7 +78,7 @@ lemma refutable_fghSentence_of_provedBefore :
   have (x : V) : T.ProvedBefore θ x → ¬T.WitnessedBefore θ x := by
     rintro ⟨p, hp, hbound⟩ ⟨w, hw, hbound'⟩;
     rcases lt_or_ge p w with h | h <;> grind;
-  simpa [models_iff, Sentence.coe_quote_eq_quote, Theory.fghSentence'] using this _;
+  simpa [Theory.fghSentence'] using this _;
 
 
 local notation:max "□" σ:max => Provable T (⌜σ⌝ : V)
@@ -113,13 +113,13 @@ lemma provable_fghSentence_iff :
       exact modus_ponens_sentence T
         (internalize_provability (WeakerThan.pbl (K_right diagonal_fghSentence))) <|
         Bootstrapping.Arithmetic.sigma_one_complete T (by simp) <|
-          by simpa [models_iff, Theory.fghSentence'] using ⟨w₀, hw₀, hp⟩
+          by simpa [Theory.fghSentence'] using ⟨w₀, hw₀, hp⟩
     · exact provable_of_provable_bot hbot
 
 /-- The constructive form of the FGH theorem: `T.fghSentence θ` is an explicit witness. -/
 lemma provable_fixedpoint_iff_exs_or_provable_bot :
   𝗜𝚺₁ ⊢ provabilityPred T (T.fghSentence θ) 🡘 (∃¹ θ.val) ⋎ provabilityPred T ⊥ :=
-  complete.{0} _ _ fun V _ _ ↦ by simpa [models_iff] using provable_fghSentence_iff
+  complete.{0} _ _ fun V _ _ ↦ by simpa using provable_fghSentence_iff
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping
 
@@ -139,7 +139,7 @@ theorem fgh_theorem (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
     provable_fixedpoint_iff_exs_or_provable_bot;
   apply complete.{0};
   intro V _ _;
-  simp [models_iff, show V ⊧/![] σ ↔ ∃ w, V ⊧/![w] θ.val from
+  simp [show V ⊧/![] σ ↔ ∃ w, V ⊧/![w] θ.val from
     by simpa [Semiformula.eval_ex] using models_iff_of_provable_iff hwit V ![]];
 
 theorem fgh_theorem_con (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :

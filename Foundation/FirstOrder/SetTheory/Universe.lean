@@ -55,8 +55,7 @@ noncomputable instance : QPF.{u + 1, u + 1, u + 1} UniverseFunctor.{u} where
   abs_repr f := by
     ext a; simp only [Set.mem_range, PLift.exists]
     constructor
-    · rintro ⟨x, rfl⟩
-      simp
+    · grind
     · intro ha
       refine ⟨equivShrink _ ⟨a, ha⟩, by simp⟩
   abs_map m p := by
@@ -96,8 +95,7 @@ noncomputable instance : SetLike Universe.{u} Universe.{u} where
   coe x := x.dest.set
   coe_injective x y e := by
     have h (x : Universe.{u}) : mk x.dest.set = x := QPF.Fix.mk_dest _
-    have : mk x.dest.set = mk y.dest.set := by simp_all
-    simpa [h] using this
+    grind
 
 lemma mem_def {x y : Universe.{u}} : x ∈ y ↔ x ∈ y.dest.set := by rfl
 
@@ -212,8 +210,7 @@ lemma choice_existsUnique {𝓧 X : Universe}
     have : X = Y :=
       pairwise_disjoint X hX Y hY ⟨Y.choice₁, hyx,
         choice₁_mem_self <| isNonempty_iff_ne_empty.mpr <| by rintro rfl; contradiction⟩
-    rcases this
-    rfl
+    grind
 
 noncomputable def sep (x : Universe.{u}) (p : Universe.{u} → Prop) : Universe.{u} :=
   mk {z ∈ x | p z}
@@ -241,28 +238,28 @@ instance models_bst : Universe.{u}↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧 := ⟨by
     rcases hφ
     case equality h =>
       have : Universe.{u}↓[ℒₛₑₜ] ⊧* (𝗘𝗤 _ : SetTheory) := inferInstance
-      simpa [models_iff] using models_theory_iff.mp this _ h
+      simpa using models_theory_iff.mp this _ h
     case empty_set =>
-      suffices ∃ x, ∀ y, y ∉ x by simpa [models_iff, IsBasicSetTheoryAxiom.empty_set]
+      suffices ∃ x, ∀ y, y ∉ x by simpa [IsBasicSetTheoryAxiom.empty_set]
       exact ⟨empty, by simp⟩
     case extensionality =>
-      simp [models_iff, Universe.ext_iff]
+      simp [Universe.ext_iff]
     case pairing =>
       suffices
           ∀ x y : Universe.{u}, ∃ z, ∀ v, v ∈ z ↔ v = x ∨ v = y by
-        simpa [models_iff, IsBasicSetTheoryAxiom.pairing]
+        simpa [IsBasicSetTheoryAxiom.pairing]
       intro x y
       exact ⟨mk {x, y}, by simp⟩
     case union =>
       suffices
           ∀ x : Universe.{u}, ∃ y, ∀ z, z ∈ y ↔ ∃ v ∈ x, z ∈ v by
-        simpa [models_iff, IsBasicSetTheoryAxiom.union]
+        simpa
       intro x
       exact ⟨mk (⋃ i : x, i), by simp⟩
     case power_set =>
       suffices
           ∀ x : Universe.{u}, ∃ y, ∀ z, z ∈ y ↔ z ⊆ x by
-        simpa [models_iff, IsBasicSetTheoryAxiom.power_set]
+        simpa [IsBasicSetTheoryAxiom.power_set]
       intro x
       exact ⟨x.powerset, by simp⟩
     case infinity =>
@@ -279,7 +276,7 @@ instance models_bst : Universe.{u}↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧 := ⟨by
     case foundation =>
       suffices
           ∀ x : Universe.{u}, IsNonempty x → ∃ y ∈ x, ∀ z ∈ x, z ∉ y by
-        simpa [models_iff, IsBasicSetTheoryAxiom.foundation]
+        simpa [IsBasicSetTheoryAxiom.foundation]
       intro x hx
       exact minimal_exists_of_isNonempty hx⟩
 
@@ -290,7 +287,7 @@ instance models_bst : Universe.{u}↓[ℒₛₑₜ] ⊧* 𝗕𝗦𝗧 := ⟨by
 --       suffices
 --           ∀ (f : ℕ → Universe.{u}) (x : Universe.{u}),
 --           ∃ y, ∀ z : Universe.{u}, z ∈ y ↔ z ∈ x ∧ P f z by
---         simpa [models_iff, BasicSetTheory.separationSchema, Matrix.constant_eq_singleton, P]
+--         simpa [BasicSetTheory.separationSchema, Matrix.constant_eq_singleton, P]
 --       intro f x
 --       refine ⟨sep x (P f), ?_⟩
 --       intro z; simp⟩
@@ -310,7 +307,7 @@ instance models_z : Universe.{u}↓[ℒₛₑₜ] ⊧* 𝗭 := ⟨by
       suffices
           ∀ (f : ℕ → Universe.{u}) (x : Universe.{u}),
           ∃ y, ∀ z : Universe.{u}, z ∈ y ↔ z ∈ x ∧ P f z by
-        simpa [models_iff, Axiom.separationSchema, Matrix.constant_eq_singleton, P]
+        simpa [Axiom.separationSchema, Matrix.constant_eq_singleton, P]
       intro f x
       refine ⟨sep x (P f), ?_⟩
       intro z; simp⟩
@@ -331,8 +328,7 @@ instance models_zf : Universe.{u}↓[ℒₛₑₜ] ⊧* 𝗭𝗙 := ⟨by
           ∀ f : ℕ → Universe.{u},
           (∀ x, ∃! y, R f x y) →
           ∀ X : Universe.{u}, ∃ Y : Universe.{u}, ∀ y, y ∈ Y ↔ ∃ x ∈ X, R f x y by
-        simpa [models_iff, Axiom.replacementSchema, Matrix.constant_eq_singleton,
-            Matrix.comp_vecCons']
+        simpa [Axiom.replacementSchema, Matrix.constant_eq_singleton, Matrix.comp_vecCons']
       intro f h X
       have : ∀ x, ∃ y, R f x y := fun x ↦ (h x).exists
       choose F hF using this
@@ -348,7 +344,7 @@ instance models_ac : Universe.{u}↓[ℒₛₑₜ] ⊧* 𝗔𝗖 := ⟨by
           (∀ X ∈ 𝓧, IsNonempty X) →
           (∀ X ∈ 𝓧, ∀ Y ∈ 𝓧, (∃ x ∈ X, x ∈ Y) → X = Y) →
           ∃ C, ∀ X ∈ 𝓧, ∃! x, x ∈ C ∧ x ∈ X by
-      simpa [models_iff, Axiom.choice]
+      simpa [Axiom.choice]
     intro 𝓧 nonempty pairwise_disjoint
     refine ⟨𝓧.choice, ?_⟩
     intro X hX

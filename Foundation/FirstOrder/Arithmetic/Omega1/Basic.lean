@@ -34,7 +34,7 @@ variable {V : Type*} [ORingStructure V]
 
 lemma models_Omega1_iff [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₀] :
     V↓[ℒₒᵣ] ⊧ Omega1.omega1 ↔ ∀ x : V, ∃ y, Exponential (‖x‖^2) y := by
-  simp [models_iff, Omega1.omega1, sq]
+  simp [Omega1.omega1, sq]
 
 lemma omega1_of_ISigma1 [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : V↓[ℒₒᵣ] ⊧ Omega1.omega1 :=
   models_Omega1_iff.mpr (fun x ↦ Exponential.range_exists (‖x‖^2))

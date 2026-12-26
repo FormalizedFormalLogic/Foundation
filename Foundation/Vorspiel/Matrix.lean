@@ -116,21 +116,21 @@ lemma comp_vecCons' (f : α → β) (a : α) (s : Fin n → α) :
     (fun x ↦ f <| (a :> s) x) = f a :> fun i ↦ f (s i) :=
   comp_vecCons f a s
 
-lemma comp_vecCons'' (f : α → β) (a : α) (s : Fin n → α) : f ∘ (a :> s) = f a :> f ∘ s :=
+@[simp] lemma comp_vecCons'' (f : α → β) (a : α) (s : Fin n → α) : f ∘ (a :> s) = f a :> f ∘ s :=
   comp_vecCons f a s
 
 @[simp] lemma comp₀ {f : α → β} : f ∘ (![] : Fin 0 → α) = ![] := by simp [Matrix.empty_eq]
 
-@[simp] lemma comp₁ {f : α → β} (a : α) : f ∘ ![a] = ![f a] := by simp [comp_vecCons'']
+@[simp] lemma comp₁ {f : α → β} (a : α) : f ∘ ![a] = ![f a] := by simp
 
 @[simp] lemma comp₂ {f : α → β} (a₁ a₂ : α) :
-    f ∘ ![a₁, a₂] = ![f a₁, f a₂] := by simp [comp_vecCons'']
+    f ∘ ![a₁, a₂] = ![f a₁, f a₂] := by simp
 
 @[simp] lemma comp₃ {f : α → β} (a₁ a₂ a₃ : α) :
-    f ∘ ![a₁, a₂, a₃] = ![f a₁, f a₂, f a₃] := by simp [comp_vecCons'']
+    f ∘ ![a₁, a₂, a₃] = ![f a₁, f a₂, f a₃] := by simp
 
 @[simp] lemma comp₄ {f : α → β} (a₁ a₂ a₃ a₄ : α) :
-    f ∘ ![a₁, a₂, a₃, a₄] = ![f a₁, f a₂, f a₃, f a₄] := by simp [comp_vecCons'']
+    f ∘ ![a₁, a₂, a₃, a₄] = ![f a₁, f a₂, f a₃, f a₄] := by simp
 
 lemma comp_vecConsLast (f : α → β) (a : α) (s : Fin n → α) :
     (fun x => f <| (s <: a) x) = f ∘ s <: f a :=
@@ -164,7 +164,6 @@ lemma injective_vecCons {f : Fin n → α} (h : Function.Injective f) {a} (ha : 
 
 @[simp] lemma vecCons_empty_eq_singleton (v : Fin 0 → α) (x : α) : x :> v = ![x] := by
   ext i
-  rcases Fin.fin_one_eq_zero i
   simp
 
 @[simp] lemma vecConsLast_empty_eq_singleton (v : Fin 0 → α) (x : α) : v <: x = ![x] := by
@@ -297,8 +296,7 @@ lemma eq_iff_eq_vecHead_of_eq_vecTail {n : ℕ} {v₁ v₂ : Fin (n + 1) → α}
   constructor
   · rintro ⟨h, t⟩
     exact funext <| Fin.cases h (congr_fun t)
-  · rintro rfl
-    simp
+  grind
 
 section vecToNat
 

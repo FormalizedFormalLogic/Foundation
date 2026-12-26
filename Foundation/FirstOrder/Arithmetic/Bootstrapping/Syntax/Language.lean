@@ -158,9 +158,9 @@ instance : (ℒₒᵣ).LORDefinable where
   func := .mkSigma “k f. (k = 0 ∧ f = 0) ∨ (k = 0 ∧ f = 1) ∨ (k = 2 ∧ f = 0) ∨ (k = 2 ∧ f = 1)”
   rel  := .mkSigma “k r. (k = 2 ∧ r = 0) ∨ (k = 2 ∧ r = 1)”
   func_iff {k c} := by
-    simpa [models_iff] using! Language.ORing.of_mem_range_encode_func
+    simpa using! Language.ORing.of_mem_range_encode_func
   rel_iff {k c} := by
-    simpa [models_iff] using! Language.ORing.of_mem_range_encode_rel
+    simpa using! Language.ORing.of_mem_range_encode_rel
 
 namespace Arithmetic
 

@@ -35,9 +35,7 @@ def substCode {k : ℕ} (t : ArithmeticSemiterm ℕ k) : ℕ :=
 lemma substCode_eq {k : ℕ} (t : ArithmeticSemiterm ℕ k) :
     substCode t = SemitermVec.val (![⌜t⌝] : SemitermVec ℕ ℒₒᵣ 1 k) := by
   rw [substCode, ← natCast_nat (Matrix.vecToNat _), ← Semiterm.quote_eq_encode' (V := ℕ) ![t]];
-  congr 1;
-  funext i;
-  simp [Matrix.cons_val_fin_one];
+  simp
 
 noncomputable def indBodyVal (k : V) : V :=
   imp ℒₒᵣ (subst ℒₒᵣ ↑(substCode (‘0’ : ArithmeticSemiterm ℕ 0)) k)
@@ -50,8 +48,7 @@ lemma indBodyVal_quote (γ : ArithmeticSemiproposition 1) :
       ⌜γ ⇜ ![(‘0’ : ArithmeticSemiterm ℕ 0)]⌝
         🡒 ((∀¹ (⌜γ⌝ 🡒 ⌜γ ⇜ ![(‘#0 + 1’ : ArithmeticSemiterm ℕ 1)]⌝)) 🡒 ∀¹ ⌜γ⌝) := by
     unfold succInd;
-    rw [show γ ⇜ (![#0] : Fin 1 → ArithmeticSemiterm ℕ 1) = γ by simp];
-    simp;
+    simp
   change _ = (⌜succInd γ⌝ : Bootstrapping.Semiformula ℕ ℒₒᵣ 0).val;
   rw [e];
   simp [indBodyVal, substCode_eq, Matrix.constant_eq_singleton];
@@ -68,7 +65,7 @@ noncomputable def indBodyValGraph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
     !(impGraph ℒₒᵣ) y a i2”
 
 instance indBodyVal.defined : 𝚺ᴬ₁-Function₁ (indBodyVal : V → V) via indBodyValGraph :=
-  .mk fun v ↦ by simp [indBodyValGraph, numeral_eq_natCast, indBodyVal]
+  .mk fun v ↦ by simp [indBodyValGraph, indBodyVal]
 
 end succInd
 
@@ -90,7 +87,7 @@ noncomputable def chInd (cond : 𝚺ᴬ₁.Semisentence 1) : 𝚺ᴬ₁.Semisent
 instance InductionR.defined {S : V → Prop} {cond : 𝚺ᴬ₁.Semisentence 1}
     [hcond : 𝚺ᴬ₁-Predicate[V] S via cond] :
     𝚺ᴬ₁-Predicate[V] (InductionR S : V → Prop) via chInd cond := .mk fun v ↦ by
-  simp [chInd, InductionR, Bounding.HierarchySymbol.Semiformula.val_sigma]
+  simp [chInd, InductionR]
 
 lemma InductionR.mono {S S' : V → Prop} (hS : ∀ K, S K → S' K) {p : V} :
     InductionR S p → InductionR S' p :=
@@ -116,7 +113,7 @@ private lemma allClosure_eq_univCl' {m : ℕ} (β : ArithmeticSemiproposition m)
     rw [← hχ] at hx;
     rcases Semiformula.fvar?_rew hx with (⟨i, hi⟩ | ⟨z, hz, -⟩);
     · have : χ.fvSup - 1 = i := by
-        simpa [hχ, Rew.subst_bvar, Semiterm.FVar?, Semiterm.freeVariables_fvar] using hi;
+        simpa [hχ, Semiterm.FVar?] using hi;
       omega;
     · simp [Semiformula.FVar?, hfree] at hz;
   have hcode : (⌜(Rew.fixitr 0 m ▹ χ : ArithmeticSemiproposition (0 + m))⌝ : ℕ)
@@ -180,7 +177,7 @@ noncomputable abbrev InductionScheme.sigma1_presentation_of {C : ArithmeticSemip
     (hC : ∀ γ, S ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Presentation 𝚺 1 where
   prenex := (chInd cond).sigma_prop.alternatingPrenex.toPrenex
   mem_iff σ := by
-    simpa [models_iff, Bounding.Hierarchy.models_alternatingPrenex,
+    simpa [Bounding.Hierarchy.models_alternatingPrenex,
       -Bounding.AlternatingPrenex.val_sigmaInv]
       using inductionR_quote_iff hC σ
 
@@ -204,11 +201,11 @@ instance : 𝚺ᴬ₁-Predicate[V] (fun _ ↦ True) via ⊤ := .mk fun _ ↦ by 
 
 instance IsHierarchy.defined_sigma (Γ : Polarity) (s : ℕ) :
     𝚺ᴬ₁-Predicate[V] IsHierarchy Γ s via (isHierarchy Γ s).sigma := .mk fun _ ↦ by
-  simp [Bounding.HierarchySymbol.Semiformula.val_sigma]
+  simp
 
 instance IsPrenexHierarchy.defined_sigma (Γ : Polarity) (s : ℕ) :
     𝚺ᴬ₁-Predicate[V] IsPrenexHierarchy Γ s via (isPrenexHierarchy Γ s).sigma := .mk fun _ ↦ by
-  simp [Bounding.HierarchySymbol.Semiformula.val_sigma]
+  simp
 
 noncomputable instance InductionScheme.sigma1_presentation_univ :
     (InductionScheme ℒₒᵣ fun _ ↦ True).Presentation 𝚺 1 :=

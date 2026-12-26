@@ -64,8 +64,7 @@ theorem ISigma_weakerThan_IDelta_succ (n : ℕ) : 𝗜𝚺n ⪯ 𝗜𝚫 (n + 1)
         (mem_DeltaInductionScheme_of_mem hφ' hψ))
     suffices ∀ f : ℕ → V, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
         ∀ x, φ.Eval ![x] f by
-      simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
-        Matrix.constant_eq_singleton] using this
+      simpa [succInd, Matrix.constant_eq_singleton] using this
     intro f zero succ x
     have := (models_deltaInd_iff φ' ψ).mp hax f (fun x ↦ by rw [← Hφ V, ← Hψ V]; simp)
       ((Hφ V _ f).mp (by simpa using zero))

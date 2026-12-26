@@ -33,9 +33,7 @@ lemma rec_eq {α : Sort*} (a : α) (f₁ f₂ : ℕ → α → α) (n : ℕ) (H 
     (n.rec a f₁ : α) = n.rec a f₂ := by
   induction n with
   | zero => simp
-  | succ n ih =>
-    have : (n.rec a f₁ : α) = n.rec a f₂ := ih (fun m hm a => H m (Nat.lt_succ_of_lt hm) a)
-    simpa [this] using H n (Nat.lt_add_one n) (n.rec a f₂)
+  | succ n ih => grind
 
 lemma least_number (P : ℕ → Prop) (hP : ∃ x, P x) : ∃ x, P x ∧ ∀ z < x, ¬P z := by
   classical

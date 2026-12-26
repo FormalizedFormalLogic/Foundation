@@ -515,8 +515,7 @@ private lemma substitution_sigma {f : Fin k → (Fin l → V) → V}
   exact of_iff this <| by
     intro v
     constructor
-    · intro hP
-      exact ⟨(f · v), by simp, hP⟩
+    · grind
     · rintro ⟨ys, hys, hP⟩
       have : ys = fun i ↦ f i v := funext hys
       rcases this; exact hP
@@ -557,8 +556,7 @@ lemma DefinableRel.comp {P : V → V → Prop} {k} {f g : (Fin k → V) → V}
     (hP : Γ-[ℬ, m + 1].DefinableRel P)
     (hf : 𝚺-[ℬ, m + 1].DefinableFunction f) (hg : 𝚺-[ℬ, m + 1].DefinableFunction g) :
     Γ-[ℬ, m + 1].Definable fun v ↦ P (f v) (g v) :=
-  Definable.substitution (f := ![f, g]) hP (by simp [Fin.forall_fin_succ, hf,
-    hg])
+  Definable.substitution (f := ![f, g]) hP (by simp_all)
 
 lemma DefinableRel₃.comp {k} {P : V → V → V → Prop} {f₁ f₂ f₃ : (Fin k → V) → V}
     (hP : Γ-[ℬ, m + 1].DefinableRel₃ P)
@@ -685,7 +683,7 @@ lemma of_sigmaOne [L.Eq] [Tarski.Structure.Eq L V]
   .of_zero (Γ' := 𝚺)
     ⟨.mkSigma “x. x = !!(Rew.subst (fun x ↦ #(e x).succ) t)” (Hierarchy.of_open (by simp)),
       fun v ↦ by
-    simp [Semiterm.val_substs, Function.comp_def]⟩
+    simp [Function.comp_def]⟩
 
 @[simp] lemma term [L.Eq] [Tarski.Structure.Eq L V] (t : Semiterm L V k) :
     ℌ.DefinableFunction fun v : Fin k → V ↦ t.val v id :=

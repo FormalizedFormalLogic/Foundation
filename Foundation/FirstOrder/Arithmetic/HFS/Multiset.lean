@@ -64,8 +64,7 @@ lemma pair_mem_union_iff {s t x y : V} :
   constructor
   · intro h
     obtain ⟨z, hz, hp⟩ := mem_union_iff.mp h
-    obtain ⟨rfl, hy⟩ := pair_ext_iff.mp hp
-    exact ⟨hz, hy⟩
+    simp_all
   · rintro ⟨hx, rfl⟩
     exact mem_union_iff.mpr ⟨x, hx, rfl⟩
 
@@ -74,7 +73,7 @@ lemma pair_mem_union_iff {s t x y : V} :
 
 lemma union_isMapping (s t : V) : IsMapping (s +ₘ t) := by
   intro x hx
-  have hdom : x ∈ domain s ∪ domain t := by simpa [domain_union] using hx
+  have hdom : x ∈ domain s ∪ domain t := by simpa using hx
   exact ExistsUnique.intro (count s x + count t x)
     (pair_mem_union_iff.mpr ⟨hdom, rfl⟩)
     (fun y hy ↦ (pair_mem_union_iff.mp hy).2)
@@ -177,8 +176,7 @@ private lemma union_graph {u s t : V} :
       exact mem_union_iff.mpr ⟨x, hx, rfl⟩
     · intro hp
       obtain ⟨x, hx, rfl⟩ := mem_union_iff.mp hp
-      obtain ⟨_, _, rfl, _, _, rfl, p, hp, rfl⟩ := h₂ x hx
-      exact hp
+      grind
   · rintro rfl
     exact ⟨domain s, by simp, rfl, domain t, by simp, rfl,
       domain s ∪ domain t, by simp, rfl,

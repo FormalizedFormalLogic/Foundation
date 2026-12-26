@@ -273,7 +273,7 @@ def rewrite (f : ℕ → SyntacticTerm L) {Γ : Sequent L} {Ξ : Head L} : Γ �
       (Ξ := Head.rewrite f Ξ) (φ := Rew.rewrite (Rew.bShift ∘ f) ▹ φ) <|
       (rewrite g d).cast
         (by simp [g, Rewriting.shifts, free_rewrite_eq, shift_rewrite_eq, Function.comp_def])
-        (by cases Ξ <;> simp [g, Head.rewrite, Head.shift, shift_rewrite_eq]))
+        (by cases Ξ <;> simp [g, Head.rewrite, shift_rewrite_eq]))
       |>.cast (by simp [Rew.q_rewrite])
 
 /-- Height of an LJ derivation, with initial rules at height zero (standard definition). -/
@@ -462,8 +462,7 @@ def deduct : (adjoin φ T).Proof ψ → T.Proof (φ 🡒 ψ)
         intro θ hθ
         rcases Multiset.mem_map.mp hθ with ⟨χ, hχ, rfl⟩
         by_cases h : χ = φ
-        · subst χ
-          simp
+        · simp_all
         · exact Multiset.mem_add.mpr <| Or.inl <|
             Multiset.mem_map_of_mem Rewriting.emb <| Multiset.mem_filter_of_mem hχ h)⟩
 

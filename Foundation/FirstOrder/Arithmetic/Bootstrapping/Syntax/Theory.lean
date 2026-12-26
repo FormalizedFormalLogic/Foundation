@@ -108,7 +108,7 @@ variable [L.LORDefinable]
 @[simp] lemma quote_mem_axiomClass_iff : (⌜σ⌝ : ℕ) ∈ T.axiomClass ↔ σ ∈ T :=
   (Bounding.Prenex.models_toAlternatingPrenex
     (directedCollection_of_models_CollectionOnPrenexHierarchy ℕ 𝚺 1) _ _).trans <| by
-    simpa [models_iff] using Presentation.mem_iff (T := T) σ
+    simpa using Presentation.mem_iff (T := T) σ
 
 lemma exists_isAxiomWitness (h : σ ∈ T) : ∃ w : ℕ, T.IsAxiomWitness w ⌜σ⌝ :=
   mem_axiomClass_iff.mp (quote_mem_axiomClass_iff.mpr h)
@@ -136,7 +136,7 @@ variable [L.LORDefinable] [T.Presentation 𝚺 1] {V : Type*} [ORingStructure V]
 
 lemma isAxiomWitness_axiomWitness (h : σ ∈ T) :
     T.IsAxiomWitness (axiomWitness σ h : V) ⌜σ⌝ := by
-  simpa [axiomWitness, Sentence.coe_quote_eq_quote] using
+  simpa [axiomWitness] using
     isAxiomWitness_natCast_iff (V := V).mpr (exists_isAxiomWitness h).choose_spec
 
 lemma quote_mem_axiomClass (h : σ ∈ T) : (⌜σ⌝ : V) ∈ T.axiomClass :=
@@ -156,7 +156,7 @@ abbrev add (dT : T.Presentation 𝚺 1) (dU : U.Presentation 𝚺 1) : (T ∪ U)
   prenex := ((alternatingPrenex T).or ⟨_, rfl⟩ (alternatingPrenex U)).toPrenex
   mem_iff σ := by
     have h := directedCollection_of_models_CollectionOnPrenexHierarchy ℕ 𝚺 1;
-    simpa [models_iff, alternatingPrenex, Bounding.AlternatingPrenex.models_or h,
+    simpa [alternatingPrenex, Bounding.AlternatingPrenex.models_or h,
       Bounding.Prenex.models_toAlternatingPrenex h, -Bounding.AlternatingPrenex.val_sigmaInv]
       using or_congr (dT.mem_iff σ) (dU.mem_iff σ)
 
@@ -173,14 +173,14 @@ abbrev ofEq {Γ : Polarity} {s : ℕ} (dT : T.Presentation Γ s) (h : T = U) :
 instance empty : (∅ : Theory L).Presentation 𝚺 1 where
   prenex := Bounding.AlternatingPrenex.falsum.toPrenex
   mem_iff σ := by
-    simp [models_iff, Bounding.AlternatingPrenex.models_falsum,
+    simp [Bounding.AlternatingPrenex.models_falsum,
       -Bounding.AlternatingPrenex.val_sigmaInv]
 
 abbrev singleton (φ : Sentence L) : Theory.Presentation {φ} 𝚺 1 where
   prenex := (Bounding.AlternatingPrenex.ofΔ₀ ⟨“x. x = ↑(Encodable.encode φ)”,
     (Bounding.Hierarchy.zero_iff_bounded (Γ := 𝚺)).mp (by simp)⟩ 𝚺 1).toPrenex
   mem_iff σ := by
-    simp [models_iff, Bounding.AlternatingPrenex.models_ofΔ₀, Sentence.quote_eq_encode,
+    simp [Bounding.AlternatingPrenex.models_ofΔ₀, Sentence.quote_eq_encode,
       -Bounding.AlternatingPrenex.val_sigmaInv]
 
 instance (φ : Sentence L) : Theory.Presentation {φ} 𝚺 1 := singleton φ

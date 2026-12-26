@@ -54,8 +54,7 @@ noncomputable def construction : Language.TermRec.Construction V blueprint where
   fvar_defined := .mk fun v ↦ by simp [blueprint]
   func_defined := .mk fun v ↦ by
     simp only [blueprint];
-    split_ifs <;> simp_all [numeral_eq_natCast, zeroIndex_ne_oneIndex.symm,
-      addIndex_ne_mulIndex.symm];
+    split_ifs <;> simp_all [zeroIndex_ne_oneIndex.symm, addIndex_ne_mulIndex.symm];
     tauto;
 
 end TermVal

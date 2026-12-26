@@ -50,9 +50,7 @@ theorem exists_fixpoint (hpq : p ≠ q) (hA : A.ModalizedIn p) (hq : q ∉ A.ato
         intro Rxy;
         have := forces_subst_single_congr_of_modalizedIn (x := y) (B := #p) (C := #q) hA
           fun z Ryz ↦ ih z Ryz (IsTrans.trans _ _ _ Rxy Ryz);
-        have := h₁ y Rxy;
-        have := h₂ y Rxy;
-        simp_all [forces_iff];
+        grind
     have := forces_subst_single_congr_of_modalizedIn (B := #p) (C := #q) hA h₃;
     exact ⟨A⟦p ↦ #q⟧, by simp, by simp_all [hx A (by simp)]⟩;
   obtain ⟨D, hD⟩ := Gentzen.exists_interpolant (Γ₁ := {A, □(A 🡘 #p)})

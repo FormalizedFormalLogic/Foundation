@@ -26,7 +26,7 @@ lemma term_monotone {ξ : Type*} {n : ℕ} (t : Semiterm L ξ n)
     {fv₁ fv₂ : Fin n → M} {bv₁ bv₂ : ξ → M}
     (he : ∀ i, fv₁ i ≤ fv₂ i) (hε : ∀ i, bv₁ i ≤ bv₂ i) :
     t.val fv₁ bv₁ ≤ t.val fv₂ bv₂ := by
-  induction t <;> simp [*, Semiterm.val_func, Monotone.monotone]
+  induction t <;> simp [*, Monotone.monotone]
 
 end Monotone
 

@@ -211,12 +211,7 @@ instance empty' (𝓜 : M) : 𝓜 ⊧* (∅ : Set F) := ⟨by simp⟩
 @[simp] lemma union_iff {T U : Set F} {𝓜 : M} :
     𝓜 ⊧* T ∪ U ↔ 𝓜 ⊧* T ∧ 𝓜 ⊧* U := by
   simp only [modelsSet_iff, Set.mem_union]
-  constructor
-  · intro h
-    exact ⟨fun _ hf => h (Or.inl hf), fun _ hf => h (Or.inr hf)⟩
-  · rintro ⟨h₁, h₂⟩ φ (h | h)
-    · exact h₁ h
-    · exact h₂ h
+  grind
 
 @[simp] lemma image_iff {ι} {φ : ι → F} {A : Set ι} {𝓜 : M} :
     𝓜 ⊧* φ '' A ↔ ∀ i ∈ A, 𝓜 ⊧ φ i := by simp [modelsSet_iff]
@@ -283,9 +278,7 @@ lemma consequence_iff_not_satisfiable [LogicalConnective F] [LogicalNeutral F] [
     T ⊨[M] φ ↔ ¬Satisfiable M (insert (∼φ) T) := by
   suffices (∀ {𝓜 : M}, 𝓜 ⊧* T → 𝓜 ⊧ φ) ↔ ∀ (x : M), x ⊭ φ → ¬x ⊧* T by
     simpa [consequence_iff, Satisfiable]
-  constructor
-  · intro h 𝓜 hf hT; have : 𝓜 ⊧ φ := h hT; contradiction
-  · intro h 𝓜; contrapose; exact h 𝓜
+  grind
 
 lemma weakening {T U : Set F} {φ} (h : T ⊨[M] φ) (ss : T ⊆ U) : U ⊨[M] φ :=
   consequence_iff.mpr fun hs => consequence_iff.mp h (ModelsSet.of_subset hs ss)

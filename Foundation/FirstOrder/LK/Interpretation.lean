@@ -113,7 +113,7 @@ variable {π}
 lemma dom_iff {x : M} : π.Dom x ↔ π.domain.val ![x] := iff_of_eq rfl
 
 lemma domain_exists [Nonempty M] [M↓[L₁] ⊧* T] : ∃ x : M, π.Dom x := by
-  simpa [models_iff] using! models_of_provable (M := M) inferInstance π.domain_nonempty
+  simpa using! models_of_provable (M := M) inferInstance π.domain_nonempty
 
 variable (π M)
 
@@ -169,7 +169,7 @@ variable [Nonempty M] [M↓[L₁] ⊧* T] [Tarski.Structure.Eq L₁ M]
 
 lemma func_existsUnique_on_dom {k} (f : L₂.Func k) :
     ∀ (v : Fin k → M), (∀ i, π.Dom (v i)) → ∃! y, π.Dom y ∧ (π.func f).val (y :> v) := by
-  simpa [Dom, models_iff, Function.comp_def, Matrix.constant_eq_singleton] using
+  simpa [Dom, Function.comp_def, Matrix.constant_eq_singleton] using
     models_of_provable (M := M) inferInstance (π.func_defined f)
 
 lemma func_existsUnique {k} (f : L₂.Func k) (v : Fin k → π.Model M) :
@@ -197,7 +197,7 @@ lemma rel_iff {k} (r : L₂.Rel k) (v : Fin k → π.Model M) :
     (π.rel Language.Eq.eq).val ![(a : M), (b : M)] ↔ a = b := by
   have : M↓[L₁] ⊧* T := inferInstance
   have : ∀ x y : M, π.Dom x → π.Dom y → ((π.rel Language.Eq.eq).val ![x, y] ↔ x = y) := by
-    simpa [models_iff, Matrix.comp_vecCons', Matrix.constant_eq_singleton, ←dom_iff]
+    simpa [Matrix.comp_vecCons', Matrix.constant_eq_singleton, ←dom_iff]
       using models_of_provable this π.preserve_eq
   simpa using this a b
 
@@ -207,7 +207,7 @@ lemma rel_iff {k} (r : L₂.Rel k) (v : Fin k → π.Model M) :
   simp [Matrix.fun_eq_vec_two (v := fun i ↦ (v i : M))]
 
 instance : Tarski.Structure.Eq L₂ (π.Model M) where
-  eq a b := by simp [Operator.val, Operator.Eq.sentence_eq, eval_rel]
+  eq a b := by simp [Operator.val, Operator.Eq.sentence_eq]
 
 lemma func_iff {k} {f : L₂.Func k} {y : π.Model M} {v : Fin k → π.Model M} :
     y = Tarski.Structure.func f v ↔ (π.func f).val (↑y :> fun i ↦ (v i : M)) :=
@@ -260,8 +260,8 @@ lemma eval_translateRel_iff {n k} {ε : ξ → π.Model M} (e : Fin n → π.Mod
         Semiformula.Eval (M := M) (w i :> fun i ↦ ↑(e i)) (fun i ↦ ↑(ε i)) (π.varEqual (v i))) →
       (π.rel R).val w) ↔
     (π.rel R).val (fun i ↦ ((v i).val (M := π.Model M) e ε : M)) by
-      simpa [translateRel, Matrix.comp_vecCons', rel_iff,
-        Matrix.constant_eq_singleton, Semiterm.val_rew, ←dom_iff, Function.comp_def]
+      simpa [translateRel, Matrix.comp_vecCons', Matrix.constant_eq_singleton, ←dom_iff,
+        Function.comp_def]
   constructor
   · intro h
     exact h (fun i ↦ ↑((v i).val (M := π.Model M) e ε)) (fun i ↦ by simp [eval_varEqual_iff])
@@ -276,8 +276,8 @@ lemma eval_translateRel_iff {n k} {ε : ξ → π.Model M} (e : Fin n → π.Mod
 lemma eval_translate_iff {φ : Semiformula L₂ ξ n} {ε : ξ → π.Model M} {e : Fin n → π.Model M} :
     Semiformula.Eval (M := M) (fun i ↦ e i) (fun i ↦ ε i) (π.translate φ) ↔ φ.Eval e ε := by
   match φ with
-  |  .rel R v => simp [translate_rel, eval_rel, eval_translateRel_iff, Function.comp_def]
-  | .nrel R v => simp [translate_nrel, eval_nrel, eval_translateRel_iff, Function.comp_def]
+  |  .rel R v => simp [translate_rel, eval_translateRel_iff, Function.comp_def]
+  | .nrel R v => simp [translate_nrel, eval_translateRel_iff, Function.comp_def]
   |         ⊤ => simp
   |         ⊥ => simp
   |     φ ⋏ ψ => simp [eval_translate_iff (φ := φ), eval_translate_iff (φ := ψ)]
@@ -308,7 +308,7 @@ lemma evalb_doubleton_translate_iff {φ : Semisentence L₂ 2} {x y : π.Model M
 
 lemma translate_iff {σ : Sentence L₂} :
     M↓[L₁] ⊧ π.translate σ ↔ (π.Model M)↓[L₂] ⊧ σ := by
-  simpa [models_iff, Matrix.empty_eq, Empty.eq_elim] using
+  simpa [Matrix.empty_eq, Empty.eq_elim] using
     eval_translate_iff (M := M) (π := π) (ε := Empty.elim) (e := ![]) (φ := σ)
 
 end Model
@@ -324,17 +324,16 @@ protected def id : DirectTranslation T L₁ where
   domain_nonempty := by
     apply Theory.Proof.complete_on_eq_models.{_, 0}
     intro M _ _ _ _
-    simp [models_iff, Semiformula.Operator.val]
+    simp [Semiformula.Operator.val]
   func_defined {k} f := by
     apply Theory.Proof.complete_on_eq_models.{_, 0}
     intro M _ _ _ _
-    simp [models_iff, Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq,
-      Matrix.comp_vecCons',
+    simp [Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq, Matrix.comp_vecCons',
       Matrix.constant_eq_singleton, Function.comp_def]
   preserve_eq := by
     apply Theory.Proof.complete_on_eq_models.{_, 0}
     intro M _ _ _ _
-    simp [models_iff, Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq]
+    simp [Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq]
 
 lemma id_func_def :
     (DirectTranslation.id T).func f = ⟨“z. z = !!(Semiterm.func f (#·.succ))”⟩ := rfl
@@ -367,8 +366,8 @@ variable [Nonempty M] [M↓[L₁] ⊧* T] [Tarski.Structure.Eq L₁ M]
         (v i).val (M := M) (fun x ↦ e x) (fun x ↦ ε x) := fun i ↦
       id_val_eq (t := v i) (e := e) (ε := ε)
     symm
-    simp [Semiterm.val_func, Model.func_iff', id_func_def, Operator.val,
-      Operator.Eq.sentence_eq, eval_rel, this, Function.comp_def]
+    simp [Model.func_iff', id_func_def, Operator.val, Operator.Eq.sentence_eq, this,
+      Function.comp_def]
 
 @[simp] lemma id_models_iff
     {ε : ξ → (DirectTranslation.id T).Model M} {e : Fin n → (DirectTranslation.id T).Model M}
@@ -571,7 +570,7 @@ lemma val_compDirectTranslation_Model_equiv {t : Semiterm L₃ ξ n}
     suffices
       (↑(Tarski.Structure.func f fun i ↦ (v i).val (M := τ.Model (π.Model M)) e' ε') : M) =
       (Tarski.Structure.func f fun i ↦ (v i).val (M := (compDirectTranslation τ π).Model M) e ε) by
-      symm; simpa [Semiterm.val_func]
+      symm; simpa
     apply Model.func_iff'.mpr
     constructor
     · simp [compDirectTranslation_Dom_iff]

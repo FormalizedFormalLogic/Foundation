@@ -352,7 +352,6 @@ lemma bitRemove_lt_of_mem {i a : V} (h : i ∈ a) : bitRemove i a < a := by
 
 lemma pos_of_nonempty {i a : V} (h : i ∈ a) : 0 < a := by
   by_contra A
-  rcases show a = 0 by simpa using A
   simp_all
 
 @[simp] lemma mem_insert (i a : V) : i ∈ insert i a := by simp
@@ -450,7 +449,7 @@ noncomputable def under (a : V) : V := Exp.exp a - 1
 
 private lemma under_graph (x y : V) : y = under x ↔ y + 1 = Exp.exp x := by
   constructor
-  · rintro rfl; simp [under, sub_add_self_of_le]
+  · rintro rfl; simp [under]
   · intro h
     have := congr_arg (· - 1) h
     simpa [under] using this
@@ -544,17 +543,14 @@ lemma lt_of_lt_log {a b : V} (pos : 0 < b) (h : ∀ i ∈ a, i < log b) : a < b 
   have : i ∈ under i := by rw [h]; simp [mem_under_iff, lt]
   contradiction, by rintro rfl; simp⟩
 
-@[simp] lemma under_zero : under (0 : V) = ∅ := mem_ext (by simp [mem_under_iff])
+@[simp] lemma under_zero : under (0 : V) = ∅ := mem_ext (by simp)
 
 @[simp] lemma under_succ (i : V) : under (i + 1) = insert i (under i) :=
-  mem_ext (by simp [mem_under_iff, lt_succ_iff_le, le_iff_eq_or_lt])
+  mem_ext (by simp [le_iff_eq_or_lt])
 
 lemma insert_remove {i a : V} (h : i ∈ a) : insert i (bitRemove i a) = a := mem_ext <| by
   suffices ∀ j, j = i ∨ j ≠ i ∧ j ∈ a ↔ j ∈ a by simpa
-  intro j
-  constructor
-  · rintro (rfl | ⟨_, hj⟩) <;> assumption
-  · intro hj; simp [hj, eq_or_ne j i]
+  grind
 
 end model
 
@@ -570,7 +566,7 @@ lemma finset_comprehension_aux (Γ : Polarity) {P : V → Prop} (hP : Γᴬ_[m]-
   ∃ s < Exp.exp a, ∀ i < a, i ∈ s ↔ P i := by
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (show 1 ≤ m from Fact.out)
   have : ∃ s < Exp.exp a, ∀ i < a, P i → i ∈ s :=
-    ⟨under a, pred_lt_self_of_pos (by simp), fun i hi _ ↦ by simpa [mem_under_iff] using hi⟩
+    ⟨under a, pred_lt_self_of_pos (by simp), fun i hi _ ↦ by simpa using hi⟩
   rcases this with ⟨s, hsn, hs⟩
   have : Γ.altᴬ_[m].DefinablePred (fun s : V ↦ ∀ i < a, P i → i ∈ s) := by
     apply Bounding.HierarchySymbol.Definable.arithmetic_ball_blt
@@ -582,17 +578,13 @@ lemma finset_comprehension_aux (Γ : Polarity) {P : V → Prop} (hP : Γᴬ_[m]-
   have : ∃ t, (∀ i < a, P i → i ∈ t) ∧ ∀ t' < t, ∃ x < a, P x ∧ x ∉ (t' : V) := by
     simpa using InductionOnHierarchy.least_number Γ.alt m this hs
   rcases this with ⟨t, ht, t_minimal⟩
-  have t_le_s : t ≤ s := not_lt.mp (by
-    intro lt
-    rcases t_minimal s lt with ⟨i, hin, hi, his⟩
-    exact his (hs i hin hi))
+  have t_le_s : t ≤ s := not_lt.mp (by grind)
   have : ∀ i < a, i ∈ t → P i := by
     intro i _ hit
     by_contra Hi
     have : ∃ j < a, P j ∧ (j ∈ t → j = i) := by
       simpa [not_imp_not] using t_minimal (bitRemove i t) (bitRemove_lt_of_mem hit)
-    rcases this with ⟨j, hjn, Hj, hm⟩
-    rcases hm (ht j hjn Hj); contradiction
+    grind
   exact ⟨t, lt_of_le_of_lt t_le_s hsn, fun i hi ↦ ⟨this i hi, ht i hi⟩⟩
 
 theorem finset_comprehension {Γ} {P : V → Prop} (hP : Γᴬ_[m]-Predicate P) (a : V) :

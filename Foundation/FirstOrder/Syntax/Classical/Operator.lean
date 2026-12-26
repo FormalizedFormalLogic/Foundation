@@ -58,14 +58,14 @@ lemma bv_operator {k} (o : Operator L k) (v : Fin k → Semiterm L ξ (n + 1)) :
   induction s
   case bvar => simp
   case fvar => contradiction
-  case func => simp [Rew.func, bv_func, Finset.biUnion_biUnion, *]
+  case func => simp [bv_func, Finset.biUnion_biUnion, *]
 
 lemma positive_operator_iff {k} {o : Operator L k} {v : Fin k → Semiterm L ξ (n + 1)} :
     (o.operator v).Positive ↔ ∀ i ∈ o.term.bv, (v i).Positive := by
   simpa [Positive, bv_operator] using ⟨fun h i hi x hx ↦ h x i hi hx, fun h x i hi hx ↦ h i hi x hx⟩
 
 @[simp] lemma positive_const (c : Const L) : (c : Semiterm L ξ (n + 1)).Positive := by
-  simp [const, positive_operator_iff]
+  simp [positive_operator_iff]
 
 -- f.operator ![ ... f.operator ![f.operator ![z, t 0], t 1], ... ,t (n-1)]
 def foldr (f : Operator L 2) (z : Operator L k) : List (Operator L k) → Operator L k
@@ -78,7 +78,7 @@ def foldr (f : Operator L 2) (z : Operator L k) : List (Operator L k) → Operat
   (os : List (Operator L k))
   (v : Fin k → Semiterm L ξ n) :
     (f.foldr z (o :: os)).operator v = f.operator ![(f.foldr z os).operator v, o.operator v] := by
-  simp [foldr, operator_comp, Matrix.fun_eq_vec_two]
+  simp [foldr, Matrix.fun_eq_vec_two]
 
 def iterr (f : Operator L 2) (z : Const L) : (n : ℕ) → Operator L n
   | 0     => z
@@ -216,10 +216,9 @@ end npow
     ((Operator.npow L k).operator ![t]).Positive ↔ k = 0 ∨ t.Positive := by
   cases k
   case zero =>
-    simp [positive_operator_iff, operator_comp, npow_zero]
+    simp [positive_operator_iff, npow_zero]
   case succ k n =>
-    simp [positive_operator_iff, operator_comp, npow_succ, Mul.term_eq,
-      bv_func, Fin.forall_fin_succ, bvar]
+    simp [positive_operator_iff, npow_succ, Mul.term_eq, bv_func, Fin.forall_fin_succ]
     tauto
 
 namespace GödelNumber
@@ -466,7 +465,7 @@ protected lemma operator' (o : Semiterm.Operator L k) (v : Fin k → Semiterm L 
 @[simp] lemma finitary3 (o : Semiterm.Operator L 3) (t₁ t₂ t₃ : Semiterm L ξ₁ n₁) :
     ω (o.operator ![t₁, t₂, t₃]) = o.operator ![ω t₁, ω t₂, ω t₃] := by simp [ω.operator']
 
-@[simp] protected lemma const (c : Semiterm.Const L) : ω c = c := by simp [Semiterm.Operator.const]
+@[simp] protected lemma const (c : Semiterm.Const L) : ω c = c := by simp
 
 lemma hom_operator (o : Semiformula.Operator L k) (v : Fin k → Semiterm L ξ₁ n₁) :
     ω ▹ o.operator v = o.operator fun i ↦ ω (v i) := by

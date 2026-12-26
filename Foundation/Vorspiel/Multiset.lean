@@ -64,8 +64,7 @@ lemma add_map_subset_map_filter_add_atom [DecidableEq α]
   · exact mem_add.mpr (Or.inr hb)
   · obtain ⟨c, hc, rfl⟩ := mem_map.mp hb
     by_cases h : c = a
-    · subst c
-      exact mem_add.mpr <| Or.inl <| mem_add.mpr <| Or.inr <| by simp
+    · simp_all
     · exact mem_add.mpr <| Or.inl <| mem_add.mpr <| Or.inl <|
         mem_map.mpr ⟨c, mem_filter.mpr ⟨hc, h⟩, rfl⟩
 

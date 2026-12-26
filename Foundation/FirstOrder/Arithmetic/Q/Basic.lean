@@ -15,9 +15,7 @@ lemma Nat.iff_lt_exists_add_succ {n m : ℕ} : n < m ↔ ∃ k, m = n + (k + 1) 
   · intro h;
     use m - n - 1;
     omega;
-  · rintro ⟨k, rfl⟩;
-    apply Nat.lt_add_of_pos_right;
-    omega;
+  grind
 
 namespace FFL.FirstOrder.Arithmetic
 
@@ -45,22 +43,21 @@ open ORingStructure
   cases h
   case ltDef =>
     suffices ∀ a b : ℕ, a < b ↔ ∃ c : ℕ, c + (a + 1) = b by
-      simpa [models_iff]
+      simpa
     intro a b
     constructor;
     · intro h;
       use (b - a - 1);
       omega;
-    · rintro ⟨c, hc⟩;
-      omega;
+    grind
   case zeroOrSucc =>
-    simp [models_iff]
+    simp
     omega;
   case equal h =>
-    suffices σ.Evalb ![] by simpa [models_iff]
+    suffices σ.Evalb ![] by simpa
     have : ℕ↓[ℒₒᵣ] ⊧* (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) := inferInstance
     exact models_theory_iff.mp this _ h
-  repeat case _ => simp [models_iff, add_assoc, mul_add]⟩
+  repeat case _ => simp [add_assoc, mul_add]⟩
 
 instance : 𝗘𝗤 ℒₒᵣ ⪯ 𝗤 :=
   Entailment.WeakerThan.ofSubset <| fun φ hp ↦ IsRobinsonQAxiom.equal φ hp
@@ -79,29 +76,29 @@ end RobinsonQ
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗤]
 
 @[simp] protected lemma succ_ne_zero : ∀ a : M, a + 1 ≠ 0 := by
-  simpa [models_iff] using Theory.models M _ IsRobinsonQAxiom.succNeZero
+  simpa using Theory.models M _ IsRobinsonQAxiom.succNeZero
 
 lemma succ_inj {a b : M} : a + 1 = b + 1 → a = b := by
-  have := by simpa [models_iff] using Theory.models M _ IsRobinsonQAxiom.succInj
+  have := by simpa using Theory.models M _ IsRobinsonQAxiom.succInj
   exact this a b
 
 @[simp] protected lemma add_zero {a : M} : a + 0 = a := by
-  have := by simpa [models_iff] using Theory.models M _ IsRobinsonQAxiom.addZero
+  have := by simpa using Theory.models M _ IsRobinsonQAxiom.addZero
   exact this a
 
 protected lemma add_succ (a b : M) : a + (b + 1) = a + b + 1 := by
-  have := by simpa [models_iff] using Theory.models M _ IsRobinsonQAxiom.addSucc
+  have := by simpa using Theory.models M _ IsRobinsonQAxiom.addSucc
   exact this a b
 
 @[simp] protected lemma mul_zero (a : M) : a * 0 = 0 := by
-  have := by simpa [models_iff] using Theory.models M _ IsRobinsonQAxiom.mulZero
+  have := by simpa using Theory.models M _ IsRobinsonQAxiom.mulZero
   exact this a
 
 protected lemma mul_succ : ∀ a b : M, a * (b + 1) = a * b + a := by
-  simpa [models_iff] using Theory.models M _ IsRobinsonQAxiom.mulSucc
+  simpa using Theory.models M _ IsRobinsonQAxiom.mulSucc
 
 lemma zero_or_succ (a : M) : a = 0 ∨ ∃ b : M, a = b + 1 := by
-  have := by simpa [models_iff] using Theory.models M _ IsRobinsonQAxiom.zeroOrSucc
+  have := by simpa using Theory.models M _ IsRobinsonQAxiom.zeroOrSucc
   exact this a
 
 lemma exists_succ_of_ne_zero {a : M} (ha : a ≠ 0) : ∃ b : M, a = b + 1 := by
@@ -113,15 +110,14 @@ lemma exists_succ_of_ne_zero' {a : M} (ha : a ≠ 0) : ∃ b : M, b + 1 = a := b
   use b;
 
 protected lemma lt_def {a b : M} : a < b ↔ ∃ c : M, c + (a + 1) = b := by
-  have := by simpa [models_iff] using Theory.models M _ IsRobinsonQAxiom.ltDef
+  have := by simpa using Theory.models M _ IsRobinsonQAxiom.ltDef
   exact this a b
 
 @[simp]
 lemma one_ne_zero : (1 : M) ≠ 0 := by
   by_contra h;
   apply Arithmetic.succ_ne_zero (M := M) (a := 0);
-  rw [h];
-  apply Arithmetic.add_zero;
+  simp_all
 
 @[simp]
 lemma one_add_zero : (1 : M) + 0 = 1 := by simp;
@@ -315,10 +311,10 @@ instance : M↓[ℒₒᵣ] ⊧* 𝗥₀ := models_theory_iff.mpr <| by
   case equal h =>
     have : M↓[ℒₒᵣ] ⊧* (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) := inferInstance
     exact models_theory_iff.mp this _ h
-  case Ω₁ n m => simp [models_iff, numeral_add]
-  case Ω₂ n m => simp [models_iff, numeral_mul]
+  case Ω₁ n m => simp [numeral_add]
+  case Ω₂ n m => simp [numeral_mul]
   case Ω₃ n =>
-    suffices ∀ (x : M), x < numeral n ↔ ∃ i < n, x = numeral i by simpa [models_iff];
+    suffices ∀ (x : M), x < numeral n ↔ ∃ i < n, x = numeral i by simpa;
     apply iff_lt_numeral_exists_numeral;
 
 end R0
@@ -462,9 +458,9 @@ instance : OmegaAddOne↓[ℒₒᵣ] ⊧* 𝗤 := ⟨by
     have : OmegaAddOne↓[ℒₒᵣ] ⊧* 𝗘𝗤 ℒₒᵣ := inferInstance
     exact models_theory_iff.mp this _ h
   case succInj =>
-    suffices ∀ a b : OmegaAddOne, a + 1 = b + 1 → a = b by simpa [models_iff];
+    suffices ∀ a b : OmegaAddOne, a + 1 = b + 1 → a = b by simpa;
     intro _; apply OmegaAddOne.succ_inj;
-  all_goals simp [models_iff];
+  all_goals simp;
 ⟩
 
 end Countermodel

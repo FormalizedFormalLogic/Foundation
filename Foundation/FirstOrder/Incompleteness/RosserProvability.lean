@@ -59,7 +59,7 @@ theorem RosserProvable.to_provable {φ : V} : T.RosserProvable φ → Provable T
 lemma provable_of_standard_proof {n : ℕ} {φ : Sentence L} :
     Proof T (n : V) ⌜φ⌝ → T ⊢ φ := fun h ↦ by
   have : Proof T n ⌜φ⌝ ↔ Proof T (↑n : V) ⌜φ⌝ := by
-    simpa [Sentence.coe_quote_eq_quote] using
+    simpa using
       Defined.shigmaOne_absolute V (φ := proof T)
         (R := fun v ↦ Proof T (v 0) (v 1)) (R' := fun v ↦ Proof T (v 0) (v 1))
         Proof.defined Proof.defined ![n, ⌜φ⌝]
@@ -117,11 +117,11 @@ local prefix:90 "𝗥" => T.rosserPred
 
 theorem rosserProvable_D1 {σ} : T ⊢ σ → 𝗜𝚺₁ ⊢ 𝗥σ := fun h ↦
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff] using rosser_internalize_sentence h
+    simpa using rosser_internalize_sentence h
 
 theorem rosserProvable_rosser {σ} : T ⊢ ∼σ → 𝗜𝚺₁ ⊢ ∼𝗥σ := fun h ↦
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff] using not_rosserProvable_sentence h
+    simpa using not_rosserProvable_sentence h
 
 end
 
@@ -146,7 +146,7 @@ lemma rosserProvability_def (σ : Sentence L) : T.rosserProvability σ = T.rosse
 instance : T.rosserProvability.SoundOn ℕ :=
   ⟨fun h ↦ Bootstrapping.provable_iff_provable.mp <|
     Bootstrapping.ProvabilityComparison.le_to_provable <|
-      by simpa [models_iff, Provability.pr, Theory.RosserProvable] using h⟩
+      by simpa [Provability.pr, Theory.RosserProvable] using h⟩
 
 end rosserProvability
 

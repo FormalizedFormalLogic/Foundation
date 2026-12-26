@@ -31,11 +31,11 @@ local prefix:90 "□" => provabilityPred T
 
 /-- The derivability condition D1. -/
 theorem provable_D1 {σ} : T ⊢ σ → 𝗜𝚺₁ ⊢ □σ := fun h ↦
-  complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by simpa [models_iff] using internalize_provability (V := V) h
+  complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by simpa using internalize_provability (V := V) h
 
 /-- The derivability condition D2. -/
 theorem provable_D2 {σ π} : 𝗜𝚺₁ ⊢ □(σ 🡒 π) 🡒 □σ 🡒 □π :=
-  complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by simpa [models_iff] using modus_ponens_sentence T
+  complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by simpa using modus_ponens_sentence T
 
 variable (T)
 
@@ -51,7 +51,7 @@ lemma standardProvability_def (σ : Sentence L) :
     T.standardProvability σ = provabilityPred T σ := rfl
 
 instance : T.standardProvability.SoundOn ℕ :=
-  ⟨fun h ↦ by simpa [Arithmetic.standardProvability_def, models_iff] using h⟩
+  ⟨fun h ↦ by simpa [Arithmetic.standardProvability_def] using h⟩
 
 end
 
@@ -65,7 +65,7 @@ lemma provable_sigma_one_complete [𝗣𝗔⁻ ⪯ T] {σ : ArithmeticSentence}
     (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
     𝗜𝚺₁ ⊢ σ 🡒 □σ :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff] using Bootstrapping.Arithmetic.sigma_one_complete (T := T) (V := V) hσ
+    simpa using Bootstrapping.Arithmetic.sigma_one_complete (T := T) (V := V) hσ
 
 /-- The derivability condition D3. -/
 theorem provable_D3 [𝗣𝗔⁻ ⪯ T] {σ : ArithmeticSentence} :
@@ -80,7 +80,7 @@ lemma provable_D3_context [𝗣𝗔⁻ ⪯ T] [𝗜𝚺₁ ⪯ U] {Γ σ} (hσπ
   Γ ⊢[U] □□σ := FiniteContext.of' (weakening inferInstance provable_D3) ⨀ hσπ
 
 lemma provable_sound [U.SoundOnHierarchy 𝚺 1] {σ} : U ⊢ □σ → T ⊢ σ := fun h ↦ by
-  simpa [models_iff] using ArithmeticTheory.SoundOn.sound (F := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) h (by simp)
+  simpa using ArithmeticTheory.SoundOn.sound (F := ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) h (by simp)
 
 lemma provable_complete [U.SoundOnHierarchy 𝚺 1] [𝗜𝚺₁ ⪯ U] {σ} : T ⊢ σ ↔ U ⊢ □σ :=
   ⟨fun h ↦ weakening inferInstance (provable_D1 h), provable_sound⟩
@@ -122,7 +122,7 @@ lemma provable_standardProvability_imp_of_axiomClass_subset
     (σ : ArithmeticSentence) :
     𝗜𝚺₁ ⊢ T.standardProvability σ 🡒 U.standardProvability σ :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    simpa [models_iff, standardProvability_def] using
+    simpa [standardProvability_def] using
       fun hp ↦ (hp.toDerivable.of_ss (h V)).toProvable
 
 section

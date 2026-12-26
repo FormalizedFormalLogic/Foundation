@@ -92,13 +92,13 @@ lemma arithmetic_ball' [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
     {P : (Fin k → V) → V → Prop} {ℌ : HierarchySymbol ℬ[<, ℒₒᵣ]}
     (h : ℌ.Definable fun w ↦ P (w ·.succ) (w 0)) (t : ArithmeticSemiterm V k) :
     ℌ.Definable fun v ↦ ∀ x ≤ t.val v id, P v x :=
-  (arithmetic_ball h ‘!!t + 1’).of_iff fun _ ↦ by simp [lt_succ_iff_le]
+  (arithmetic_ball h ‘!!t + 1’).of_iff fun _ ↦ by simp
 
 lemma arithmetic_bexs' [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
     {P : (Fin k → V) → V → Prop} {ℌ : HierarchySymbol ℬ[<, ℒₒᵣ]}
     (h : ℌ.Definable fun w ↦ P (w ·.succ) (w 0)) (t : ArithmeticSemiterm V k) :
     ℌ.Definable fun v ↦ ∃ x ≤ t.val v id, P v x :=
-  (arithmetic_bexs h ‘!!t + 1’).of_iff fun _ ↦ by simp [lt_succ_iff_le]
+  (arithmetic_bexs h ‘!!t + 1’).of_iff fun _ ↦ by simp
 
 lemma arithmetic_ball_lt {P : (Fin k → V) → V → Prop} {f : (Fin k → V) → V}
     (hf : 𝚺ᴬ_[m + 1].DefinableFunction f)
@@ -119,7 +119,7 @@ lemma arithmetic_ball_le [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
     Γᴬ_[m + 1].Definable (fun v ↦ ∀ x ≤ f v, P v x) := by
   have h₁ : Γᴬ_[m + 1].Definable (fun v ↦ ∀ x < f v + 1, P v x) :=
     arithmetic_ball_lt (DefinableFunction₂.comp hf (.const 1)) h
-  exact h₁.of_iff fun v ↦ by simp [lt_succ_iff_le]
+  exact h₁.of_iff fun v ↦ by simp
 
 lemma arithmetic_bexs_le [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
     {P : (Fin k → V) → V → Prop} {f : (Fin k → V) → V}
@@ -128,7 +128,7 @@ lemma arithmetic_bexs_le [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
     Γᴬ_[m + 1].Definable (fun v ↦ ∃ x ≤ f v, P v x) := by
   have h₁ : Γᴬ_[m + 1].Definable (fun v ↦ ∃ x < f v + 1, P v x) :=
     arithmetic_bexs_lt (DefinableFunction₂.comp hf (.const 1)) h
-  exact h₁.of_iff fun v ↦ by simp [lt_succ_iff_le]
+  exact h₁.of_iff fun v ↦ by simp
 
 attribute [aesop 8 (rule_sets := [Definability]) safe]
   arithmetic_ball_lt arithmetic_ball_le arithmetic_bexs_lt arithmetic_bexs_le

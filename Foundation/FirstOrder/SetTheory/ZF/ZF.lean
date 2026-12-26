@@ -24,7 +24,7 @@ lemma replacement_exists_eval (φ : SetTheorySemiformula V 2) (X : V)
   `ψ`. -/
   let ψ := (Rew.rewriteMap φ.idxOfFVar) ▹ φ
   have whole := by
-    simpa [models_iff, Semiformula.eval_univCl, Axiom.replacementSchema]
+    simpa [Axiom.replacementSchema]
       using Theory.models V 𝗥𝗘𝗣𝗟 (IsReplacementAxiom.replacement ψ)
   have cond : ∀ x, ∃! y : V, ψ.Eval ![x, y] f := by
     simpa [ψ, f, Semiformula.eval_rewriteMap]
@@ -171,7 +171,7 @@ instance map_definable :
 noncomputable def result (v : Fin arity → V) : V → V := repl (c.map v) (by
   refine ⟨(Rew.embSubsts (#0 :> #1 :> fun i : Fin arity ↦ &(v i))) ▹ b.graph, ?_⟩
   intro x
-  simpa [Semiformula.eval_embSubsts, Matrix.comp_vecCons', Function.comp_def]
+  simpa [Matrix.comp_vecCons', Function.comp_def]
     using c.map_defined.iff (x 0 :> x 1 :> v))
 
 lemma result_defined :
@@ -189,7 +189,7 @@ lemma result_defined :
 
 @[simp] lemma mem_result {v : Fin arity → V} {y X : V} :
     y ∈ c.result v X ↔ ∃ x ∈ X, y = c.map v x := by
-  simp [result, repl_spec]
+  simp [result]
 
 end Construction
 

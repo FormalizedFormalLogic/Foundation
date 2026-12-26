@@ -305,8 +305,7 @@ protected lemma mem_or (h : (ψ ⋎ χ) ∈ φ.subformulas) : ψ ∈ φ.subformu
 
 @[grind! =>]
 protected lemma mem_neg (h : (∼ψ) ∈ φ.subformulas) : ψ ∈ φ.subformulas ∧ ⊥ ∈ φ.subformulas := by
-  rw [neg_def] at h;
-  grind;
+  grind
 
 example {_ : φ ∈ φ.subformulas} : φ ∈ φ.subformulas := by grind;
 example {_ : ψ 🡒 χ ∈ φ.subformulas} : ψ ∈ φ.subformulas := by grind

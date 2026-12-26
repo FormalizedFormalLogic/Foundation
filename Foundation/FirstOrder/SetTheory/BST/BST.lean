@@ -20,7 +20,7 @@ variable {V : Type*} [SetStructure V] [Nonempty V] [V↓[ℒₛₑₜ] ⊧* 𝗕
 
 lemma mem_ext_iff {x y : V} : x = y ↔ ∀ z, z ∈ x ↔ z ∈ y := by
   have := by
-    simpa [models_iff, IsBasicSetTheoryAxiom.extensionality] using
+    simpa [IsBasicSetTheoryAxiom.extensionality] using
       Theory.models V 𝗕𝗦𝗧 IsBasicSetTheoryAxiom.extensionality
   exact this x y
 
@@ -42,14 +42,10 @@ lemma subset_of_eq {x y : V} (h : x = y) : x ⊆ y := h ▸ subset_refl x
 lemma SSubset.iff {x y : V} : x ⊊ y ↔ x ⊆ y ∧ ∃ z ∈ y, z ∉ x := by
   constructor
   · rintro ⟨ss, eq⟩
-    refine ⟨ss, ?_⟩
-    contrapose eq
-    push Not at *
-    apply subset_antisymm ss eq
+    grind
   · rintro ⟨ss, ⟨z, hzy, hzx⟩⟩
     refine ⟨ss, ?_⟩
-    rintro rfl
-    contradiction
+    grind
 
 lemma SSubset.exists_not_mem {x y : V} (hxy : x ⊊ y) : ∃ z ∈ y, z ∉ x := (SSubset.iff.mp hxy).2
 
@@ -60,7 +56,7 @@ lemma SSubset.of_subset_of_not_mem_of_mem {x y z : V} (ss : x ⊆ y) (hzx : z �
 /-! ## Axiom of empty set -/
 
 lemma empty_exists : ∃ e : V, IsEmpty e := by
-  simpa [models_iff] using! Theory.models V 𝗕𝗦𝗧 IsBasicSetTheoryAxiom.empty_set
+  simpa using! Theory.models V 𝗕𝗦𝗧 IsBasicSetTheoryAxiom.empty_set
 
 lemma empty_existsUnique : ∃! e : V, IsEmpty e := by
   rcases empty_exists (V := V) with ⟨e, he⟩
@@ -95,7 +91,7 @@ lemma eq_empty_or_isNonempty (x : V) : x = ∅ ∨ IsNonempty x := by
 /-! ## Axiom of pairing -/
 
 lemma pairing_exists : ∀ x y : V, ∃ z : V, ∀ w, w ∈ z ↔ w = x ∨ w = y := by
-  simpa [models_iff, IsBasicSetTheoryAxiom.pairing] using
+  simpa [IsBasicSetTheoryAxiom.pairing] using
     Theory.models V 𝗕𝗦𝗧 IsBasicSetTheoryAxiom.pairing
 
 lemma pairing_existsUnique (x y : V) : ∃! z : V, ∀ w, w ∈ z ↔ w = x ∨ w = y := by
@@ -144,7 +140,7 @@ instance singleton.definable : ℒₛₑₜ-function₁[V] Singleton.singleton :
 /-! ## Axiom of union -/
 
 lemma union_exists : ∀ x : V, ∃ y : V, ∀ z, z ∈ y ↔ ∃ w ∈ x, z ∈ w := by
-  simpa [models_iff, IsBasicSetTheoryAxiom.union] using
+  simpa using
     Theory.models V 𝗕𝗦𝗧 IsBasicSetTheoryAxiom.union
 
 lemma union_existsUnique (x : V) : ∃! y : V, ∀ z, z ∈ y ↔ ∃ w ∈ x, z ∈ w := by
@@ -157,19 +153,19 @@ noncomputable def sUnion (x : V) : V := Classical.choose! (union_existsUnique x)
 
 prefix:110 "⋃ˢ " => sUnion
 
-lemma mem_sUnion_iff {x z : V} : z ∈ ⋃ˢ x ↔ ∃ y ∈ x, z ∈ y :=
+@[simp, grind =] lemma mem_sUnion_iff {x z : V} : z ∈ ⋃ˢ x ↔ ∃ y ∈ x, z ∈ y :=
   Classical.choose!_spec (union_existsUnique x) z
 
 def sUnion.dfn : SetTheorySemisentence 2 := “u x. ∀ z, z ∈ u ↔ ∃ w ∈ x, z ∈ w”
 
 instance sUnion.defined : ℒₛₑₜ-function₁[V] sUnion via sUnion.dfn :=
-  ⟨by intro v; simp [sUnion.dfn, mem_sUnion_iff, mem_ext_iff]⟩
+  ⟨by intro v; simp [sUnion.dfn, mem_ext_iff]⟩
 
 instance sUnion.definable : ℒₛₑₜ-function₁[V] sUnion := sUnion.defined.to_definable
 
-@[simp] lemma sUnion_empty_eq_empty : ⋃ˢ (∅ : V) = ∅ := by ext; simp [mem_sUnion_iff]
+@[simp] lemma sUnion_empty_eq_empty : ⋃ˢ (∅ : V) = ∅ := by ext; simp
 
-@[simp] lemma sUnion_singleton_eq (x : V) : ⋃ˢ ({x} : V) = x := by ext; simp [mem_sUnion_iff]
+@[simp] lemma sUnion_singleton_eq (x : V) : ⋃ˢ ({x} : V) = x := by ext; simp
 
 @[simp] lemma IsNonempty_sUnion_iff {x : V} : IsNonempty (⋃ˢ x) ↔ ∃ y ∈ x, IsNonempty y := by
   simp only [isNonempty_def, mem_sUnion_iff]
@@ -194,7 +190,7 @@ instance union.defined : ℒₛₑₜ-function₂[V] Union.union via union.dfn :
 instance union.definable : ℒₛₑₜ-function₂[V] Union.union := union.defined.to_definable
 
 @[simp] lemma mem_union_iff {x y z : V} : z ∈ x ∪ y ↔ z ∈ x ∨ z ∈ y := by
-  simp [union_def, mem_sUnion_iff]
+  simp [union_def]
 
 @[simp] lemma union_self_eq (x : V) : x ∪ x = x := by ext; simp
 
@@ -241,7 +237,7 @@ lemma union_insert (x y z : V) : x ∪ insert y z = insert y (x ∪ z) := by ext
 
 lemma pair_eq_doubleton (x y : V) : {x, y} = doubleton x y := by ext; simp
 
-@[simp] lemma sUnion_insert (x y : V) : ⋃ˢ insert x y = x ∪ ⋃ˢ y := by ext; simp [mem_sUnion_iff]
+@[simp] lemma sUnion_insert (x y : V) : ⋃ˢ insert x y = x ∪ ⋃ˢ y := by ext; simp
 
 @[simp] lemma subset_insert (x y : V) : y ⊆ insert x y := by simp [insert_def]
 
@@ -261,7 +257,7 @@ lemma pair_eq_doubleton (x y : V) : {x, y} = doubleton x y := by ext; simp
 /-! ## Axiom of power set -/
 
 lemma power_exists : ∀ x : V, ∃ y : V, ∀ z, z ∈ y ↔ z ⊆ x := by
-  simpa [models_iff, IsBasicSetTheoryAxiom.power_set] using
+  simpa [IsBasicSetTheoryAxiom.power_set] using
     Theory.models V 𝗕𝗦𝗧 IsBasicSetTheoryAxiom.power_set
 
 lemma power_existsUnique (x : V) : ∃! y : V, ∀ z, z ∈ y ↔ z ⊆ x := by
@@ -284,11 +280,11 @@ instance power.defined : ℒₛₑₜ-function₁[V] power via power.dfn :=
 
 instance power.definable : ℒₛₑₜ-function₁[V] power := power.defined.to_definable
 
-@[simp] lemma empty_mem_power (x : V) : ∅ ∈ ℘ x := by simp [mem_power_iff]
+@[simp] lemma empty_mem_power (x : V) : ∅ ∈ ℘ x := by simp
 
-@[simp] lemma self_mem_power (x : V) : x ∈ ℘ x := by simp [mem_power_iff]
+@[simp] lemma self_mem_power (x : V) : x ∈ ℘ x := by simp
 
-@[simp] lemma power_empty : ℘ (∅ : V) = {∅} := by ext; simp [mem_power_iff]
+@[simp] lemma power_empty : ℘ (∅ : V) = {∅} := by ext; simp
 
 @[simp] instance power_nonempty (x : V) : IsNonempty (℘ x) := ⟨x, by simp⟩
 

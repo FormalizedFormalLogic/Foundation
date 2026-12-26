@@ -40,7 +40,7 @@ lemma substNumerals_app_quote_quote
     (σ : ArithmeticSemisentence k) (π : Fin k → ArithmeticSemisentence k) :
     substNumerals (⌜σ⌝ : V) (fun i ↦ ⌜π i⌝) =
       ⌜((Rew.subst (fun i ↦ ⌜π i⌝)) ▹ σ : ArithmeticSentence)⌝ := by
-  simpa [Sentence.coe_quote_eq_quote] using substNumerals_app_quote (V := V) σ (fun i ↦ ⌜π i⌝)
+  simpa using substNumerals_app_quote (V := V) σ (fun i ↦ ⌜π i⌝)
 
 noncomputable def substNumeralParams (k : ℕ) (φ x : V) : V :=
   subst ℒₒᵣ (matrixToVec (numeral x :> fun i : Fin k ↦ qqBvar i)) φ
@@ -79,7 +79,7 @@ instance substNumerals.defined :
       v 0 = subst ℒₒᵣ (matrixToVec fun i ↦ numeral (v i.succ.succ)) (v 1) ↔
       ∃ x, ↑k = len x ∧ (∀ i : Fin k, x.[↑↑i] = numeral (v i.succ.succ)) ∧
         v 0 = subst ℒₒᵣ x (v 1) by
-    simpa [ssnums, substNumerals, numeral_eq_natCast]
+    simpa [ssnums, substNumerals]
   constructor
   · intro h
     refine ⟨matrixToVec fun i ↦ numeral (v i.succ.succ), ?_⟩
@@ -109,7 +109,7 @@ instance ssnumParams.defined :
       v 0 = subst ℒₒᵣ (numeral (v 2) ∷ matrixToVec fun i ↦ ^#↑i) (v 1) ↔
       ∃ x, ↑(k + 1) = len x ∧ x.[0] = numeral (v 2) ∧ (∀ (i : Fin k), x.[↑i + 1] = ^#↑i) ∧
         v 0 = subst ℒₒᵣ x (v 1) by
-    simpa [ssnumParams, substNumeralParams, numeral_eq_natCast]
+    simpa [ssnumParams, substNumeralParams]
   constructor
   · intro h
     use numeral (v 2) ∷ matrixToVec fun i : Fin k ↦ ^#↑i
@@ -171,7 +171,7 @@ lemma substNumeralItr_quote (σ : ArithmeticSemisentence 1) (π : ArithmeticSent
   | zero => simp;
   | succ k ih =>
     rw [Nat.cast_succ, substNumeralItr_succ, ih, Function.iterate_succ_apply'];
-    simpa [substNumeral, substNumerals, Sentence.coe_quote_eq_quote, Matrix.fun_eq_vec_one]
+    simpa [substNumeral, substNumerals, Matrix.fun_eq_vec_one]
       using substNumerals_app_quote (V := V) σ
         ![⌜(fun π : ArithmeticSentence ↦ (σ/[⌜π⌝] : ArithmeticSentence))^[k] π⌝]
 
@@ -197,7 +197,7 @@ theorem diagonal (θ : ArithmeticSemisentence 1) :
   complete.{0} T _ fun (V : Type) _ _ ↦ by
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory V 𝗜𝚺₁ T inferInstance
     suffices V ⊧/![] (fixedpoint θ) ↔ V ⊧/![⌜fixedpoint θ⌝] θ by
-      simpa [models_iff, Matrix.constant_eq_singleton]
+      simpa [Matrix.constant_eq_singleton]
     let t : V := ⌜diag θ⌝
     have ht : substNumeral t t = ⌜fixedpoint θ⌝ := by
       simp [t, fixedpoint, substNumeral_app_quote]
@@ -231,7 +231,7 @@ theorem multidiagonal (θ : Fin k → ArithmeticSemisentence k) :
   complete.{0} T _ fun (V : Type) _ _ ↦ by
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory V 𝗜𝚺₁ T inferInstance
     suffices V ⊧/![] (multifixedpoint θ i) ↔ V ⊧/(fun i ↦ ⌜multifixedpoint θ i⌝) (θ i) by
-      simpa [models_iff, Function.comp_def, Matrix.empty_eq]
+      simpa [Function.comp_def, Matrix.empty_eq]
     let t : Fin k → V := fun i ↦ ⌜multidiag (θ i)⌝
     have ht : ∀ i, substNumerals (t i) t = ⌜multifixedpoint θ i⌝ := by
       intro i; simp [t, multifixedpoint, substNumerals_app_quote_quote]
@@ -297,8 +297,7 @@ theorem parameterized_diagonal (θ : ArithmeticSemisentence (k + 1)) :
     suffices
         ∀ params : Fin k → V,
           V ⊧/params (parameterizedFixedpoint θ) ↔ V ⊧/(⌜parameterizedFixedpoint θ⌝ :> params) θ by
-      simpa [models_iff, Matrix.comp_vecCons', BinderNotation.finSuccItr, Function.comp_def,
-        Matrix.empty_eq]
+      simpa [Matrix.comp_vecCons', BinderNotation.finSuccItr, Function.comp_def, Matrix.empty_eq]
     intro params
     let t : V := ⌜parameterizedDiag θ⌝
     have ht : substNumeralParams k t t = ⌜parameterizedFixedpoint θ⌝ :=

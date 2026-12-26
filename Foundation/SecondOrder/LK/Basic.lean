@@ -92,7 +92,7 @@ instance : OneSidedLK.Cut (LK.Derivation (L := L)) where
 private lemma unshift₁_shift₁ {N n : ℕ} (φ : Semiproposition L N n) :
     (Rew.rewrite Nat.pred).app (Semiproposition.shift₁ φ) = φ := by
   induction φ using Semiformula.rec' <;>
-    simp_all [Semiproposition.shift₁, Rew.shift];
+    simp_all [Semiproposition.shift₁];
 
 def traversal [L.DecidableEq] {Γ : LK.Sequent L} : ⊢ᴸᴷ² Γ → Γ.Traversal
   | identity (φ := φ) => (Multiset.Traversal.atom φ).succ (∼φ)

@@ -165,10 +165,7 @@ lemma exists_depth_of_forces_boxItr_bot (h : x ⊩ □^[n]⊥) :
     ∃ m, x ⊮ □^[m]⊥ ∧ x ⊩ □^[m + 1]⊥ := by
   induction n with
   | zero => exact absurd h not_forces_bot;
-  | succ n ih =>
-    by_cases hn : x ⊩ □^[n]⊥;
-    · exact ih hn;
-    · exact ⟨n, hn, h⟩;
+  | succ n ih => grind
 
 lemma exists_rel_depth [M.IsGL] (h : x ⊮ □^[n + 1]⊥) :
     ∃ y, x ≺ y ∧ y ⊮ □^[n]⊥ ∧ y ⊩ □^[n + 1]⊥ := by
@@ -184,7 +181,7 @@ lemma forces_conj₂ : {l : List (Formula α)} → (x ⊩ ⋀l ↔ ∀ B ∈ l, 
   | [B] => by simp
   | B :: C :: l => by simp [forces_and, forces_conj₂ (l := C :: l)]
 
-@[simp]
+@[simp, grind =]
 lemma forces_conj {Γ : FormulaFinset α} : x ⊩ Γ.conj ↔ ∀ B ∈ Γ, x ⊩ B := by
   simp [Finset.conj, forces_conj₂];
 
@@ -193,7 +190,7 @@ lemma forces_disj₂ : {l : List (Formula α)} → (x ⊩ ⋁l ↔ ∃ B ∈ l, 
   | [B] => by simp
   | B :: C :: l => by simp [forces_or, forces_disj₂ (l := C :: l)]
 
-@[simp]
+@[simp, grind =]
 lemma forces_disj {Γ : FormulaFinset α} : x ⊩ Γ.disj ↔ ∃ B ∈ Γ, x ⊩ B := by
   simp [Finset.disj, forces_disj₂];
 
@@ -236,9 +233,7 @@ lemma forces_congr_of_atoms [DecidableEq α] {N : Model κ α} (hR : M.Rel' = N.
   induction A generalizing x with
   | atom a => exact hV x a (by simp);
   | falsum => rfl;
-  | imp A B ihA ihB =>
-    exact imp_congr (ihA fun x a ha ↦ hV x a (by simp [ha]))
-      (ihB fun x a ha ↦ hV x a (by simp [ha]));
+  | imp A B ihA ihB => grind;
   | box A ih =>
     exact forall_congr' fun y ↦ imp_congr (iff_of_eq (congr_fun₂ hR x y)) (ih hV);
 
@@ -400,11 +395,7 @@ lemma forcesSequent_cut {Γ₁ Γ₂ Δ₁ Δ₂ : FormulaFinset α}
   intro hx;
   obtain ⟨D, hD, hxD⟩ := h₁ fun C hC ↦ hx C (by simp [hC]);
   rcases Finset.mem_insert.mp hD with rfl | hD;
-  · obtain ⟨E, hE, hxE⟩ := h₂ (by
-      intro C hC;
-      rcases Finset.mem_insert.mp hC with rfl | hC;
-      · exact hxD;
-      · exact hx C (by simp [hC]));
+  · obtain ⟨E, hE, hxE⟩ := h₂ (by grind);
     exact ⟨E, by simp [hE], hxE⟩;
   · exact ⟨D, by simp [hD], hxD⟩;
 

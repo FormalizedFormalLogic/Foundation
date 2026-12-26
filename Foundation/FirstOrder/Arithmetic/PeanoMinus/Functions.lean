@@ -71,13 +71,13 @@ instance sub_polybounded : Bounded₂ ((· - ·) : V → V → V) := ⟨#0, fun 
 lemma sub_spec_of_le (h : a ≤ b) : a - b = 0 := by
   rcases lt_or_eq_of_le h with (lt | rfl) <;> simp [sub_spec_of_lt, *]
 
-lemma sub_add_self_of_le (h : b ≤ a) : a - b + b = a := by
+@[simp] lemma sub_add_self_of_le (h : b ≤ a) : a - b + b = a := by
   symm; rw [add_comm]; exact sub_spec_of_ge h
 
 lemma add_tsub_self_of_le (h : b ≤ a) : b + (a - b) = a := by symm; exact sub_spec_of_ge h
 
-@[simp] lemma add_sub_self : (a + b) - b = a := by
-  symm; simpa [add_comm b] using sub_spec_of_ge (show b ≤ a + b from le_add_self)
+@[simp] lemma add_sub_self : (a + b) - b = a :=
+  add_right_cancel (sub_add_self_of_le (show b ≤ a + b from le_add_self))
 
 @[simp] lemma add_sub_self' : (b + a) - b = a := by simp [add_comm]
 
@@ -91,7 +91,7 @@ lemma sub_remove_left (e : a = b + c) : a - c = b := by simp [e]
 lemma sub_sub : a - b - c = a - (b + c) := by
   by_cases ha : b + c ≤ a
   · exact sub_remove_left <| sub_remove_left <| by
-      simp [add_assoc, show c + b = b + c from add_comm _ _, sub_add_self_of_le, ha]
+      simp [add_assoc, show c + b = b + c from add_comm _ _, ha]
   · suffices a - b - c = 0 by simpa [sub_spec_of_lt (show a < b + c from not_le.mp ha)]
     by_cases hc : c ≤ a - b
     · by_cases hb : b ≤ a
@@ -150,9 +150,9 @@ lemma sub_succ_add_succ {x y : V} (h : y < x) (z) : x - (y + 1) + (z + 1) = x - 
     simp [show x - y - 1 + 1 = x - y from
       sub_add_self_of_le <| one_le_of_zero_lt _ <| pos_sub_iff_lt.mpr h]
 
-lemma le_sub_one_of_lt {a b : V} (h : a < b) : a ≤ b - 1 := by
+lemma le_sub_one_of_lt {a b : V} (h : a < b) : a ≤ b - 1 :=
   have : 1 ≤ b := one_le_of_zero_lt _ (pos_of_gt h)
-  simp [le_iff_lt_succ, sub_add_self_of_le this, h]
+  le_iff_lt_succ.mpr (by simpa [sub_add_self_of_le this])
 
 instance : AddCancelCommMonoid V where
  add_left_cancel x y z e := by simpa using congr_arg (· - x) e
@@ -250,7 +250,7 @@ def _root_.FFL.FirstOrder.Arithmetic.isPrime : 𝚺ᴬ₀.Semisentence 1 :=
 
 instance isPrime_defined : 𝚺ᴬ₀-Predicate (fun a : V ↦ IsPrime a) via isPrime :=
   .mk fun v ↦ by
-  simp [Semiformula.eval_substs, IsPrime, isPrime]
+  simp [IsPrime, isPrime]
 
 end Prime
 

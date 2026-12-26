@@ -399,12 +399,10 @@ noncomputable def construction : UformulaRec1.Construction V (blueprint L) where
   -- Letting `simp` apply `Semiformula.eval_substs` here overflows memory on Lean v4.33.1.
   allChanges_defined := .mk fun v ↦ by
     simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
-    rw [Semiformula.eval_substs]
-    simp [qVec.defined.df]
+    simp
   exChanges_defined := .mk fun v ↦ by
     simp only [blueprint, Bounding.HierarchySymbol.Semiformula.val_mkSigma]
-    rw [Semiformula.eval_substs]
-    simp [qVec.defined.df]
+    simp
 
 end Substs
 
@@ -481,10 +479,10 @@ lemma isUFormula_subst_ISigma1.sigma1_succ_induction {P : V → V → V → Prop
   · intro param; simpa using! hverum param
   · intro param; simpa using! hfalsum param
   · intro param p q hp hq ihp ihq
-    simpa [subst] using!
+    simpa using!
       hand param p q hp hq (by simpa [subst] using ihp) (by simpa [subst] using ihq)
   · intro param p q hp hq ihp ihq
-    simpa [subst] using!
+    simpa using!
       hor param p q hp hq (by simpa [subst] using ihp) (by simpa [subst] using ihq)
   · intro param p hp ihp
     simpa [hp, construction] using! hall param p hp (by simpa [construction] using! ihp)
@@ -516,10 +514,10 @@ lemma semiformula_subst_induction {P : V → V → V → V → Prop} (hP : 𝚺�
   · intro n param; simpa using! hverum n param
   · intro n param; simpa using! hfalsum n param
   · intro n param p q hp hq ihp ihq
-    simpa [subst] using!
+    simpa using!
       hand n param p q hp hq (by simpa [subst] using ihp) (by simpa [subst] using ihq)
   · intro n param p q hp hq ihp ihq
-    simpa [subst] using!
+    simpa using!
       hor n param p q hp hq (by simpa [subst] using ihp) (by simpa [subst] using ihq)
   · intro n param p hp ihp
     simpa [hp.isUFormula, construction] using!
@@ -968,12 +966,8 @@ lemma fomulaComplexity_substs {n p : V} (hp : IsSemiformula L n p) {m w : V} :
     intro hw
     rw [formulaComplexity_nrel hR hv.isUTerm, substs_nrel hR hv.isUTerm,
         formulaComplexity_nrel hR (hw.termSubstVec hv).isUTerm]
-  | verum n =>
-    intro hw
-    rw [substs_verum]
-  | falsum n =>
-    intro hw
-    rw [substs_falsum]
+  | verum n => simp
+  | falsum n => simp
   | and n p q hp hq ihp ihq =>
     intro hw
     rw [substs_and hp.isUFormula hq.isUFormula,
@@ -1019,9 +1013,7 @@ lemma fomulaComplexity_free1 {p : V} (hp : IsSemiformula L 2 p) :
   have : IsSemiterm (V := V) L 0 ^&0 := by simp
   rw [fomulaComplexity_substs (m := 1) (V := V) hp.shift]
   · rw [formulaComplexity_shift hp.isUFormula]
-  · apply IsSemitermVec.adjoin ?_ (by simp)
-    apply IsSemitermVec.adjoin ?_ (by simp)
-    exact IsSemitermVec.nil _
+  simp
 
 end complexity
 
@@ -1277,16 +1269,16 @@ def _root_.FFL.FirstOrder.Arithmetic.qqNLTDef : 𝚺ᴬ₁.Semisentence 3 :=
   .mkSigma “p x y. ∃ v, !mkVec₂Def v x y ∧ !qqNRelDef p 2 ↑ltIndex v”
 
 instance qqEQ_defined : 𝚺ᴬ₁-Function₂ (qqEQ : V → V → V) via qqEQDef :=
-  .mk fun v ↦ by simp [qqEQDef, numeral_eq_natCast, qqEQ]
+  .mk fun v ↦ by simp [qqEQDef, qqEQ]
 
 instance qqNEQ_defined : 𝚺ᴬ₁-Function₂ (qqNEQ : V → V → V) via qqNEQDef :=
-  .mk fun v ↦ by simp [qqNEQDef, numeral_eq_natCast, qqNEQ]
+  .mk fun v ↦ by simp [qqNEQDef, qqNEQ]
 
 instance qqLT_defined : 𝚺ᴬ₁-Function₂ (qqLT : V → V → V) via qqLTDef :=
-  .mk fun v ↦ by simp [qqLTDef, numeral_eq_natCast, qqLT]
+  .mk fun v ↦ by simp [qqLTDef, qqLT]
 
 instance qqNLT_defined : 𝚺ᴬ₁-Function₂ (qqNLT : V → V → V) via qqNLTDef :=
-  .mk fun v ↦ by simp [qqNLTDef, numeral_eq_natCast, qqNLT]
+  .mk fun v ↦ by simp [qqNLTDef, qqNLT]
 
 instance (Γ m) : Γᴬ_[m + 1]-Function₂ (qqEQ : V → V → V) := .of_sigmaOne qqEQ_defined.to_definable
 

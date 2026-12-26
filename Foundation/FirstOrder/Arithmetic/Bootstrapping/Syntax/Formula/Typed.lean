@@ -21,8 +21,7 @@ lemma sub_succ_lt_selfs {a b : V} (h : b < a) : a - (a - (b + 1) + 1) = b := by
   rw [←Arithmetic.sub_sub]
   apply sub_remove_left
   apply sub_remove_left
-  rw [←add_sub_of_le (succ_le_iff_lt.mpr h)]
-  simp
+  simp_all
 
 section typed_formula
 
@@ -165,16 +164,16 @@ noncomputable def subst (w : SemitermVec V L n m) (φ : Semiformula V L n) : Sem
 @[simp] lemma val_substs (φ : Semiformula V L n) (w : SemitermVec V L n m) :
     (φ.subst w).val = Bootstrapping.subst L w.val φ.val := rfl
 
-@[simp] lemma shift_verum : (⊤ : Semiformula V L n).shift = ⊤ := by ext; simp [shift]
-@[simp] lemma shift_falsum : (⊥ : Semiformula V L n).shift = ⊥ := by ext; simp [shift]
+@[simp] lemma shift_verum : (⊤ : Semiformula V L n).shift = ⊤ := by ext; simp
+@[simp] lemma shift_falsum : (⊥ : Semiformula V L n).shift = ⊥ := by ext; simp
 @[simp] lemma shift_and (φ ψ : Semiformula V L n) : (φ ⋏ ψ).shift = φ.shift ⋏ ψ.shift := by
-  ext; simp [shift]
+  ext; simp
 @[simp] lemma shift_or (φ ψ : Semiformula V L n) : (φ ⋎ ψ).shift = φ.shift ⋎ ψ.shift := by
-  ext; simp [shift]
+  ext; simp
 @[simp] lemma shift_all (φ : Semiformula V L (n + 1)) : (∀¹ φ).shift = ∀¹ φ.shift := by
-  ext; simp [shift]
+  ext; simp
 @[simp] lemma shift_exs (φ : Semiformula V L (n + 1)) : (∃¹ φ).shift = ∃¹ φ.shift := by
-  ext; simp [shift]
+  ext; simp
 @[simp] lemma shift_rel (R : L.Rel k) (v : SemitermVec V L k n) :
     (rel R v).shift = rel R (Semiterm.shift⨟ v) := by ext; simp
 @[simp] lemma shift_nrel (R : L.Rel k) (v : SemitermVec V L k n) :
@@ -188,7 +187,7 @@ noncomputable def subst (w : SemitermVec V L n m) (φ : Semiformula V L n) : Sem
     φ₁ 🡒 φ₂ = ψ₁ 🡒 ψ₂ ↔ φ₁ = ψ₁ ∧ φ₂ = ψ₂ := by simp [imp_def]
 
 @[simp] lemma shift_neg (φ : Semiformula V L n) : (∼φ).shift = ∼(φ.shift) := by
-  ext; simp [shift, val_neg]; simp [Bootstrapping.shift_neg φ.isSemiformula]
+  ext; simp; simp [Bootstrapping.shift_neg φ.isSemiformula]
 
 @[simp] lemma shift_imp (φ ψ : Semiformula V L n) : (φ 🡒 ψ).shift = φ.shift 🡒 ψ.shift := by
   simp [imp_def]
@@ -196,19 +195,19 @@ noncomputable def subst (w : SemitermVec V L n m) (φ : Semiformula V L n) : Sem
   simp [LogicalConnective.iff]
 
 @[simp] lemma substs_verum (w : SemitermVec V L n m) : (⊤ : Semiformula V L n).subst w = ⊤ := by
-  ext; simp [subst]
+  ext; simp
 @[simp] lemma substs_falsum (w : SemitermVec V L n m) : (⊥ : Semiformula V L n).subst w = ⊥ := by
-  ext; simp [subst]
+  ext; simp
 @[simp] lemma substs_and (w : SemitermVec V L n m) (φ ψ : Semiformula V L n) :
-    (φ ⋏ ψ).subst w = φ.subst w ⋏ ψ.subst w := by ext; simp [subst]
+    (φ ⋏ ψ).subst w = φ.subst w ⋏ ψ.subst w := by ext; simp
 @[simp] lemma substs_or (w : SemitermVec V L n m) (φ ψ : Semiformula V L n) :
-    (φ ⋎ ψ).subst w = φ.subst w ⋎ ψ.subst w := by ext; simp [subst]
+    (φ ⋎ ψ).subst w = φ.subst w ⋎ ψ.subst w := by ext; simp
 @[simp] lemma substs_all (w : SemitermVec V L n m) (φ : Semiformula V L (n + 1)) :
     (∀¹ φ).subst w = ∀¹ (φ.subst w.q) := by
-  ext; simp [subst, Semiterm.bvar, qVec, SemitermVec.q, w.isSemitermVec.lh]
+  ext; simp [qVec, SemitermVec.q, w.isSemitermVec.lh]
 @[simp] lemma substs_ex (w : SemitermVec V L n m) (φ : Semiformula V L (n + 1)) :
     (∃¹ φ).subst w = ∃¹ (φ.subst w.q) := by
-  ext; simp [subst, Semiterm.bvar, qVec, SemitermVec.q, w.isSemitermVec.lh]
+  ext; simp [qVec, SemitermVec.q, w.isSemitermVec.lh]
 @[simp] lemma substs_rel (w : SemitermVec V L n m) (R : L.Rel k) (v : SemitermVec V L k n) :
     (rel R v).subst w = rel R ((Semiterm.subst w)⨟ v) := by ext; simp
 @[simp] lemma substs_nrel (w : SemitermVec V L n m) (R : L.Rel k) (v : SemitermVec V L k n) :
@@ -216,7 +215,7 @@ noncomputable def subst (w : SemitermVec V L n m) (φ : Semiformula V L n) : Sem
 
 @[simp] lemma substs_neg (w : SemitermVec V L n m) (φ : Semiformula V L n) :
     (∼φ).subst w = ∼(φ.subst w) := by
-  ext; simp [subst, val_neg, Bootstrapping.substs_neg φ.isSemiformula w.isSemitermVec]
+  ext; simp [Bootstrapping.substs_neg φ.isSemiformula w.isSemitermVec]
 @[simp] lemma substs_imp (w : SemitermVec V L n m) (φ ψ : Semiformula V L n) :
     (φ 🡒 ψ).subst w = φ.subst w 🡒 ψ.subst w := by
   simp [imp_def]
@@ -377,22 +376,22 @@ lemma FVFree.iff {φ : Semiformula V L n} : φ.FVFree ↔ φ.shift = φ := by
 
 @[simp] lemma Fvfree.and {φ ψ : Semiformula V L n} :
     (φ ⋏ ψ).FVFree ↔ φ.FVFree ∧ ψ.FVFree := by
-  simp [FVFree.iff, FVFree.iff]
+  simp
 
 @[simp] lemma Fvfree.or {φ ψ : Semiformula V L n} : (φ ⋎ ψ).FVFree ↔ φ.FVFree ∧ ψ.FVFree := by
-  simp [FVFree.iff]
+  simp
 
 @[simp] lemma Fvfree.neg {φ : Semiformula V L n} : (∼φ).FVFree ↔ φ.FVFree := by
-  simp [FVFree.iff]
+  simp
 
 @[simp] lemma Fvfree.all {φ : Semiformula V L (n + 1)} : ∀¹ φ.FVFree ↔ φ.FVFree := by
-  simp [FVFree.iff]
+  simp
 
 @[simp] lemma Fvfree.exs {φ : Semiformula V L (n + 1)} : ∃¹ φ.FVFree ↔ φ.FVFree := by
-  simp [FVFree.iff]
+  simp
 
 @[simp] lemma Fvfree.imp {φ ψ : Semiformula V L n} : (φ 🡒 ψ).FVFree ↔ φ.FVFree ∧ ψ.FVFree := by
-  simp [FVFree.iff]
+  simp
 
 end Semiformula
 
@@ -497,35 +496,35 @@ variable {n m : ℕ}
 
 @[simp] lemma shift_equals (t₁ t₂ : Semiterm V ℒₒᵣ n) :
     (t₁ ≐ t₂).shift = (t₁.shift ≐ t₂.shift) := by
-  ext; simp [Semiterm.equals, Semiterm.shift, Semiformula.shift, qqEQ]
+  ext; simp [Semiterm.equals, qqEQ]
 
 @[simp] lemma shift_notEquals (t₁ t₂ : Semiterm V ℒₒᵣ n) :
     (t₁ ≉ t₂).shift = (t₁.shift ≉ t₂.shift) := by
-  ext; simp [Semiterm.notEquals, Semiterm.shift, Semiformula.shift, qqNEQ]
+  ext; simp [Semiterm.notEquals, qqNEQ]
 
 @[simp] lemma shift_lessThan (t₁ t₂ : Semiterm V ℒₒᵣ n) :
     (t₁ <' t₂).shift = (t₁.shift <' t₂.shift) := by
-  ext; simp [Semiterm.lessThan, Semiterm.shift, Semiformula.shift, qqLT]
+  ext; simp [Semiterm.lessThan, qqLT]
 
 @[simp] lemma shift_notLessThan (t₁ t₂ : Semiterm V ℒₒᵣ n) :
     (t₁ ≮' t₂).shift = (t₁.shift ≮' t₂.shift) := by
-  ext; simp [Semiterm.notLessThan, Semiterm.shift, Semiformula.shift, qqNLT]
+  ext; simp [Semiterm.notLessThan, qqNLT]
 
 @[simp] lemma substs_equals (w : SemitermVec V ℒₒᵣ n m) (t₁ t₂ : Semiterm V ℒₒᵣ n) :
     (t₁ ≐ t₂).subst w = (t₁.subst w ≐ t₂.subst w) := by
-  ext; simp [Semiterm.equals, Semiterm.subst, Semiformula.subst, qqEQ]
+  ext; simp [Semiterm.equals, qqEQ]
 
 @[simp] lemma substs_notEquals (w : SemitermVec V ℒₒᵣ n m) (t₁ t₂ : Semiterm V ℒₒᵣ n) :
     (t₁ ≉ t₂).subst w = (t₁.subst w ≉ t₂.subst w) := by
-  ext; simp [Semiterm.notEquals, Semiterm.subst, Semiformula.subst, qqNEQ]
+  ext; simp [Semiterm.notEquals, qqNEQ]
 
 @[simp] lemma substs_lessThan (w : SemitermVec V ℒₒᵣ n m) (t₁ t₂ : Semiterm V ℒₒᵣ n) :
     (t₁ <' t₂).subst w = (t₁.subst w <' t₂.subst w) := by
-  ext; simp [Semiterm.lessThan, Semiterm.subst, Semiformula.subst, qqLT]
+  ext; simp [Semiterm.lessThan, qqLT]
 
 @[simp] lemma substs_notLessThan (w : SemitermVec V ℒₒᵣ n m) (t₁ t₂ : Semiterm V ℒₒᵣ n) :
     (t₁ ≮' t₂).subst w = (t₁.subst w ≮' t₂.subst w) := by
-  ext; simp [Semiterm.notLessThan, Semiterm.subst, Semiformula.subst, qqNLT]
+  ext; simp [Semiterm.notLessThan, qqNLT]
 
 @[simp] lemma val_ball (t : Semiterm V ℒₒᵣ n) (φ : Semiformula V ℒₒᵣ (n + 1)) :
     (φ.ball t).val = ^∀ (^#0 ^≮ termBShift ℒₒᵣ t.val) ^⋎ φ.val := by

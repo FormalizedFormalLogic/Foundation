@@ -113,19 +113,19 @@ def toTerm? : Semiterm L ξ n → Option (Term L ξ)
       simp only [toTerm?] at h;
       split_ifs at h with hs;
       cases h;
-      simpa [Rew.func, funext_iff] using fun i ↦ ih i (by simp);
+      simpa [funext_iff] using fun i ↦ ih i (by simp);
   · rintro rfl;
     induction t with
     | bvar x => exact x.elim0;
     | fvar x => rfl;
-    | func f v ih => simp_all [toTerm?, Rew.func];
+    | func f v ih => simp_all [toTerm?];
 
 lemma bShift_castLE (t : Term L ξ) :
     Rew.bShift (Rew.castLE (Nat.zero_le n) t) = Rew.castLE (Nat.zero_le (n + 1)) t := by
   induction t with
   | bvar x => exact x.elim0;
   | fvar x => rfl;
-  | func f v ih => simp [Rew.func, Function.comp_def, ih];
+  | func f v ih => simp [Function.comp_def, ih];
 
 section rew
 

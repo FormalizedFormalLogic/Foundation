@@ -212,7 +212,7 @@ lemma lMap_func' {k} (f : L₁.Func k) (v : Fin k → Semiterm L₁ ξ n) :
     (func f v).lMap Φ = func (Φ.func f) fun i ↦ lMap Φ (v i) := rfl
 
 @[simp] lemma lMap_positive (t : Semiterm L₁ ξ (n + 1)) : (t.lMap Φ).Positive ↔ t.Positive := by
-  induction t <;> simp [lMap_func, *]
+  induction t <;> simp [*]
 
 @[simp] lemma freeVariables_lMap [DecidableEq ξ] (Φ : L₁ →ᵥ L₂) (t : Semiterm L₁ ξ n) :
     (Semiterm.lMap Φ t).freeVariables = t.freeVariables := by
@@ -220,7 +220,7 @@ lemma lMap_func' {k} (f : L₁.Func k) (v : Fin k → Semiterm L₁ ξ n) :
   case bvar => simp
   case fvar => simp
   case func k f v ih =>
-    ext x; simp [lMap_func, freeVariables_func, ih]
+    ext x; simp [freeVariables_func, ih]
 
 end lMap
 

@@ -50,15 +50,15 @@ theorem undecidable_of_consistent (T : ArithmeticTheory) [𝗥₀ ⪯ T]
     have hR0 : M↓[ℒₒᵣ] ⊧* 𝗥₀ := ModelsTheory.of_provably_subtheory M 𝗥₀ T inferInstance
     have h₁ := models_of_provable hR0 (hγ (Encodable.encode δ))
     have h₂ := models_of_provable (M := M) inferInstance h
-    simp [hδ.mpr h, models_iff, δ, Arithmetic.gödelNumber'_eq_coe_encode] at h₁ h₂
+    simp [hδ.mpr h, δ, Arithmetic.gödelNumber'_eq_coe_encode] at h₁ h₂
     simp_all
   · apply h
     apply complete.{0} T
     intro M _ _
     have hR0 : M↓[ℒₒᵣ] ⊧* 𝗥₀ := ModelsTheory.of_provably_subtheory M 𝗥₀ T inferInstance
     have h₁ := models_of_provable hR0 (hγ (Encodable.encode δ))
-    simp [hδ.not.mpr h, models_iff] at h₁
-    simpa [models_iff, δ, Arithmetic.gödelNumber'_eq_coe_encode, h₁]
+    simp [hδ.not.mpr h] at h₁
+    simpa [δ, Arithmetic.gödelNumber'_eq_coe_encode, h₁]
       using numeral_ne_numeral_of_ne (M := M) zero_ne_one
 
 instance : Entailment.EssentiallyUndecidable 𝗥₀ where

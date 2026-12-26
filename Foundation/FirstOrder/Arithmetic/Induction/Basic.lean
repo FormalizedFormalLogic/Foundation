@@ -44,7 +44,7 @@ theorem bounded_all_sigma1_order_induction {f : V → V → V} (hf : 𝚺ᴬ₁-
     rcases sigma₁_replacement₂ hf (under (x + 1)) (under (y + 1)) |>.exists with ⟨m, hm⟩
     exact ⟨m, fun x' hx' y' hy' ↦
       le_of_lt <| lt_of_mem <| hm (f x' y') |>.mpr
-        ⟨x', by simpa [lt_succ_iff_le] using! hx', y', by simpa [lt_succ_iff_le] using! hy', rfl⟩⟩
+        ⟨x', by simpa using! hx', y', by simpa using! hy', rfl⟩⟩
   intro x y
   have : ∀ k ≤ x, ∃ W, Seq W ∧ k + 1 = lh W ∧
       ⟪0, y⟫ ∈ W ∧
@@ -91,8 +91,9 @@ theorem bounded_all_sigma1_order_induction {f : V → V → V} (hf : 𝚺ᴬ₁-
           have hm'm₁ : m' = m₁ := by
             simpa [SW, hkW, mem_seqCons_iff] using hm'
           simpa [hm'm₁] using hm₁ x' hx' y' (by simp [←hmm₀, hy'])
-        · have Hm : ⟪l, m⟫ ∈ W := Seq.mem_seqCons_iff_of_lt (by simpa [←hkW]) |>.mp hm
-          have Hm' : ⟪l + 1, m'⟫ ∈ W := Seq.mem_seqCons_iff_of_lt (by simpa [←hkW]) |>.mp hm'
+        · have Hm : ⟪l, m⟫ ∈ W := Seq.mem_seqCons_iff_of_lt (by simpa [←hkW] using hl.le) |>.mp hm
+          have Hm' : ⟪l + 1, m'⟫ ∈ W := Seq.mem_seqCons_iff_of_lt
+            (by simpa [←hkW] using hl) |>.mp hm'
           exact hWₛ l hl m (lt_of_mem_rng Hm) m' (lt_of_mem_rng Hm') Hm Hm' x' hx' y' hy'⟩
   rcases this x (by rfl) with ⟨W, SW, hxW, hW₀, hWₛ⟩
   have : ∀ i ≤ x, ∀ m < W, ⟪x - i, m⟫ ∈ W → ∀ x' ≤ i, ∀ y' ≤ m, P x' y' := by
@@ -120,7 +121,7 @@ theorem bounded_all_sigma1_order_induction {f : V → V → V} (hf : 𝚺ᴬ₁-
         ih' (le_trans le_self_add hi)
       refine ind x' y' ?_
       intro x'' hx'' y'' hy''
-      let m₁ := SW.nth (show x - i < lh W by simp [←hxW, lt_succ_iff_le])
+      let m₁ := SW.nth (show x - i < lh W by simp [←hxW])
       have : f x' y' ≤ m₁ :=
         hWₛ (x - (i + 1)) (tsub_lt_iff_left hi |>.mpr (by simp)) m (lt_of_mem_rng hm) m₁
           (by simp [m₁]) hm
@@ -229,10 +230,10 @@ lemma sigma_or_pi_succ_induction {P Q : V → Prop} (hP : 𝚺ᴬ_[m]-Predicate 
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (show 1 ≤ m from Fact.out)
   intro a
   have : ∃ p < Exp.exp (a + 1), ∀ x ≤ a, x ∈ p ↔ P x := by
-    simpa [lt_succ_iff_le] using finset_comprehension hP (a + 1)
+    simpa using finset_comprehension hP (a + 1)
   rcases this with ⟨p, _, hp⟩
   have : ∃ q < Exp.exp (a + 1), ∀ x ≤ a, x ∈ q ↔ Q x := by
-    simpa [lt_succ_iff_le] using finset_comprehension hQ (a + 1)
+    simpa using finset_comprehension hQ (a + 1)
   rcases this with ⟨q, _, hq⟩
   have : ∀ x ≤ a, x ∈ p ∨ x ∈ q := by
     intro x hx
@@ -253,10 +254,10 @@ lemma sigma_or_pi_order_induction {P Q : V → Prop} (hP : 𝚺ᴬ_[m]-Predicate
   have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_InductionOnPrenexHierarchy_of_le (show 1 ≤ m from Fact.out)
   intro a
   have : ∃ p < Exp.exp (a + 1), ∀ x ≤ a, x ∈ p ↔ P x := by
-    simpa [lt_succ_iff_le] using finset_comprehension hP (a + 1)
+    simpa using finset_comprehension hP (a + 1)
   rcases this with ⟨p, _, hp⟩
   have : ∃ q < Exp.exp (a + 1), ∀ x ≤ a, x ∈ q ↔ Q x := by
-    simpa [lt_succ_iff_le] using finset_comprehension hQ (a + 1)
+    simpa using finset_comprehension hQ (a + 1)
   rcases this with ⟨q, _, hq⟩
   have : ∀ x ≤ a, x ∈ p ∨ x ∈ q := by
     intro x hx

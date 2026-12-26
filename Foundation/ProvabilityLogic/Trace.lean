@@ -81,7 +81,7 @@ lemma GL_imp_of_height_not_mem_trace
 @[simp] lemma trace_conj {Γ : FormulaFinset α} :
     Γ.conj.trace = ⋃ B ∈ Γ, B.trace := by
   ext n;
-  grind [trace, forces_conj, Set.mem_iUnion];
+  grind [trace, Set.mem_iUnion];
 
 lemma trace_subst_subset {s : Substitution α α} : (A⟦s⟧).trace ⊆ A.trace := by
   rintro n ⟨κ, _, M, _, _, rfl, h⟩;
@@ -154,7 +154,7 @@ namespace GLAlpha
 
 variable {X Y : Set ℕ}
 
-theorem mem_iff : A ∈ 𝐆𝐋α X ↔ A.trace.Finite ∧ A.trace ⊆ X := by
+@[simp, grind =] theorem mem_iff : A ∈ 𝐆𝐋α X ↔ A.trace.Finite ∧ A.trace ⊆ X := by
   classical
   constructor;
   · intro h;
@@ -191,7 +191,7 @@ variable {X : Set ℕ} {hX : Xᶜ.Finite}
 @[simp] lemma trace_eq : (𝐆𝐋β X hX : Logic α).trace = X :=
   (GL.trace_sumQuasiNormal _).trans <| by simp [trace]
 
-theorem mem_iff : A ∈ 𝐆𝐋β X hX ↔ A.trace ⊆ X := by
+@[simp, grind =] theorem mem_iff : A ∈ 𝐆𝐋β X hX ↔ A.trace ⊆ X := by
   constructor;
   · exact fun h ↦ (trace_subset_of_mem h).trans_eq trace_eq;
   · intro h;
@@ -214,9 +214,7 @@ variable {X : Set ℕ} (hX : Xᶜ.Finite)
 instance : (𝐆𝐋α X : Logic α) ⪯ 𝐆𝐋β X hX :=
   ⟨fun _ h ↦ GLBeta.mem_iff.mpr (mem_iff.mp h).2⟩
 
-lemma eq_inter_GLBeta : (𝐆𝐋α X : Logic α) = 𝐆𝐋α Set.univ ∩ 𝐆𝐋β X hX := by
-  ext A;
-  simp [mem_iff, GLBeta.mem_iff];
+lemma eq_inter_GLBeta : (𝐆𝐋α X : Logic α) = 𝐆𝐋α Set.univ ∩ 𝐆𝐋β X hX := by grind
 
 end GLAlpha
 

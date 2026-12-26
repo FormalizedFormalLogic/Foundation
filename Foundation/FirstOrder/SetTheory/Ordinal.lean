@@ -40,7 +40,7 @@ lemma mem_trans {x y z : V} (H : IsTransitive z) (hxy : x ∈ y) (hyz : y ∈ z)
 
 lemma succ {x : V} (h : IsTransitive x) : IsTransitive (succ x) := ⟨by
   intro y hy
-  rcases show y = x ∨ y ∈ x by simpa [mem_succ_iff] using hy with (rfl | hy)
+  rcases show y = x ∨ y ∈ x by simpa using hy with (rfl | hy)
   · simp
   · exact subset_trans (h.transitive y hy) (by simp)⟩
 
@@ -61,7 +61,7 @@ lemma union {x y : V} [hx : IsTransitive x] [hy : IsTransitive y] : IsTransitive
 
 lemma sUnion {X : V} (h : ∀ x ∈ X, IsTransitive x) : IsTransitive (⋃ˢ X) := ⟨by
   intro x hx
-  have : ∃ y ∈ X, x ∈ y := by simpa [mem_sUnion_iff] using hx
+  have : ∃ y ∈ X, x ∈ y := by simpa using hx
   rcases this with ⟨y, hyX, hxy⟩
   exact subset_trans ((h y hyX).transitive x hxy) (subset_sUnion_of_mem hyX)⟩
 
@@ -94,11 +94,7 @@ lemma sInter {X : V} (h : ∀ x ∈ X, IsTransitive x) : IsTransitive (⋂ˢ X) 
   · definability
   case zero =>
     simp [zero_def]
-  case succ =>
-    intro x hx ih z hz
-    rcases show z = x ∨ z ∈ x by simpa [mem_succ_iff] using hz with (rfl | hz)
-    · exact hx
-    · exact ih z hz⟩
+  grind⟩
 
 end IsTransitive
 
@@ -149,9 +145,9 @@ lemma of_mem [h : IsOrdinal α] (lt : β ∈ α) : IsOrdinal β where
 protected instance succ [h : IsOrdinal α] : IsOrdinal (succ α) where
   transitive := h.toIsTransitive.succ.transitive
   trichotomy β₁ h₁ β₂ h₂ := by
-    rcases show β₁ = α ∨ β₁ ∈ α by simpa [mem_succ_iff] using h₁ with (rfl | h₁)
-    · rcases show β₂ = β₁ ∨ β₂ ∈ β₁ by simpa [mem_succ_iff] using h₂ with (rfl | h₂) <;> simp_all
-    · rcases show β₂ = α ∨ β₂ ∈ α by simpa [mem_succ_iff] using h₂ with (rfl | h₂)
+    rcases show β₁ = α ∨ β₁ ∈ α by simpa using h₁ with (rfl | h₁)
+    · rcases show β₂ = β₁ ∨ β₂ ∈ β₁ by simpa using h₂ with (rfl | h₂) <;> simp_all
+    · rcases show β₂ = α ∨ β₂ ∈ α by simpa using h₂ with (rfl | h₂)
       · simp_all
       · exact h.trichotomy β₁ h₁ β₂ h₂
 
@@ -170,9 +166,7 @@ lemma mem_of_ssubset [hα : IsOrdinal α] [hβ : IsOrdinal β] : α ⊊ β → �
   have Hγα : γ ⊆ α := by
     intro ξ hξγ
     have hξβ : ξ ∈ β := hβ.transitive γ hγβ _ hξγ
-    by_contra hξα
-    have : ξ ∉ γ := Hγ ξ hξβ hξα
-    contradiction
+    grind
   have Hαγ : α ⊆ γ := by
     intro ξ hξα
     have : ξ ∈ β := ss.subset _ hξα
@@ -184,9 +178,7 @@ lemma mem_of_ssubset [hα : IsOrdinal α] [hβ : IsOrdinal β] : α ⊊ β → �
         · assumption
         · exact hα.transitive _ hξα _ h
       contradiction
-  have : α = γ := subset_antisymm Hαγ Hγα
-  rcases this
-  assumption
+  grind
 
 @[grind =] lemma ssubset_iff [hα : IsOrdinal α] [hβ : IsOrdinal β] : α ⊊ β ↔ α ∈ β :=
   ⟨mem_of_ssubset, fun hαβ ↦ ⟨hβ.transitive _ hαβ, ne_of_mem hαβ⟩⟩
@@ -385,7 +377,7 @@ protected noncomputable def succ (α : Ordinal V) : Ordinal V where
 @[simp] lemma subset_succ_iff {α β : V} [IsOrdinal α] [IsOrdinal β] :
     SetTheory.succ α ⊆ β ↔ α ∈ β := by
   refine Iff.intro (fun h ↦ h α (mem_succ_self α)) fun h ↦ ?_
-  have hnmem : β ∉ succ α := fun h₂ ↦ (by simp_all [mem_succ_iff, mem_asymm])
+  have hnmem : β ∉ succ α := fun h₂ ↦ (by simp_all [mem_asymm])
   simpa [IsOrdinal.subset_iff, hnmem] using Or.symm (IsOrdinal.mem_trichotomy (succ α) β)
 
 protected noncomputable def ω : Ordinal V := IsOrdinal.toOrdinal ω

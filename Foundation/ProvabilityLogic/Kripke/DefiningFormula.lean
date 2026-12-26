@@ -77,8 +77,7 @@ lemma World.forces_charFormulaUnder_iff : w ⊩ x.charFormulaUnder P ↔
     (∀ y, x ≺ y → ∃ v, w ≺ v ∧ v ⊩ y.charFormulaUnder P) ∧
     (∀ v, w ≺ v → ∃ y, x ≺ y ∧ v ⊩ y.charFormulaUnder P) := by
   rw [charFormulaUnder_def];
-  simp [forces_and, forces_valuationConj, forces_conj, forces_box, forces_disj, forces_dia,
-    Subtype.exists];
+  simp [forces_and, forces_valuationConj, forces_box, forces_dia, Subtype.exists];
 
 @[grind .]
 lemma World.forces_charFormulaUnder_self : x ⊩ x.charFormulaUnder P := by

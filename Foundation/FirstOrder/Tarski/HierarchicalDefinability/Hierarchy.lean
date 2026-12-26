@@ -164,7 +164,7 @@ lemma ProvablyProperOn.properOn
     {φ : 𝚫-[ℬ, m].Semisentence n} (h : φ.ProvablyProperOn T)
     (M : Type w) [Nonempty M] [Tarski.Structure L M] [M↓[L] ⊧* T] : φ.ProperOn M := by
   intro v
-  have := by simpa [models_iff] using consequence_iff.mp (Theory.Proof.sound h) M inferInstance
+  have := by simpa using consequence_iff.mp (Theory.Proof.sound h) M inferInstance
   exact this v
 
 end ProvablyProperOn

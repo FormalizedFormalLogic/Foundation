@@ -38,18 +38,11 @@ lemma projection {f : ℕ →. ℕ} (hf : Nat.Partrec f)
       · suffices
           Code.evaln s cf (Nat.pair m n) = Option.some a
           ↔ ∃ x < n + 1, Code.evaln s cf (Nat.pair m x) = Option.some a by simpa [hC]
-        constructor
-        · exact fun h ↦ ⟨n, by simp, h⟩
-        · rintro ⟨x, hx, Hx⟩
-          rcases eq_or_lt_of_le (le_of_lt_succ hx) with (rfl | hx)
-          · exact Hx
-          · simpa using ((ih _).mpr ⟨x, hx, Hx⟩).symm.trans hC
+        grind
       case some i =>
         suffices i = a ↔ ∃ x < n + 1, Code.evaln s cf (Nat.pair m x) = Option.some a by simpa [hC]
         constructor
-        · rintro rfl
-          rcases (ih _).mp hC with ⟨x, hx, Hx⟩
-          exact ⟨x, lt_trans hx (by simp), Hx⟩
+        · grind
         · rintro ⟨x, _, Hx⟩
           rcases (ih _).mp hC with ⟨y, _, Hy⟩
           exact unif (Nat.Partrec.Code.evaln_sound Hy) (Nat.Partrec.Code.evaln_sound Hx)
@@ -96,13 +89,7 @@ lemma projection {f : α → β →. γ} (hf : Partrec₂ f)
       a ∈ g m ↔ ∃ z a' b, (Encodable.encode a' = m ∧ Encodable.encode b = z) ∧
         ∃ a'' ∈ f a' b, Encodable.encode a'' = a := by
       simpa [Encodable.decode₂_eq_some] using H
-    intro c a
-    constructor
-    · intro h
-      obtain ⟨b, a, b, ⟨rfl, rfl⟩, ⟨c, H, rfl⟩⟩ := (H c a).mp h
-      exact ⟨a, b, rfl, c, H, rfl⟩
-    · rintro ⟨a, b, rfl, c, hc, rfl⟩
-      exact (H _ _).mpr ⟨Encodable.encode b, a, b, ⟨rfl, rfl⟩, c, hc, rfl⟩
+    grind
   intro c a
   suffices (∃ c' ∈ g (Encodable.encode a), Encodable.decode c' = some c) ↔ ∃ b, c ∈ f a b by
     simpa [g']
@@ -186,12 +173,7 @@ lemma of_graph_rePred {g : α → ℕ}
   have hF : Partrec₂
       fun (a : α) (b : ℕ) ↦ (Part.assert (b = g a) fun _ ↦ Part.some ()).map fun _ ↦ b :=
     (Partrec.map h ((Computable.snd.comp Computable.fst).to₂)).to₂
-  obtain ⟨k, hk, Hk⟩ := Partrec.projection hF (by
-    rintro a b₁ b₂ c₁ c₂ h₁ h₂
-    simp only [Part.mem_map_iff, Part.mem_assert_iff] at h₁ h₂
-    obtain ⟨-, ⟨rfl, -⟩, rfl⟩ := h₁
-    obtain ⟨-, ⟨rfl, -⟩, rfl⟩ := h₂
-    rfl)
+  obtain ⟨k, hk, Hk⟩ := Partrec.projection hF (by simp)
   exact hk.of_eq_tot fun a ↦ (Hk (g a) a).mpr ⟨g a, by simp⟩
 
 end ComputablePred

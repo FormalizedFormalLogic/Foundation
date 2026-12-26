@@ -319,8 +319,7 @@ lemma succ_induction {P : V → Prop}
     Theory.models (T := InductionScheme _ C) V (by simpa using mem_InductionScheme_of_mem hφ)
   have h : ∀ v : ℕ → V, φ.Eval ![0] v → (∀ x, φ.Eval ![x] v → φ.Eval ![x + 1] v) →
       ∀ x, φ.Eval ![x] v := by
-    simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
-      Matrix.constant_eq_singleton] using this
+    simpa [succInd, Matrix.constant_eq_singleton] using this
   simpa [←hp] using h e
 
 end InductionScheme
@@ -357,7 +356,7 @@ lemma InductionScheme.models_of_exists_eval_iff [V↓[ℒₒᵣ] ⊧* InductionS
   obtain ⟨ψ, hψ, H⟩ := h φ hφ
   have : V↓[ℒₒᵣ] ⊧ .univCl (succInd ψ) :=
     Theory.models (T := InductionScheme _ C') V (mem_InductionScheme_of_mem hψ)
-  simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs, H] using this
+  simpa [succInd, H] using this
 
 lemma LeastNumberScheme.models_of_exists_eval_iff [V↓[ℒₒᵣ] ⊧* LeastNumberScheme C']
     (h : ∀ φ, C φ → ∃ ψ, C' ψ ∧
@@ -368,7 +367,7 @@ lemma LeastNumberScheme.models_of_exists_eval_iff [V↓[ℒₒᵣ] ⊧* LeastNum
   obtain ⟨ψ, hψ, H⟩ := h φ hφ
   have : V↓[ℒₒᵣ] ⊧ .univCl (leastNumber ψ) :=
     Theory.models (T := LeastNumberScheme C') V (mem_LeastNumberScheme_of_mem hψ)
-  simpa [models_iff, Semiformula.eval_univCl, leastNumber, Semiformula.eval_substs, H] using this
+  simpa [leastNumber, H] using this
 
 end
 
@@ -512,8 +511,7 @@ instance models_InductionScheme_alt :
     simp only [InductionScheme]
     apply Semantics.ModelsSet.setOf_iff.mpr
     rintro _ ⟨φ, hφ, rfl⟩
-    simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_rew_q,
-        Semiformula.eval_substs, Function.comp, Matrix.constant_eq_singleton]
+    simpa [succInd, Semiformula.eval_rew_q, Function.comp, Matrix.constant_eq_singleton]
     using this φ hφ
   intro φ hp v
   simpa using
@@ -548,9 +546,7 @@ lemma least_number {P : V → Prop} (hP : Γᴬ_[n].DefinablePred P)
       intro w hx hw
       rcases le_iff_lt_or_eq.mp (lt_succ_iff_le.mp hx) with (hx | rfl)
       · exact IH w hx hw
-      · have : ∃ v < w, P v := A w hw
-        rcases this with ⟨v, hvw, hv⟩
-        exact IH v hvw hv
+      grind
     case inst => infer_instance
   exact this (x + 1) x (by simp) h
 
@@ -725,8 +721,7 @@ lemma models_succInd (φ : ArithmeticSemiformula ℕ 1) : ℕ↓[ℒₒᵣ] ⊧ 
   suffices
     ∀ f : ℕ → ℕ,
     φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) → ∀ x, φ.Eval ![x] f by
-    simpa [Semiformula.eval_univCl, succInd, models_iff, Matrix.constant_eq_singleton,
-        Semiformula.eval_substs]
+    simpa [succInd, Matrix.constant_eq_singleton]
   intro e hzero hsucc x; induction x with
   | zero => exact hzero
   | succ x ih => exact hsucc x ih

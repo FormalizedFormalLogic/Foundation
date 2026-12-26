@@ -30,9 +30,7 @@ lemma lt_upper (l : List ℕ) {n} (h : n ∈ l) : n < l.upper := by
   | nil => simp at h
   | cons m ns ih =>
     suffices n < m + 1 ∨ n < ns.upper by simpa
-    rcases show n = m ∨ n ∈ ns by simpa using h with (rfl | h)
-    · exact Or.inl (Nat.lt_succ_self _)
-    · exact Or.inr (ih h)
+    grind
 
 section finset
 
@@ -219,8 +217,7 @@ end Vector
 lemma nodup_iff_get_ne_get : l.Nodup ↔ ∀ i j : Fin l.length, i < j → l[i] ≠ l[j] := by
   apply nodup_iff_getElem?_ne_getElem?.trans
   constructor
-  · intro h i j hij
-    simpa using h i j hij j.isLt
+  · grind
   · intro h i j hij hj
     simpa [getElem?_eq_getElem (hij.trans hj), getElem?_eq_getElem hj] using
       h ⟨i, hij.trans hj⟩ ⟨j, hj⟩ hij
@@ -232,8 +229,7 @@ lemma Nodup.infinite_of_infinite : Infinite {l : List α // l.Nodup} → Infinit
 
 lemma single_suffix_uniq {a b : α} {l : List α} (ha : [a] <:+ l) (hb : [b] <:+ l) : a = b := by
   rcases ha with ⟨la, rfl⟩
-  rcases hb with ⟨lb, e⟩
-  exact (concat_inj.mp <| by simpa using e).2.symm
+  simp_all
 
 end List
 

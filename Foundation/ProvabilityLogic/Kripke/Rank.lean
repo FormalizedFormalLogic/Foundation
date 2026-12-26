@@ -29,12 +29,7 @@ lemma exists_chain_of_relItr (h : x ≺^[n] y) :
     obtain ⟨z, Rxz, Rzy⟩ := h;
     obtain ⟨c, hc₀, hcn, hc⟩ := ih Rzy;
     use fun | 0 => x | i + 1 => c i;
-    and_intros;
-    · rfl;
-    · exact hcn;
-    · rintro (_ | i) hi;
-      · simpa [hc₀] using Rxz;
-      · exact hc i (by omega);
+    grind
 
 lemma rel_of_chain [IsTrans _ M.Rel] {c : ℕ → M.World} (hc : ∀ i < n, c i ≺ c (i + 1))
     {i j : ℕ} (hij : i < j) (hj : j ≤ n) : c i ≺ c j := by
@@ -112,8 +107,7 @@ theorem exists_isReflexiveOf_of_card_lt_rank {X : FormulaFinset α} (h : X.card 
   and_intros;
   · simpa [hc₀] using rel_of_chain hc (i := 0) (by omega) hi.2;
   · intro B hB;
-    by_contra hiB;
-    exact hib (Finset.mem_biUnion.mpr ⟨B, hB, by simp [hi, hiB]⟩);
+    grind
 
 section
 
@@ -131,9 +125,7 @@ lemma exists_injective_lt_of_rel :
   · intro x y h;
     have h₁ : (y.rank + 1) * Fintype.card M.World ≤ x.rank * Fintype.card M.World :=
       Nat.mul_le_mul_right _ (rank_lt_of_rel h);
-    have h₂ := (Fintype.equivFin M.World y).isLt;
-    rw [Nat.add_mul, one_mul] at h₁;
-    omega;
+    grind
 
 end
 
