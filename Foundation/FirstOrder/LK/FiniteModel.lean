@@ -80,11 +80,7 @@ lemma LocallyFinitelySatisfiable.of_eventually (V : ℕ → Type*) [∀ n, Nonem
   have : Nonempty (Shrink.{u} (V n)) := e.symm.nonempty
   have : Finite (Shrink.{u} (V n)) := Finite.of_equiv _ e
   use Shrink.{u} (V n), inferInstance, inferInstance, inferInstance
-  apply models_theory_iff.mpr
-  intro σ hσ
-  apply models_iff.mpr
-  exact (Tarski.Structure.evalf_ofEquiv_iff e).mpr <| by
-    simpa [Matrix.empty_eq, Empty.eq_elim] using models_iff.mp (hn σ hσ)
+  exact (Tarski.Structure.ElementaryEquiv.ofEquiv e).modelsTheory.mp <| models_theory_iff.mpr hn
 
 theorem LocallyFinitelySatisfiable.not_finiteAxiomatizable
     (hT : LocallyFinitelySatisfiable.{u} T) (h : ¬HasFiniteModel.{u} T) :
