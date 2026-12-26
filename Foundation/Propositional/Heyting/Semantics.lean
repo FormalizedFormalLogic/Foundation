@@ -1,6 +1,6 @@
 module
 
-public import Foundation.Propositional.Hilbert.Basic
+public import Foundation.Propositional.Logic.Basic
 public import Foundation.Logic.LindenbaumAlgebra
 public import Foundation.Vorspiel.Order.Heyting
 
@@ -101,66 +101,72 @@ lemma val_not (φ : Formula α) : ℍ ⊧ ∼φ ↔ (ℍ ⊧ₕ φ) = ⊥ := by
 @[simp] lemma val_or (φ ψ : Formula α) : ℍ ⊧ φ ⋎ ψ ↔ (ℍ ⊧ₕ φ) ⊔ (ℍ ⊧ₕ ψ) = ⊤ := by
   simp [val_def]; rfl
 
-def mod (H : Hilbert α) : Set (Heyting.Model α) := Semantics.models (Heyting.Model α) H
+def mod (𝔸 : Set (Formula α)) : Set (Heyting.Model α) :=
+  Semantics.models (Heyting.Model α) 𝔸
 
-variable {H : Hilbert α}
+variable {𝔸 : Set (Formula α)} {L : Logic α} {φ : Formula α}
 
-lemma mod_models_iff {φ : Formula α} :
-    mod.{_,w} H ⊧ φ ↔ ∀ ℍ : Heyting.Model.{_,w} α, ℍ ⊧* H → ℍ ⊧ φ := by
+lemma mod_models_iff :
+    mod.{_,w} 𝔸 ⊧ φ ↔ ∀ ℍ : Heyting.Model.{_,w} α, ℍ ⊧* 𝔸 → ℍ ⊧ φ := by
   simp [mod, Semantics.models, Semantics.set_models_iff]
 
-lemma sound {φ : Formula α} : H ⊢ φ → mod H ⊧ φ := by
-  rintro ⟨d⟩;
+lemma sound : Logic.minimalOf 𝔸 ⊢ φ → mod 𝔸 ⊧ φ := by
+  intro d;
   apply mod_models_iff.mpr;
   intro ℍ hℍ;
-  induction d with
-  | axm hφ => apply hℍ.models_set; assumption;
+  induction (d : Logic.MinimalOf 𝔸 φ) with
+  | axm hφ => exact hℍ.models_set hφ;
   | @mdp φ ψ _ _ ihpq ihp =>
     have : (ℍ ⊧ₕ φ) ≤ (ℍ ⊧ₕ ψ) := by simpa using ihpq
     apply val_def'.mpr; simpa [val_def'.mp ihp] using this
   | _ => simp
 
-instance : Sound H (mod H) := ⟨sound⟩
+instance : Sound (Logic.minimalOf 𝔸) (mod 𝔸) := ⟨sound⟩
+
+instance : Sound L (mod L) := ⟨fun h ↦ mod_models_iff.mpr fun _ hℍ ↦ hℍ.models_set h⟩
 
 section
 
 open Entailment.LindenbaumAlgebra
 
-variable [DecidableEq α] {H : Hilbert α} [Entailment.Consistent H] [Entailment.Int H]
+variable [DecidableEq α] [Entailment.Consistent L] [Entailment.Int L]
 
-def lindenbaum (H : Hilbert α) [Entailment.Consistent H] [Entailment.Int H] : Heyting.Model α where
-  Algebra := Entailment.LindenbaumAlgebra H
+def lindenbaum (L : Logic α) [Entailment.Consistent L] [Entailment.Int L] : Heyting.Model α where
+  Algebra := Entailment.LindenbaumAlgebra L
   valAtom a := ⟦.atom a⟧
   heyting := Entailment.LindenbaumAlgebra.heyting _
 
-lemma lindenbaum_val_eq : (lindenbaum H ⊧ₕ φ) = ⟦φ⟧ := by
+lemma lindenbaum_val_eq : (lindenbaum L ⊧ₕ φ) = ⟦φ⟧ := by
   induction φ with
-  | hand φ ψ ihp ihq => simp_all; rfl;
-  | hor _ _ ihp ihq => simp_all; tauto;
-  | himp _ _ ihp ihq => simp_all; tauto;
+  | and φ ψ ihp ihq => simp_all; rfl;
+  | or _ _ ihp ihq => simp_all; tauto;
+  | imp _ _ ihp ihq => simp_all; tauto;
   | _ => rfl
 
-lemma lindenbaum_complete_iff {φ : Formula α} : lindenbaum H ⊧ φ ↔ H ⊢ φ := by
+lemma lindenbaum_complete_iff : lindenbaum L ⊧ φ ↔ L ⊢ φ := by
   rw [val_def', lindenbaum_val_eq]
   exact provable_iff_eq_top.symm
 
-instance : Sound H (lindenbaum H) := ⟨lindenbaum_complete_iff.mpr⟩
+instance : Sound L (lindenbaum L) := ⟨lindenbaum_complete_iff.mpr⟩
 
-instance : Complete H (lindenbaum H) := ⟨lindenbaum_complete_iff.mp⟩
+instance : Complete L (lindenbaum L) := ⟨lindenbaum_complete_iff.mp⟩
 
 end
 
-lemma complete [Entailment.Int H] {φ : Formula α} (h : mod.{_, u} H ⊧ φ) :
-    H ⊢ φ := by
+lemma complete [Entailment.Int L] (h : mod.{_, u} L ⊧ φ) : L ⊢ φ := by
   classical
-  wlog Con : Entailment.Consistent H
+  wlog Con : Entailment.Consistent L
   · exact Entailment.not_consistent_iff_inconsistent.mp Con φ
-  exact lindenbaum_complete_iff.mp <| mod_models_iff.mp h (lindenbaum H) <| by
+  exact lindenbaum_complete_iff.mp <| mod_models_iff.mp h (lindenbaum L) <| by
     constructor;
     intro ψ hψ;
-    exact lindenbaum_complete_iff.mpr <| Hilbert.of_schema hψ;
+    exact lindenbaum_complete_iff.mpr hψ;
 
-instance [Entailment.Int H] : Complete H (mod.{_,u} H) := ⟨complete⟩
+instance [Entailment.Int L] : Complete L (mod.{_,u} L) := ⟨complete⟩
+
+instance [Entailment.Int (Logic.minimalOf 𝔸)] : Complete (Logic.minimalOf 𝔸) (mod.{_,u} 𝔸) :=
+  ⟨fun h ↦ complete <| mod_models_iff.mpr fun ℍ hℍ ↦
+    mod_models_iff.mp h ℍ ⟨fun _ hψ ↦ hℍ.models_set (Logic.minimalOf.axm hψ)⟩⟩
 
 end Heyting.Model
 

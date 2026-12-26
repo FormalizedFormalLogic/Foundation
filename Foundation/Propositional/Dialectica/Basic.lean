@@ -1,6 +1,6 @@
 module
 
-public import Foundation.Propositional.Hilbert.Basic
+public import Foundation.Propositional.Formula.Basic
 
 @[expose] public section
 
