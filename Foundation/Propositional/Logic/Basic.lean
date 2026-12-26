@@ -86,14 +86,18 @@ instance : Entailment.Minimal (minimalOf 𝔸) where
   or₂ := MinimalOf.orIntroR
   or₃ := MinimalOf.orElim
 
-lemma weakerThan_of_subset (h : 𝔸₁ ⊆ 𝔸₂) : minimalOf 𝔸₁ ⪯ minimalOf 𝔸₂ := by
-  apply weakerThan_iff.mpr;
-  intro φ hφ;
-  change minimalOf 𝔸₂ ⊢ φ;
-  induction (hφ : MinimalOf 𝔸₁ φ) with
-  | axm hφ => exact axm (h hφ);
-  | mdp _ _ ih₁ ih₂ => exact mdp ih₁ ih₂;
-  | _ => simp;
+lemma weakerThan_iff_provable {L : Logic α} [Entailment.Minimal L] : minimalOf 𝔸 ⪯ L ↔ L ⊢* 𝔸 := by
+  refine ⟨fun h _ hφ ↦ h.subset <| axm hφ, ?_⟩
+  intro h
+  apply Entailment.weakerThan_iff.mpr
+  intro φ hφ
+  induction (hφ : MinimalOf 𝔸 φ) with
+  | axm hφ => exact h hφ
+  | mdp _ _ ih₁ ih₂ => exact ih₁ ⨀ ih₂
+  | _ => simp
+
+lemma weakerThan_of_subset (h : 𝔸₁ ⊆ 𝔸₂) : minimalOf 𝔸₁ ⪯ minimalOf 𝔸₂ :=
+  weakerThan_iff_provable.mpr fun hφ ↦ axm <| h hφ
 
 lemma subst [SubstitutionClosed 𝔸] (h : minimalOf 𝔸 ⊢ φ) (s : Substitution α α) :
     minimalOf 𝔸 ⊢ φ⟦s⟧ := by
