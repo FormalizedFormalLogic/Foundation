@@ -1,6 +1,6 @@
 module
 
-public import Foundation.FirstOrder.Syntax.Classical.AlternatingPrenex
+public import Foundation.FirstOrder.Tarski.BoundingCollection
 public import Foundation.FirstOrder.Syntax.Classical.Coding
 public import Foundation.FirstOrder.LK.Completeness.CanonicalModel
 public import Foundation.FirstOrder.LK.Completeness.CountableSublanguage

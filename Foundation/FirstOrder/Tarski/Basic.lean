@@ -499,6 +499,12 @@ lemma eval_toEmpty [DecidableEq ξ] {n} {φ : Semiformula L ξ n} (hp : φ.freeV
     intro x hx; simp [Semiformula.enumerateFVar_idxOfFVar
       (Semiformula.mem_fvarList_iff_fvar?.mpr hx)]
 
+lemma exists_eval_rewriteMap_iff [Nonempty M] (φ : Semiformula L M n) :
+    ∃ (e : ℕ → M) (g : M → ℕ), ∀ v, (Rew.rewriteMap g ▹ φ).Eval v e ↔ φ.Eval v id := by
+  classical
+  have : Inhabited M := Classical.inhabited_of_nonempty inferInstance
+  exact ⟨φ.enumerateFVar, φ.idxOfFVar, by simp [eval_rewriteMap]⟩
+
 end rew
 
 end Semiformula

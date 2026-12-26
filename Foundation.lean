@@ -182,12 +182,14 @@ public import Foundation.FirstOrder.Syntax.Intuitionistic.Rew
 public import Foundation.FirstOrder.Tarski
 public import Foundation.FirstOrder.Tarski.AesopInit
 public import Foundation.FirstOrder.Tarski.Basic
+public import Foundation.FirstOrder.Tarski.BoundingCollection
 public import Foundation.FirstOrder.Tarski.Definability
 public import Foundation.FirstOrder.Tarski.Elementary
 public import Foundation.FirstOrder.Tarski.Eq
 public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Absoluteness
 public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Basic
 public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Hierarchy
+public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.PrenexDefinable
 public import Foundation.FirstOrder.Tarski.Model
 public import Foundation.FirstOrder.Tarski.Monotone
 public import Foundation.FirstOrder.Tarski.Operator
