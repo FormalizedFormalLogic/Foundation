@@ -110,7 +110,7 @@ lemma rePred_codes_of_RE : REPred (· ∈ Encodable.encode '' T) :=
 variable [L.LORDefinable]
 
 noncomputable abbrev RE.sigma1_presentation : T.Presentation 𝚺 1 where
-  prenex := (RE.numeration T).sigma_prop.alternatingPrenex
+  prenex := (RE.numeration T).sigma_prop.alternatingPrenex.toPrenex
   mem_iff σ := by
     simpa [models_iff, Bounding.Hierarchy.models_alternatingPrenex, RE.numeration,
       Sentence.quote_eq_encode_nat, -Bounding.AlternatingPrenex.val_sigmaInv]

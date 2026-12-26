@@ -8,7 +8,8 @@ public import Foundation.FirstOrder.Syntax.Classical.BoundingHierarchy
 Logical connectives, bounded quantifiers and like quantifiers on `ℬ.AlternatingPrenex Γ s ξ n`.
 Witnesses are bounded by a fixed operator `R : ℬ`, and in structures satisfying
 `DirectedCollection R M s` every `ℬ.Hierarchy Γ s` formula is equivalent to one in
-`ℬ.AlternatingPrenex Γ s`.
+`ℬ.AlternatingPrenex Γ s`. In particular every `ℬ.Prenex ξ Γ s n` is equivalent to its
+`Prenex.toAlternatingPrenex R`.
 
 ## References
 
@@ -82,6 +83,16 @@ def exs (R : ℬ) (φ : ℬ.AlternatingPrenex 𝚺 (s + 1) ξ (n + 1)) : ℬ.Alt
 
 def all (R : ℬ) (φ : ℬ.AlternatingPrenex 𝚷 (s + 1) ξ (n + 1)) : ℬ.AlternatingPrenex 𝚷 (s + 1) ξ n :=
   ∼(exs R (∼φ))
+
+def exsItr (R : ℬ) : (k : ℕ) →
+    ℬ.AlternatingPrenex 𝚺 (s + 1) ξ (n + k) → ℬ.AlternatingPrenex 𝚺 (s + 1) ξ n
+  | 0,     φ => φ
+  | k + 1, φ => exsItr R k (exs R φ)
+
+def allItr (R : ℬ) : (k : ℕ) →
+    ℬ.AlternatingPrenex 𝚷 (s + 1) ξ (n + k) → ℬ.AlternatingPrenex 𝚷 (s + 1) ξ n
+  | 0,     φ => φ
+  | k + 1, φ => allItr R k (all R φ)
 
 section models
 
@@ -195,6 +206,20 @@ lemma models_all (h : DirectedCollection R M (s + 1))
   exact (eval_neg _ e).trans <| (models_exs h (∼φ) e).not.trans <| not_exists.trans <|
     forall_congr' fun _ ↦ (eval_neg φ _).not_left;
 
+lemma models_exsItr (h : DirectedCollection R M (s + 1)) : (k : ℕ) →
+    (φ : ℬ.AlternatingPrenex 𝚺 (s + 1) ξ (n + k)) → (e : Fin n → M) →
+      ((exsItr R k φ).val.Eval e f ↔ (∃¹^[k] φ.val).Eval e f)
+  | 0,     _, _ => .rfl
+  | k + 1, φ, e => (models_exsItr h k (exs R φ) e).trans <| by
+    simp only [exsItr_succ, Semiformula.eval_exsItr, Semiformula.eval_ex, models_exs h];
+
+lemma models_allItr (h : DirectedCollection R M (s + 1)) : (k : ℕ) →
+    (φ : ℬ.AlternatingPrenex 𝚷 (s + 1) ξ (n + k)) → (e : Fin n → M) →
+      ((allItr R k φ).val.Eval e f ↔ (∀¹^[k] φ.val).Eval e f)
+  | 0,     _, _ => .rfl
+  | k + 1, φ, e => (models_allItr h k (all R φ) e).trans <| by
+    simp only [allItr_succ, Semiformula.eval_allItr, Semiformula.eval_all, models_all h];
+
 end models
 
 theorem exists_eval_iff_of_hierarchy (R : ℬ) {φ : Semiformula L ξ n}
@@ -247,5 +272,33 @@ theorem exists_eval_iff_of_hierarchy (R : ℬ) {φ : Semiformula L ξ n}
         ((models_exs h' φ' e).symm.trans (models_altUp _ e).symm)⟩;
 
 end AlternatingPrenex
+
+namespace Prenex
+
+/-- Contracts each block of like quantifiers to a single quantifier bounding the others by `R`. -/
+def toAlternatingPrenex (R : ℬ) : {Γ : Polarity} → {s n : ℕ} →
+    ℬ.Prenex ξ Γ s n → ℬ.AlternatingPrenex Γ s ξ n
+  | _, _, _, zero _ φ  => ⟨φ⟩
+  | 𝚺, _, _, block k φ => .exsItr R k (φ.toAlternatingPrenex R).sigma
+  | 𝚷, _, _, block k φ => .allItr R k (φ.toAlternatingPrenex R).pi
+
+lemma models_toAlternatingPrenex {R : ℬ} {M : Type*} [Tarski.Structure L M] {f : ξ → M}
+    (h : DirectedCollection R M s) (φ : ℬ.Prenex ξ Γ s n) (e : Fin n → M) :
+    (φ.toAlternatingPrenex R).val.Eval e f ↔ φ.val.Eval e f := by
+  induction φ with
+  | zero => rfl;
+  | @block Γ s n k φ ih =>
+    have ih := ih (h.mono s.le_succ);
+    rcases Γ with _ | _;
+    · simp only [toAlternatingPrenex, AlternatingPrenex.models_exsItr h, val, exsItr_succ,
+        Semiformula.eval_exsItr, Semiformula.eval_ex];
+      exact exists_congr fun _ ↦ (AlternatingPrenex.models_sigma _ _).trans <|
+        exists_congr fun _ ↦ ih _;
+    · simp only [toAlternatingPrenex, AlternatingPrenex.models_allItr h, val, allItr_succ,
+        Semiformula.eval_allItr, Semiformula.eval_all];
+      exact forall_congr' fun _ ↦ (AlternatingPrenex.models_pi _ _).trans <|
+        forall_congr' fun _ ↦ ih _;
+
+end Prenex
 
 end FFL.FirstOrder.Bounding
