@@ -117,11 +117,11 @@ lemma provable_sigma_one_complete_of_E {σ π} [𝗜𝚺₁ ⪯ T]
 
 variable [U.Presentation 𝚺 1] in
 lemma provable_standardProvability_imp_of_axiomClass_subset
-    (h : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (p : V),
+    (h : ∀ (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (p : V),
       p ∈ T.axiomClass → p ∈ U.axiomClass)
     (σ : ArithmeticSentence) :
     𝗜𝚺₁ ⊢ T.standardProvability σ 🡒 U.standardProvability σ :=
-  complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
+  complete 𝗜𝚺₁ _ fun V _ _ ↦ by
     simpa [standardProvability_def] using
       fun hp ↦ (hp.toDerivable.of_ss (h V)).toProvable
 
@@ -132,20 +132,21 @@ variable {Γ : Polarity} {m n : ℕ}
 lemma InductionOnPrenexHierarchy.provable_standardProvability_imp_Peano (m : ℕ)
     (σ : ArithmeticSentence) :
     𝗜𝚺₁ ⊢ (𝗜𝗡𝗗 Γ m).standardProvability σ 🡒 𝗣𝗔.standardProvability σ :=
-  provable_standardProvability_imp_of_axiomClass_subset (fun _ _ _ _ hp ↦
+  provable_standardProvability_imp_of_axiomClass_subset.{0} (fun _ _ _ _ hp ↦
     Peano.mem_axiomClass_iff.mpr <|
     (mem_axiomClass_iff.mp hp).imp_right <| InductionR.mono fun _ _ ↦ trivial) σ
 
 lemma InductionOnHierarchy.provable_standardProvability_imp_of_le (h : m ≤ n)
     (σ : ArithmeticSentence) :
     𝗜𝚺₁ ⊢ (𝗜𝗡𝗗⁺ Γ m).standardProvability σ 🡒 (𝗜𝗡𝗗⁺ Γ n).standardProvability σ :=
-  provable_standardProvability_imp_of_axiomClass_subset (fun _ _ _ _ hp ↦ mem_axiomClass_iff.mpr <|
+  provable_standardProvability_imp_of_axiomClass_subset.{0}
+    (fun _ _ _ _ hp ↦ mem_axiomClass_iff.mpr <|
     (mem_axiomClass_iff.mp hp).imp_right <| InductionR.mono fun _ ↦ IsHierarchy.mono h) σ
 
 lemma InductionOnHierarchy.provable_standardProvability_imp_Peano (m : ℕ)
     (σ : ArithmeticSentence) :
     𝗜𝚺₁ ⊢ (𝗜𝗡𝗗⁺ Γ m).standardProvability σ 🡒 𝗣𝗔.standardProvability σ :=
-  provable_standardProvability_imp_of_axiomClass_subset (fun _ _ _ _ hp ↦
+  provable_standardProvability_imp_of_axiomClass_subset.{0} (fun _ _ _ _ hp ↦
     Peano.mem_axiomClass_iff.mpr <|
     (mem_axiomClass_iff.mp hp).imp_right <| InductionR.mono fun _ _ ↦ trivial) σ
 
