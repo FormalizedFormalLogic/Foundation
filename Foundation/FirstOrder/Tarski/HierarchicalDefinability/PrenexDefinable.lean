@@ -11,8 +11,6 @@ public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.Basic
 
 namespace FFL.FirstOrder.Bounding
 
-open scoped Bounding
-
 variable {L : Language} {ℬ : Bounding L} {M : Type*} [Tarski.Structure L M]
          {Γ : Polarity} {s k : ℕ}
 

@@ -7,9 +7,8 @@ public import Foundation.FirstOrder.Syntax.Classical.AlternatingPrenex
 /-!
 # Prenex normal form for the arithmetical hierarchy
 
-For `𝗕𝚺 s ⪯ T`, every `ℬ[<, ℒₒᵣ].Hierarchy Γ s` formula `φ` is
-`T`-provably equivalent to `φ₀.toAlternatingPrenex Γ s` for some
-`φ₀ : ℬ[<, ℒₒᵣ].Semisentence (n + s)`.
+For `𝗕𝚺 s ⪯ T`, every `ℬ[<, ℒₒᵣ].Hierarchy Γ s` formula is `T`-provably equivalent to a
+`ℬ[<, ℒₒᵣ].Prenex` formula and to a `ℬ[<, ℒₒᵣ].AlternatingPrenex` formula of the same level.
 
 ## References
 
@@ -51,13 +50,13 @@ namespace Bounding.Hierarchy
 
 open Arithmetic
 
-variable {Γ : Polarity} {s n : ℕ}
+variable {Γ : Polarity} {s n : ℕ} {ξ : Type*}
 
-noncomputable def alternatingPrenex {ξ : Type*} {φ : ArithmeticSemiformula ξ n}
+noncomputable def alternatingPrenex {φ : ArithmeticSemiformula ξ n}
     (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ s ξ n :=
   (AlternatingPrenex.exists_models_iff_of_hierarchy.{_, 0} (Γ' := 𝚺) h).choose
 
-lemma models_alternatingPrenex {ξ : Type*} {φ : ArithmeticSemiformula ξ n}
+lemma models_alternatingPrenex {φ : ArithmeticSemiformula ξ n}
     (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) (e : Fin n → ℕ) (f : ξ → ℕ) :
     Semiformula.Eval e f h.alternatingPrenex.val ↔ Semiformula.Eval e f φ :=
   ((AlternatingPrenex.exists_models_iff_of_hierarchy (Γ' := 𝚺) h).choose_spec ℕ e f).symm
@@ -89,12 +88,12 @@ theorem exists_alternatingPrenex_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy �
   ∃ φ' : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ s Empty n, T ⊢ ∀¹* (φ 🡘 φ'.val) :=
   ⟨_, h.provable_alternatingPrenex T⟩
 
-theorem exists_alternatingPrenex_matrix_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
+lemma exists_alternatingPrenex_matrix_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
   ∃ φ₀ : ℬ[<, ℒₒᵣ].Semisentence (n + s), T ⊢ ∀¹* (φ 🡘 φ₀.val.toAlternatingPrenex Γ s) := by
   obtain ⟨_, hφ'⟩ := exists_alternatingPrenex_of_hierarchy T h;
   exact ⟨_, by simpa [Bounding.AlternatingPrenex.val] using hφ'⟩;
 
-theorem exists_prenexHierarchy_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
+lemma exists_prenexHierarchy_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
   ∃ ψ : ArithmeticSemisentence n, ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s ψ ∧ T ⊢ ∀¹* (φ 🡘 ψ) := by
   obtain ⟨φ', hφ'⟩ := exists_prenex_of_hierarchy T h;
   exact ⟨φ'.val, φ'.val_prenexHierarchy, hφ'⟩;

@@ -46,8 +46,8 @@ lemma CollectionOnPrenexHierarchy.collection_of_definable {Γ : Polarity} [V↓[
     (by simpa using h)
 
 /-- - [Bus98, pp. 84-85] -/
-theorem CollectionOnHierarchy_equiv_CollectionOnPrenexHierarchy {Γ : Polarity} {n : ℕ}
-  : 𝗕⁺ Γ n ≊ 𝗕 Γ n := Equiv.antisymm ⟨
+theorem CollectionOnHierarchy_equiv_CollectionOnPrenexHierarchy {Γ : Polarity} {n : ℕ} :
+    𝗕⁺ Γ n ≊ 𝗕 Γ n := Equiv.antisymm ⟨
     weakerThan_of_models.{0} _ _ fun _ _ _ ↦ inferInstance,
     CollectionOnPrenexHierarchy_weakerThan_CollectionOnHierarchy Γ n
   ⟩

@@ -5,7 +5,7 @@ public import Foundation.FirstOrder.Arithmetic.TA.Basic
 public import Foundation.FirstOrder.Tarski.BoundingCollection
 
 /-!
-# Induction and least number schemata of Arithmetic
+# Induction, least number and collection schemata of Arithmetic
 
 The plain schemata are taken over prenex formulas `ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n`, the `⁺` ones
 over the broad hierarchy `ℬ[<, ℒₒᵣ].Hierarchy Γ n`.

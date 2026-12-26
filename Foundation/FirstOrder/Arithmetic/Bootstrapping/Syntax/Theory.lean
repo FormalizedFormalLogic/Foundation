@@ -204,7 +204,7 @@ variable {V : Type*} [ORingStructure V]
 
 @[simp] lemma mem_axiomClass_union [T.Presentation 𝚺 1] [U.Presentation 𝚺 1] {p : V} :
     p ∈ (T ∪ U).axiomClass ↔ p ∈ T.axiomClass ∨ p ∈ U.axiomClass := by
-  have h : Bounding.DirectedCollection (L := ℒₒᵣ) (ℬ := ℬ[<, ℒₒᵣ]) ⟨_, rfl⟩ V 0 :=
+  have h : Bounding.DirectedCollection (ℬ := ℬ[<, ℒₒᵣ]) ⟨_, rfl⟩ V 0 :=
     ⟨fun h ↦ by omega, fun _ h ↦ by omega⟩;
   have e : Presentation.alternatingPrenex (T ∪ U) =
       (Presentation.alternatingPrenex T).or ⟨_, rfl⟩ (Presentation.alternatingPrenex U) :=

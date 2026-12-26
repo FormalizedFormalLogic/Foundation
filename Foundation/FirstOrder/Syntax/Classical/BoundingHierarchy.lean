@@ -799,7 +799,7 @@ private lemma exists_allItr_succ {α : ℕ → Type*} (v : {m : ℕ} → α m �
 
 end Prenex
 
-theorem prenexHierarchy_iff_exists_prenex {ℬ : Bounding L} {φ : Semiformula L ξ n} :
+lemma prenexHierarchy_iff_exists_prenex {ℬ : Bounding L} {φ : Semiformula L ξ n} :
     ℬ.PrenexHierarchy Γ s φ ↔ ∃ ψ : ℬ.Prenex ξ Γ s n, φ = ψ.val := by
   constructor;
   · intro h;

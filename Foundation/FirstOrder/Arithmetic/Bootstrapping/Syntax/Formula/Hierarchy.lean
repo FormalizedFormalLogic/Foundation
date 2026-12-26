@@ -528,7 +528,7 @@ instance IsPrenexHierarchy.definable (Γ : Polarity) (n : ℕ) :
 
 variable {Γ : Polarity} {n : ℕ} {p : V}
 
-lemma IsPrenexHierarchy.zero_iff : IsPrenexHierarchy Γ 0 p ↔ IsBounded p := by rfl
+lemma IsPrenexHierarchy.zero_iff : IsPrenexHierarchy Γ 0 p ↔ IsBounded p := .rfl
 
 lemma IsPrenexHierarchy.succ_iff :
     IsPrenexHierarchy Γ (n + 1) p ↔

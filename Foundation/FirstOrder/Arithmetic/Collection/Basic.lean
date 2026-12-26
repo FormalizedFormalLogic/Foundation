@@ -5,8 +5,8 @@ public import Foundation.FirstOrder.Arithmetic.Schemata
 /-!
 # Collection in models, and `𝗕𝚺 (n + 1)` below `𝗜𝚺⁺ (n + 1)`
 
-Collection for a definable relation in a model of a collection scheme, the converse passage from
-collection to a model of the scheme, and the collection available in a model of `𝗜𝚺⁺ (n + 1)`.
+Models of collection schemata from collection for definable relations, the directedness and
+covering schemes in models of `𝗣𝗔⁻`, the standard model, and collection in `𝗜𝚺⁺ (n + 1)`.
 
 ## References
 
@@ -22,8 +22,7 @@ open scoped FFL.FirstOrder.Bounding FFL.FirstOrder.Arithmetic
 
 open _root_.FFL.Entailment
 
-variable {V : Type*} [ORingStructure V] {R : V → V → Prop}
-         {Γ : Polarity} {n : ℕ}
+variable {V : Type*} [ORingStructure V] {Γ : Polarity} {n : ℕ}
 
 lemma models_CollectionScheme_of_collection
   (H : ∀ {R : V → V → Prop}, Γᴬ_[n].DefinableRel R →
@@ -38,7 +37,7 @@ instance models_DirectedScheme [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : V↓[ℒₒ�
   rintro _ ⟨⟨_, rfl⟩, rfl⟩
   suffices ∀ x y : V, ∃ z, x < z ∧ y < z by simpa [models_iff, Bounding.directedAxiom] using this
   intro x y
-  exact ⟨max x y + 1, by simp [Arithmetic.lt_succ_iff_le]⟩
+  exact ⟨max x y + 1, by simp [lt_succ_iff_le]⟩
 
 instance models_CoveringScheme [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].CoveringScheme := by
   apply Semantics.modelsSet_iff.mpr

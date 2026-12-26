@@ -21,8 +21,6 @@ extends to `ℬ.Hierarchy Γ n`, and with `ℬ.CoveringScheme`, collection for `
 
 namespace FFL.FirstOrder.Bounding
 
-open scoped Bounding
-
 open HierarchySymbol
 
 variable {L : Language} {ℬ : Bounding L} {M : Type*} [Nonempty M] [Tarski.Structure L M]
@@ -56,7 +54,7 @@ lemma CollectionScheme.collection_of_prenexDefinable
     (hP : ℬ.PrenexDefinableRel Γ n P) (a : M) (h : ∀ x, R'.val.val ![x, a] → ∃ y, P x y) :
     ∃ b, ∀ x, R'.val.val ![x, a] → ∃ y, R.val.val ![y, b] ∧ P x y := by
   obtain ⟨e, φ, hφ, H⟩ := hP.exists_eval_iff;
-  exact collection (C := ℬ.PrenexHierarchy Γ n) R' R ⟨e, φ, hφ, fun x y ↦ H ![x, y]⟩ a h;
+  exact collection R' R ⟨e, φ, hφ, fun x y ↦ H ![x, y]⟩ a h;
 
 lemma CollectionScheme.models_of_exists_eval_iff [M↓[L] ⊧* ℬ.CollectionScheme C']
     (h : ∀ φ, C φ → ∃ ψ, C' ψ ∧
@@ -79,7 +77,7 @@ lemma models_CollectionScheme_iff :
   · intro _ R' R P hP;
     obtain ⟨φ, hφ⟩ := hP;
     obtain ⟨e, g, H⟩ := φ.val.exists_eval_rewriteMap_iff;
-    exact CollectionScheme.collection (C := ℬ.Hierarchy Γ n) R' R
+    exact CollectionScheme.collection R' R
       ⟨e, _, φ.polarity_prop.rew _, fun x y ↦ ((H ![x, y]).trans hφ.iff).symm⟩;
   · intro H;
     apply Semantics.modelsSet_iff.mpr;

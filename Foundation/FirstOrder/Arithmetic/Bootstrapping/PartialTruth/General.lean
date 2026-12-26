@@ -171,9 +171,9 @@ private lemma exists_all_of_quote_eq {n : ℕ} {φ : ArithmeticSemisentence n} {
 
 section
 
-variable {s : ℕ} {P : V → V → Prop} {Q : V → Prop}
+variable {P : V → V → Prop} {q : V}
 
-private lemma exists_isExtension_iff {q : V}
+private lemma exists_isExtension_iff
     (H : ∀ {n : ℕ} (φ : ArithmeticSemisentence n), q = ⌜φ⌝ →
       ∀ v : Fin n → V, P (matrixToVec v) q ↔ V ⊧/v φ) :
     ∀ (k : ℕ) {n : ℕ} (φ : ArithmeticSemisentence n), (⌜φ⌝ : V) = qqQuantItr 𝚺 (k : V) q →
@@ -187,7 +187,7 @@ private lemma exists_isExtension_iff {q : V}
     simp [isExtension_succ_iff, ← ih, Function.comp_def];
     grind;
 
-private lemma forall_isExtension_iff {q : V}
+private lemma forall_isExtension_iff
     (H : ∀ {n : ℕ} (φ : ArithmeticSemisentence n), q = ⌜φ⌝ →
       ∀ v : Fin n → V, P (matrixToVec v) q ↔ V ⊧/v φ) :
     ∀ (k : ℕ) {n : ℕ} (φ : ArithmeticSemisentence n), (⌜φ⌝ : V) = qqQuantItr 𝚷 (k : V) q →

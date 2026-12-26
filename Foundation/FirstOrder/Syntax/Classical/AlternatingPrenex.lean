@@ -85,7 +85,7 @@ def succ : {Γ : Polarity} → {s n : ℕ} →
 
 @[simp, grind .]
 lemma val_hierarchy {φ : ℬ.AlternatingPrenex Γ s ξ n} : ℬ.Hierarchy Γ s φ.val := by
-  simpa [val] using Hierarchy.toAlternatingPrenex (Γ := Γ) (j := 0) φ.matrix.hierarchy;
+  simpa [val] using Hierarchy.toAlternatingPrenex (j := 0) φ.matrix.hierarchy;
 
 @[simp, grind .]
 lemma val_deltaZero {φ : ℬ.AlternatingPrenex Γ 0 ξ n} : ℬ.Hierarchy 𝚺 0 φ.val := φ.matrix.hierarchy
