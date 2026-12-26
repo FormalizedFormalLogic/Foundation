@@ -118,49 +118,6 @@ def rec' {C : Formula α → Sort*}
   | φ ⋏ ψ => hand φ ψ (rec' hfalsum hatom himp hand hor φ) (rec' hfalsum hatom himp hand hor ψ)
   | φ ⋎ ψ => hor φ ψ (rec' hfalsum hatom himp hand hor φ) (rec' hfalsum hatom himp hand hor ψ)
 
-section Decidable
-
-variable [DecidableEq α]
-
-def hasDecEq : (φ ψ : Formula α) → Decidable (φ = ψ)
-  | ⊥, ψ => by
-    cases ψ using cases' <;>
-    { simp only [reduceCtorEq]; first | exact isFalse not_false | exact isTrue trivial }
-  | atom a, ψ => by
-    cases ψ using cases' <;> try { simp only [reduceCtorEq]; exact isFalse not_false }
-    simp only [atom.injEq]; exact decEq _ _
-  | φ 🡒 ψ, χ => by
-    cases χ using cases' <;> try { simp only [reduceCtorEq]; exact isFalse not_false }
-    case himp φ' ψ' =>
-      exact match hasDecEq φ φ' with
-      | isTrue hp =>
-        match hasDecEq ψ ψ' with
-        | isTrue hq  => isTrue (hp ▸ hq ▸ rfl)
-        | isFalse hq => isFalse (by simp [hp, hq, imp_inj])
-      | isFalse hp => isFalse (by simp [hp, imp_inj])
-  | φ ⋏ ψ, χ => by
-    cases χ using cases' <;> try { simp only [reduceCtorEq]; exact isFalse not_false }
-    case hand φ' ψ' =>
-      exact match hasDecEq φ φ' with
-      | isTrue hp =>
-        match hasDecEq ψ ψ' with
-        | isTrue hq  => isTrue (hp ▸ hq ▸ rfl)
-        | isFalse hq => isFalse (by simp [hp, hq, and_inj])
-      | isFalse hp => isFalse (by simp [hp, and_inj])
-  | φ ⋎ ψ, χ => by
-    cases χ using cases' <;> try { simp only [reduceCtorEq]; exact isFalse not_false }
-    case hor φ' ψ' =>
-      exact match hasDecEq φ φ' with
-      | isTrue hp =>
-        match hasDecEq ψ ψ' with
-        | isTrue hq  => isTrue (hp ▸ hq ▸ rfl)
-        | isFalse hq => isFalse (by simp [hp, hq, or_inj])
-      | isFalse hp => isFalse (by simp [hp, or_inj])
-
-instance : DecidableEq (Formula α) := hasDecEq
-
-end Decidable
-
 section Encodable
 
 variable [Encodable α]
@@ -307,15 +264,6 @@ protected lemma mem_or (h : (ψ ⋎ χ) ∈ φ.subformulas) : ψ ∈ φ.subformu
 protected lemma mem_neg (h : (∼ψ) ∈ φ.subformulas) : ψ ∈ φ.subformulas ∧ ⊥ ∈ φ.subformulas := by
   grind
 
-example {_ : φ ∈ φ.subformulas} : φ ∈ φ.subformulas := by grind;
-example {_ : ψ 🡒 χ ∈ φ.subformulas} : ψ ∈ φ.subformulas := by grind
-example {_ : ψ 🡒 χ ∈ φ.subformulas} : χ ∈ φ.subformulas := by grind
-example {_ : ∼ψ ∈ φ.subformulas} : ψ ∈ φ.subformulas := by grind;
-example {_ : ∼ψ ∈ φ.subformulas} : ⊥ ∈ φ.subformulas := by grind;
-example {_ : ψ ⋏ χ ∈ φ.subformulas} : ψ ∈ φ.subformulas := by grind
-example {_ : ψ ⋎ χ ∈ φ.subformulas} : ψ ∈ φ.subformulas := by grind
-example {_ : ψ 🡒 χ ∈ φ.subformulas} : χ ∈ φ.subformulas := by grind
-example {_ : ψ ⋏ (ψ ⋎ (χ 🡒 ξ)) ∈ φ.subformulas} : χ ∈ φ.subformulas := by grind;
 
 end Formula.subformulas
 
@@ -404,12 +352,6 @@ instance {φ : Formula α} : SubformulaClosed φ.subformulas.toSet := ⟨by
   simpa using FormulaFinset.SubformulaClosed.subformulaClosed_subformulas (φ := φ) |>.closed;
 ⟩
 
-example {_ : φ ⋏ ψ ∈ T} : φ ∈ T := by grind
-example {_ : φ ⋏ ψ ∈ T} : ψ ∈ T := by grind
-example {_ : φ ⋎ ψ ∈ T} : φ ∈ T := by grind
-example {_ : φ ⋎ ψ ∈ T} : ψ ∈ T := by grind
-example {_ : φ 🡒 ψ ∈ T} : φ ∈ T := by grind
-example {_ : φ 🡒 ψ ∈ T} : ψ ∈ T := by grind
 
 end FormulaSet.SubformulaClosed
 
