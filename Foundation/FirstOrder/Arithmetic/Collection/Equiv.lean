@@ -24,7 +24,7 @@ open Bounding.HierarchySymbol
 
 open _root_.FFL.Entailment
 
-variable {V : Type*} [ORingStructure V] {n : ℕ} {k : ℕ}
+variable {V : Type*} [ORingStructure V] {n : ℕ}
 
 section BroadHierarchy
 

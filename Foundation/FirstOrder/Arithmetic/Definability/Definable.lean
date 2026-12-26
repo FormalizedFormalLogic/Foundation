@@ -130,38 +130,6 @@ lemma arithmetic_bexs_le [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
     arithmetic_bexs_lt (DefinableFunction₂.comp hf (.const 1)) h
   exact h₁.of_iff fun v ↦ by simp [lt_succ_iff_le]
 
-@[elab_as_elim]
-theorem arithmetic_sigma_succ_induction
-    {motive : (k : ℕ) → (P : (Fin k → V) → Prop) → 𝚺ᴬ_[m + 1].Definable P → Prop}
-    (pi : ∀ {k} {P : (Fin k → V) → Prop} (hP : 𝚷ᴬ_[m].Definable P),
-      motive k P (hP.of_lt (Nat.lt_succ_self m)))
-    (and : ∀ {k} {P Q : (Fin k → V) → Prop}
-      (hP : 𝚺ᴬ_[m + 1].Definable P) (hQ : 𝚺ᴬ_[m + 1].Definable Q),
-      motive k P hP → motive k Q hQ → motive k (fun v ↦ P v ∧ Q v) (.and hP hQ))
-    (or : ∀ {k} {P Q : (Fin k → V) → Prop}
-      (hP : 𝚺ᴬ_[m + 1].Definable P) (hQ : 𝚺ᴬ_[m + 1].Definable Q),
-      motive k P hP → motive k Q hQ → motive k (fun v ↦ P v ∨ Q v) (.or hP hQ))
-    (ball : ∀ {k} {P : (Fin (k + 1) → V) → Prop} (t : ArithmeticSemiterm V k)
-      (hP : 𝚺ᴬ_[m + 1].Definable P),
-      motive (k + 1) P hP → motive k (fun v ↦ ∀ x < t.val v id, P (x :> v))
-        (arithmetic_ball (P := fun v x ↦ P (x :> v)) (hP.of_iff fun _ ↦ by simp) t))
-    (bexs : ∀ {k} {P : (Fin (k + 1) → V) → Prop} (t : ArithmeticSemiterm V k)
-      (hP : 𝚺ᴬ_[m + 1].Definable P),
-      motive (k + 1) P hP → motive k (fun v ↦ ∃ x < t.val v id, P (x :> v))
-        (arithmetic_bexs (P := fun v x ↦ P (x :> v)) (hP.of_iff fun _ ↦ by simp) t))
-    (exs : ∀ {k} {P : (Fin (k + 1) → V) → Prop} (hP : 𝚺ᴬ_[m + 1].Definable P),
-      motive (k + 1) P hP → motive k (fun v ↦ ∃ x, P (x :> v))
-        (exs (P := fun v x ↦ P (x :> v)) (hP.of_iff fun _ ↦ by simp)))
-    (k : ℕ) (P : (Fin k → V) → Prop) (hP : 𝚺ᴬ_[m + 1].Definable P) : motive k P hP := by
-  apply sigma_succ_induction
-    (motive := motive) pi and or ?_ ?_ exs k P hP
-  · intro k R hR P t hP ih
-    obtain rfl := Set.mem_singleton_iff.mp hR
-    simpa using ball t hP ih
-  · intro k R hR P t hP ih
-    obtain rfl := Set.mem_singleton_iff.mp hR
-    simpa using bexs t hP ih
-
 attribute [aesop 8 (rule_sets := [Definability]) safe]
   arithmetic_ball_lt arithmetic_ball_le arithmetic_bexs_lt arithmetic_bexs_le
 

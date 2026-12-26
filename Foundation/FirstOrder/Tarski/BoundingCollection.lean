@@ -6,6 +6,11 @@ public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.PrenexDefina
 /-!
 # Models of collection over a bounding
 
+Models of `ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚺 s)` identify each `ℬ.Hierarchy Γ s` formula with
+a `Γ`-prenex formula of the same level. With `ℬ.DirectedAxiom`, collection for prenex formulas
+extends to `ℬ.Hierarchy Γ n`, and with `ℬ.CoveringAxiom`, collection for `𝚷 n` extends to
+`𝚺 (n + 1)`.
+
 ## References
 
 - [HP98]
@@ -84,15 +89,15 @@ lemma models_CollectionScheme_iff :
 
 lemma models_CollectionScheme_prenexHierarchy_of_le (h : n ≤ m)
     [M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy Γ m)] :
-    M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy Γ n) := by
-  exact CollectionScheme.models_of_exists_eval_iff fun _ hφ ↦
-    (hφ.exists_eval_iff_of_le h).imp fun _ h ↦ ⟨h.1, h.2 M⟩;
+    M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy Γ n) :=
+  CollectionScheme.models_of_exists_eval_iff fun _ hφ ↦
+    (hφ.exists_eval_iff_of_le h).imp fun _ h ↦ ⟨h.1, h.2 M⟩
 
 lemma models_CollectionScheme_prenexHierarchy_of_lt (h : n < m)
     [M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy Γ m)] :
-    M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy Γ' n) := by
-  exact CollectionScheme.models_of_exists_eval_iff fun _ hφ ↦
-    (hφ.exists_eval_iff_of_lt Γ h).imp fun _ h ↦ ⟨h.1, h.2 M⟩;
+    M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy Γ' n) :=
+  CollectionScheme.models_of_exists_eval_iff fun _ hφ ↦
+    (hφ.exists_eval_iff_of_lt Γ h).imp fun _ h ↦ ⟨h.1, h.2 M⟩
 
 /-! ### Prenex normal form -/
 
