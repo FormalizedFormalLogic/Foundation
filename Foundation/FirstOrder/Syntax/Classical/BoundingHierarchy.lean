@@ -600,9 +600,9 @@ lemma sigma₁_induction [Small ℬ ξ]
     exs _ _ hp
       (sigma₁_induction verum falsum rel nrel and or ball exs operator hp)
 
-lemma toPrenex {j : ℕ} {φ : Semiformula L ξ (n + s)}
+lemma toAlternatingPrenex {j : ℕ} {φ : Semiformula L ξ (n + s)}
     (h : ℬ.Hierarchy (Γ.altItr s) j φ) :
-    ℬ.Hierarchy Γ (j + s) (φ.toPrenex Γ s) := by
+    ℬ.Hierarchy Γ (j + s) (φ.toAlternatingPrenex Γ s) := by
   induction s generalizing n j with
   | zero => simpa using h
   | succ s ih =>
@@ -632,7 +632,8 @@ namespace AlternatingPrenex
 variable {ℬ : Bounding L} {ξ₁ ξ₂ : Type*} {n₁ n₂ : ℕ}
 
 @[coe]
-def val (φ : ℬ.AlternatingPrenex Γ s ξ n) : Semiformula L ξ n := φ.matrix.val.toPrenex Γ s
+def val (φ : ℬ.AlternatingPrenex Γ s ξ n) : Semiformula L ξ n :=
+  φ.matrix.val.toAlternatingPrenex Γ s
 
 instance : CoeTC (ℬ.AlternatingPrenex Γ s ξ n) (Semiformula L ξ n) := ⟨val⟩
 
@@ -684,14 +685,14 @@ def succ : {Γ : Polarity} → {s n : ℕ} →
 
 @[simp, grind .]
 lemma val_hierarchy {φ : ℬ.AlternatingPrenex Γ s ξ n} : ℬ.Hierarchy Γ s φ.val := by
-  simpa [val] using Hierarchy.toPrenex (Γ := Γ) (j := 0) φ.matrix.hierarchy;
+  simpa [val] using Hierarchy.toAlternatingPrenex (Γ := Γ) (j := 0) φ.matrix.hierarchy;
 
 @[simp, grind .]
 lemma val_deltaZero {φ : ℬ.AlternatingPrenex Γ 0 ξ n} : ℬ.Hierarchy 𝚺 0 φ.val := φ.matrix.hierarchy
 
 @[simp, grind .]
 lemma val_neg (φ : ℬ.AlternatingPrenex Γ s ξ n) : (∼φ).val = ∼φ.val :=
-  (Semiformula.neg_toPrenex ..).symm
+  (Semiformula.neg_toAlternatingPrenex ..).symm
 
 @[simp, grind .]
 lemma val_rew (φ : ℬ.AlternatingPrenex Γ s ξ₁ n₁) (ω : Rew L ξ₁ n₁ ξ₂ n₂) :

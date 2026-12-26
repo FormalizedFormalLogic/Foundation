@@ -75,33 +75,35 @@ private noncomputable def sigmaReflectionBody : 𝚺ᴬ_[n + 1].Semisentence 2 :
   (by simp [(partialTrue 𝚺 n).sigma_prop])
 
 variable (T n) in
-private noncomputable def sigmaReflectionFormulaPrenex :
+private noncomputable def sigmaReflectionFormulaAlternatingPrenex :
     ℬ[<, ℒₒᵣ].AlternatingPrenex 𝚷 (n + 2) Empty 1 :=
-  (sigmaReflectionBody T n).sigma_prop.prenex.pi
+  (sigmaReflectionBody T n).sigma_prop.alternatingPrenex.pi
 
 variable (T n) in
 private noncomputable def sigmaReflectionTheory : ArithmeticTheory :=
-  Set.range fun m : ℕ ↦ ((sigmaReflectionFormulaPrenex T n).val/[↑m] : ArithmeticSentence)
+  Set.range fun m : ℕ ↦
+    ((sigmaReflectionFormulaAlternatingPrenex T n).val/[↑m] : ArithmeticSentence)
 
 variable [𝗜𝚺₁ ⪯ T] [𝗕𝚺(n + 1) ⪯ T]
 
-private lemma provable_sigmaReflectionFormulaPrenex_iff (m : ℕ) :
-    T ⊢ (sigmaReflectionFormulaPrenex T n).val/[↑m] 🡘 (sigmaReflectionFormula T n)/[↑m] :=
+private lemma provable_sigmaReflectionFormulaAlternatingPrenex_iff (m : ℕ) :
+    T ⊢ (sigmaReflectionFormulaAlternatingPrenex T n).val/[↑m] 🡘
+      (sigmaReflectionFormula T n)/[↑m] :=
   complete.{0} T _ fun V _ _ ↦ by
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* T);
     have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺(n + 1) := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* T);
-    have h (x : V) : V ⊧/![x] (sigmaReflectionFormulaPrenex T n).val ↔
+    have h (x : V) : V ⊧/![x] (sigmaReflectionFormulaAlternatingPrenex T n).val ↔
         V ⊧/![x] (sigmaReflectionFormula T n) := by
-      set Q := (sigmaReflectionBody T n).sigma_prop.prenex;
+      set Q := (sigmaReflectionBody T n).sigma_prop.alternatingPrenex;
       calc
         _ ↔ ∀ u, V ⊧/![u, x] Q.val := by
-          simp [sigmaReflectionFormulaPrenex, Q, -Bounding.AlternatingPrenex.val_piInv]
+          simp [sigmaReflectionFormulaAlternatingPrenex, Q, -Bounding.AlternatingPrenex.val_piInv]
         _ ↔ ∀ u, V ⊧/![u, x] (sigmaReflectionBody T n).val := by
           apply forall_congr';
           intro u;
           symm;
           have h := models_of_provable (M := V) inferInstance
-            ((sigmaReflectionBody T n).sigma_prop.provable_prenex (𝗕𝚺 (n + 1)));
+            ((sigmaReflectionBody T n).sigma_prop.provable_alternatingPrenex (𝗕𝚺 (n + 1)));
           simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_iff,
             LogicalConnective.Prop.iff_eq] at h;
           apply h;
@@ -115,7 +117,7 @@ private lemma provable_sigmaReflectionFormulaPrenex_iff (m : ℕ) :
             imp_iff_not_or, forall_or_right];
     simpa [models_iff, numeral_eq_natCast, -Bounding.AlternatingPrenex.val_piInv] using h (m : V)
 
-theorem exists_prenex_axiomatization_localReflectionOn_Sigma :
+theorem exists_alternatingPrenex_axiomatization_localReflectionOn_Sigma :
     ∃ (U : ArithmeticTheory) (_ : U.Presentation 𝚺 1),
       (∀ σ ∈ U, ∃ φ : ℬ[<, ℒₒᵣ].AlternatingPrenex 𝚷 (n + 2) Empty 0, σ = φ.val) ∧
       T ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1)] T ≊ T ∪ U := by
@@ -124,7 +126,7 @@ theorem exists_prenex_axiomatization_localReflectionOn_Sigma :
   and_intros;
   · rintro _ ⟨m, rfl⟩;
     exact ⟨
-      (sigmaReflectionFormulaPrenex T n).rew (Rew.subst ![↑m]),
+      (sigmaReflectionFormulaAlternatingPrenex T n).rew (Rew.subst ![↑m]),
       (Bounding.AlternatingPrenex.val_rew _ _).symm
     ⟩;
   · set U := sigmaReflectionTheory T n;
@@ -138,11 +140,13 @@ theorem exists_prenex_axiomatization_localReflectionOn_Sigma :
     · apply WeakerThan.ofAxm!;
       rintro φ (hφ | ⟨σ, hσ, rfl⟩);
       · exact by_axm <| Set.mem_union_left _ hφ;
-      · set φ := Bounding.Hierarchy.prenex hσ;
-        have he : T ⊢ σ 🡘 φ.val := by simpa using Bounding.Hierarchy.provable_prenex T hσ;
-        have h₁ : T ∪ U ⊢ (sigmaReflectionFormulaPrenex T n).val/[↑(⌜φ.val⌝ : ℕ)] :=
+      · set φ := Bounding.Hierarchy.alternatingPrenex hσ;
+        have he : T ⊢ σ 🡘 φ.val := by
+          simpa using Bounding.Hierarchy.provable_alternatingPrenex T hσ;
+        have h₁ : T ∪ U ⊢ (sigmaReflectionFormulaAlternatingPrenex T n).val/[↑(⌜φ.val⌝ : ℕ)] :=
           by_axm <| Set.mem_union_right _ ⟨⌜φ.val⌝, rfl⟩;
-        cl_prover [h₁, provable_sigmaReflectionFormulaPrenex_iff (T := T) (n := n) ⌜φ.val⌝,
+        cl_prover [h₁,
+          provable_sigmaReflectionFormulaAlternatingPrenex_iff (T := T) (n := n) ⌜φ.val⌝,
           provable_sigmaReflectionFormula_iff (T := T) φ, T.standardProvability.ext he, he];
     · apply WeakerThan.ofAxm!;
       rintro φ (hφ | ⟨m, rfl⟩);
@@ -155,6 +159,6 @@ theorem exists_prenex_axiomatization_localReflectionOn_Sigma :
                 ⟨φ.val, Bounding.AlternatingPrenex.val_hierarchy, rfl⟩;
             cl_prover [h, provable_sigmaReflectionFormula_iff (T := T) φ];
           · exact hR'.pbl <| provable_sigmaReflectionFormula_of_not_code fun φ e ↦ hm ⟨φ, e⟩;
-        cl_prover [h, provable_sigmaReflectionFormulaPrenex_iff (T := T) (n := n) m];
+        cl_prover [h, provable_sigmaReflectionFormulaAlternatingPrenex_iff (T := T) (n := n) m];
 
 end FFL.FirstOrder.Arithmetic

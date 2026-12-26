@@ -178,9 +178,10 @@ section presentation
 noncomputable abbrev InductionScheme.sigma1_presentation_of {C : ArithmeticSemiproposition 1 → Prop}
     {S : ℕ → Prop} (cond : 𝚺ᴬ₁.Semisentence 1) [𝚺ᴬ₁-Predicate S via cond]
     (hC : ∀ γ, S ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Presentation 𝚺 1 where
-  prenex := (chInd cond).sigma_prop.prenex
+  prenex := (chInd cond).sigma_prop.alternatingPrenex
   mem_iff σ := by
-    simpa [models_iff, Bounding.Hierarchy.models_prenex, -Bounding.AlternatingPrenex.val_sigmaInv]
+    simpa [models_iff, Bounding.Hierarchy.models_alternatingPrenex,
+      -Bounding.AlternatingPrenex.val_sigmaInv]
       using inductionR_quote_iff hC σ
 
 instance : 𝚺ᴬ₁-Predicate[V] (fun _ ↦ True) via ⊤ := .mk fun _ ↦ by simp
@@ -210,19 +211,22 @@ variable {Γ : Polarity} {s : ℕ} {p : V}
 lemma Peano.mem_axiomClass_iff :
     p ∈ 𝗣𝗔.axiomClass ↔ p ∈ 𝗣𝗔⁻.axiomClass ∨ InductionR (fun _ ↦ True) p :=
   mem_axiomClass_union.trans <| .or .rfl <|
-    (models_iff_of_provable_iff ((chInd _).sigma_prop.provable_prenex 𝗜𝚺₁) V ![p]).symm.trans <|
+    (models_iff_of_provable_iff
+      ((chInd _).sigma_prop.provable_alternatingPrenex 𝗜𝚺₁) V ![p]).symm.trans <|
       InductionR.defined.df ![p]
 
 lemma InductionOnHierarchy.mem_axiomClass_iff :
     p ∈ (𝗜𝗡𝗗⁺ Γ s).axiomClass ↔ p ∈ 𝗣𝗔⁻.axiomClass ∨ InductionR (IsHierarchy Γ s) p :=
   mem_axiomClass_union.trans <| .or .rfl <|
-    (models_iff_of_provable_iff ((chInd _).sigma_prop.provable_prenex 𝗜𝚺₁) V ![p]).symm.trans <|
+    (models_iff_of_provable_iff
+      ((chInd _).sigma_prop.provable_alternatingPrenex 𝗜𝚺₁) V ![p]).symm.trans <|
       InductionR.defined.df ![p]
 
 lemma InductionOnPrenexHierarchy.mem_axiomClass_iff :
     p ∈ (𝗜𝗡𝗗 Γ s).axiomClass ↔ p ∈ 𝗣𝗔⁻.axiomClass ∨ InductionR (IsPrenexHierarchy Γ s) p :=
   mem_axiomClass_union.trans <| .or .rfl <|
-    (models_iff_of_provable_iff ((chInd _).sigma_prop.provable_prenex 𝗜𝚺₁) V ![p]).symm.trans <|
+    (models_iff_of_provable_iff
+      ((chInd _).sigma_prop.provable_alternatingPrenex 𝗜𝚺₁) V ![p]).symm.trans <|
       InductionR.defined.df ![p]
 
 lemma _root_.FFL.FirstOrder.Theory.RE.of_sigma1_presentation (T : ArithmeticTheory)

@@ -62,37 +62,41 @@ lemma neg_qqQuant (hp : IsUFormula ℒₒᵣ p) :
 
 end qqQuant
 
-section qqToPrenex
+section qqToAlternatingPrenex
 
-noncomputable def qqToPrenex : Polarity → ℕ → V → V
+noncomputable def qqToAlternatingPrenex : Polarity → ℕ → V → V
   | _, 0, θ => θ
-  | Γ, s + 1, θ => qqQuant Γ (qqToPrenex Γ.alt s θ)
+  | Γ, s + 1, θ => qqQuant Γ (qqToAlternatingPrenex Γ.alt s θ)
 
-def _root_.FFL.FirstOrder.Arithmetic.qqToPrenexDef : Polarity → ℕ → 𝚺ᴬ₀.Semisentence 2
+def _root_.FFL.FirstOrder.Arithmetic.qqToAlternatingPrenexDef : Polarity → ℕ → 𝚺ᴬ₀.Semisentence 2
   | _, 0 => .mkSigma “y θ. y = θ”
-  | Γ, s + 1 => .mkSigma “y θ. ∃ z < y, !(qqQuantDef Γ) y z ∧ !(qqToPrenexDef Γ.alt s) z θ”
+  | Γ, s + 1 => .mkSigma “y θ. ∃ z < y, !(qqQuantDef Γ) y z ∧
+      !(qqToAlternatingPrenexDef Γ.alt s) z θ”
 
 variable {Γ : Polarity} {s : ℕ} {θ θ' : V}
 
-@[simp] lemma qqToPrenex_zero : qqToPrenex Γ 0 θ = θ := rfl
+@[simp] lemma qqToAlternatingPrenex_zero : qqToAlternatingPrenex Γ 0 θ = θ := rfl
 
-@[simp] lemma qqToPrenex_succ : qqToPrenex Γ (s + 1) θ = qqQuant Γ (qqToPrenex Γ.alt s θ) := rfl
+@[simp] lemma qqToAlternatingPrenex_succ :
+    qqToAlternatingPrenex Γ (s + 1) θ = qqQuant Γ (qqToAlternatingPrenex Γ.alt s θ) := rfl
 
-@[simp] lemma qqToPrenex_inj : qqToPrenex Γ s θ = qqToPrenex Γ s θ' ↔ θ = θ' := by
+@[simp] lemma qqToAlternatingPrenex_inj :
+    qqToAlternatingPrenex Γ s θ = qqToAlternatingPrenex Γ s θ' ↔ θ = θ' := by
   induction s generalizing Γ <;> simp [*];
 
-@[simp] lemma le_qqToPrenex : θ ≤ qqToPrenex Γ s θ := by
+@[simp] lemma le_qqToAlternatingPrenex : θ ≤ qqToAlternatingPrenex Γ s θ := by
   induction s generalizing Γ with
   | zero => simp;
   | succ s ih => exact ih.trans (lt_qqQuant _ _).le;
 
-instance qqToPrenex_defined : (Γ : Polarity) → (s : ℕ) →
-    𝚺ᴬ₀-Function₁ (qqToPrenex Γ s : V → V) via qqToPrenexDef Γ s
-  | _, 0 => .mk fun v ↦ by simp [qqToPrenexDef]
+instance qqToAlternatingPrenex_defined : (Γ : Polarity) → (s : ℕ) →
+    𝚺ᴬ₀-Function₁ (qqToAlternatingPrenex Γ s : V → V) via qqToAlternatingPrenexDef Γ s
+  | _, 0 => .mk fun v ↦ by simp [qqToAlternatingPrenexDef]
   | Γ, s + 1 => .mk fun v ↦ by
-    simp +contextual [qqToPrenexDef, (qqToPrenex_defined Γ.alt s).df, (qqQuant_defined Γ).df]
+    simp +contextual [qqToAlternatingPrenexDef, (qqToAlternatingPrenex_defined Γ.alt s).df,
+      (qqQuant_defined Γ).df]
 
-end qqToPrenex
+end qqToAlternatingPrenex
 
 /-! ## Internal hierarchy predicate `IsHierarchy` -/
 
