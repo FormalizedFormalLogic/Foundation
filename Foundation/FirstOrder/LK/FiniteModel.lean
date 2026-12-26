@@ -2,6 +2,7 @@ module
 
 public import Foundation.FirstOrder.LK.Eq
 public import Foundation.FirstOrder.Tarski.Model
+public import Mathlib.Basic.Countable.Small
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Filter.Finite
 
@@ -68,14 +69,22 @@ lemma HasFiniteModel.exists_eq [L.Eq] [𝗘𝗤 L ⪯ T] (h : HasFiniteModel.{u}
 def LocallyFinitelySatisfiable (T : Theory L) : Prop :=
   ∀ F ⊆ T, F.Finite → HasFiniteModel.{u} F
 
-lemma LocallyFinitelySatisfiable.of_eventually (V : ℕ → Type) [∀ n, Nonempty (V n)]
+lemma LocallyFinitelySatisfiable.of_eventually (V : ℕ → Type*) [∀ n, Nonempty (V n)]
     [∀ n, Finite (V n)] [∀ n, Tarski.Structure L (V n)]
     (h : ∀ σ ∈ T, ∀ᶠ n in Filter.atTop, (V n)↓[L] ⊧ σ) :
     LocallyFinitelySatisfiable.{u} T := by
   intro F hF hfin
   obtain ⟨n, hn⟩ := ((Filter.eventually_all_finite hfin).mpr fun σ hσ ↦ h σ (hF hσ)).exists
-  use ULift (V n), inferInstance, inferInstance, inferInstance
-  exact (uLift_elementaryEquiv L (V n)).modelsTheory.mpr <| models_theory_iff.mpr hn
+  let e := equivShrink.{u} (V n)
+  let := Tarski.Structure.ofEquiv (L := L) e
+  have : Nonempty (Shrink.{u} (V n)) := e.symm.nonempty
+  have : Finite (Shrink.{u} (V n)) := Finite.of_equiv _ e
+  use Shrink.{u} (V n), inferInstance, inferInstance, inferInstance
+  apply models_theory_iff.mpr
+  intro σ hσ
+  apply models_iff.mpr
+  exact (Tarski.Structure.evalf_ofEquiv_iff e).mpr <| by
+    simpa [Matrix.empty_eq, Empty.eq_elim] using models_iff.mp (hn σ hσ)
 
 theorem LocallyFinitelySatisfiable.not_finiteAxiomatizable
     (hT : LocallyFinitelySatisfiable.{u} T) (h : ¬HasFiniteModel.{u} T) :

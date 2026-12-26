@@ -169,7 +169,7 @@ lemma definedFunction (h : T.IsProvablyTotalFunctionVia f φ) (V : Type*) [ORing
   grind [func]
 
 lemma of_models [𝗘𝗤 ℒₒᵣ ⪯ T] (hf : HierarchySymbol.DefinedFunction (V := ℕ) f φ)
-    (H : ∀ (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* T],
+    (H : ∀ (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* T],
       ∃ F : (Fin k → V) → V, 𝚺ᴬ₁.DefinedFunction F φ) : T.IsProvablyTotalFunctionVia f φ := by
   constructor
   · exact hf
@@ -215,7 +215,7 @@ lemma of_provable_totality [𝗕𝚺₁ ⪯ T] (hf : HierarchySymbol.DefinedFunc
       ⟨f x, hf.iff.mpr (by simp)⟩
     simp only [Matrix.cons_val_zero, Matrix.cons_val_succ]
     grind
-  apply of_models hdef
+  apply of_models.{0} hdef
   intro V _ _
   have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁ := ModelsTheory.of_provably_subtheory V 𝗕𝚺₁ T inferInstance
   have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := ModelsTheory.of_provably_subtheory V 𝗣𝗔⁻ 𝗕𝚺₁ inferInstance
@@ -358,7 +358,7 @@ lemma ArithmeticTheory.IsProvablyTotalFunctionVia.comp [𝗘𝗤 ℒₒᵣ ⪯ T
     {χ : Fin l → 𝚺ᴬ₁.Semisentence (k + 1)} (hg : T.IsProvablyTotalFunctionVia g ψ)
     (hh : ∀ i, T.IsProvablyTotalFunctionVia (h i) (χ i)) :
     T.IsProvablyTotalFunctionVia (fun v ↦ g fun i ↦ h i v) (compGraph ψ χ) := by
-  apply of_models (definedFunction_compGraph hg.defined fun i ↦ (hh i).defined)
+  apply of_models.{0} (definedFunction_compGraph hg.defined fun i ↦ (hh i).defined)
   intro V _ _
   exact ⟨_, definedFunction_compGraph (hg.definedFunction V) fun i ↦ (hh i).definedFunction V⟩
 
