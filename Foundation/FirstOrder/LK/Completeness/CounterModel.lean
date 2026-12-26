@@ -319,7 +319,7 @@ theorem LK.exists_prenex {L : Language.{u}} {n : ℕ} (φ : Semisentence L n) (�
 
 /-- - [HP98] -/
 theorem Bounding.exists_alternatingPrenex_of_hierarchy {L : Language.{u}}
-    {ℬ : Bounding L} {Γ : Polarity} {s n : ℕ} (T : Theory L) [ℬ.DirectedAxiom ⪯ T]
+    {ℬ : Bounding L} {Γ : Polarity} {s n : ℕ} (T : Theory L) [ℬ.DirectedScheme ⪯ T]
     [ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚷 s) ⪯ T] (R : ℬ) {φ : Semisentence L n}
     (h : ℬ.Hierarchy Γ (s + 1) φ) :
     ∃ φ' : ℬ.AlternatingPrenex Γ (s + 1) Empty n, T ⊢ ∀¹* (φ 🡘 φ'.val) := by
@@ -328,7 +328,7 @@ theorem Bounding.exists_alternatingPrenex_of_hierarchy {L : Language.{u}}
   apply Theory.Proof.small_complete;
   apply consequence_iff.mpr;
   intro M _ _ _;
-  have : M↓[L] ⊧* ℬ.DirectedAxiom := ModelsTheory.of_provably_subtheory M _ T ‹_›;
+  have : M↓[L] ⊧* ℬ.DirectedScheme := ModelsTheory.of_provably_subtheory M _ T ‹_›;
   have : M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚷 s) :=
     ModelsTheory.of_provably_subtheory M _ T ‹_›;
   simpa [models_iff] using fun e ↦ H M (directedCollection_of_models R) e Empty.elim;

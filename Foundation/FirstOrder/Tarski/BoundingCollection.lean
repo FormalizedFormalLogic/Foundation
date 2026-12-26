@@ -7,8 +7,8 @@ public import Foundation.FirstOrder.Tarski.HierarchicalDefinability.PrenexDefina
 # Models of collection over a bounding
 
 Models of `ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚺 s)` identify each `ℬ.Hierarchy Γ s` formula with
-a `Γ`-prenex formula of the same level. With `ℬ.DirectedAxiom`, collection for prenex formulas
-extends to `ℬ.Hierarchy Γ n`, and with `ℬ.CoveringAxiom`, collection for `𝚷 n` extends to
+a `Γ`-prenex formula of the same level. With `ℬ.DirectedScheme`, collection for prenex formulas
+extends to `ℬ.Hierarchy Γ n`, and with `ℬ.CoveringScheme`, collection for `𝚷 n` extends to
 `𝚺 (n + 1)`.
 
 ## References
@@ -28,13 +28,13 @@ open HierarchySymbol
 variable {L : Language} {ℬ : Bounding L} {M : Type*} [Nonempty M] [Tarski.Structure L M]
          {Γ Γ' : Polarity} {n m k : ℕ}
 
-lemma DirectedAxiom.directed [M↓[L] ⊧* ℬ.DirectedAxiom] (R : ℬ) :
+lemma DirectedScheme.directed [M↓[L] ⊧* ℬ.DirectedScheme] (R : ℬ) :
     ∀ x y : M, ∃ z, R.val.val ![x, z] ∧ R.val.val ![y, z] := by
-  simpa [models_iff] using Theory.models (T := ℬ.DirectedAxiom) M ⟨R, rfl⟩;
+  simpa [models_iff, directedAxiom] using Theory.models (T := ℬ.DirectedScheme) M ⟨R, rfl⟩;
 
-lemma CoveringAxiom.covering [M↓[L] ⊧* ℬ.CoveringAxiom] (R : ℬ) :
+lemma CoveringScheme.covering [M↓[L] ⊧* ℬ.CoveringScheme] (R : ℬ) :
     ∀ b : M, ∃ b', ∀ v, R.val.val ![v, b] → ∀ y, R.val.val ![y, v] → R.val.val ![y, b'] := by
-  simpa [models_iff] using Theory.models (T := ℬ.CoveringAxiom) M ⟨R, rfl⟩;
+  simpa [models_iff, coveringAxiom] using Theory.models (T := ℬ.CoveringScheme) M ⟨R, rfl⟩;
 
 section
 
@@ -386,11 +386,11 @@ theorem models_CollectionScheme_sigma_of_prenexHierarchy
 
 section
 
-variable [M↓[L] ⊧* ℬ.DirectedAxiom]
+variable [M↓[L] ⊧* ℬ.DirectedScheme]
 
 lemma directedCollection_of_models [M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚷 n)] (R : ℬ) :
     DirectedCollection R M (n + 1) where
-  directed _ := DirectedAxiom.directed R
+  directed _ := DirectedScheme.directed R
   collection t ht R' φ a h := by
     have : M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚷 t) :=
       models_CollectionScheme_prenexHierarchy_of_le (Nat.le_of_lt_succ ht);
@@ -430,7 +430,7 @@ lemma exists_pi_definableRel_iff (R : ℬ) {P : M → Prop} (hP : 𝚺-[ℬ, n +
   exact ⟨fun x w ↦ Q ![w, x], (hQ.retraction ![1, 0]).of_iff fun v ↦
     .of_eq <| congrArg Q <| funext <| by simp [Fin.forall_fin_succ], fun x ↦ H ![x]⟩;
 
-theorem models_CollectionScheme_sigma_succ_of_pi [M↓[L] ⊧* ℬ.CoveringAxiom] :
+theorem models_CollectionScheme_sigma_succ_of_pi [M↓[L] ⊧* ℬ.CoveringScheme] :
     M↓[L] ⊧* ℬ.CollectionScheme (ℬ.Hierarchy 𝚺 (n + 1)) := by
   apply models_CollectionScheme_iff.mpr;
   intro R' R P hP a h;
@@ -448,9 +448,9 @@ theorem models_CollectionScheme_sigma_succ_of_pi [M↓[L] ⊧* ℬ.CoveringAxiom
       intro x hx;
       obtain ⟨y, hy⟩ := h x hx;
       obtain ⟨z, hz⟩ := (H ![x, y]).mp hy;
-      obtain ⟨v, hyv, hzv⟩ := DirectedAxiom.directed R y z;
+      obtain ⟨v, hyv, hzv⟩ := DirectedScheme.directed R y z;
       exact ⟨v, y, hyv, z, hzv, hz⟩;
-  obtain ⟨b', hb'⟩ := CoveringAxiom.covering R b;
+  obtain ⟨b', hb'⟩ := CoveringScheme.covering R b;
   use b';
   intro x hx;
   obtain ⟨v, hvb, y, hyv, z, _, hz⟩ := hb x hx;

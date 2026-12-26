@@ -33,17 +33,18 @@ lemma models_CollectionScheme_of_collection
   rintro ⟨_, rfl⟩ ⟨_, rfl⟩ R hR a
   simpa using H hR a
 
-instance models_directedAxiom [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].DirectedAxiom := by
+instance models_DirectedScheme [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].DirectedScheme := by
   apply Semantics.modelsSet_iff.mpr
   rintro _ ⟨⟨_, rfl⟩, rfl⟩
-  suffices ∀ x y : V, ∃ z, x < z ∧ y < z by simpa [models_iff] using this
+  suffices ∀ x y : V, ∃ z, x < z ∧ y < z by simpa [models_iff, Bounding.directedAxiom] using this
   intro x y
   exact ⟨max x y + 1, by simp [Arithmetic.lt_succ_iff_le]⟩
 
-instance models_coveringAxiom [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].CoveringAxiom := by
+instance models_CoveringScheme [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].CoveringScheme := by
   apply Semantics.modelsSet_iff.mpr
   rintro _ ⟨⟨_, rfl⟩, rfl⟩
-  suffices ∀ b : V, ∃ b', ∀ v < b, ∀ y < v, y < b' by simpa [models_iff] using this
+  suffices ∀ b : V, ∃ b', ∀ v < b, ∀ y < v, y < b' by
+    simpa [models_iff, Bounding.coveringAxiom] using this
   exact fun b ↦ ⟨b, fun _ hv _ hy ↦ lt_trans hy hv⟩
 
 namespace CollectionOnPrenexHierarchy
