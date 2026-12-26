@@ -579,7 +579,7 @@ variable {Γ : Polarity} {s n : ℕ}
 
 /-! ### `IsHierarchy` and `ℬ[<, ℒₒᵣ].Hierarchy` -/
 
-private lemma isHierarchy_of_hierarchy {ψ : ArithmeticSemiproposition n}
+lemma isHierarchy_of_hierarchy {ψ : ArithmeticSemiproposition n}
     (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s ψ) : IsHierarchy Γ s (⌜ψ⌝ : ℕ) := by
   induction h with
   | bounded _ _ _ h => exact IsHierarchy.of_bounded ((isBounded_quote_iff_s _).mpr h);
@@ -606,7 +606,7 @@ private lemma isHierarchy_of_hierarchy {ψ : ArithmeticSemiproposition n}
   | dummy_pi _ ih =>
     simpa [Semiformula.quote_ex] using IsHierarchy.of_alt (Γ := 𝚷) (IsSigma.ex ih);
 
-private lemma hierarchy_of_isHierarchy (ψ : ArithmeticSemiproposition n) :
+lemma hierarchy_of_isHierarchy (ψ : ArithmeticSemiproposition n) :
     IsHierarchy Γ s (⌜ψ⌝ : ℕ) → ℬ[<, ℒₒᵣ].Hierarchy Γ s ψ := by
   induction s generalizing Γ n ψ with
   | zero => exact fun h ↦ .bounded _ _ _ ((isBounded_quote_iff_s ψ).mp h);
@@ -663,7 +663,7 @@ theorem isPi_quote_iff (σ : ArithmeticSemisentence n) :
 
 /-! ### `IsPrenexHierarchy` and `ℬ[<, ℒₒᵣ].PrenexHierarchy` -/
 
-private lemma isPrenexHierarchy_of_prenexHierarchy {ψ : ArithmeticSemiproposition n}
+lemma isPrenexHierarchy_of_prenexHierarchy {ψ : ArithmeticSemiproposition n}
     (h : ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s ψ) : IsPrenexHierarchy Γ s (⌜ψ⌝ : V) := by
   induction h with
   | zero _ h => exact IsPrenexHierarchy.zero_iff.mpr ((isBounded_quote_iff_s _).mpr h);
@@ -672,7 +672,7 @@ private lemma isPrenexHierarchy_of_prenexHierarchy {ψ : ArithmeticSemipropositi
   | exs _ ih => exact (IsPrenexHierarchy.quant_iff (Γ := 𝚺)).mpr <| by right; exact ih;
   | all _ ih => exact (IsPrenexHierarchy.quant_iff (Γ := 𝚷)).mpr <| by right; exact ih;
 
-private lemma prenexHierarchy_of_isPrenexHierarchy (ψ : ArithmeticSemiproposition n) :
+lemma prenexHierarchy_of_isPrenexHierarchy (ψ : ArithmeticSemiproposition n) :
     IsPrenexHierarchy Γ s (⌜ψ⌝ : V) → ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s ψ := by
   induction s generalizing Γ n ψ with
   | zero => exact fun h ↦ .zero Γ ((isBounded_quote_iff_s ψ).mp h);
