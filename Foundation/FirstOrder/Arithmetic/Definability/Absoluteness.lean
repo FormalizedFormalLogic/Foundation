@@ -12,7 +12,7 @@ open PeanoMinus R0
 
 lemma nat_modelsWithParam_iff_models_substs {k : ℕ} {v : Fin k → ℕ} {φ : ArithmeticSemisentence k} :
     φ.Evalb v ↔ ℕ↓[ℒₒᵣ] ⊧ (φ ⇜ (fun i ↦ Semiterm.Operator.numeral ℒₒᵣ (v i))) := by
-  simp [models_iff, Function.comp_def, Matrix.empty_eq]
+  simp [Function.comp_def, Matrix.empty_eq]
 
 variable (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
@@ -56,7 +56,7 @@ lemma modelsWithParam_iff_models_substs {k : ℕ} {v : Fin k → ℕ}
     {φ : ArithmeticSemisentence k} :
     φ.Evalb (M := V) (Nat.cast ∘ v) ↔
       V↓[ℒₒᵣ] ⊧ (φ ⇜ fun i ↦ Semiterm.Operator.numeral ℒₒᵣ (v i)) := by
-  simp [models_iff, Function.comp_def, Matrix.empty_eq, numeral_eq_natCast]
+  simp [Function.comp_def, Matrix.empty_eq]
 
 lemma Defined.sigmaZero_absolute {k} {R : (Fin k → ℕ) → Prop} {R' : (Fin k → V) → Prop}
     {φ : 𝚺ᴬ₀.Semisentence k}
@@ -106,7 +106,7 @@ noncomputable instance : 𝗥₀ ⪯ T :=
 theorem sigma_one_completeness_iff_param {n : ℕ} {σ : ArithmeticSemisentence n}
     (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) {e : Fin n → ℕ} :
     ℕ ⊧/e σ ↔ T ⊢ (σ ⇜ fun x ↦ Semiterm.Operator.numeral ℒₒᵣ (e x)) := Iff.trans
-  (by simp [models_iff, Semiformula.eval_substs, Function.comp_def, Matrix.empty_eq])
+  (by simp [Function.comp_def, Matrix.empty_eq])
   (sigma_one_completeness_iff (T := T) (by simp [hσ]))
 
 lemma models_iff_provable_of_Sigma0_param [V↓[ℒₒᵣ] ⊧* T] {n : ℕ} {σ : ArithmeticSemisentence n}

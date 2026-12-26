@@ -114,8 +114,7 @@ def ofDescendingChain (s : ℕ → α) (hs : ∀ i j, i ≤ j → s i ≥ s j) :
         · rcases this s hs x₂ i₂ h₂ x₁ i₁ h₁ (Nat.le_of_not_ge hi) with ⟨z, hz⟩
           exact ⟨z, hz.1, hz.2.2, hz.2.1⟩
         exact ⟨s i₂, ⟨i₂, by rfl⟩, le_trans (hs i₁ i₂ hi) h₁, by simp [h₂]⟩)
-    (by rintro x y hxy ⟨i, hix⟩
-        exact ⟨i, le_trans hix hxy⟩)
+    (by grind)
 
 @[simp] lemma mem_descendingChain_iff (s : ℕ → α) (hs : ∀ i j, i ≤ j → s i ≥ s j) (x : α) :
     x ∈ ofDescendingChain s hs ↔ ∃ i, s i ≤ x := Iff.rfl

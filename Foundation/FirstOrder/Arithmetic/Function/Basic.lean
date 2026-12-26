@@ -31,13 +31,13 @@ def functionality (φ : 𝚺ᴬ₁.Semisentence (k + 1)) : ArithmeticSentence :=
 
 lemma models_totality (φ : 𝚺ᴬ₁.Semisentence (k + 1)) :
     V↓[ℒₒᵣ] ⊧ totality φ ↔ ∀ v : Fin k → V, ∃ y, φ.val.Evalb (y :> v) := by
-  simp [totality, models_iff]
+  simp [totality]
 
 lemma models_functionality (φ : 𝚺ᴬ₁.Semisentence (k + 1)) :
     V↓[ℒₒᵣ] ⊧ functionality φ ↔
       ∀ v : Fin k → V, ∃ y, φ.val.Evalb (y :> v) ∧ ∀ z, φ.val.Evalb (z :> v) → z = y := by
-  simp [functionality, Semiformula.existsUnique, models_iff, Semiformula.eval_rew,
-    Function.comp_def, Matrix.comp_vecCons', Empty.eq_elim]
+  simp [functionality, Semiformula.existsUnique, Semiformula.eval_rew, Function.comp_def,
+    Matrix.comp_vecCons', Empty.eq_elim]
 
 noncomputable def minimalGraphMatrix (φ : 𝚺ᴬ₁.Semisentence (k + 1)) : 𝚺ᴬ₀.Semisentence (k + 2) :=
   .mkSigma φ.sigma_prop.prenex.matrix.val (by simp)
@@ -52,7 +52,7 @@ lemma evalb_iff_exists_minimalGraphMatrix [V↓[ℒₒᵣ] ⊧* 𝗕𝚺₁] (φ
   have : 𝗘𝗤 ℒₒᵣ ⪯ 𝗕𝚺₁ := eq_weakerThan_of_BSigma (n := 1)
   have : ∀ v : Fin (k + 1) → V,
       φ.val.Evalb v ↔ ∃ z, (minimalGraphMatrix φ).val.Evalb (z :> v) := by
-    simpa [models_iff] using consequence_iff'.mp
+    simpa using consequence_iff'.mp
       (Theory.Proof.sound (provable_iff_exists_minimalGraphMatrix 𝗕𝚺₁ φ)) V
   exact this v
 
@@ -96,7 +96,6 @@ def minimalPairGraph (θ : 𝚺ᴬ₀.Semisentence (k + 2)) : ArithmeticSemisent
 noncomputable def minimalGraph (φ : 𝚺ᴬ₁.Semisentence (k + 1)) : 𝚺ᴬ₁.Semisentence (k + 1) :=
   .mkSigma (minimalPairGraph (minimalGraphMatrix φ)) (by
     unfold minimalPairGraph pairGraph existsAtSum
-    apply Bounding.Hierarchy.exs
     simp)
 
 private lemma definablePred_existsAtSum (θ : 𝚺ᴬ₀.Semisentence (k + 2)) (v : Fin k → V) :
@@ -267,8 +266,7 @@ lemma of_Pi2_conservative [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗘𝗤 ℒₒᵣ ⪯ U] 
     intro V _
     have : V↓[ℒₒᵣ] ⊧ π ↔ ∀ v : Fin k → V, (∃ y, φ.val.Evalb (y :> v)) ∧
         ∀ y y', φ.val.Evalb (y :> v) → φ.val.Evalb (y' :> v) → y = y' := by
-      simp [π, models_iff, Semiformula.eval_rew, Function.comp_def, Matrix.comp_vecCons',
-        Empty.eq_elim]
+      simp [π, Semiformula.eval_rew, Function.comp_def, Matrix.comp_vecCons', Empty.eq_elim]
     rw [this, models_functionality]
     refine forall_congr' fun v ↦ ?_
     grind
@@ -282,7 +280,7 @@ lemma of_Pi2_conservative [𝗘𝗤 ℒₒᵣ ⪯ T] [𝗘𝗤 ℒₒᵣ ⪯ U] 
     refine hP _ ?_
     simp only [Bounding.Hierarchy.and_iff]
     refine ⟨φ.sigma_prop.exs.accum 𝚷, Bounding.Hierarchy.all (Bounding.Hierarchy.all ?_)⟩
-    simpa [Bounding.Hierarchy.imp_iff] using φ.sigma_prop.accum 𝚺
+    simpa using φ.sigma_prop.accum 𝚺
   have hTπ : T ⊢ π := Arithmetic.complete T _ fun (V : Type) _ _ ↦
     (hπ V).mpr (consequence_iff'.mp (Theory.Proof.sound h.provable_functionality) V)
   exact ⟨h.defined, Arithmetic.complete U _ fun (V : Type) _ _ ↦

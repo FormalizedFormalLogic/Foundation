@@ -501,8 +501,7 @@ lemma conj_shift (Γ : List (Formula V L)) : (⋀Γ).shift = ⋀(Γ.map .shift) 
     induction Γ using List.induction_with_singleton
     case hnil => simp
     case hsingle => simp [List.conj₂]
-    case hcons φ ps hps ih =>
-      simp [hps, ih]
+    simp_all
 
 lemma generalize! {Γ} {φ : Semiformula V L 1} (d : Γ.map .shift ⊢[𝓣] φ.free) : Γ ⊢[𝓣] ∀¹ φ := by
   obtain ⟨b⟩ := Entailment.FiniteContext.provable_iff.mp d

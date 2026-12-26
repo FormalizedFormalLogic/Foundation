@@ -36,7 +36,7 @@ def _root_.FFL.FirstOrder.Arithmetic.extDef : 𝚺ᴬ₀.Semisentence 3 :=
   .mkSigma “a b c. ∃ x <⁺ c, !divDef x c b ∧ !remDef a x b”
 
 instance ext_defined : 𝚺ᴬ₀-Function₂[V] ext via extDef := .mk fun v ↦ by
-  simp [extDef, ext_graph, Semiformula.eval_substs, le_iff_lt_succ]
+  simp [extDef, ext_graph]
 
 instance ext_definable : 𝚺ᴬ₀-Function₂[V] ext := ext_defined.to_definable
 
@@ -156,9 +156,7 @@ def seqX₀ : V := 4
 
 def seqY₀ : V := 2 * 4
 
-lemma one_lt_four : (1 : V) < 4 := by
-  rw [←three_add_one_eq_four]
-  exact lt_add_of_pos_left 1 three_pos
+lemma one_lt_four : (1 : V) < 4 := by simp
 
 lemma two_lt_three : (2 : V) < 3 := by rw [←two_add_one_eq_three]; exact lt_add_one 2
 
@@ -690,12 +688,8 @@ protected lemma inj {x₁ x₂ y : V} : Exponential x₁ y → Exponential x₂ 
     intro x₁ _ x₂ _ h₁ h₂
     rcases zero_or_succ x₁ with (rfl | ⟨x₁, rfl⟩) <;> rcases zero_or_succ x₂ with (rfl | ⟨x₂, rfl⟩)
     · rfl
-    · rcases h₁.zero_uniq
-      rcases exponential_succ.mp h₂ with ⟨z, hz⟩
-      simp at hz
-    · rcases h₂.zero_uniq
-      rcases exponential_succ.mp h₁ with ⟨z, hz⟩
-      simp at hz
+    · simp_all
+    · simp_all
     · rcases exponential_succ.mp h₁ with ⟨y, rfl, hy₁⟩
       have hy₂ : Exponential x₂ y := h₂.of_succ_two_mul
       have : x₁ = x₂ :=
@@ -764,9 +758,7 @@ lemma add_mul {x₁ x₂ y₁ y₂ : V} (h₁ : Exponential x₁ y₁) (h₂ : E
     intro y₂ h₂ hy; exact this y₂ hy h₂
   induction x₂ using ISigma0.succ_induction
   · definability
-  case zero =>
-    intro y₂ _ h₂
-    simpa [show y₂ = 1 from h₂.zero_uniq] using h₁
+  case zero => simp_all
   case succ x₂ IH =>
     intro y₂ hy h₂
     rcases exponential_succ.mp h₂ with ⟨y₂, rfl, H₂⟩

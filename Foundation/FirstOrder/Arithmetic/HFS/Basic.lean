@@ -37,8 +37,7 @@ section under
       simpa using h (mem_under_iff.mpr this),
    by intro hij x
       simp only [mem_under_iff]
-      intro hx
-      exact lt_of_lt_of_le hx hij⟩
+      grind⟩
 
 end under
 
@@ -212,7 +211,7 @@ lemma product_exists_unique (a b : V) :
   exact finite_comprehension₁! this
     ⟨⟪log a, log b⟫ + 1, fun i ↦ by
       rintro ⟨y, hy, z, hz, rfl⟩
-      simpa [lt_succ_iff_le]
+      simpa
       using pair_le_pair (le_log_of_mem hy) (le_log_of_mem hz)⟩
 
 noncomputable def product (a b : V) : V := Classical.choose! (product_exists_unique a b)
@@ -224,9 +223,7 @@ lemma mem_product_iff {x a b : V} : x ∈ a ×ʰᶠ b ↔ ∃ y ∈ a, ∃ z ∈
 
 lemma mem_product_iff' {x a b : V} : x ∈ a ×ʰᶠ b ↔ π₁ x ∈ a ∧ π₂ x ∈ b := by
   suffices (∃ y ∈ a, ∃ z ∈ b, x = ⟪y, z⟫) ↔ π₁ x ∈ a ∧ π₂ x ∈ b by simpa [mem_product_iff]
-  constructor
-  · rintro ⟨y, hy, z, hz, rfl⟩; simp [*]
-  · rintro ⟨h₁, h₂⟩; exact ⟨π₁ x, h₁, π₂ x, h₂, by simp⟩
+  grind
 
 @[simp] lemma pair_mem_product_iff {x y a b : V} : ⟪x, y⟫ ∈ a ×ʰᶠ b ↔ x ∈ a ∧ y ∈ b := by
   simp [mem_product_iff']
@@ -344,13 +341,7 @@ instance domain_definable' (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
 @[simp] lemma domain_union (a b : V) : domain (a ∪ b) = domain a ∪ domain b := mem_ext (by
   suffices ∀ i, (∃ y, ⟪i, y⟫ ∈ a ∨ ⟪i, y⟫ ∈ b) ↔
       (∃ y, ⟪i, y⟫ ∈ a) ∨ ∃ y, ⟪i, y⟫ ∈ b by simpa [mem_domain_iff]
-  intro x; constructor
-  · rintro ⟨y, (hy | hy)⟩
-    · left; exact ⟨y, hy⟩
-    · right; exact ⟨y, hy⟩
-  · rintro (⟨y, hy⟩ | ⟨y, hy⟩)
-    · exact ⟨y, Or.inl hy⟩
-    · exact ⟨y, Or.inr hy⟩)
+  grind)
 
 @[simp] lemma domain_singleton (x y : V) : (domain {⟪x, y⟫} : V) = {x} :=
   mem_ext (by simp [mem_domain_iff])
@@ -648,8 +639,7 @@ lemma IsMapping.surjective_iff_bounded {m : V} :
   · intro y hy
     have hylt : y < m :=
       lt_of_le_of_lt (le_pair_right _ y) (lt_of_mem (Classical.choose_spec (mem_range_iff.mp hy)))
-    obtain ⟨x, _, hx⟩ := h y hylt hy
-    exact ⟨x, hx⟩
+    grind
 
 instance IsMapping.surjective_defined :
     𝚺ᴬ₀-Predicate[V] IsMapping.Surjective via IsMapping.surjectiveDef :=
@@ -803,9 +793,7 @@ theorem sigma₁_replacement {f : V → V} (hf : 𝚺ᴬ₁-Function₁ f) (s : 
     apply mem_ext; intro y
     suffices (∃ x, (∃ y, ⟪x, y⟫ ∈ F) ∧ y = f x) ↔ ∃ x, ⟪x, y⟫ ∈ F by
       simpa [hs', mem_domain_iff, mem_range_iff]
-    constructor
-    · rintro ⟨x, ⟨y, hxy⟩, rfl⟩; exact ⟨x, by rcases hF _ _ hxy; exact hxy⟩
-    · rintro ⟨x, hxy⟩; exact ⟨x, ⟨y, hxy⟩, hF _ _ hxy⟩
+    grind
 
 theorem sigma₁_replacement₂ {f : V → V → V} (hf : 𝚺ᴬ₁-Function₂ f) (s₁ s₂ : V) :
     ∃! t : V, ∀ y, y ∈ t ↔ ∃ x₁ ∈ s₁, ∃ x₂ ∈ s₂, y = f x₁ x₂ := by

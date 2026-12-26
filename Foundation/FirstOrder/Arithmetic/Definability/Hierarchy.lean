@@ -66,6 +66,6 @@ lemma ProvablyProperOn.arithmetic_ofProperOn (T : ArithmeticTheory) [𝗘𝗤 �
     (h : ∀ (M : Type w) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* T], φ.ProperOn M) :
     φ.ProvablyProperOn T :=
   FirstOrder.Arithmetic.complete.{w} T _
-  fun M _ _ ↦ by simpa [models_iff] using! (h M).iff
+  fun M _ _ ↦ by simpa using! (h M).iff
 
 end FFL.FirstOrder.Bounding.HierarchySymbol.Semiformula

@@ -46,7 +46,7 @@ lemma models_iff_models_R0 : M↓[ℒₒᵣ] ⊧* 𝗥 ↔
     M↓[ℒₒᵣ] ⊧* 𝗥₀ ∧ ∀ (n : ℕ) (x : M), x = numeral n ∨ x < numeral n ∨ numeral n < x := by
   have hΩ (n : ℕ) : M↓[ℒₒᵣ] ⊧ (“∀ x, x ≤ ↑n ∨ ↑n ≤ x” : ArithmeticSentence) ↔
       ∀ x : M, x = numeral n ∨ x < numeral n ∨ numeral n < x := by
-    simp [models_iff, Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.val,
+    simp [Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.val,
       Semiformula.Operator.Eq.sentence_eq, Semiformula.Operator.LT.sentence_eq]
     grind
   constructor
@@ -68,8 +68,7 @@ instance : ℕ↓[ℒₒᵣ] ⊧* 𝗥 := by
   apply models_iff_models_R0.mpr;
   and_intros
   · infer_instance
-  · intro n x
-    simpa using Nat.lt_trichotomy x n |>.elim (Or.inr ∘ Or.inl) (Or.imp_right Or.inr)
+  grind
 
 instance : Entailment.Consistent 𝗥 := Sound.consistent_of_satisfiable ⟨_,
   show ℕ↓[ℒₒᵣ] ⊧* 𝗥 by exact inferInstance
@@ -137,12 +136,12 @@ def cobhamTranslation : DirectTranslation 𝗥₀ ℒₒᵣ where
     | .lt => ⟨cobhamLTDef.val⟩
   func f := ⟨“z. z = !!(Semiterm.func f (#·.succ))”⟩
   domain_nonempty := complete.{0} _ _ fun M _ _ ↦ by
-    simp [models_iff, Semiformula.Operator.val]
+    simp [Semiformula.Operator.val]
   func_defined f := complete.{0} _ _ fun M _ _ ↦ by
-    simp [models_iff, Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq,
+    simp [Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq,
       Matrix.constant_eq_singleton, Function.comp_def]
   preserve_eq := complete.{0} _ _ fun M _ _ ↦ by
-    simp [models_iff, Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq]
+    simp [Semiformula.Operator.val, Semiformula.Operator.Eq.sentence_eq]
 
 namespace cobhamTranslation
 
@@ -183,21 +182,21 @@ def R0.directInterpretation : 𝗥₀ ⊳! 𝗥 where
     · cases hσ
       case equal hφ => exact models_theory_iff.mp inferInstance _ hφ
       case Ω₁ n m =>
-        simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons',
-          Matrix.empty_eq, Matrix.constant_eq_singleton] using numeral_add_numeral (M := M) n m
+        simpa [← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
+          Matrix.constant_eq_singleton] using numeral_add_numeral (M := M) n m
       case Ω₂ n m =>
-        simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons',
-          Matrix.empty_eq, Matrix.constant_eq_singleton] using numeral_mul_numeral (M := M) n m
+        simpa [← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
+          Matrix.constant_eq_singleton] using numeral_mul_numeral (M := M) n m
       case Ω₃ n =>
-        simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons',
-          Matrix.empty_eq, Semiformula.Operator.LT.sentence_eq,
-          Semiformula.Operator.Eq.sentence_eq, Semiformula.Operator.val]
+        simpa [← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
+          Semiformula.Operator.LT.sentence_eq, Semiformula.Operator.Eq.sentence_eq,
+          Semiformula.Operator.val]
           using fun x : R0.cobhamTranslation.Model M ↦ cobhamLT_numeral_iff_exists (x := (x : M))
     · suffices ∀ x : R0.cobhamTranslation.Model M,
           ((x : M) = numeral n ∨ (x : M) <ᶜ numeral n) ∨
             numeral n = (x : M) ∨ numeral n <ᶜ (x : M) by
-        simpa [models_iff, ← Model.val_inj_iff, Matrix.comp_vecCons',
-          Matrix.empty_eq, Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.LT.sentence_eq,
+        simpa [← Model.val_inj_iff, Matrix.comp_vecCons', Matrix.empty_eq,
+          Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.LT.sentence_eq,
           Semiformula.Operator.Eq.sentence_eq, Semiformula.Operator.val]
       intro x
       by_cases h : (x : M) = numeral n
@@ -221,7 +220,7 @@ theorem locallyFinitelySatisfiable : (𝗥 : ArithmeticTheory).LocallyFinitelySa
   rintro σ (⟨_, hσ⟩ | n)
   · exact R0.eventually_models hσ
   · exact .of_forall fun N ↦ by
-      simp [models_iff, Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.val,
+      simp [Semiformula.Operator.LE.sentence_eq, Semiformula.Operator.val,
         Semiformula.Operator.Eq.sentence_eq, Semiformula.Operator.LT.sentence_eq]
       grind
 

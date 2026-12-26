@@ -104,9 +104,7 @@ instance termFreeVariablesVec.definable' :
 end
 
 lemma termFreeVariablesVec_eq_empty_iff (hv : IsUTermVec L k v) :
-    listUnion (termFreeVariablesVec L k v) = ∅ ↔ ∀ i < k, termFreeVariables L v.[i] = ∅ := by
-  rw [listUnion_eq_empty_iff, len_termFreeVariablesVec hv]
-  exact forall₂_congr fun i hi ↦ by rw [nth_termFreeVariablesVec hv hi]
+    listUnion (termFreeVariablesVec L k v) = ∅ ↔ ∀ i < k, termFreeVariables L v.[i] = ∅ := by grind
 
 lemma termShiftVec_eq_self_iff_forall (hv : IsUTermVec L k v) :
     termShiftVec L k v = v ↔ ∀ i < k, termShift L v.[i] = v.[i] := by
@@ -115,9 +113,7 @@ lemma termShiftVec_eq_self_iff_forall (hv : IsUTermVec L k v) :
     rw [← nth_termShiftVec hv hi, h]
   · intro h
     apply nth_ext' k (by simp [hv]) hv.lh.symm
-    intro i hi
-    rw [nth_termShiftVec hv hi]
-    exact h i hi
+    simp_all
 
 lemma termShift_eq_self_iff (ht : IsUTerm L t) : termShift L t = t ↔ termFreeVariables L t = ∅ := by
   induction ht using IsUTerm.induction 𝚺 with
@@ -340,11 +336,9 @@ instance _root_.FFL.FirstOrder.Language.IsSemisentence.defined :
     𝚫ᴬ₁-Relation (L.IsSemisentence (V := V)) via isSemisentence L := .mk <| by
   constructor
   · intro v
-    simp [isSemisentence, Bounding.HierarchySymbol.Semiformula.val_sigma, IsSemiformula.defined.iff,
-      freeVariables.defined.iff, eq_comm]
+    simp [isSemisentence, eq_comm]
   · intro v
-    simp [isSemisentence, Bounding.HierarchySymbol.Semiformula.val_sigma, IsSemiformula.defined.iff,
-      freeVariables.defined.iff, isSemisentence_iff, emptyset_def, eq_comm]
+    simp [isSemisentence, isSemisentence_iff, emptyset_def, eq_comm]
 
 instance _root_.FFL.FirstOrder.Language.IsSemisentence.definable :
     𝚫ᴬ₁-Relation (L.IsSemisentence (V := V)) :=
@@ -364,12 +358,12 @@ instance _root_.FFL.FirstOrder.Language.IsSentence.defined :
     𝚫ᴬ₁-Predicate (L.IsSentence (V := V)) via isSentence L := .mk <| by
   constructor
   · intro v
-    simp [isSentence, Bounding.HierarchySymbol.Semiformula.val_sigma]
+    simp [isSentence]
   · intro v
-    simp [isSentence, Bounding.HierarchySymbol.Semiformula.val_sigma]
+    simp [isSentence]
 
 lemma isSentence_sigma_iff (p : V) : V ⊧/![p] (isSentence L).sigma.val ↔ L.IsSentence p := by
-  simp [isSentence, Bounding.HierarchySymbol.Semiformula.val_sigma]
+  simp [isSentence]
 
 attribute [grind →] Language.IsSemisentence.isSemiformula Language.IsSemisentence.freeVariables_eq
 

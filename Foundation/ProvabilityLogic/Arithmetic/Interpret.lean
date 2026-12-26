@@ -140,9 +140,7 @@ lemma interpret_conj_left {B : Formula α} (hB : B ∈ Γ) :
     T ⊢ (⋀Γ).interpret f 𝔅 🡒 B.interpret f 𝔅 := by
   induction Γ using List.induction_with_singleton with
   | hnil => simp at hB;
-  | hsingle a =>
-    obtain rfl := List.mem_singleton.mp hB;
-    exact C_id;
+  | hsingle a => simp_all
   | hcons C Γ hΓ ih =>
     rw [List.conj₂_cons_nonempty hΓ];
     simp only [interpret];

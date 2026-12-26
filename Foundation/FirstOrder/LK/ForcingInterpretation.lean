@@ -188,16 +188,14 @@ instance : Preorder (𝔭.Condition M) where
   le p q := 𝔭.strongerThan.val ![(p : M), (q : M)]
   le_refl p := by
     have h : ∀ p : M, 𝔭.IsCond p → 𝔭.strongerThan.val ![p, p] := by
-      simpa [models_iff, IsCond, Matrix.comp_vecCons', Function.comp_def,
-        Matrix.constant_eq_singleton] using
+      simpa [IsCond, Matrix.comp_vecCons', Function.comp_def, Matrix.constant_eq_singleton] using
         models_of_provable (M := M) inferInstance 𝔭.strongerThan_refl
     exact h p p.prop
   le_trans p q r hpq hqr := by
     have h : ∀ p q r : M, 𝔭.IsCond p → 𝔭.IsCond q → 𝔭.IsCond r →
         𝔭.strongerThan.val ![p, q] → 𝔭.strongerThan.val ![q, r] →
         𝔭.strongerThan.val ![p, r] := by
-      simpa [models_iff, IsCond, Matrix.comp_vecCons', Function.comp_def,
-        Matrix.constant_eq_singleton] using
+      simpa [IsCond, Matrix.comp_vecCons', Function.comp_def, Matrix.constant_eq_singleton] using
         models_of_provable (M := M) inferInstance 𝔭.strongerThan_trans
     exact h p q r p.prop q.prop r.prop hpq hqr
 
@@ -211,24 +209,22 @@ instance kripkeModel : Kripke.Model K (𝔭.Condition M) M where
   Rel p k R v := (𝔭.rel R).val (↑p :> v)
   domain_nonempty p := by
     have h : ∀ p : M, 𝔭.IsCond p → ∃ x, 𝔭.domain.val ![p, x] := by
-      simpa [models_iff, IsCond, Matrix.comp_vecCons', Function.comp_def,
-        Matrix.constant_eq_singleton] using
+      simpa [IsCond, Matrix.comp_vecCons', Function.comp_def, Matrix.constant_eq_singleton] using
         models_of_provable (M := M) inferInstance 𝔭.domain_nonempty
     exact h p p.prop
   domain_antimonotone := by
     intro p q hpq x hx
     have h : ∀ p q x : M, 𝔭.IsCond p → 𝔭.IsCond q →
         𝔭.strongerThan.val ![q, p] → 𝔭.domain.val ![p, x] → 𝔭.domain.val ![q, x] := by
-      simpa [models_iff, IsCond, Matrix.comp_vecCons', Function.comp_def,
-        Matrix.constant_eq_singleton] using
+      simpa [IsCond, Matrix.comp_vecCons', Function.comp_def, Matrix.constant_eq_singleton] using
         models_of_provable (M := M) inferInstance 𝔭.domain_monotone
     exact h p q x p.prop q.prop hpq hx
   rel_monotone := by
     intro p k R v hp q hqp
     have h : ∀ p q : M, ∀ v : Fin k → M, 𝔭.IsCond p → 𝔭.IsCond q →
         𝔭.strongerThan.val ![q, p] → (𝔭.rel R).val (p :> v) → (𝔭.rel R).val (q :> v) := by
-      simpa [models_iff, IsCond, Matrix.comp_vecCons', Function.comp_def,
-        Matrix.constant_eq_singleton, Matrix.vecForall_iff] using
+      simpa [IsCond, Matrix.comp_vecCons', Function.comp_def, Matrix.constant_eq_singleton,
+        Matrix.vecForall_iff] using
         models_of_provable (M := M) inferInstance (𝔭.rel_monotone R)
     exact h p q v p.prop q.prop hqp hp
 
@@ -245,8 +241,8 @@ private lemma eval_varEqual (t : Semiterm K ξ n) (y : M) :
     (𝔭.varEqual t).Eval ((p : M) :> y :> bv) fv ↔
       p ⊩↓ y ∧ y = t.relationalVal bv fv := by
   rcases t.bvar_or_fvar_of_relational with (⟨i, rfl⟩ | ⟨i, rfl⟩) <;>
-    simp [varEqual, Semiformula.eval_operator, Matrix.comp_vecCons',
-      Function.comp_def, Matrix.constant_eq_singleton, forcesExists_iff]
+    simp [varEqual, Matrix.comp_vecCons', Function.comp_def, Matrix.constant_eq_singleton,
+      forcesExists_iff]
 
 private lemma eval_translationᵢ_rel {k} (R : K.Rel k) (v : Fin k → Semiterm K ξ n)
     (hbv : ∀ i, p ⊩↓ bv i) (hfv : ∀ i, p ⊩↓ fv i) :
@@ -279,18 +275,16 @@ lemma eval_translationᵢ_iff_kripke {φ : Semiformulaᵢ K ξ n}
         have hfq := fun i ↦ Kripke.Model.domain_monotone (hfv i) q hqp
         exact imp_congr (ihφ hbq hfq) (ihψ hbq hfq))
   | hAll φ ih =>
-    simpa [translationᵢ, Matrix.comp_vecCons', Function.comp_def,
-      Matrix.constant_eq_singleton, Kripke.Model.Forces, Kripke.Model.Domain,
-      Membership.mem, Set.Mem, condition_le_iff, forcesExists_iff] using
+    simpa [translationᵢ, Matrix.comp_vecCons', Function.comp_def, Matrix.constant_eq_singleton,
+      Kripke.Model.Forces, Kripke.Model.Domain, Set.Mem, condition_le_iff, forcesExists_iff] using
       (forall_congr' fun q : 𝔭.Condition M ↦ imp_congr_right fun hqp : q ≤ p ↦
         forall_congr' fun x : q ↦
           ih (bv := x.val :> bv)
             (Fin.cases x.prop (fun i ↦ Kripke.Model.domain_monotone (hbv i) q hqp))
             (fun i ↦ Kripke.Model.domain_monotone (hfv i) q hqp))
   | hExs φ ih =>
-    simpa [translationᵢ, Matrix.comp_vecCons', Function.comp_def,
-      Matrix.constant_eq_singleton, Kripke.Model.Forces, Kripke.Model.Domain,
-      Membership.mem, Set.Mem] using
+    simpa [translationᵢ, Matrix.comp_vecCons', Function.comp_def, Matrix.constant_eq_singleton,
+      Kripke.Model.Forces, Kripke.Model.Domain, Set.Mem] using
       (exists_congr fun x : p ↦ ih (bv := x.val :> bv) (Fin.cases x.prop hbv) hfv)
 
 lemma eval_translation_iff_kripke {φ : Semiformula K ξ n}
@@ -306,7 +300,7 @@ lemma models_translation {φ : Sentence K} :
 
 lemma models_interpret {φ : Sentence K} :
     M↓[L] ⊧ 𝔭 φ ↔ 𝔭.Condition M ∀⊩ᶜ φ := by
-  simp [models_iff, interpret, ←models_translation]; rfl
+  simp [interpret, ←models_translation]; rfl
 
 end semantics
 
@@ -337,8 +331,7 @@ theorem sound_consistency (H : 𝔭.Interpret U V) :
   intro M _ _ _ _
   have : M↓[L] ⊧* T := ModelsTheory.of_provably_subtheory M T U inferInstance
   have h₁ : ∃ p : M, 𝔭.IsCond p := by
-    simpa [models_iff, IsCond, Matrix.comp_vecCons', Function.comp_def,
-      Matrix.constant_eq_singleton] using
+    simpa [IsCond, Matrix.comp_vecCons', Function.comp_def, Matrix.constant_eq_singleton] using
       models_of_provable (M := M) inferInstance 𝔭.condition_nonempty
   obtain ⟨p, hp⟩ := h₁
   have h₂ : 𝔭.Condition M ∀⊩ᶜ (⊥ : Sentence K) := 𝔭.models_interpret.mp

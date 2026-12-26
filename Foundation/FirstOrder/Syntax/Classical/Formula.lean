@@ -141,10 +141,7 @@ abbrev toPrenex (Γ : Polarity) (s : ℕ) (φ : Semiformula L ξ (n + s)) : Semi
     rw [Polarity.quantItr_succ', ih, neg_quant, Polarity.quantItr_succ']
     rw [← Polarity.altItr_succ, Polarity.altItr_succ']
 
-@[simp] lemma neg_inj (φ ψ : Semiformula L ξ n) : ∼φ = ∼ψ ↔ φ = ψ := by
-  constructor
-  · intro h; simpa using congr_arg (∼·) h
-  · exact congr_arg _
+@[simp] lemma neg_inj (φ ψ : Semiformula L ξ n) : ∼φ = ∼ψ ↔ φ = ψ := by simp
 
 @[simp] lemma neg_allClosure (φ : Semiformula L ξ n) : ∼(∀¹* φ) = ∃¹* ∼φ := by
   induction n <;> simp [allClosure, exsClosure, *]
@@ -520,10 +517,7 @@ section
 
 variable {α : Type*} [LinearOrder α]
 
-lemma List.maximam?_some_of_not_nil {l : List α} (h : l ≠ []) : l.max?.isSome := by
-  cases l
-  case nil => simp at h
-  case cons l => simp [List.max?_cons]
+lemma List.maximam?_some_of_not_nil {l : List α} (h : l ≠ []) : l.max?.isSome := by grind
 
 lemma List.maximam?_eq_some [Std.LawfulOrderSup α] {l : List α} {a} (h : l.max? = some a) :
     ∀ x ∈ l, x ≤ a :=

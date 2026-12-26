@@ -31,7 +31,7 @@ lemma models_uniformReflectionSchema_iff (T : ArithmeticTheory) [T.Presentation 
     (φ : ArithmeticSemisentence k) :
     V ⊧/![] (T.uniformReflectionSchema φ) ↔
       ∀ v : Fin k → V, Bootstrapping.Provable T (substNumerals (⌜φ⌝ : V) v) → V ⊧/v φ := by
-  simp [Theory.uniformReflectionSchema, Sentence.quote_eq_encode, numeral_eq_natCast];
+  simp [Theory.uniformReflectionSchema, Sentence.quote_eq_encode];
 
 noncomputable def _root_.FFL.FirstOrder.Theory.uniformReflectionOn
     (T : ArithmeticTheory) [T.Presentation 𝚺 1] (Γ : ∀ {k : ℕ}, ArithmeticSemisentence k → Prop) :

@@ -14,7 +14,7 @@ variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 lemma lt_add_self_add_one (a b : V) : a < b + a + 1 := lt_succ_iff_le.mpr <| le_add_self
 
 lemma lt_succ_iff_eq_or_succ {a b : V} : a < b + 1 ↔ a = b ∨ a < b := by
-  simp [lt_succ_iff_le, le_iff_eq_or_lt]
+  simp [le_iff_eq_or_lt]
 
 end FFL.FirstOrder.Arithmetic
 
@@ -52,7 +52,7 @@ lemma term_add_assoc (t₁ t₂ t₃ : Term V ℒₒᵣ) :
   have : T ⊢ “∀ x y z, x + (y + z) = (x + y) + z” :=
     complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
       have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hM
-      simp [models_iff, add_assoc]
+      simp [add_assoc]
   have : T.internalize V ⊢ ∀¹ ∀¹ ∀¹ (#'2 + (#'1 + #'0) ≐ #'2 + #'1 + #'0) := by
     simpa using internal_provable_of_outer_provable (V := V) this
   simpa using TProof.specialize₃! this t₃ t₂ t₁
@@ -67,7 +67,7 @@ lemma numeral_add (n m : V) :
       have : T ⊢ “∀ x, x + 0 = x” :=
         complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
           have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hM
-          simp [models_iff]
+          simp
       have := internal_provable_of_outer_provable (V := V) this
       simpa using this
     simpa using TProof.specialize! this <| 𝕹 n
@@ -77,7 +77,7 @@ lemma numeral_add (n m : V) :
         have : T ⊢ “0 + 1 = 1” :=
           complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
             have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hM
-            simp [models_iff]
+            simp
         simpa using internal_provable_of_outer_provable (V := V) this
       simpa using this
     · simp [numeral_succ_pos' pos]
@@ -101,7 +101,7 @@ lemma numeral_mul (n m : V) :
       have : T ⊢ “∀ x, x * 0 = 0” :=
         complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
           have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hM
-          simp [models_iff]
+          simp
       have := internal_provable_of_outer_provable (V := V) this
       simpa using this
     simpa using TProof.specialize! this (𝕹 n)
@@ -110,7 +110,7 @@ lemma numeral_mul (n m : V) :
       have : T ⊢ “∀ x, x * 1 = x” :=
         complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
           have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hM
-          simp [models_iff]
+          simp
       have := internal_provable_of_outer_provable (V := V) this
       simpa using this
     simpa using TProof.specialize! this (𝕹 n)
@@ -122,7 +122,7 @@ lemma numeral_mul (n m : V) :
       have : T ⊢ “∀ x y, x * (y + 1) = x * y + x” :=
         complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
           have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hM
-          simp [models_iff, mul_add]
+          simp [mul_add]
       have := by simpa using internal_provable_of_outer_provable (V := V) this
       simpa using TProof.specialize₂! this 𝕹(m + 1) (𝕹 n)
     have e2 : T.internalize V ⊢ 𝕹 n * 𝕹(m + 1) + 𝕹 n ≐ 𝕹 (n * (m + 1)) + 𝕹 n :=
@@ -144,7 +144,7 @@ lemma numeral_lt {n m : V} :
     have : T ⊢ “∀ x y, x < y + x + 1” :=
       complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
         have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hM
-        simp [models_iff, Arithmetic.lt_add_self_add_one]
+        simp
     have := by simpa using internal_provable_of_outer_provable (V := V) this
     simpa using TProof.specialize₂! this (𝕹 d) (𝕹 n)
   have l₂ : T.internalize V ⊢ 𝕹 d + 𝕹 n + 𝕹 1 ≐ 𝕹 (d + n + 1) := by
@@ -165,7 +165,7 @@ lemma numeral_ne {n m : V} :
     have : T ⊢ “∀ x y, x < y → x ≠ y” :=
       complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
         have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hM
-        simpa [models_iff] using fun _ _ ↦ ne_of_lt
+        simpa using fun _ _ ↦ ne_of_lt
     have := by simpa using internal_provable_of_outer_provable (V := V) this
     simpa using TProof.specialize₂! this (𝕹 m) (𝕹 n)
   exact l₂ ⨀ l₁
@@ -176,7 +176,7 @@ lemma numeral_nlt {n m : V} :
   · have : T ⊢ “∀ x, x ≮ x” :=
       complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
         have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hM
-        simp [models_iff]
+        simp
     have := by simpa using internal_provable_of_outer_provable (V := V) this
     simpa using TProof.specialize! this (𝕹 m)
   · have l₁ : T.internalize V ⊢ 𝕹 m <' 𝕹 n := numeral_lt T lt
@@ -184,7 +184,7 @@ lemma numeral_nlt {n m : V} :
       have : T ⊢ “∀ x y, x < y → y ≮ x” :=
         complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
           have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hM
-          simpa [models_iff] using fun _ _ ↦ le_of_lt
+          simpa using fun _ _ ↦ le_of_lt
       have := by simpa using internal_provable_of_outer_provable (V := V) this
       simpa using TProof.specialize₂! this (𝕹 n) (𝕹 m)
     exact l₂ ⨀ l₁
@@ -204,7 +204,7 @@ lemma lt_iff_substItrDisj (t : Term V ℒₒᵣ) (m : V) :
       have : T ⊢ “∀ x, x < 0 ↔ ⊥” :=
         complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
           have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hM
-          simp [models_iff]
+          simp
       simpa using internal_provable_of_outer_provable (V := V) this
     simpa using TProof.specialize! this t
   case one =>
@@ -213,7 +213,7 @@ lemma lt_iff_substItrDisj (t : Term V ℒₒᵣ) (m : V) :
       have : T ⊢ “∀ x, x < 1 ↔ x = 0 ∨ ⊥” :=
         complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
           have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hM
-          simp [models_iff]
+          simp
       simpa using internal_provable_of_outer_provable (V := V) this
     simpa using TProof.specialize! this t
   case succ m ih =>
@@ -226,7 +226,7 @@ lemma lt_iff_substItrDisj (t : Term V ℒₒᵣ) (m : V) :
         have : T ⊢ “∀ m x, x < m + 1 ↔ x = m ∨ x < m” :=
           complete.{0} T _ fun (M : Type) _ (hM : M↓[ℒₒᵣ] ⊧* T) ↦ by
             have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hM
-            simp [models_iff, Arithmetic.lt_succ_iff_eq_or_succ]
+            simp [le_iff_eq_or_lt]
         simpa using internal_provable_of_outer_provable (V := V) this
       simpa using TProof.specialize₂! this t 𝕹(m + 1)
     cl_prover [ih, this]

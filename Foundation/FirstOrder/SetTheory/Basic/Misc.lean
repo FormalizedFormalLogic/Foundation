@@ -235,8 +235,7 @@ instance elementary_equiv : QuotNormalize M ≡ₑ[ℒₛₑₜ] M :=
         rw [←(equiv (M := M)).apply_eq_iff_eq]
         simp only [h]
       · simp [mem_def, h]
-    · intro _ f
-      exact IsEmpty.elim' inferInstance f
+    simp
   have h₂ : Tarski.Structure.Model ℒₛₑₜ (Tarski.Structure.Eq.QuotEq ℒₛₑₜ M) ≡ₑ[ℒₛₑₜ] M :=
     Tarski.Structure.ElementaryEquiv.trans
       (Tarski.Structure.Model.elementaryEquiv ℒₛₑₜ (Tarski.Structure.Eq.QuotEq ℒₛₑₜ M)).symm

@@ -137,11 +137,11 @@ def construction : Fixpoint.Construction V blueprint where
   defined := .mk <| by
     constructor;
     · intro v;
-      simp [blueprint, Bounding.HierarchySymbol.Semiformula.val_sigma, eq_comm,
-        (termBShift.defined (L := ℒₒᵣ)).df, qqBall_defined.df, qqBex_defined.df];
+      simp [blueprint, eq_comm, (termBShift.defined (L := ℒₒᵣ)).df, qqBall_defined.df,
+        qqBex_defined.df];
     · intro v;
-      simpa [blueprint, Bounding.HierarchySymbol.Semiformula.val_sigma, eq_comm,
-        (termBShift.defined (L := ℒₒᵣ)).df, qqBall_defined.df, qqBex_defined.df]
+      simpa [blueprint, eq_comm, (termBShift.defined (L := ℒₒᵣ)).df, qqBall_defined.df,
+        qqBex_defined.df]
         using (phi_iff _ _).symm;
   monotone := by
     unfold Phi;
@@ -232,13 +232,11 @@ lemma IsBounded.of_ex {p : V} (h : IsBounded (^∃ p)) :
 
 lemma IsBounded.of_qqBall {u p : V} (h : IsBounded (qqBall u p)) : IsBounded p := by
   obtain ⟨u', q', -, hq', heq⟩ := IsBounded.of_all (p := (Arithmetic.qqNLT (qqBvar 0) u) ^⋎ p) h;
-  obtain ⟨-, rfl⟩ := (qqOr_inj _ _ _ _).mp heq;
-  exact hq';
+  simp_all
 
 lemma IsBounded.of_qqBex {u p : V} (h : IsBounded (qqBex u p)) : IsBounded p := by
   obtain ⟨u', q', -, hq', heq⟩ := IsBounded.of_ex (p := (Arithmetic.qqLT (qqBvar 0) u) ^⋏ p) h;
-  obtain ⟨-, rfl⟩ := (qqAnd_inj _ _ _ _).mp heq;
-  exact hq';
+  simp_all
 
 @[elab_as_elim]
 lemma IsBounded.induction (Γ : Polarity) {motive : (p : V) → IsBounded p → Prop}
@@ -312,8 +310,8 @@ lemma quote_bex (t : SyntacticSemiterm ℒₒᵣ n) (φ : ArithmeticSemiproposit
   rw [Semiformula.bexs_eq];
   simp only [Semiformula.Operator.lt_def, Semiformula.quote_ex,
     Semiformula.quote_and, qqBex, qqExs_inj, qqAnd_inj, and_true];
-  simp [Semiformula.quote_rel, Arithmetic.qqLT, Arithmetic.ltIndex, Semiterm.quote_def,
-    Matrix.vecHead, Matrix.vecTail, Matrix.cons_val_zero, Matrix.cons_val_one];
+  simp [Arithmetic.qqLT, Arithmetic.ltIndex, Semiterm.quote_def, Matrix.vecHead, Matrix.vecTail,
+    Matrix.cons_val_zero, Matrix.cons_val_one];
   rfl;
 
 lemma exists_ball_of_quote_eq {φ : ArithmeticSemiproposition (n + 1)} {t q : ℕ}
@@ -356,10 +354,10 @@ private lemma isBounded_of_bounded {ψ : ArithmeticSemiproposition n}
     (h : ℬ[<, ℒₒᵣ].Closure ψ) : IsBounded (⌜ψ⌝ : ℕ) := by
   induction h with
   | verum | falsum => simp;
-  | rel => simp [Semiformula.quote_rel];
-  | nrel => simp [Semiformula.quote_nrel];
-  | and _ _ ihφ ihψ => simpa [Semiformula.quote_and] using ⟨ihφ, ihψ⟩;
-  | or _ _ ihφ ihψ => simpa [Semiformula.quote_or] using ⟨ihφ, ihψ⟩;
+  | rel => simp;
+  | nrel => simp;
+  | and _ _ ihφ ihψ => simpa using ⟨ihφ, ihψ⟩;
+  | or _ _ ihφ ihψ => simpa using ⟨ihφ, ihψ⟩;
   | ball hR ht _ ih =>
     obtain rfl := Set.mem_singleton_iff.mp hR;
     obtain ⟨t, rfl⟩ := Rew.positive_iff.mp ht;
@@ -401,7 +399,7 @@ lemma quote_bex_sentence (t : ClosedSemiterm ℒₒᵣ n) (φ : ArithmeticSemise
 
 lemma isBounded_quote_iff_s (ψ : ArithmeticSemiproposition n) :
     IsBounded (⌜ψ⌝ : V) ↔ ℬ[<, ℒₒᵣ].Closure ψ := by
-  simpa [Semiformula.coe_quote_eq_quote] using
+  simpa using
     (Defined.shigmaOne_absolute V IsBounded.defined IsBounded.defined ![⌜ψ⌝]).symm.trans
       ⟨bounded_of_isBounded ψ, isBounded_of_bounded⟩;
 

@@ -147,12 +147,12 @@ theorem cobhamRepresentation_spec (hf : Computable f) (n : ℕ) :
   have key : ∀ i j, V ⊧/![numeral n, numeral i, numeral j] (deltaZeroGraph f).val → i = f n :=
     fun i j h ↦ (hφ n i).mpr ⟨j, by
       simpa using (R0.models_iff_of_Sigma0 (M := V) (by simp) (bv := ![n, i, j])).mp
-        (by simpa [Matrix.comp_vecCons''] using h)⟩
+        (by simpa using h)⟩
   have hkM : V ⊧/![numeral n, numeral (f n), numeral k] (deltaZeroGraph f).val := by
-    simpa [Matrix.comp_vecCons''] using
+    simpa using
       (R0.models_iff_of_Sigma0 (M := V) (by simp) (bv := ![n, f n, k])).mpr hk
   suffices ∀ y : V, V ⊧/![numeral n, y] (cobhamRepresentation f) ↔ y = numeral (f n) by
-    simpa [models_iff] using this
+    simpa using this
   intro y
   suffices (∃ w, y ≤ᶜ w ∧ (∃ v, v ≤ᶜ w ∧ V ⊧/![numeral n, y, v] (deltaZeroGraph f).val) ∧
       ∀ z u, z ≤ᶜ w → u ≤ᶜ w → V ⊧/![numeral n, z, u] (deltaZeroGraph f).val → y = z) ↔

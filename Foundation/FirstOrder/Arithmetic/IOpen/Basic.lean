@@ -38,9 +38,7 @@ lemma succ_induction {P : V → Prop}
     refine ⟨φ.enumerateFVar, Rew.rewriteMap φ.idxOfFVar ▹ φ, by simp [hp], ?_⟩
     intro x
     simp only [hhp, Nat.succ_eq_add_one, Nat.reduceAdd, Semiformula.eval_rewriteMap]
-    exact Semiformula.eval_iff_of_funEqOn φ (by
-      intro z hz
-      simp [Semiformula.enumerateFVar_idxOfFVar (Semiformula.mem_fvarList_iff_fvar?.mpr hz)]))
+    simp)
     zero succ
 
 lemma least_number {P : V → Prop}
@@ -51,11 +49,8 @@ lemma least_number {P : V → Prop}
     intro x; induction x using succ_induction
     · exact hP
     case zero => exact zero
-    case succ n ih =>
-      have : ∀ (x : V), P x → P (x + 1) := by simpa using A
-      exact this n ih
-  have : P a := this a
-  contradiction
+    grind
+  grind
 
 /-! ### Division -/
 
@@ -286,7 +281,7 @@ lemma rem_graph (a b c : V) : a = b % c ↔ ∃ x ≤ b, (x = b / c ∧ a = b - 
   simp [mod_def]
 
 instance rem_defined : 𝚺ᴬ₀-Function₂[V] HMod.hMod via remDef := .mk fun v ↦ by
-  simp [remDef, rem_graph, Semiformula.eval_substs, le_iff_lt_succ]
+  simp [remDef, rem_graph]
 
 instance rem_definable : 𝚺ᴬ₀-Function₂[V] HMod.hMod := rem_defined.to_definable _
 
@@ -332,8 +327,7 @@ lemma mod_mul_add_of_lt (a b : V) {r} (hr : r < b) : (a * b + r) % b = r := by
 @[simp] lemma mod_lt (a : V) {b} (pos : 0 < b) : a % b < b := by
   rcases div_spec_of_pos' a pos with ⟨r, hr, ha⟩
   have : ((a / b) * b + r) % b = r := mod_mul_add_of_lt _ _ hr
-  have : a % b = r := by simpa [←ha] using this
-  simp [this, hr]
+  grind
 
 @[simp] lemma mod_le (a b : V) : a % b ≤ a := by
   simp [mod_def]
@@ -553,9 +547,7 @@ meta def pairUnexpander : Lean.PrettyPrinter.Unexpander
 lemma pair_graph {a b c : V} :
     c = ⟪a, b⟫ ↔ (a < b ∧ c = b * b + a) ∨ (b ≤ a ∧ c = a * a + a + b) := by
   simp [pair]
-  by_cases h : a < b
-  · simp [h, show ¬b ≤ a from by simpa using h]
-  · simp [h, show b ≤ a from by simpa using h]
+  grind
 
 def _root_.FFL.FirstOrder.Arithmetic.pairDef : 𝚺ᴬ₀.Semisentence 3 :=
   .mkSigma “c a b. (a < b ∧ c = b * b + a) ∨ (b ≤ a ∧ c = a * a + a + b)”
@@ -586,12 +578,7 @@ prefix: 80 "π₂" => pi₂
   · simp [pair, h]
   · suffices √a * √a + √a + (a - √a * √a - √a) = a by
       simpa [pair, not_lt.mpr (show a - √a * √a - √a ≤ √a by simp [add_comm (2 * √a), ←two_mul])]
-    have : √a ≤ a - √a * √a := by simpa using h
-    calc
-      √a * √a + √a + (a - √a * √a - √a) = √a * √a + (√a + (a - √a * √a - √a)) := by simp [add_assoc]
-      _                                 = √a * √a + (a - √a * √a)             := by
-        simp [add_tsub_self_of_le this]
-      _                                 = a := add_tsub_self_of_le (by simp)
+    simp_all
 
 @[simp, grind =] lemma unpair_pair (a b : V) : unpair ⟪a, b⟫ = (a, b) := by
   simp only [pair]; split_ifs with h
@@ -678,7 +665,7 @@ lemma pair_lt_pair_left {a₁ a₂ : V} (h : a₁ < a₂) (b) : ⟪a₁, b⟫ < 
     simpa [show ¬a₂ < b by simpa using le_trans (by simpa using h₁) (le_of_lt h)]
     using _root_.add_lt_add (by simpa [←sq] using h) h
 
-lemma pair_le_pair_left {a₁ a₂ : V} (h : a₁ ≤ a₂) (b) : ⟪a₁, b⟫ ≤ ⟪a₂, b⟫ := by
+@[gcongr] lemma pair_le_pair_left {a₁ a₂ : V} (h : a₁ ≤ a₂) (b) : ⟪a₁, b⟫ ≤ ⟪a₂, b⟫ := by
   rcases h with (rfl | lt)
   · simp
   · exact le_of_lt (pair_lt_pair_left lt b)
@@ -690,16 +677,17 @@ lemma pair_lt_pair_right (a : V) {b₁ b₂} (h : b₁ < b₂) : ⟪a, b₁⟫ <
     · suffices a * a + a + b₁ < b₂ * b₂ + a by simpa [pair, h₁, h₂, h]
       calc
         a * a + a + b₁ < (a + 1) * (a + 1) + b₁ := by
-          simpa [add_mul_self_eq] using lt_succ_iff_le.mpr (by simp)
-        _              ≤ b₂ * b₂ + b₁           := by simpa [←sq, succ_le_iff_lt] using h₂
+          simp [add_mul_self_eq]
+        _              ≤ b₂ * b₂ + b₁           := by simpa [←sq] using h₂
         _              ≤ b₂ * b₂ + a            := by simpa using h₁
     · simp [pair, h₁, h₂, h]
 
-lemma pair_le_pair_right (a : V) {b₁ b₂} (h : b₁ ≤ b₂) : ⟪a, b₁⟫ ≤ ⟪a, b₂⟫ := by
+@[gcongr] lemma pair_le_pair_right (a : V) {b₁ b₂} (h : b₁ ≤ b₂) : ⟪a, b₁⟫ ≤ ⟪a, b₂⟫ := by
   rcases h with (rfl | lt)
   · simp
   · exact le_of_lt (pair_lt_pair_right a lt)
 
+@[gcongr]
 lemma pair_le_pair {a₁ a₂ b₁ b₂ : V} (ha : a₁ ≤ a₂) (hb : b₁ ≤ b₂) : ⟪a₁, b₁⟫ ≤ ⟪a₂, b₂⟫ :=
   calc
     ⟪a₁, b₁⟫ ≤ ⟪a₂, b₁⟫ := pair_le_pair_left ha b₁

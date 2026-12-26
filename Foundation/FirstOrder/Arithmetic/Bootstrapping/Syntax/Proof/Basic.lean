@@ -102,13 +102,7 @@ lemma shift_mem_setShift {p s : V} (h : p ∈ s) : shift L p ∈ setShift L s :=
 @[simp] lemma mem_setShift_union {s t : V} :
     setShift L (s ∪ t) = setShift L s ∪ setShift L t := mem_ext <| by
   simp only [mem_setShift_iff, mem_cup_iff]; intro x
-  constructor
-  · rintro ⟨z, (hz | hz), rfl⟩
-    · left; exact ⟨z, hz, rfl⟩
-    · right; exact ⟨z, hz, rfl⟩
-  · rintro (⟨z, hz, rfl⟩ | ⟨z, hz, rfl⟩)
-    · exact ⟨z, Or.inl hz, rfl⟩
-    · exact ⟨z, Or.inr hz, rfl⟩
+  grind
 
 @[simp] lemma mem_setShift_insert {x s : V} :
     setShift L (insert x s) = insert (shift L x) (setShift L s) := mem_ext <| by
@@ -196,31 +190,31 @@ def exsIntroGraph : 𝚺ᴬ₀.Semisentence 5 :=
   .mkSigma “y s p t d. ∃ y' < y, !pair₅Def y' s 5 p t d ∧ y = y' + 1”
 
 instance exsIntro.defined : 𝚺ᴬ₀-Function₄ (exsIntro : V → V → V → V → V) via exsIntroGraph :=
-  .mk fun v ↦ by simp_all [exsIntroGraph, numeral_eq_natCast, exsIntro]
+  .mk fun v ↦ by simp_all [exsIntroGraph, exsIntro]
 
 def wkRuleGraph : 𝚺ᴬ₀.Semisentence 3 :=
   .mkSigma “y s d. ∃ y' < y, !pair₃Def y' s 6 d ∧ y = y' + 1”
 
 instance wkRule.defined : 𝚺ᴬ₀-Function₂ (wkRule : V → V → V) via wkRuleGraph :=
-  .mk fun v ↦ by simp_all [wkRuleGraph, numeral_eq_natCast, wkRule]
+  .mk fun v ↦ by simp_all [wkRuleGraph, wkRule]
 
 def shiftRuleGraph : 𝚺ᴬ₀.Semisentence 3 :=
   .mkSigma “y s d. ∃ y' < y, !pair₃Def y' s 7 d ∧ y = y' + 1”
 
 instance shiftRule.defined : 𝚺ᴬ₀-Function₂ (shiftRule : V → V → V) via shiftRuleGraph :=
-  .mk fun v ↦ by simp_all [shiftRuleGraph, numeral_eq_natCast, shiftRule]
+  .mk fun v ↦ by simp_all [shiftRuleGraph, shiftRule]
 
 def cutRuleGraph : 𝚺ᴬ₀.Semisentence 5 :=
   .mkSigma “y s p d₁ d₂. ∃ y' < y, !pair₅Def y' s 8 p d₁ d₂ ∧ y = y' + 1”
 
 instance cutRule_defined : 𝚺ᴬ₀-Function₄ (cutRule : V → V → V → V → V) via cutRuleGraph :=
-  .mk fun v ↦ by simp_all [cutRuleGraph, numeral_eq_natCast, cutRule]
+  .mk fun v ↦ by simp_all [cutRuleGraph, cutRule]
 
 def axmGraph : 𝚺ᴬ₀.Semisentence 4 :=
   .mkSigma “y s p w. ∃ y' < y, !pair₄Def y' s 9 p w ∧ y = y' + 1”
 
 instance axm_defined : 𝚺ᴬ₀-Function₃ (axm : V → V → V → V) via axmGraph :=
-  .mk fun v ↦ by simp_all [axmGraph, numeral_eq_natCast, axm]
+  .mk fun v ↦ by simp_all [axmGraph, axm]
 
 instance (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
     ℌ-Function₄ (orIntro : V → V → V → V → V) :=

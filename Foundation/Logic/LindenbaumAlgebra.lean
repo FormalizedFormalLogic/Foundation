@@ -48,6 +48,7 @@ instance [DecidableEq F] : LE (LindenbaumAlgebra 𝓢) :=
   ⟨Quotient.lift₂ (fun φ ψ ↦ 𝓢 ⊢ φ 🡒 ψ) fun φ₁ ψ₁ φ₂ ψ₂ hp hq ↦ by
     simp only [C_iff_C_of_E_of_E hp hq]⟩
 
+@[simp]
 lemma le_def [DecidableEq F] {φ ψ : F} : (⟦φ⟧ : LindenbaumAlgebra 𝓢) ≤ ⟦ψ⟧ ↔ 𝓢 ⊢ φ 🡒 ψ :=
   iff_of_eq rfl
 
@@ -75,83 +76,32 @@ lemma top_def : (⊤ : LindenbaumAlgebra 𝓢) = ⟦⊤⟧ := rfl
 
 lemma bot_def : (⊥ : LindenbaumAlgebra 𝓢) = ⟦⊥⟧ := rfl
 
+@[simp]
 lemma inf_def [DecidableEq F] (φ ψ : F) : (⟦φ⟧ : LindenbaumAlgebra 𝓢) ⊓ ⟦ψ⟧ = ⟦φ ⋏ ψ⟧ := rfl
 
+@[simp]
 lemma sup_def [DecidableEq F] (φ ψ : F) : (⟦φ⟧ : LindenbaumAlgebra 𝓢) ⊔ ⟦ψ⟧ = ⟦φ ⋎ ψ⟧ := rfl
 
+@[simp]
 lemma himp_def [DecidableEq F] (φ ψ : F) : (⟦φ⟧ : LindenbaumAlgebra 𝓢) ⇨ ⟦ψ⟧ = ⟦φ 🡒 ψ⟧ := rfl
 
+@[simp]
 lemma compl_def [DecidableEq F] (φ : F) : (⟦φ⟧ : LindenbaumAlgebra 𝓢)ᶜ = ⟦∼φ⟧ := rfl
 
 instance [DecidableEq F] : GeneralizedHeytingAlgebra (LindenbaumAlgebra 𝓢) where
   sup := Max.max
   inf := Min.min
-  le_refl φ := by
-    induction φ using Quotient.ind with
-    | _ φ => simp [le_def]
-  le_trans φ ψ χ := by
-    induction φ using Quotient.ind with
-    | _ φ => induction ψ using Quotient.ind with
-      | _ ψ => induction χ using Quotient.ind with
-        | _ χ =>
-          simp only [le_def]
-          exact C_trans
-  le_antisymm φ ψ := by
-    induction φ using Quotient.ind with
-    | _ φ => induction ψ using Quotient.ind with
-      | _ ψ =>
-        simp only [le_def, of_eq_of]
-        intro hp hq; exact E_intro hp hq
-  inf_le_left φ ψ := by
-    induction φ using Quotient.ind with
-    | _ φ => induction ψ using Quotient.ind with
-      | _ ψ =>
-        simp only [inf_def, le_def]
-        exact and₁
-  inf_le_right φ ψ := by
-    induction φ using Quotient.ind with
-    | _ φ => induction ψ using Quotient.ind with
-      | _ ψ =>
-        simp only [inf_def, le_def]
-        exact and₂
-  le_inf φ ψ χ := by
-    induction φ using Quotient.ind with
-    | _ φ => induction ψ using Quotient.ind with
-      | _ ψ => induction χ using Quotient.ind with
-        | _ χ =>
-          simp only [inf_def, le_def]
-          exact CK_of_C_of_C
-  le_sup_left φ ψ := by
-    induction φ using Quotient.ind with
-    | _ φ => induction ψ using Quotient.ind with
-      | _ ψ =>
-        simp only [sup_def, le_def]
-        exact or₁
-  le_sup_right φ ψ := by
-    induction φ using Quotient.ind with
-    | _ φ => induction ψ using Quotient.ind with
-      | _ ψ =>
-        simp only [sup_def, le_def]
-        exact or₂
-  sup_le φ ψ χ := by
-    induction φ using Quotient.ind with
-    | _ φ => induction ψ using Quotient.ind with
-      | _ ψ => induction χ using Quotient.ind with
-        | _ χ =>
-          simp only [sup_def, le_def]
-          exact left_A_intro
-  le_top φ := by
-    induction φ using Quotient.ind with
-    | _ φ =>
-      simp only [top_def, le_def]
-      exact CV
-  le_himp_iff φ ψ χ := by
-    induction φ using Quotient.ind with
-    | _ φ => induction ψ using Quotient.ind with
-      | _ ψ => induction χ using Quotient.ind with
-        | _ χ =>
-          simp only [himp_def, le_def, inf_def]
-          exact Iff.symm CK_iff_CC
+  le_refl := by rintro ⟨φ⟩; exact C_id
+  le_trans := by rintro ⟨φ⟩ ⟨ψ⟩ ⟨χ⟩; exact C_trans
+  le_antisymm := by rintro ⟨φ⟩ ⟨ψ⟩ hp hq; exact Quotient.sound (E_intro hp hq)
+  inf_le_left := by rintro ⟨φ⟩ ⟨ψ⟩; exact and₁
+  inf_le_right := by rintro ⟨φ⟩ ⟨ψ⟩; exact and₂
+  le_inf := by rintro ⟨φ⟩ ⟨ψ⟩ ⟨χ⟩; exact CK_of_C_of_C
+  le_sup_left := by rintro ⟨φ⟩ ⟨ψ⟩; exact or₁
+  le_sup_right := by rintro ⟨φ⟩ ⟨ψ⟩; exact or₂
+  sup_le := by rintro ⟨φ⟩ ⟨ψ⟩ ⟨χ⟩; exact left_A_intro
+  le_top := by rintro ⟨φ⟩; exact CV
+  le_himp_iff := by rintro ⟨φ⟩ ⟨ψ⟩ ⟨χ⟩; exact CK_iff_CC.symm
 
 variable {𝓢}
 
@@ -189,16 +139,8 @@ open LindenbaumAlgebra
 variable [Entailment.Int 𝓢]
 
 instance LindenbaumAlgebra.heyting [DecidableEq F] : HeytingAlgebra (LindenbaumAlgebra 𝓢) where
-  bot_le φ := by
-    induction φ using Quotient.ind with
-    | _ φ =>
-      simp only [bot_def, le_def]
-      exact efq
-  himp_bot φ := by
-    induction φ using Quotient.ind with
-    | _ φ =>
-      simp only [bot_def, himp_def, compl_def, Quotient.eq]
-      exact CEE ⨀ neg_equiv
+  bot_le := by rintro ⟨φ⟩; exact efq
+  himp_bot := by rintro ⟨φ⟩; exact Quotient.sound (CEE ⨀ neg_equiv)
 
 end intuitionistic
 
@@ -209,31 +151,13 @@ open LindenbaumAlgebra
 variable [Entailment.Cl 𝓢]
 
 instance LindenbaumAlgebra.boolean [DecidableEq F] : BooleanAlgebra (LindenbaumAlgebra 𝓢) where
-  inf_compl_le_bot φ := by
-    induction φ using Quotient.ind with
-    | _ φ => simp only [compl_def, inf_def, bot_def, le_def, CKNO]
-  top_le_sup_compl φ := by
-    induction φ using Quotient.ind with
-    | _ φ =>
-      simp only [top_def, compl_def, sup_def, le_def]
-      apply C_of_conseq lem
-  le_top φ := by
-    induction φ using Quotient.ind with
-    | _ φ =>
-      simp only [top_def, le_def]
-      exact CV
-  bot_le φ := by
-    induction φ using Quotient.ind with
-    | _ φ =>
-      simp only [bot_def, le_def]
-      exact efq
-  himp_eq φ ψ := by
-    induction φ using Quotient.ind with
-    | _ φ => induction ψ using Quotient.ind with
-      | _ ψ =>
-        rw [sup_comm]
-        simp only [himp_def, compl_def, sup_def, Quotient.eq]
-        exact ECAN
+  inf_compl_le_bot := by rintro ⟨φ⟩; exact CKNO
+  top_le_sup_compl := by rintro ⟨φ⟩; exact C_of_conseq lem
+  le_top := by rintro ⟨φ⟩; exact CV
+  bot_le := by rintro ⟨φ⟩; exact efq
+  himp_eq := by
+    rintro ⟨φ⟩ ⟨ψ⟩
+    exact (Quotient.sound ECAN).trans (sup_comm (⟦∼φ⟧ : LindenbaumAlgebra 𝓢) ⟦ψ⟧)
 
 end classical
 

@@ -98,15 +98,14 @@ lemma provable_iff_of_models_iff {T : ArithmeticTheory} [𝗘𝗤 ℒₒᵣ ⪯ 
     T ⊢ ∀¹* (φ 🡘 ψ) := by
   apply Arithmetic.complete T _
   intro V _ _
-  simpa [models_iff] using h V
+  simpa using h V
 
 lemma models_iff_of_provable_iff {T : ArithmeticTheory} [𝗘𝗤 ℒₒᵣ ⪯ T] {n}
     {φ ψ : ArithmeticSemisentence n} (h : T ⊢ ∀¹* (φ 🡘 ψ)) (V : Type*)
     [ORingStructure V] [V↓[ℒₒᵣ] ⊧* T] (e : Fin n → V) :
     V ⊧/e φ ↔ V ⊧/e ψ := by
   have h' := consequence_iff.mp (Theory.Proof.sound h) V inferInstance
-  simp only [models_iff, Semiformula.eval_allClosure] at h'
-  simpa using h' e
+  simp_all
 
 lemma weakerThan_of_models (T S : ArithmeticTheory) [𝗘𝗤 ℒₒᵣ ⪯ S]
     (H : ∀ (M : Type*)

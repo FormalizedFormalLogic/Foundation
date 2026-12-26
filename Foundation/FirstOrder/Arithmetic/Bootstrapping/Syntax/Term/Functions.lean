@@ -218,7 +218,7 @@ variable {n : V}
 section
 
 instance termShift.defined : 𝚺ᴬ₁-Function₁ termShift (V := V) L via termShiftGraph L :=
-  .mk fun v ↦ by simpa [termShiftGraph, termShift] using! construction.result_defined.defined v
+  .mk fun v ↦ by simpa [termShiftGraph] using! construction.result_defined.defined v
 
 instance termShift.definable : 𝚺ᴬ₁-Function₁ termShift (V := V) L := termShift.defined.to_definable
 
@@ -227,7 +227,7 @@ instance termShift.definable' (Γ i) : Γᴬ_[i + 1]-Function₁ termShift (V :=
 
 instance termShiftVec.defined : 𝚺ᴬ₁-Function₂ termShiftVec (V := V) L via termShiftVecGraph L :=
   .mk fun v ↦ by
-    simpa [termShiftVecGraph, termShiftVec] using! construction.resultVec_defined.defined v
+    simpa [termShiftVecGraph] using! construction.resultVec_defined.defined v
 
 instance termShiftVec.definable : 𝚺ᴬ₁-Function₂ termShiftVec (V := V) L :=
   termShiftVec.defined.to_definable
@@ -272,7 +272,7 @@ lemma termShiftVec_cons {k t ts : V} (ht : IsUTerm L t) (hts : IsUTermVec L k ts
   | func k f v hkf hv ih =>
     simp only [hkf, hv.isUTerm, termShift_func, func, true_and]
     refine IsSemitermVec.iff.mpr ⟨?_, ?_⟩
-    · simp [termShiftVec, hv.isUTerm]
+    · simp [hv.isUTerm]
     · intro i hi
       rw [nth_termShiftVec hv.isUTerm hi]
       exact ih i hi
@@ -731,10 +731,10 @@ def qqMulGraph : 𝚺ᴬ₁.Semisentence 3 :=
   .mkSigma “t x y. ∃ v, !mkVec₂Def v x y ∧ !qqFuncDef t 2 ↑mulIndex v”
 
 instance qqAdd_defined : 𝚺ᴬ₁-Function₂ (qqAdd : V → V → V) via qqAddGraph := .mk fun v ↦ by
-  simp [qqAddGraph, numeral_eq_natCast, qqAdd]
+  simp [qqAddGraph, qqAdd]
 
 instance qqMul_defined : 𝚺ᴬ₁-Function₂ (qqMul : V → V → V) via qqMulGraph := .mk fun v ↦ by
-  simp [qqMulGraph, numeral_eq_natCast, qqMul]
+  simp [qqMulGraph, qqMul]
 
 instance (Γ m) : Γᴬ_[m + 1]-Function₂ (qqAdd : V → V → V) := .of_sigmaOne qqAdd_defined.to_definable
 
@@ -755,6 +755,7 @@ end
   simpa using! nth_lt_qqFunc_of_lt (i := 1) (k := 2) (f := (mulIndex : V)) (v := ?[x, y]) (by simp)
 
 set_option backward.isDefEq.respectTransparency false in
+@[simp]
 lemma qqFunc_absolute (k f v : ℕ) : ((^func k f v : ℕ) : V) = ^func (k : V) (f : V) (v : V) := by
   simp [qqFunc, nat_cast_pair]
 
@@ -785,8 +786,8 @@ def blueprint : PR.Blueprint 0 where
 noncomputable def construction : PR.Construction V blueprint where
   zero := fun _ ↦ 𝟏
   succ := fun _ _ t ↦ t ^+ 𝟏
-  zero_defined := .mk fun v ↦ by simp [blueprint, numeral_eq_natCast]
-  succ_defined := .mk fun v ↦ by simp [qqAdd, blueprint, numeral_eq_natCast]
+  zero_defined := .mk fun v ↦ by simp [blueprint]
+  succ_defined := .mk fun v ↦ by simp [qqAdd, blueprint]
 
 noncomputable def numeralAux (x : V) : V := construction.result ![] x
 
@@ -812,7 +813,7 @@ end
     · definability
     case zero => simp [Arithmetic.one, qqFuncN_eq_qqFunc]
     case succ n ih =>
-      refine lt_of_lt_of_le ((add_lt_add_iff_right 1).mpr ih) (by simp [succ_le_iff_lt])
+      refine lt_of_lt_of_le ((add_lt_add_iff_right 1).mpr ih) (by simp)
 
 @[simp] lemma numeralAux_semiterm (n x : V) : IsSemiterm ℒₒᵣ n (numeralAux x) := by
   induction x using ISigma1.sigma1_succ_induction
@@ -843,7 +844,7 @@ def numeralGraph : 𝚺ᴬ₁.Semisentence 2 := .mkSigma
 lemma numeral_succ_pos {n : V} (pos : 0 < n) : numeral (n + 1 : V) = numeral n ^+ 𝟏 := by
   rcases zero_or_succ n with (rfl | ⟨n, rfl⟩)
   · simp at pos
-  simp [numeral]
+  simp
 
 @[simp] lemma numeral_semiterm (n x : V) : IsSemiterm ℒₒᵣ n (numeral x) := by
   by_cases hx : x = 0 <;> simp [hx, numeral]

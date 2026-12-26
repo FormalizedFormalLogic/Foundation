@@ -89,7 +89,7 @@ def _root_.FFL.FirstOrder.Arithmetic.superexpDef : 𝚺ᴬ₁.Semisentence 2 := 
   “y x. !iterExpDef y x x”
 
 instance superexp_defined : 𝚺ᴬ₁-Function₁[V] Superexp.superexp via superexpDef := .mk
-  fun v ↦ by simp [superexpDef, superexp_eq, iterExp_defined.iff]
+  fun v ↦ by simp [superexpDef, superexp_eq]
 
 instance superexp_definable : 𝚺ᴬ₁-Function₁[V] Superexp.superexp := superexp_defined.to_definable
 

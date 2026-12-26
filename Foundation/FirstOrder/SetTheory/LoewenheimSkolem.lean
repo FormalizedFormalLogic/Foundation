@@ -55,7 +55,7 @@ lemma set_nonempty : (Hull s).Nonempty := Tarski.Structure.SkolemHull.set_nonemp
 instance nonempty : Nonempty (Hull s) := Tarski.Structure.SkolemHull.nonempty _ _
 
 instance elementaryEquiv : (Hull s) ≡ₑ[ℒₛₑₜ] V where
-  models {φ} := by simp [models_iff, Matrix.empty_eq]
+  models {φ} := by simp [Matrix.empty_eq]
 
 lemma set_countable [hs : Countable s] : (Hull s).Countable :=
   Tarski.Structure.SkolemHull.set_countable hs

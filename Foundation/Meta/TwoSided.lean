@@ -129,9 +129,7 @@ lemma neg_right_cl [Entailment.Cl 𝓢] (h : Γ ++ [φ] ⟹ Δ) : Γ ⟹ ∼φ :
   have hφ : Γ ⊢[𝓢] φ 🡒 (∼φ :: Δ).disj := by
     apply deduct
     suffices (φ :: Γ) ⊢[𝓢] Δ.disj 🡒 (∼φ :: Δ).disj from this ⨀ weakening h
-    apply left_Disj_intro
-    intro ψ hψ
-    apply right_Disj_intro _ (by simp [hψ])
+    simp
   have hnφ : Γ ⊢[𝓢] ∼φ 🡒 (∼φ :: Δ).disj := right_Disj_intro _ (by simp)
   exact left_A_intro hφ hnφ ⨀ lem
 

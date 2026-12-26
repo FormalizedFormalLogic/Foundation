@@ -279,19 +279,14 @@ lemma succ_induction_of_exists_pi [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n] [V↓[ℒ�
     · exact .of_iff (hex.notSigma.retraction ![0]) (by intro v; simp)
     · exact .of_iff (Definable.retractiont (n := 2)
         (hQ.of_lt (s := n + 1) (Γ := 𝚷) (by simp)) ![‘#0 + 1’, #1]) (by intro v; simp)
-  obtain ⟨v, hv⟩ := CollectionOnPrenexHierarchy.collection_of_definable (Γ := 𝚷) hstep a <| by
-      intro x _
-      by_cases hx : ∃ z, Q x z
-      · exact ((hPQ (x + 1)).mp (succ x ((hPQ x).mpr hx))).imp fun w hw ↦ by tauto
-      · exact ⟨0, by tauto⟩
+  obtain ⟨v, hv⟩ := CollectionOnPrenexHierarchy.collection_of_definable (Γ := 𝚷) hstep a <| by grind
   obtain ⟨w₀, hw₀⟩ := (hPQ 0).mp zero
   obtain ⟨b, hvb, hw₀b⟩ : ∃ b : V, v ≤ b ∧ w₀ < b :=
     ⟨max v (w₀ + 1), le_max_left _ _, lt_of_lt_of_le (lt_add_one w₀) (le_max_right _ _)⟩
   have hbdd := definablePred_lt_or_witness_below hQ a b
   have key : ∀ x, a < x ∨ ∃ y < b, Q x y := by
     apply InductionOnHierarchy.succ_induction 𝚷 n hbdd
-    · right
-      exact ⟨w₀, hw₀b, hw₀⟩
+    · grind
     · rintro x (hx | ⟨y, -, hy⟩)
       · left
         exact lt_trans hx (lt_add_one x)
@@ -300,8 +295,7 @@ lemma succ_induction_of_exists_pi [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n] [V↓[ℒ�
           · exact absurd ⟨y, hy⟩ hz
           · right
             exact ⟨z, lt_of_lt_of_le hzv hvb, hz⟩
-        · left
-          exact lt_of_le_of_lt hxa (lt_add_one x)
+        simp_all
   obtain hy | ⟨y, -, hy⟩ := key a
   · exact absurd hy (lt_irrefl a)
   · exact (hPQ a).mpr ⟨y, hy⟩
@@ -325,8 +319,7 @@ lemma models_IBroadSigma_of_models_BSigma_succ [V↓[ℒₒᵣ] ⊧* 𝗕𝚺(n 
     rintro _ ⟨φ, hφ, rfl⟩
     suffices ∀ f : ℕ → V, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
         ∀ x, φ.Eval ![x] f by
-      simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_substs,
-        Matrix.constant_eq_singleton]
+      simpa [succInd, Matrix.constant_eq_singleton]
     intro f
     obtain ⟨Q, hQ, hiff⟩ := exists_pi_definableRel_iff
       (Bounding.definablePred_of_hierarchy hφ f)
@@ -348,11 +341,7 @@ lemma succ_induction_of_complementary_exists_pi [V↓[ℒₒᵣ] ⊧* 𝗕𝚺(n
     by_cases hx : P x
     · exact ((hPQ x).mp hx).imp fun w hw ↦ Or.inl hw
     · exact ((hPR x).mp hx).imp fun w hw ↦ Or.inr hw
-  have h : ∀ x < a + 1, P x → ∃ y < b, Q x y := by
-    intro x hx hPx
-    obtain ⟨y, hy, hQy | hRy⟩ := hb x hx
-    · exact ⟨y, hy, hQy⟩
-    · exact absurd hPx ((hPR x).mpr ⟨y, hRy⟩)
+  have h : ∀ x < a + 1, P x → ∃ y < b, Q x y := by grind
   have key : ∀ x, a < x ∨ ∃ y < b, Q x y := by
     apply InductionOnHierarchy.succ_induction 𝚷 n (definablePred_lt_or_witness_below hQ a b)
     · exact Or.inr (h 0 (lt_of_le_of_lt (by simp) (lt_add_one a)) zero)

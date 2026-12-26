@@ -253,9 +253,7 @@ theorem case [c.Finite] {x : V} : c.Fixpoint v x ↔ c.Φ v {z | c.Fixpoint v z}
       have : ∃ s, ∀ z < m, c.Fixpoint v z → z ∈ c.limSeq v s := c.finite_upperbound m
       rcases this with ⟨s, hs⟩
       have : c.Φ v {z | z ∈ c.limSeq v s} x :=
-        c.monotone (by
-          simp only [Set.ofPred_subset_ofPred, and_imp]
-          intro z hz hzm; exact hs z hzm hz)
+        c.monotone (by grind)
           hm
       exact ⟨max s x + 1,
         c.mem_limSeq_succ_iff.mpr <| ⟨by simp,

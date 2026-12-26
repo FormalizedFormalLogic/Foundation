@@ -99,7 +99,7 @@ lemma mem_axiomClass_iff {p : V} : p ∈ T.axiomClass ↔ ∃ w, T.IsAxiomWitnes
 variable [L.LORDefinable]
 
 @[simp] lemma quote_mem_axiomClass_iff : (⌜σ⌝ : ℕ) ∈ T.axiomClass ↔ σ ∈ T := by
-  simpa [axiomClass, models_iff, -Bounding.Prenex.val_sigmaInv] using
+  simpa [axiomClass, -Bounding.Prenex.val_sigmaInv] using
     Presentation.mem_iff (T := T) σ
 
 lemma exists_isAxiomWitness (h : σ ∈ T) : ∃ w : ℕ, T.IsAxiomWitness w ⌜σ⌝ :=
@@ -128,7 +128,7 @@ variable [L.LORDefinable] [T.Presentation 𝚺 1] {V : Type*} [ORingStructure V]
 
 lemma isAxiomWitness_axiomWitness (h : σ ∈ T) :
     T.IsAxiomWitness (axiomWitness σ h : V) ⌜σ⌝ := by
-  simpa [axiomWitness, Sentence.coe_quote_eq_quote] using
+  simpa [axiomWitness] using
     isAxiomWitness_natCast_iff (V := V).mpr (exists_isAxiomWitness h).choose_spec
 
 lemma quote_mem_axiomClass (h : σ ∈ T) : (⌜σ⌝ : V) ∈ T.axiomClass :=
@@ -158,7 +158,7 @@ instance empty : (∅ : Theory L).Presentation 𝚺 1 where
 abbrev singleton (φ : Sentence L) : Theory.Presentation {φ} 𝚺 1 where
   prenex := .ofΔ₀ ⟨“x. x = ↑(Encodable.encode φ)”,
     (Bounding.Hierarchy.zero_iff_bounded (Γ := 𝚺)).mp (by simp)⟩ 𝚺 1
-  mem_iff σ := by simp [models_iff, Bounding.Prenex.models_ofΔ₀, Sentence.quote_eq_encode,
+  mem_iff σ := by simp [Bounding.Prenex.models_ofΔ₀, Sentence.quote_eq_encode,
     -Bounding.Prenex.val_sigmaInv]
 
 instance (φ : Sentence L) : Theory.Presentation {φ} 𝚺 1 := singleton φ
@@ -168,8 +168,8 @@ abbrev add (dT : T.Presentation 𝚺 1) (dU : U.Presentation 𝚺 1) : (T ∪ U)
   mem_iff σ := by
     have hT := dT.mem_iff σ;
     have hU := dU.mem_iff σ;
-    simp_all [models_iff, Bounding.Prenex.or_succ_sigma, Bounding.Prenex.val,
-      Bounding.Prenex.sigma, Bounding.Prenex.sigmaInv, exists_or]
+    simp_all [Bounding.Prenex.or_succ_sigma, Bounding.Prenex.val, Bounding.Prenex.sigma,
+      Bounding.Prenex.sigmaInv, exists_or]
 
 instance [T.Presentation 𝚺 1] [U.Presentation 𝚺 1] : (T ∪ U).Presentation 𝚺 1 :=
   add inferInstance inferInstance

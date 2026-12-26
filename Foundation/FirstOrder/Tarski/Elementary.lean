@@ -68,8 +68,7 @@ instance : FunLike (M₁ →ₛ[L] M₂) M₁ M₂ where
   coe := fun φ => φ.toFun
   coe_injective := fun φ ψ h => by
     rcases φ; rcases ψ
-    simp only [Hom.mk.injEq] at h ⊢
-    ext; exact congr_fun h _
+    grind
 
 instance : HomClass (M₁ →ₛ[L] M₂) L M₁ M₂ where
   map_func := Hom.func'
@@ -240,7 +239,7 @@ lemma ofEquiv [Nonempty N] (Θ : M ≃ N) :
     letI : Tarski.Structure L N := Tarski.Structure.ofEquiv Θ
     M ≡ₑ[L] N :=
   letI : Tarski.Structure L N := Tarski.Structure.ofEquiv Θ
-  ⟨by simp [models_iff, Empty.eq_elim, Tarski.Structure.evalf_ofEquiv_iff (Θ := Θ)]⟩
+  ⟨by simp [Empty.eq_elim, Tarski.Structure.evalf_ofEquiv_iff (Θ := Θ)]⟩
 
 omit [Nonempty M₁] [Nonempty M₂] in
 lemma val_eq_of_equiv {f₁ f₂ b₁ b₂}

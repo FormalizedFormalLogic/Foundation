@@ -213,7 +213,7 @@ namespace Defined
 
 lemma to_definable {R : (Fin k → M) → Prop} {φ : Semisentence L k} (hR : Defined R φ) :
     L.Definable R :=
-  ⟨Rewriting.emb φ, fun v ↦ by simp [Semiformula.eval_emb]⟩
+  ⟨Rewriting.emb φ, fun v ↦ by simp⟩
 
 end Defined
 

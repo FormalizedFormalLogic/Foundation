@@ -80,12 +80,12 @@ noncomputable def construction : UformulaRec1.Construction V blueprint where
   rel e _ r v := if r = Arithmetic.eqIndex ∧ termVal e v.[0] = termVal e v.[1] ∨
     r ≠ Arithmetic.eqIndex ∧ termVal e v.[0] < termVal e v.[1] then 1 else 0
   rel_defined := .mk fun v ↦ by
-    simp [blueprint, (termVal.defined (V := V)).df, numeral_eq_natCast];
+    simp [blueprint, (termVal.defined (V := V)).df];
     grind;
   nrel e _ r v := if r = Arithmetic.eqIndex ∧ termVal e v.[0] = termVal e v.[1] ∨
     r ≠ Arithmetic.eqIndex ∧ termVal e v.[0] < termVal e v.[1] then 0 else 1
   nrel_defined := .mk fun v ↦ by
-    simp [blueprint, (termVal.defined (V := V)).df, numeral_eq_natCast];
+    simp [blueprint, (termVal.defined (V := V)).df];
     grind;
   verum _ := 1
   verum_defined := .mk fun v ↦ by simp [blueprint]
@@ -93,18 +93,15 @@ noncomputable def construction : UformulaRec1.Construction V blueprint where
   falsum_defined := .mk fun v ↦ by simp [blueprint]
   and _ p₁ p₂ y₁ y₂ := if IsBounded p₁ ∧ IsBounded p₂ then (if y₁ = 1 ∧ y₂ = 1 then 1 else 0) else 2
   and_defined := .mk fun v ↦ by
-    simp [blueprint, HierarchySymbol.Semiformula.val_sigma, IsBounded.defined.df,
-      IsBounded.defined.proper.iff'];
+    simp [blueprint, IsBounded.defined.df, IsBounded.defined.proper.iff'];
     grind;
   or _ p₁ p₂ y₁ y₂ := if IsBounded p₁ ∧ IsBounded p₂ then (if y₁ = 1 ∨ y₂ = 1 then 1 else 0) else 2
   or_defined := .mk fun v ↦ by
-    simp [blueprint, HierarchySymbol.Semiformula.val_sigma, IsBounded.defined.df,
-      IsBounded.defined.proper.iff'];
+    simp [blueprint, IsBounded.defined.df, IsBounded.defined.proper.iff'];
     grind;
   all _ p ys := if IsBounded (^∀ p) then (if ∀ i < len ys, ys.[i] = 1 then 1 else 0) else 2
   all_defined := .mk fun v ↦ by
-    simp [blueprint, HierarchySymbol.Semiformula.val_sigma, IsBounded.defined.df,
-      IsBounded.defined.proper.iff'];
+    simp [blueprint, IsBounded.defined.df, IsBounded.defined.proper.iff'];
     grind;
   allSize e p := termVal (0 ∷ e) (boundTerm p)
   allSize_defined := .mk fun v ↦ by simp [blueprint, boundTerm, (termVal.defined (V := V)).df]
@@ -113,8 +110,7 @@ noncomputable def construction : UformulaRec1.Construction V blueprint where
   allChanges_monotone h := adjoin_le_adjoin h le_rfl
   exs _ p ys := if IsBounded (^∃ p) then (if ∃ i < len ys, ys.[i] = 1 then 1 else 0) else 2
   exs_defined := .mk fun v ↦ by
-    simp [blueprint, HierarchySymbol.Semiformula.val_sigma, IsBounded.defined.df,
-      IsBounded.defined.proper.iff'];
+    simp [blueprint, IsBounded.defined.df, IsBounded.defined.proper.iff'];
     split_ifs <;> simp_all;
   exsSize e p := termVal (0 ∷ e) (boundTerm p)
   exsSize_defined := .mk fun v ↦ by simp [blueprint, boundTerm, (termVal.defined (V := V)).df]
@@ -279,8 +275,8 @@ noncomputable def boundedSatisfied : 𝚫ᴬ₁.Semisentence 2 := .mkDelta
 instance BoundedSatisfied.defined :
     𝚫ᴬ₁-Relation (BoundedSatisfied : V → V → Prop) via boundedSatisfied := .mk <| by
   constructor;
-  · intro v; simp [boundedSatisfied, boundedSatValue.defined.iff];
-  · intro v; simp [boundedSatisfied, BoundedSatisfied, boundedSatValue.defined.iff];
+  · intro v; simp [boundedSatisfied];
+  · intro v; simp [boundedSatisfied, BoundedSatisfied];
 
 instance BoundedSatisfied.definable : 𝚫ᴬ₁-Relation (BoundedSatisfied : V → V → Prop) :=
   BoundedSatisfied.defined.to_definable
@@ -382,13 +378,13 @@ instance BoundedTrue.definable : 𝚫ᴬ₁-Predicate (BoundedTrue : V → Prop)
 
 theorem boundedTrue_quote_iff {σ : ArithmeticSentence} (hσ : ℬ[<, ℒₒᵣ].Closure σ) :
     BoundedTrue (⌜σ⌝ : V) ↔ V↓[ℒₒᵣ] ⊧ σ := by
-  simpa [BoundedTrue, matrixToVec_nil, models_iff] using
+  simpa [BoundedTrue] using
     boundedSatisfied_quote_iff (V := V) hσ ![]
 
 theorem _root_.FFL.FirstOrder.Arithmetic.ISigma1.provable_boundedTrue_iff
     {σ : ArithmeticSentence} (hσ : ℬ[<, ℒₒᵣ].Closure σ) :
     𝗜𝚺₁ ⊢ boundedTrue.val/[⌜σ⌝] 🡘 σ :=
   Arithmetic.complete.{0} _ _ fun _ _ _ ↦ by
-    simpa [models_iff, BoundedTrue.defined.df] using boundedTrue_quote_iff hσ
+    simpa [BoundedTrue.defined.df] using boundedTrue_quote_iff hσ
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping

@@ -318,7 +318,7 @@ lemma Equiv.incomplete_iff (e : 𝓢 ≊ 𝓣) : Incomplete 𝓢 ↔ Incomplete 
   ⟨e.incomplete, e.symm.incomplete⟩
 
 @[simp] lemma not_complete_iff_incomplete : ¬Complete 𝓢 ↔ Incomplete 𝓢 := by
-  simp [complete_def, incomplete_def, Independent, not_or]
+  simp [complete_def, incomplete_def, Independent]
 
 @[simp] lemma not_incomplete_iff_complete : ¬Incomplete 𝓢 ↔ Complete 𝓢 :=
   Iff.symm <| iff_not_comm.mp not_complete_iff_incomplete.symm
@@ -514,7 +514,7 @@ lemma exists_countermodel_of_not_provable {φ : F} (h : 𝓢 ⊬ φ) : 𝓜 ⊭ 
 lemma meaningful_of_consistent : Entailment.Consistent 𝓢 → Semantics.Meaningful 𝓜 := by
   contrapose
   suffices (∀ (φ : F), 𝓜 ⊧ φ) → Entailment.Inconsistent 𝓢 by
-    simpa [Semantics.not_meaningful_iff, Entailment.not_consistent_iff_inconsistent]
+    simpa [Semantics.not_meaningful_iff]
   exact fun h φ ↦ Complete.complete (h φ)
 
 end

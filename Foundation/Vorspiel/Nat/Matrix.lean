@@ -64,10 +64,7 @@ lemma natToVec_eq_some_iff {e k : ℕ} {v : Fin k → ℕ} :
       · intro h
         obtain ⟨w, hw, rfl⟩ := Option.map_eq_some_iff.mp h
         simp [ih.mp hw]
-      · intro h
-        obtain ⟨h0, hl⟩ := List.cons_eq_cons.mp h
-        exact Option.map_eq_some_iff.mpr
-          ⟨fun i ↦ v i.succ, ih.mpr hl, funext <| Fin.cases (by simp [h0]) (by simp)⟩
+      simp_all
 
 /-- `natToVec` succeeds exactly when the length-free decoding has the expected length. -/
 lemma natToVec_eq_none_of_length {e k : ℕ} (h : (natToList e).length ≠ k) :

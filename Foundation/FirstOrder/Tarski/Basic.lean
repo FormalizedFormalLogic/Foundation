@@ -126,7 +126,7 @@ lemma val_rewriteMap (f : ξ₁ → ξ₂) (t : Semiterm L ξ₁ n) :
     (Rew.rewriteMap f t).val b f₂ = t.val b (f₂ ∘ f) := by
   simp [val_rew]; congr
 
-lemma val_substs (w : Fin n₁ → Semiterm L ξ n₂) (t : Semiterm L ξ n₁) :
+@[simp] lemma val_substs (w : Fin n₁ → Semiterm L ξ n₂) (t : Semiterm L ξ n₁) :
     (Rew.subst w t).val b₂ f = t.val (val b₂ f ∘ w) f := by
   simp [val_rew]; congr
 
@@ -155,7 +155,7 @@ variable (φ : L₁ →ᵥ L₂) (b : Fin n → M) (f : ξ → M)
 lemma val_lMap (φ : L₁ →ᵥ L₂) (s₂ : Tarski.Structure L₂ M) (b : Fin n → M) (f : ξ → M)
     {t : Semiterm L₁ ξ n} :
     (t.lMap φ).val (s := s₂) b f = t.val (s := s₂.lMap φ) b f := by
-  induction t <;> simp [*, val_func, Semiterm.lMap_func, Function.comp_def]
+  induction t <;> simp [*, Function.comp_def]
 
 end Language
 
@@ -214,7 +214,7 @@ lemma ofEquiv_func (f : L.Func k) (v : Fin k → N) :
 
 lemma ofEquiv_val (b : Fin n → N) (f : ξ → N) (t : Semiterm L ξ n) :
     t.val (s := ofEquiv Θ) b f = Θ (t.val (Θ.symm ∘ b) (Θ.symm ∘ f)) := by
-  induction t <;> simp [*, Semiterm.val_func, ofEquiv_func Θ, Function.comp_def]
+  induction t <;> simp [*, ofEquiv_func Θ, Function.comp_def]
 
 end
 
@@ -246,8 +246,8 @@ def Eval [s : Tarski.Structure L M] (b : Fin n → M) (f : ξ → M) : Semiformu
   map_bot' := rfl
   map_and' := by simp [EvalAux]
   map_or' := by simp [EvalAux]
-  map_neg' := by simp [EvalAux_neg]
-  map_imply' := by simp [EvalAux_neg, ←neg_eq, EvalAux, imp_iff_not_or]
+  map_neg' := by simp
+  map_imply' := by simp [←neg_eq, EvalAux, imp_iff_not_or]
 
 abbrev Evalf [s : Tarski.Structure L M] (f : ξ → M) : Formula L ξ →ˡᶜ Prop := Eval (s := s) ![] f
 
@@ -482,10 +482,7 @@ lemma eval_toEmpty [DecidableEq ξ] {n} {φ : Semiformula L ξ n} (hp : φ.freeV
   · intro h g
     refine (eval_iff_of_funEqOn φ ?_).mp (h (fun x ↦ g x))
     intro x hx; simp [Rew.fixitr_fvar, lt_fvSup_of_fvar? hx]
-  · intro h g
-    refine (eval_iff_of_funEqOn φ ?_).mp
-      (h (fun x ↦ if hx : x < φ.fvSup then g ⟨x, by simp [hx]⟩ else f 0))
-    intro x hx; simp [Rew.fixitr_fvar, lt_fvSup_of_fvar? hx]
+  grind
 
 @[simp] lemma eval_univCl [Nonempty M] (φ : Proposition L) :
     Realize M φ.univCl ↔ ∀ f : ℕ → M, Evalf f φ := by
@@ -574,12 +571,12 @@ variable {M}
 
 lemma struc_models_iff_models {s : Tarski.Struc L} : s ⊧ σ ↔ s.Dom↓[L] ⊧ σ := by rfl
 
-lemma models_iff : M↓[L] ⊧ σ ↔ σ.Realize M := by rfl
+@[simp] lemma models_iff : M↓[L] ⊧ σ ↔ σ.Realize M := by rfl
 
 lemma notModels_iff : M↓[L] ⊭ σ ↔ ¬σ.Realize M := by rfl
 
 lemma models_iff_proposition {φ : Proposition L} : M↓[L] ⊧ φ.univCl ↔ ∀ f : ℕ → M, φ.Evalf f := by
-  simp [models_iff]
+  simp
 
 lemma models_theory_iff : M↓[L] ⊧* T ↔ ∀ φ ∈ T, M↓[L] ⊧ φ := Semantics.modelsSet_iff
 
@@ -673,7 +670,7 @@ variable {M : Type u} {s₂ : Tarski.Structure L₂ M} {n} {b : Fin n → M} {f 
 lemma eval_lMap {φ : Semiformula L₁ ξ n} :
     Eval (s := s₂) b f (lMap Φ φ) ↔ Eval (s := s₂.lMap Φ) b f φ := by
   induction φ using rec' <;>
-    simp [*, Semiterm.val_lMap, lMap_rel, lMap_nrel, eval_rel, eval_nrel, Function.comp_def]
+    simp [*, Semiterm.val_lMap, Function.comp_def]
 
 lemma models_lMap [Nonempty M] {σ : Sentence L₁} :
     s₂.toStruc ⊧ lMap Φ σ ↔ (s₂.lMap Φ).toStruc ⊧ σ := by
@@ -704,10 +701,7 @@ lemma models_of_le {T₁ T₂ : Theory L} (h : M↓[L] ⊧* T₂) (le : T₁ ⊆
   Semantics.ModelsSet.of_subset h le
 
 instance models_theory_sup (T₁ T₂ : Theory L) [M↓[L] ⊧* T₁] [M↓[L] ⊧* T₂] : M↓[L] ⊧* T₁ ∪ T₂ := by
-  simp only [Semantics.ModelsSet.union_iff]
-  constructor
-  · infer_instance
-  · infer_instance
+  simp_all
 
 lemma models_of_mem_theory {T : Theory L} [h : M↓[L] ⊧* T] (hf : φ ∈ T) : M↓[L] ⊧ φ :=
   h.models _ hf

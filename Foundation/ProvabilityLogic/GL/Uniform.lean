@@ -35,9 +35,7 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
   have hr {i j : ℕ} : ⟪i, j⟫ ∈ r ↔ ∃ y z, y ≺ z ∧ e y = i ∧ e z = j := by simp [r];
   have hs : IsFrame r := by
     constructor;
-    · intro i j h;
-      obtain ⟨y, z, hyz, rfl, rfl⟩ := hr.mp h;
-      exact hlt hyz;
+    · grind
     · intro i j k h₁ h₂;
       obtain ⟨y, z, hyz, rfl, rfl⟩ := hr.mp h₁;
       obtain ⟨y', z', hyz', h, rfl⟩ := hr.mp h₂;
@@ -52,9 +50,7 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
       replace h₁ : r = π₁ z := by simpa using h.frame_eq (by simp);
       replace h₂ : v = π₁ (π₂ z) := by simpa using h.valuation_eq (by simp);
       have h₃ : ⟪e y, π₂ (π₂ z)⟫ ∈ r := by simpa using h.index_mem (by simp);
-      obtain ⟨y₀, y', hyy', h₀, h₄⟩ := hr.mp h₃;
-      use y';
-      grind [pair_unpair₃, he.eq_iff];
+      grind
     · rintro ⟨y', hyy', rfl⟩;
       constructor;
       · simpa [IsWorld] using hs;
@@ -66,7 +62,7 @@ lemma exists_forces_iff {κ : Type u} [Nonempty κ] (M : Model κ α) [M.IsFinit
     induction B generalizing y with
     | atom a =>
       have ha : a ∈ A.atoms := hB (by simp);
-      simp [Forces, IsTrue, v, he.eq_iff, Encodable.encode_injective.eq_iff, ha];
+      simp [Forces, IsTrue, v, he.eq_iff, ha];
     | falsum => simp [Forces];
     | imp B C ihB ihC =>
       simp only [Formula.atoms_imp, Finset.union_subset_iff] at hB;

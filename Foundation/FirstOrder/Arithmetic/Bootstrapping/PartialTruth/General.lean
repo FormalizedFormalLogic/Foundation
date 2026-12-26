@@ -150,7 +150,7 @@ theorem prenexSatisfied_quote_iff {k : ℕ} (φ : ℬ[<, ℒₒᵣ].Prenex Γ s 
 
 theorem partialTrue_quote_iff (φ : ℬ[<, ℒₒᵣ].Prenex Γ s Empty 0) :
     PartialTrue Γ s (⌜φ.val⌝ : V) ↔ V↓[ℒₒᵣ] ⊧ φ.val := by
-  simpa [PartialTrue, Bounding.Prenex.val, quote_toPrenex, models_iff] using
+  simpa [PartialTrue, Bounding.Prenex.val, quote_toPrenex] using
     prenexSatisfied_quote_iff (V := V) φ ![]
 
 theorem _root_.FFL.FirstOrder.Arithmetic.ISigma1.provable_partialTrue_iff

@@ -88,12 +88,7 @@ lemma le_trans : φ ≼ ψ → ψ ≼ χ → φ ≼ χ := by rintro ⟨b, hb, h�
 @[grind =>]
 lemma le_antisymm : φ ≼ ψ → ψ ≼ φ → φ = ψ := by
   rintro ⟨b, hb, Hb⟩ ⟨d, hd, Hd⟩
-  have : b = d := by
-    by_contra ne
-    wlog lt : b < d
-    · grind;
-    have : ¬Proof T b φ := Hd b lt
-    contradiction
+  have : b = d := by grind
   have : ({φ} : V) = {ψ} := by simp [←hb.1, ←hd.1, this]
   simpa using this
 

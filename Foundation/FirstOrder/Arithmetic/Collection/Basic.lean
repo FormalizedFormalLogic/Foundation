@@ -37,11 +37,8 @@ lemma collection {R : V → V → Prop}
     Theory.models (T := CollectionScheme C) V (by simpa using mem_CollectionScheme_of_mem hφ)
   have h' : ∀ (e : ℕ → V) (a : V), (∀ x < a, ∃ y, φ.Eval ![x, y] e) →
       ∃ b, ∀ x < a, ∃ y < b, φ.Eval ![x, y] e := by
-    simpa [models_iff, Semiformula.eval_univCl, collectionAxiom, Semiformula.eval_ballLT,
-      Semiformula.eval_bexsLT, Semiformula.eval_substs] using this
-  apply h' e a ?_ |>.imp
-  · grind
-  · grind
+    simpa [collectionAxiom] using this
+  simp_all
 
 end CollectionScheme
 
@@ -53,8 +50,7 @@ lemma CollectionScheme.models_of_collection
   rintro _ ⟨φ, hφ, rfl⟩
   suffices ∀ e : ℕ → V, ∀ a : V,
       (∀ x < a, ∃ y, φ.Eval ![x, y] e) → ∃ b, ∀ x < a, ∃ y < b, φ.Eval ![x, y] e by
-    simpa [models_iff, Semiformula.eval_univCl, collectionAxiom, Semiformula.eval_ballLT,
-      Semiformula.eval_bexsLT, Semiformula.eval_substs] using this
+    simpa [collectionAxiom] using this
   intro e a
   exact H (Bounding.definableRel_of_hierarchy hφ e) a
 
@@ -108,22 +104,17 @@ lemma IBroadSigma.collection [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺(n + 1)] {R : V �
     apply InductionOnHierarchy.succ_induction_sigma 𝚺 (n + 1)
       (P := fun y ↦ ∃ b, ∀ x < y, x < a → ∃ u < b, R x u)
       (hP := by definability)
-    · use 0
-      simp
+    · simp
     · rintro y ⟨b, hb⟩
       rcases lt_or_ge y a with hya | hya
       · obtain ⟨u₀, hu₀⟩ := h y hya
         use max b (u₀ + 1)
         intro x hx _
         rcases le_iff_lt_or_eq.mp (Arithmetic.lt_succ_iff_le.mp hx) with hx | rfl
-        · obtain ⟨u, hu, hRu⟩ := hb x hx (lt_trans hx hya)
-          exact ⟨u, lt_of_lt_of_le hu (le_max_left b (u₀ + 1)), hRu⟩
+        · grind
         · exact ⟨u₀, lt_of_lt_of_le (lt_add_one u₀) (le_max_right b (u₀ + 1)), hu₀⟩
       · use b
-        intro x hx hxa
-        rcases le_iff_lt_or_eq.mp (Arithmetic.lt_succ_iff_le.mp hx) with hx | rfl
-        · exact hb x hx hxa
-        · exact absurd hxa (not_lt.mpr hya)
+        grind
   obtain ⟨b, hb⟩ := key (a + 1)
   use b
   intro x hx

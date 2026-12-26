@@ -87,7 +87,7 @@ lemma models_restrictedGödel (f : V → V) [𝚺ᴬ₁-Function₁[V] f via fDe
         ¬Arithmetic.Bootstrapping.Proof T x (⌜T.restrictedGödel fDef e⌝) := by
   apply Iff.trans <| Semantics.models_iff.mp <|
     models_of_provable (T := 𝗜𝚺₁) inferInstance <| def_restrictedGödel;
-  simp [models_iff, Theory.RestrictedProvable]
+  simp [Theory.RestrictedProvable]
 
 variable [𝗜𝚺₁ ⪯ T] [T.SoundOnHierarchy 𝚺 1]
 
@@ -140,7 +140,7 @@ theorem provable_restrictedGödel_superexp {e : ℕ} : T ⊢ T.restrictedGödel 
 
 theorem lower_bound_gödelNumber_proof_restrictedGödel_superexp {e : ℕ} :
     ∀ b : T.Proof (T.restrictedGödel superexpDef e), Superexp.superexp e ≤ ⌜b⌝ := by
-  simpa [numeral_eq_natCast]
+  simpa
     using lower_bound_gödelNumber_proof_restrictedGödel Superexp.superexp (e := e)
 
 /-- "This sentence cannot be proved by proof whose Gödel number is less than the superexponential

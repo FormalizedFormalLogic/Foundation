@@ -24,10 +24,7 @@ private lemma numeral_eq_of_succ {M : Type*} [ORingStructure M] {f : ℕ → M}
       rw [numeral_eq_of_succ h0 h1 hs (n + 1)];
       exact (hs (n + 1)).symm;
 
-private lemma lt_iff_exists_lt {x n : ℕ} : x < n ↔ ∃ i < n, x = i := by
-  constructor;
-  · intro hx; exact ⟨x, hx, rfl⟩;
-  · rintro ⟨i, hi, rfl⟩; exact hi;
+private lemma lt_iff_exists_lt {x n : ℕ} : x < n ↔ ∃ i < n, x = i := by simp
 
 end Countermodel
 
@@ -55,14 +52,14 @@ instance : NatSucc↓[ℒₒᵣ] ⊧* (𝗥₀ \ Ω₁Scheme) := ⟨by
   intro σ ⟨h, hn⟩;
   rcases h with ⟨_, h⟩ | ⟨n, m⟩ | ⟨n, m⟩ | n;
   · have : NatSucc↓[ℒₒᵣ] ⊧* (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) := inferInstance;
-    simpa [models_iff] using models_theory_iff.mp this _ h;
+    simpa using models_theory_iff.mp this _ h;
   · exact absurd ⟨n, m, rfl⟩ hn;
   · suffices (ORingStructure.numeral n : NatSucc) * ORingStructure.numeral m
-      = ORingStructure.numeral (n * m) by simpa [models_iff];
+      = ORingStructure.numeral (n * m) by simpa;
     simp only [NatSucc.numeral_eq];
     rfl;
   · suffices ∀ x : NatSucc, x < (n : NatSucc) ↔ ∃ i < n, x = (i : NatSucc) by
-      simpa [models_iff, -existsAndEq];
+      simpa [-existsAndEq];
     intro x;
     exact lt_iff_exists_lt;⟩
 
@@ -96,14 +93,14 @@ instance : NatZeroMul↓[ℒₒᵣ] ⊧* (𝗥₀ \ Ω₂Scheme) := ⟨by
   intro σ ⟨h, hn⟩;
   rcases h with ⟨_, h⟩ | ⟨n, m⟩ | ⟨n, m⟩ | n;
   · have : NatZeroMul↓[ℒₒᵣ] ⊧* (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) := inferInstance;
-    simpa [models_iff] using models_theory_iff.mp this _ h;
+    simpa using models_theory_iff.mp this _ h;
   · suffices (ORingStructure.numeral n : NatZeroMul) + ORingStructure.numeral m
-      = ORingStructure.numeral (n + m) by simpa [models_iff];
+      = ORingStructure.numeral (n + m) by simpa;
     simp only [NatZeroMul.numeral_eq];
     rfl;
   · exact absurd ⟨n, m, rfl⟩ hn;
   · suffices ∀ x : NatZeroMul, x < (n : NatZeroMul) ↔ ∃ i < n, x = (i : NatZeroMul) by
-      simpa [models_iff, -existsAndEq];
+      simpa [-existsAndEq];
     intro x;
     exact lt_iff_exists_lt;⟩
 
@@ -139,13 +136,13 @@ instance : NatNoLt↓[ℒₒᵣ] ⊧* (𝗥₀ \ Ω₃Scheme) := ⟨by
   intro σ ⟨h, hn⟩;
   rcases h with ⟨_, h⟩ | ⟨n, m⟩ | ⟨n, m⟩ | n;
   · have : NatNoLt↓[ℒₒᵣ] ⊧* (𝗘𝗤 ℒₒᵣ : ArithmeticTheory) := inferInstance;
-    simpa [models_iff] using models_theory_iff.mp this _ h;
+    simpa using models_theory_iff.mp this _ h;
   · suffices (ORingStructure.numeral n : NatNoLt) + ORingStructure.numeral m
-      = ORingStructure.numeral (n + m) by simpa [models_iff];
+      = ORingStructure.numeral (n + m) by simpa;
     simp only [NatNoLt.numeral_eq];
     rfl;
   · suffices (ORingStructure.numeral n : NatNoLt) * ORingStructure.numeral m
-      = ORingStructure.numeral (n * m) by simpa [models_iff];
+      = ORingStructure.numeral (n * m) by simpa;
     simp only [NatNoLt.numeral_eq];
     rfl;
   · exact absurd ⟨n, rfl⟩ hn;⟩

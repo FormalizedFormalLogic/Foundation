@@ -53,7 +53,7 @@ theorem term_complete {n : ℕ} (t : FirstOrder.ClosedSemiterm ℒₒᵣ n) (w :
       suffices
           T.internalize V ⊢
             (toNumVec w ⤕ ⌜v 0⌝) + (toNumVec w ⤕ ⌜v 1⌝) ≐ 𝕹 ((v 0).valb w + (v 1).valb w) by
-        simpa [Rew.func, Semiterm.val_func]
+        simpa
       have ih :
           T.internalize V ⊢
             (toNumVec w ⤕ ⌜v 0⌝) + (toNumVec w ⤕ ⌜v 1⌝) ≐ 𝕹((v 0).valb w) + 𝕹((v 1).valb w) :=
@@ -66,7 +66,7 @@ theorem term_complete {n : ℕ} (t : FirstOrder.ClosedSemiterm ℒₒᵣ n) (w :
       suffices
           T.internalize V ⊢
             (toNumVec w ⤕ ⌜v 0⌝) * (toNumVec w ⤕ ⌜v 1⌝) ≐ 𝕹((v 0).valb w * (v 1).valb w) by
-        simpa [Rew.func, Semiterm.val_func]
+        simpa
       have ih :
           T.internalize V ⊢
             (toNumVec w ⤕ ⌜v 0⌝) * (toNumVec w ⤕ ⌜v 1⌝) ≐ 𝕹((v 0).valb w) * 𝕹((v 1).valb w) :=
@@ -143,9 +143,7 @@ theorem bold_sigma_one_complete {n} {φ : ArithmeticSemisentence n}
     intro h
     suffices T.internalize V ⊢ (toNumVec w ⤔ ⌜φ⌝) ⋎ (toNumVec w ⤔ ⌜ψ⌝) by simpa
     have : V ⊧/w φ ∨ V ⊧/w ψ := by simpa using h
-    rcases this with (h | h)
-    · apply A_intro_left (ihφ h)
-    · apply A_intro_right (ihψ h)
+    grind
   | ball R hR n t φ _ ih =>
     obtain rfl := Set.mem_singleton_iff.mp hR
     intro h
@@ -179,7 +177,7 @@ theorem sigma_one_provable_of_models {σ : ArithmeticSentence} (hσ : ℬ[<, ℒ
      V↓[ℒₒᵣ] ⊧ σ → T.internalize V ⊢ ⌜σ⌝ := by
   intro h
   have : T.internalize V ⊢ (toNumVec ![] ⤔ ⌜σ⌝) :=
-    bold_sigma_one_complete T hσ (by simpa [models_iff] using h)
+    bold_sigma_one_complete T hσ (by simpa using h)
   simpa using this
 
 /-- Hilbert–Bernays provability condition D3 -/
@@ -190,6 +188,6 @@ theorem sigma_one_complete {σ : ArithmeticSentence} (hσ : ℬ[<, ℒₒᵣ].Hi
 
 theorem provable_internalize {σ : ArithmeticSentence} :
     Provable T (⌜σ⌝ : V) → Provable T (⌜provabilityPred T σ⌝ : V) := by
-  simpa [models_iff] using sigma_one_complete (V := V) (T := T) (σ := provabilityPred T σ) (by simp)
+  simpa using sigma_one_complete (V := V) (T := T) (σ := provabilityPred T σ) (by simp)
 
 end FFL.FirstOrder.Arithmetic.Bootstrapping.Arithmetic

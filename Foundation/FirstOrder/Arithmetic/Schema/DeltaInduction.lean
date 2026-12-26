@@ -60,7 +60,7 @@ lemma models_deltaInd_iff (φ ψ : ArithmeticSemiformula ℕ 1) :
     V↓[ℒₒᵣ] ⊧ .univCl (deltaInd φ ψ) ↔
       ∀ f : ℕ → V, (∀ x : V, φ.Eval ![x] f ↔ ¬ψ.Eval ![x] f) →
         φ.Eval ![0] f → (∀ x : V, φ.Eval ![x] f → φ.Eval ![x + 1] f) → ∀ x : V, φ.Eval ![x] f := by
-  simp [models_iff, Semiformula.eval_univCl, deltaInd, Semiformula.eval_substs]
+  simp [deltaInd]
 
 lemma DeltaInductionScheme.models_of_exists_eval_iff [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
     {C C' : ArithmeticSemiformula ℕ 1 → Prop} [V↓[ℒₒᵣ] ⊧* DeltaInductionScheme C']

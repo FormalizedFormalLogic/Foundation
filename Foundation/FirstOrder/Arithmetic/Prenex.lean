@@ -161,7 +161,7 @@ private lemma models_bexs_witness [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
     Semiformula.Eval (x :> w :> e) f
         (∃'[‘#1 + 1’] (φ.sigmaInv.rew (Rew.subst (#0 :> #1 :> (#·.succ.succ.succ))))).val
       ↔ ∃ y ≤ w, Semiformula.Eval (y :> x :> e) f φ.sigmaInv.val := by
-  simp [hb, Semiformula.eval_insert2, Arithmetic.lt_succ_iff_le, -Semiformula.eval_substs];
+  simp [hb, Semiformula.eval_insert2, -Semiformula.eval_substs];
 
 mutual
 
@@ -171,7 +171,7 @@ private theorem models_ball :
       (φ : ℬ[<, ℒₒᵣ].Prenex Γ s ξ (n + 1)) → (e : Fin n → V) →
     Semiformula.Eval e f (∀'[u] φ).val ↔ ∀ x < u.val e f, Semiformula.Eval (x :> e) f φ.val
   | _, 0, _, _, u, φ, e => by
-    simp [ball_zero, Prenex.val, Semiformula.eval_ball];
+    simp [Prenex.val];
   | 𝚺, s + 1, _, _, u, φ, e => by
     have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕 𝚷 s);
     have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnPrenexHierarchy 𝚷 s;
@@ -187,9 +187,7 @@ private theorem models_ball :
     simp only [iha (Rew.bShift u), Semiterm.val_bShift, models_bexs_witness ihb φ,
       models_sigmaInv φ];
     constructor;
-    · rintro ⟨w, hw⟩ x hx;
-      obtain ⟨y, -, hy⟩ := hw x hx;
-      exact ⟨y, hy⟩;
+    · grind
     · intro h;
       exact (CollectionOnPrenexHierarchy.collection 𝚷 s
         (.of_prenexHierarchy φ.sigmaInv.val_prenexHierarchy e f) (u.val e f) h).imp
@@ -214,7 +212,7 @@ private theorem models_bexs :
       (φ : ℬ[<, ℒₒᵣ].Prenex Γ s ξ (n + 1)) → (e : Fin n → V) →
     Semiformula.Eval e f (∃'[u] φ).val ↔ ∃ x < u.val e f, Semiformula.Eval (x :> e) f φ.val
   | _, 0, _, _, u, φ, e => by
-    simp [bexs_zero, Prenex.val, Semiformula.eval_bexs];
+    simp [Prenex.val];
   | 𝚺, s + 1, n, _, u, φ, e => by
     have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnPrenexHierarchy 𝚷 s;
     have ih : ∀ {m : ℕ} (u : ArithmeticSemiterm ξ m) (φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 s ξ (m + 1))
@@ -255,7 +253,7 @@ private theorem models_and :
       (φ ψ : ℬ[<, ℒₒᵣ].Prenex Γ s ξ n) → (e : Fin n → V) →
     Semiformula.Eval e f (φ ⋏ ψ).val ↔ Semiformula.Eval e f φ.val ∧ Semiformula.Eval e f ψ.val
   | _, 0, _, _, φ, ψ, e => by
-    simp [and_zero, Prenex.val];
+    simp [Prenex.val];
   | 𝚺, s + 1, n, _, φ, ψ, e => by
     have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕 𝚷 s);
     have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnPrenexHierarchy 𝚷 s;
@@ -270,11 +268,10 @@ private theorem models_and :
           ∃ x ≤ z, Semiformula.Eval (x :> e) f χ.sigmaInv.val := by
       intro χ z;
       rw [models_bexs];
-      simp [Semiformula.eval_insert1, Arithmetic.lt_succ_iff_le, -Semiformula.eval_substs];
+      simp [Semiformula.eval_insert1, -Semiformula.eval_substs];
     simp only [iha, models_sigmaInv φ, models_sigmaInv ψ, hbexs];
     constructor;
-    · rintro ⟨z, ⟨x, -, hx⟩, ⟨y, -, hy⟩⟩;
-      exact ⟨⟨x, hx⟩, ⟨y, hy⟩⟩;
+    · grind
     · rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩;
       exact ⟨max x y, ⟨x, le_max_left x y, hx⟩, ⟨y, le_max_right x y, hy⟩⟩;
   | 𝚷, s + 1, _, _, φ, ψ, e => by
@@ -296,7 +293,7 @@ private theorem models_or :
       (φ ψ : ℬ[<, ℒₒᵣ].Prenex Γ s ξ n) → (e : Fin n → V) →
     Semiformula.Eval e f (φ ⋎ ψ).val ↔ Semiformula.Eval e f φ.val ∨ Semiformula.Eval e f ψ.val
   | _, 0, _, _, φ, ψ, e => by
-    simp [or_zero, Prenex.val];
+    simp [Prenex.val];
   | 𝚺, s + 1, _, _, φ, ψ, e => by
     have : V↓[ℒₒᵣ] ⊧* PrenexBase s := models_PrenexBase_of_models_CollectionOnPrenexHierarchy 𝚷 s;
     have ih : ∀ {m : ℕ} (φ ψ : ℬ[<, ℒₒᵣ].Prenex 𝚷 s ξ m) (e : Fin m → V),
@@ -343,11 +340,10 @@ private lemma models_exs [V↓[ℒₒᵣ] ⊧* 𝗕𝚷s] (φ : ℬ[<, ℒₒᵣ
           (∃'[‘#1 + 1’] (φ.sigmaInv.rew (Rew.subst (#0 :> #1 :> (#·.succ.succ.succ))))).val := by
     intro z;
     rw [models_bexs];
-    simp [Arithmetic.lt_succ_iff_le];
+    simp;
   simp only [hβeval, models_bexs_witness models_bexs φ, models_sigmaInv φ];
   constructor;
-  · rintro ⟨z, y, -, x, -, hx⟩;
-    exact ⟨y, x, hx⟩;
+  · grind
   · rintro ⟨y, x, hx⟩;
     exact ⟨max x y, y, le_max_right x y, x, le_max_left x y, hx⟩;
 

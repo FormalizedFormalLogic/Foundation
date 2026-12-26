@@ -25,7 +25,7 @@ def _root_.FFL.FirstOrder.Arithmetic.pow2Def : 𝚺ᴬ₀.Semisentence 1 :=
   .mkSigma “a. 0 < a ∧ ∀ r <⁺ a, 1 < r → r ∣ a → 2 ∣ r”
 
 instance pow2_defined : 𝚺ᴬ₀-Predicate (Pow2 : V → Prop) via pow2Def := .mk fun v ↦ by
-  simp [Semiformula.eval_substs, Pow2, pow2Def, le_iff_lt_succ]
+  simp [Pow2, pow2Def]
 
 instance pow2_definable : 𝚺ᴬ₀-Predicate (Pow2 : V → Prop) := pow2_defined.to_definable
 
@@ -33,11 +33,7 @@ lemma Pow2.pos {a : V} (h : Pow2 a) : 0 < a := h.1
 
 lemma Pow2.dvd {a : V} (h : Pow2 a) {r} (hr : r ≤ a) : 1 < r → r ∣ a → 2 ∣ r := h.2 r hr
 
-@[simp] lemma pow2_one : Pow2 (1 : V) := ⟨by simp, by
-  intro r hr hhr hd
-  rcases show r = 0 ∨ r = 1 from le_one_iff_eq_zero_or_one.mp hr with (rfl | rfl)
-  · simp
-  · simp at hhr⟩
+@[simp] lemma pow2_one : Pow2 (1 : V) := ⟨by simp, by grind⟩
 
 @[simp] lemma not_pow2_zero : ¬Pow2 (0 : V) := by
   intro h; have := h.pos; simp at this
@@ -55,9 +51,7 @@ lemma Pow2.of_dvd {a b : V} (h : b ∣ a) : Pow2 a → Pow2 b := by
   intro ha
   have : 0 < b := by
     by_contra e
-    have : a = 0 := by simpa [show b = 0 from by simpa using e] using h
-    rcases this with rfl
-    simpa using ha.pos
+    simp_all
   exact ⟨this, fun r hr ltr hb ↦
     ha.dvd (show r ≤ a from le_trans hr (le_of_dvd ha.pos h)) ltr (dvd_trans hb h)⟩
 
@@ -86,7 +80,7 @@ lemma Pow2.elim {p : V} : Pow2 p ↔ p = 1 ∨ ∃ q, p = 2 * q ∧ Pow2 q :=
         right; exact ⟨q, rfl, pow2_mul_two.mp H⟩
       · have : p = 1 := le_antisymm (by simpa using hp) (pos_iff_one_le.mp H.pos)
         left; exact this,
-   by rintro (rfl | ⟨q, rfl, hq⟩) <;> simp [pow2_one, pow2_mul_two, *]⟩
+   by rintro (rfl | ⟨q, rfl, hq⟩) <;> simp [pow2_mul_two, *]⟩
 
 @[simp] lemma pow2_two : Pow2 (2 : V) := Pow2.elim.mpr (Or.inr ⟨1, by simp⟩)
 
@@ -285,9 +279,7 @@ lemma lt_iff_two_mul_le {a b : V} (ha : Pow2 a) (hb : Pow2 b) : a < b ↔ 2 * a 
   · rw [←hb.two_mul_div_two eb]; simp [le_iff_lt_two ha (hb.div_two eb)]
 
 lemma sq_or_dsq {a : V} (pa : Pow2 a) : ∃ b, a = b^2 ∨ a = 2 * b^2 := by
-  suffices ∃ b ≤ a, a = b^2 ∨ a = 2 * b^2 by
-    rcases this with ⟨b, _, h⟩
-    exact ⟨b, h⟩
+  suffices ∃ b ≤ a, a = b^2 ∨ a = 2 * b^2 by grind
   induction a using ISigma0.order_induction
   · definability
   case ind a IH =>
@@ -425,8 +417,7 @@ lemma lenbit_sub_pow2_iff_of_lenbit {a i j : V} (pi : Pow2 i) (pj : Pow2 j) (h :
   have : a = a' + j := by simp [←ha', sub_add_self_of_le h.le]
   rcases this with rfl
   have e : LenBit i (a' + j) ↔ i = j ∨ LenBit i a' := lenbit_add_pow2_iff_of_not_lenbit pi pj h'
-  suffices LenBit i a' → ¬i = j by simpa [e, and_or_left]
-  rintro _ rfl; contradiction
+  grind
 
 end ISigma0
 

@@ -90,11 +90,7 @@ lemma forces_inl : Sum.inl x ⊩[(M.toFreeTail V).toModel] A ↔ x ⊩ A := by
   induction A generalizing x with
   | atom | falsum => rfl;
   | imp A B ihA ihB => exact imp_congr ihA ihB;
-  | box A ih =>
-    constructor;
-    · exact fun h y Rxy ↦ ih.mp (h (.inl y) Rxy);
-    · rintro h (y | j) Rxy;
-      exacts [ih.mpr (h y Rxy), absurd Rxy not_rel_inl_inr]
+  | box A ih => grind
 
 open Formula in
 /-- Substituting in the base model and the chain is substituting in the formula. -/
