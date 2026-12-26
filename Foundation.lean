@@ -164,6 +164,7 @@ public import Foundation.FirstOrder.Syntax
 public import Foundation.FirstOrder.Syntax.Classical.AlternatingPrenex
 public import Foundation.FirstOrder.Syntax.Classical.BinderNotation
 public import Foundation.FirstOrder.Syntax.Classical.Bounding
+public import Foundation.FirstOrder.Syntax.Classical.BoundingCollection
 public import Foundation.FirstOrder.Syntax.Classical.BoundingHierarchy
 public import Foundation.FirstOrder.Syntax.Classical.Coding
 public import Foundation.FirstOrder.Syntax.Classical.Eq

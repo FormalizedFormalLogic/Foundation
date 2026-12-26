@@ -1,5 +1,6 @@
 module
 
+public import Foundation.FirstOrder.Syntax.Classical.BoundingCollection
 public import Foundation.FirstOrder.Syntax.Classical.BoundingHierarchy
 
 /-!
