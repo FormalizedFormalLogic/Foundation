@@ -14,7 +14,7 @@ variable {L : Language} [L.Encodable] [L.LORDefinable]
 
 /-- The axioms of `T` are defined in `ℕ` by the `Γ`-prenex formula `prenex T` of level `s`. -/
 class Presentation (T : Theory L) (Γ : outParam Polarity) (s : outParam ℕ) where
-  prenex (T) : ℬ[<, ℒₒᵣ].Prenex Γ s Empty 1
+  prenex (T) : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ s Empty 1
   mem_iff : ∀ σ : Sentence L, ℕ↓[ℒₒᵣ] ⊧ prenex.val/[⌜σ⌝] ↔ σ ∈ T
 
 variable [L.Primcodable]
@@ -76,7 +76,7 @@ variable [T.Presentation 𝚺 1]
 
 instance axiomClass.defined :
     𝚺ᴬ₁-Predicate[V] (· ∈ T.axiomClass) via
-      .mkSigma (Presentation.prenex T).val Bounding.Prenex.val_hierarchy :=
+      .mkSigma (Presentation.prenex T).val Bounding.AlternatingPrenex.val_hierarchy :=
   .mk fun v ↦ by simp [axiomClass, ← Matrix.fun_eq_vec_one]
 
 instance axiomClass.definable : 𝚺ᴬ₁-Predicate[V] (· ∈ T.axiomClass) :=
@@ -94,12 +94,12 @@ instance IsAxiomWitness.definable (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒ�
   .of_zero IsAxiomWitness.defined.to_definable
 
 lemma mem_axiomClass_iff {p : V} : p ∈ T.axiomClass ↔ ∃ w, T.IsAxiomWitness w p := by
-  simp [axiomClass, IsAxiomWitness, isAxiomWitness, Bounding.Prenex.val]
+  simp [axiomClass, IsAxiomWitness, isAxiomWitness, Bounding.AlternatingPrenex.val]
 
 variable [L.LORDefinable]
 
 @[simp] lemma quote_mem_axiomClass_iff : (⌜σ⌝ : ℕ) ∈ T.axiomClass ↔ σ ∈ T := by
-  simpa [axiomClass, models_iff, -Bounding.Prenex.val_sigmaInv] using
+  simpa [axiomClass, models_iff, -Bounding.AlternatingPrenex.val_sigmaInv] using
     Presentation.mem_iff (T := T) σ
 
 lemma exists_isAxiomWitness (h : σ ∈ T) : ∃ w : ℕ, T.IsAxiomWitness w ⌜σ⌝ :=
@@ -153,13 +153,16 @@ abbrev ofEq {Γ : Polarity} {s : ℕ} (dT : T.Presentation Γ s) (h : T = U) :
 
 instance empty : (∅ : Theory L).Presentation 𝚺 1 where
   prenex := .falsum
-  mem_iff σ := by simp [models_iff, Bounding.Prenex.models_falsum, -Bounding.Prenex.val_sigmaInv]
+  mem_iff σ := by
+    simp [models_iff, Bounding.AlternatingPrenex.models_falsum,
+      -Bounding.AlternatingPrenex.val_sigmaInv]
 
 abbrev singleton (φ : Sentence L) : Theory.Presentation {φ} 𝚺 1 where
   prenex := .ofΔ₀ ⟨“x. x = ↑(Encodable.encode φ)”,
     (Bounding.Hierarchy.zero_iff_bounded (Γ := 𝚺)).mp (by simp)⟩ 𝚺 1
-  mem_iff σ := by simp [models_iff, Bounding.Prenex.models_ofΔ₀, Sentence.quote_eq_encode,
-    -Bounding.Prenex.val_sigmaInv]
+  mem_iff σ := by
+    simp [models_iff, Bounding.AlternatingPrenex.models_ofΔ₀, Sentence.quote_eq_encode,
+      -Bounding.AlternatingPrenex.val_sigmaInv]
 
 instance (φ : Sentence L) : Theory.Presentation {φ} 𝚺 1 := singleton φ
 
@@ -168,8 +171,8 @@ abbrev add (dT : T.Presentation 𝚺 1) (dU : U.Presentation 𝚺 1) : (T ∪ U)
   mem_iff σ := by
     have hT := dT.mem_iff σ;
     have hU := dU.mem_iff σ;
-    simp_all [models_iff, Bounding.Prenex.or_succ_sigma, Bounding.Prenex.val,
-      Bounding.Prenex.sigma, Bounding.Prenex.sigmaInv, exists_or]
+    simp_all [models_iff, Bounding.AlternatingPrenex.or_succ_sigma, Bounding.AlternatingPrenex.val,
+      Bounding.AlternatingPrenex.sigma, Bounding.AlternatingPrenex.sigmaInv, exists_or]
 
 instance [T.Presentation 𝚺 1] [U.Presentation 𝚺 1] : (T ∪ U).Presentation 𝚺 1 :=
   add inferInstance inferInstance
@@ -194,14 +197,14 @@ variable {V : Type*} [ORingStructure V]
 @[simp] lemma mem_axiomClass_union [T.Presentation 𝚺 1] [U.Presentation 𝚺 1] {p : V} :
     p ∈ (T ∪ U).axiomClass ↔ p ∈ T.axiomClass ∨ p ∈ U.axiomClass := by
   change V ⊧/![p] (Presentation.prenex T ⋎ Presentation.prenex U).val ↔ _;
-  simp [Bounding.Prenex.or_succ_sigma, Bounding.Prenex.val, Bounding.Prenex.sigma,
-    Bounding.Prenex.sigmaInv, exists_or, axiomClass]
+  simp [Bounding.AlternatingPrenex.or_succ_sigma, Bounding.AlternatingPrenex.val,
+    Bounding.AlternatingPrenex.sigma, Bounding.AlternatingPrenex.sigmaInv, exists_or, axiomClass]
 
 variable [L.LORDefinable]
 
 @[simp] lemma axiomClass_empty : (∅ : Theory L).axiomClass = (∅ : Set V) := by
   ext p;
-  exact iff_of_false (Bounding.Prenex.models_falsum ![p]).mp id
+  exact iff_of_false (Bounding.AlternatingPrenex.models_falsum ![p]).mp id
 
 @[simp] lemma not_isAxiomWitness_empty {w p : V} :
     ¬(∅ : Theory L).IsAxiomWitness w p := fun h ↦ by

@@ -39,7 +39,7 @@ private noncomputable def notProvableIterateBotMatrix : ℬ[<, ℒₒᵣ].Semise
   (ISigma1.exists_matrix_provable_pi (φ := (notProvableIterateBot T).val) (by simp)).choose
 
 variable (T) in
-private noncomputable def notProvableIterateBotPrenex : ℬ[<, ℒₒᵣ].Prenex 𝚷 1 Empty 1 :=
+private noncomputable def notProvableIterateBotPrenex : ℬ[<, ℒₒᵣ].AlternatingPrenex 𝚷 1 Empty 1 :=
   ⟨notProvableIterateBotMatrix T⟩
 
 private lemma val_notProvableIterateBotPrenex :
@@ -61,7 +61,8 @@ private lemma provable_notProvableIterateBotPrenex_iff (n : ℕ) :
       rw [val_notProvableIterateBotPrenex, ← e]
       simpa [notProvableIterateBotMatrix, notProvableIterateBot] using (hm ![(n : V)]).symm
     simpa [models_iff, ProvabilityAbstraction.Provability.conItr, Function.iterate_succ_apply',
-      Arithmetic.standardProvability_def, numeral_eq_natCast, -Bounding.Prenex.val_piInv] using h
+      Arithmetic.standardProvability_def, numeral_eq_natCast,
+      -Bounding.AlternatingPrenex.val_piInv] using h
 
 variable (T) in
 private noncomputable def notProvableIterateBotTheory : ArithmeticTheory :=
@@ -71,14 +72,14 @@ variable [𝗜𝚺₁ ⪯ T]
 
 theorem exists_prenex_axiomatization_turingOmega :
     ∃ (U : ArithmeticTheory) (_ : U.Presentation 𝚺 1),
-      (∀ σ ∈ U, ∃ φ : ℬ[<, ℒₒᵣ].Prenex 𝚷 1 Empty 0, σ = φ.val) ∧
+      (∀ σ ∈ U, ∃ φ : ℬ[<, ℒₒᵣ].AlternatingPrenex 𝚷 1 Empty 0, σ = φ.val) ∧
       T ∪ T.Conω ≊ T ∪ U := by
   have : (notProvableIterateBotTheory T).RE := .range_subst_numeral _;
   use notProvableIterateBotTheory T, Theory.RE.sigma1_presentation _;
   and_intros;
   · rintro _ ⟨n, rfl⟩;
     exact ⟨(notProvableIterateBotPrenex T).rew (Rew.subst ![↑n]),
-      (Bounding.Prenex.val_rew _ _).symm⟩;
+      (Bounding.AlternatingPrenex.val_rew _ _).symm⟩;
   · apply Equiv.antisymm;
     constructor;
     · apply WeakerThan.ofAxm!;

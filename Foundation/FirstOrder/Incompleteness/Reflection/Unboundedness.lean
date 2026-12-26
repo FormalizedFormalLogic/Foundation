@@ -75,7 +75,7 @@ private lemma quote_imply_eq_imp (σ ψ : ArithmeticSentence) :
   simp [Sentence.quote_eq];
 
 private lemma partialTrue_of_isAxiomWitness_of_lt_natCast (hU : V↓[ℒₒᵣ] ⊧* U)
-    (hΓ : ∀ σ ∈ U, ∃ φ : ℬ[<, ℒₒᵣ].Prenex Γ (n + 1) Empty 0, σ = φ.val) {N : ℕ} {y w : V}
+    (hΓ : ∀ σ ∈ U, ∃ φ : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ (n + 1) Empty 0, σ = φ.val) {N : ℕ} {y w : V}
     (hyN : y < N) (hwN : w < N) (hy : (ℒₒᵣ).IsSentence y) (hw : U.IsAxiomWitness w y) :
     PartialTrue Γ (n + 1) y := by
   obtain ⟨m, rfl⟩ := eq_nat_of_lt_nat hyN;
@@ -151,7 +151,8 @@ private lemma truncatedTruthSentence_imp_iff_fixedpoint_imp {ψ : ArithmeticSent
   exact ⟨C_trans (K_left e), C_trans (K_right e)⟩;
 
 private lemma provable_union_of_truncatedTruthSentence_imp
-    (hΓ : ∀ σ ∈ U, ∃ φ : ℬ[<, ℒₒᵣ].Prenex Γ (n + 1) Empty 0, σ = φ.val) {ψ : ArithmeticSentence}
+    (hΓ : ∀ σ ∈ U, ∃ φ : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ (n + 1) Empty 0, σ = φ.val)
+    {ψ : ArithmeticSentence}
     (hψ : ψ ∈ Y) (h : T ⊢ truncatedTruthSentence T U Y n Γ 🡒 ψ) : T ∪ U ⊢ ψ := by
   have hθ : T ∪ U ⊢ truncatedTruthSentence T U Y n Γ := by
     apply Arithmetic.complete.{0};
@@ -173,7 +174,7 @@ private lemma provable_union_of_truncatedTruthSentence_imp
   exact (WeakerThan.ofSubset Set.subset_union_left).pbl h ⨀ hθ;
 
 private lemma truncatedTruthSentence_imp_of_mem
-    (hΓ : ∀ σ ∈ U, ∃ φ : ℬ[<, ℒₒᵣ].Prenex Γ (n + 1) Empty 0, σ = φ.val)
+    (hΓ : ∀ σ ∈ U, ∃ φ : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ (n + 1) Empty 0, σ = φ.val)
     (hY : ∀ ψ ∈ Y, T ⊬ truncatedTruthSentence T U Y n Γ 🡒 ψ) {σ : ArithmeticSentence}
     (hσ : σ ∈ U) : 𝗜𝚺₁ ⊢ truncatedTruthSentence T U Y n Γ 🡒 σ := by
   obtain ⟨φ, rfl⟩ := hΓ σ hσ;
@@ -207,8 +208,8 @@ variable {U U' Y : ArithmeticTheory} [U'.Presentation 𝚺 1] [Y.Presentation �
 
 /-- - [Lin97, Theorem 4.3] -/
 theorem exists_sentence_weakerThan_of_unprovable
-    (hΓ : ∀ σ ∈ U', ∃ φ : ℬ[<, ℒₒᵣ].Prenex Γ (n + 1) Empty 0, σ = φ.val) (e : T ∪ U ≊ T ∪ U')
-    (hY : ∀ ψ ∈ Y, T ∪ U ⊬ ψ) :
+    (hΓ : ∀ σ ∈ U', ∃ φ : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ (n + 1) Empty 0, σ = φ.val)
+    (e : T ∪ U ≊ T ∪ U') (hY : ∀ ψ ∈ Y, T ∪ U ⊬ ψ) :
     ∃ θ : ArithmeticSentence, ℬ[<, ℒₒᵣ].Hierarchy Γ (n + 1) θ ∧
       T ∪ U ⪯ insert θ T ∧ ∀ ψ ∈ Y, insert θ T ⊬ ψ := by
   have hY' : ∀ ψ ∈ Y, T ⊬ truncatedTruthSentence T U' Y n Γ 🡒 ψ := fun ψ hψ h ↦
@@ -228,8 +229,9 @@ theorem exists_sentence_weakerThan_of_unprovable
     simpa [Set.cons_eq] using deduction_iff.not.mpr (hY' ψ hψ);
 
 theorem inconsistent_of_provable_localReflectionOn_union
-    (hΓ : ∀ σ ∈ U', ∃ φ : ℬ[<, ℒₒᵣ].Prenex Γ (n + 1) Empty 0, σ = φ.val) (e : T ∪ U ≊ T ∪ U')
-    (h : T ∪ U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy Γ.alt (n + 1)] T) : Inconsistent (T ∪ U) := by
+    (hΓ : ∀ σ ∈ U', ∃ φ : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ (n + 1) Empty 0, σ = φ.val)
+    (e : T ∪ U ≊ T ∪ U') (h : T ∪ U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy Γ.alt (n + 1)] T) :
+    Inconsistent (T ∪ U) := by
   by_contra hC;
   obtain ⟨θ, hθ, hle, hcon⟩ := exists_sentence_weakerThan_of_unprovable (Y := {⊥}) hΓ e <| by
     simpa [consistent_iff_unprovable_bot] using hC;
@@ -239,8 +241,8 @@ theorem inconsistent_of_provable_localReflectionOn_union
     (fun _ hσ ↦ by simpa using hσ) hθ fun hσ ↦ hle.pbl (h hσ);
 
 theorem not_provable_localReflectionOn_union
-    (hΓ : ∀ σ ∈ U', ∃ φ : ℬ[<, ℒₒᵣ].Prenex Γ (n + 1) Empty 0, σ = φ.val) (e : T ∪ U ≊ T ∪ U')
-    (hC : Consistent (T ∪ U)) :
+    (hΓ : ∀ σ ∈ U', ∃ φ : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ (n + 1) Empty 0, σ = φ.val)
+    (e : T ∪ U ≊ T ∪ U') (hC : Consistent (T ∪ U)) :
     ¬T ∪ U ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy Γ.alt (n + 1)] T :=
   fun h ↦ (inconsistent_of_provable_localReflectionOn_union hΓ e h).not_con hC
 

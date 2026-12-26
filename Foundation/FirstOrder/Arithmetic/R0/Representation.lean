@@ -422,7 +422,7 @@ lemma deltaZeroGraph_spec {f : ℕ → ℕ} (hf : Computable f) (n m : ℕ) :
     Nat.Partrec'.of_part <| hf.comp (Primrec.to_comp (by primrec))
   have h := codeOfPartrec'_sigma1 fun v : List.Vector ℕ 1 ↦ Part.some (f (v.get 0))
   have := (codeOfPartrec'_spec hF (y := m) (v := ![n])).symm.trans
-    (((Bounding.Prenex.models_exists_prenex.{_, 0} (Γ' := 𝚺) h).choose_spec ℕ (m :> ![n])
+    (((Bounding.AlternatingPrenex.models_exists_prenex.{_, 0} (Γ' := 𝚺) h).choose_spec ℕ (m :> ![n])
       Empty.elim).trans (h.prenex.models_sigmaInv _))
   simpa [deltaZeroGraph] using this
 

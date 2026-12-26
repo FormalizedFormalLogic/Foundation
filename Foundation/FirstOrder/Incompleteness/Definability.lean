@@ -180,7 +180,7 @@ noncomputable abbrev InductionScheme.sigma1_presentation_of {C : ArithmeticSemip
     (hC : ∀ γ, S ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Presentation 𝚺 1 where
   prenex := (chInd cond).sigma_prop.prenex
   mem_iff σ := by
-    simpa [models_iff, Bounding.Hierarchy.models_prenex, -Bounding.Prenex.val_sigmaInv]
+    simpa [models_iff, Bounding.Hierarchy.models_prenex, -Bounding.AlternatingPrenex.val_sigmaInv]
       using inductionR_quote_iff hC σ
 
 instance : 𝚺ᴬ₁-Predicate[V] (fun _ ↦ True) via ⊤ := .mk fun _ ↦ by simp

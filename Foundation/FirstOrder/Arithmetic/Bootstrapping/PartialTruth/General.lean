@@ -144,17 +144,18 @@ section prenex
 
 variable {Γ : Polarity} {s : ℕ} {σ : ArithmeticSentence}
 
-theorem prenexSatisfied_quote_iff {k : ℕ} (φ : ℬ[<, ℒₒᵣ].Prenex Γ s Empty k) (v : Fin k → V) :
+theorem prenexSatisfied_quote_iff {k : ℕ} (φ : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ s Empty k)
+    (v : Fin k → V) :
     PrenexSatisfied Γ s (matrixToVec v) (⌜φ.matrix.val⌝ : V) ↔ V ⊧/v φ.val :=
   prenexSatisfied_quote_toPrenex_iff φ.matrix.bounded v
 
-theorem partialTrue_quote_iff (φ : ℬ[<, ℒₒᵣ].Prenex Γ s Empty 0) :
+theorem partialTrue_quote_iff (φ : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ s Empty 0) :
     PartialTrue Γ s (⌜φ.val⌝ : V) ↔ V↓[ℒₒᵣ] ⊧ φ.val := by
-  simpa [PartialTrue, Bounding.Prenex.val, quote_toPrenex, models_iff] using
+  simpa [PartialTrue, Bounding.AlternatingPrenex.val, quote_toPrenex, models_iff] using
     prenexSatisfied_quote_iff (V := V) φ ![]
 
 theorem _root_.FFL.FirstOrder.Arithmetic.ISigma1.provable_partialTrue_iff
-    (φ : ℬ[<, ℒₒᵣ].Prenex Γ (s + 1) Empty 0) :
+    (φ : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ (s + 1) Empty 0) :
     𝗜𝚺₁ ⊢ (partialTrue Γ s).val/[⌜φ.val⌝] 🡘 φ.val :=
   Arithmetic.complete.{0} _ _ fun V _ _ ↦ by
     cases Γ <;> simpa [models_iff, (PartialTrue.sigma_defined s).df,

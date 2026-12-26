@@ -5,9 +5,9 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.Syntax.Formula.Boun
 /-!
 # Internal arithmetical hierarchy
 
-The internal predicates `IsHierarchy Γ n`, `IsPrenexHierarchy Γ n` and `IsPrenex Γ n` on codes of
-formulas: they are `𝚫ᴬ₁`-definable and agree with `ℬ[<, ℒₒᵣ].Hierarchy`,
-`ℬ[<, ℒₒᵣ].PrenexHierarchy` and `ℬ[<, ℒₒᵣ].Prenex` on quoted formulas.
+The internal predicates `IsHierarchy Γ n`, `IsPrenexHierarchy Γ n` and `IsAlternatingPrenex Γ n`
+on codes of formulas: they are `𝚫ᴬ₁`-definable and agree with `ℬ[<, ℒₒᵣ].Hierarchy`,
+`ℬ[<, ℒₒᵣ].PrenexHierarchy` and `ℬ[<, ℒₒᵣ].AlternatingPrenex` on quoted formulas.
 
 ## References
 
@@ -431,31 +431,31 @@ end isHierarchy
 
 /-! ## Internal prenex normal forms -/
 
-section isPrenex
+section isAlternatingPrenex
 
-def IsPrenex : Polarity → ℕ → V → Prop
+def IsAlternatingPrenex : Polarity → ℕ → V → Prop
   | _, 0 => IsBounded
-  | Γ, n + 1 => fun p ↦ ∃ q, p = qqQuant Γ q ∧ IsPrenex Γ.alt n q
+  | Γ, n + 1 => fun p ↦ ∃ q, p = qqQuant Γ q ∧ IsAlternatingPrenex Γ.alt n q
 
-noncomputable def isPrenex : Polarity → ℕ → 𝚫ᴬ₁.Semisentence 1
+noncomputable def isAlternatingPrenex : Polarity → ℕ → 𝚫ᴬ₁.Semisentence 1
   | _, 0 => isBounded
   | Γ, n + 1 => .mkDelta
-      (.mkSigma “p. ∃ q < p, !(qqQuantDef Γ) p q ∧ !(isPrenex Γ.alt n).sigma q”)
-      (.mkPi “p. ∃ q < p, !(qqQuantDef Γ) p q ∧ !(isPrenex Γ.alt n).pi q”)
+      (.mkSigma “p. ∃ q < p, !(qqQuantDef Γ) p q ∧ !(isAlternatingPrenex Γ.alt n).sigma q”)
+      (.mkPi “p. ∃ q < p, !(qqQuantDef Γ) p q ∧ !(isAlternatingPrenex Γ.alt n).pi q”)
 
-instance IsPrenex.defined : (Γ : Polarity) → (n : ℕ) →
-    𝚫ᴬ₁-Predicate (IsPrenex (V := V) Γ n) via isPrenex Γ n
+instance IsAlternatingPrenex.defined : (Γ : Polarity) → (n : ℕ) →
+    𝚫ᴬ₁-Predicate (IsAlternatingPrenex (V := V) Γ n) via isAlternatingPrenex Γ n
   | _, 0 => IsBounded.defined
   | Γ, n + 1 =>
-    have : 𝚫ᴬ₁-Predicate (IsPrenex (V := V) Γ.alt n) via isPrenex Γ.alt n :=
-      IsPrenex.defined Γ.alt n
+    have : 𝚫ᴬ₁-Predicate (IsAlternatingPrenex (V := V) Γ.alt n) via isAlternatingPrenex Γ.alt n :=
+      IsAlternatingPrenex.defined Γ.alt n
     .mk ⟨fun v ↦ by
-        simp [isPrenex, Bounding.HierarchySymbol.Semiformula.val_sigma],
+        simp [isAlternatingPrenex, Bounding.HierarchySymbol.Semiformula.val_sigma],
       fun v ↦ by
-        simp [isPrenex, IsPrenex, (qqQuant_defined Γ).df];
+        simp [isAlternatingPrenex, IsAlternatingPrenex, (qqQuant_defined Γ).df];
         grind [lt_qqQuant]⟩
 
-end isPrenex
+end isAlternatingPrenex
 
 /-! ## Internal prenex classes -/
 
@@ -648,10 +648,11 @@ theorem isSigma_quote_iff (σ : ArithmeticSemisentence n) :
 theorem isPi_quote_iff (σ : ArithmeticSemisentence n) :
     IsPi s (⌜σ⌝ : V) ↔ ℬ[<, ℒₒᵣ].Hierarchy 𝚷 s σ := isHierarchy_quote_iff σ
 
-/-! ### `IsPrenex` and `ℬ[<, ℒₒᵣ].Prenex` -/
+/-! ### `IsAlternatingPrenex` and `ℬ[<, ℒₒᵣ].AlternatingPrenex` -/
 
-theorem isPrenex_quote_iff (σ : ArithmeticSemisentence n) :
-    IsPrenex Γ s (⌜σ⌝ : V) ↔ ∃ φ : ℬ[<, ℒₒᵣ].Prenex Γ s Empty n, σ = φ.val := by
+theorem isAlternatingPrenex_quote_iff (σ : ArithmeticSemisentence n) :
+    IsAlternatingPrenex Γ s (⌜σ⌝ : V) ↔
+      ∃ φ : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ s Empty n, σ = φ.val := by
   induction s generalizing Γ n with
   | zero =>
     apply (isBounded_quote_iff σ).trans;
