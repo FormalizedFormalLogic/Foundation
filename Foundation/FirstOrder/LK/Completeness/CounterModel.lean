@@ -1,5 +1,6 @@
 module
 
+public import Foundation.FirstOrder.Syntax.Classical.AlternatingPrenex
 public import Foundation.FirstOrder.Syntax.Classical.Coding
 public import Foundation.FirstOrder.LK.Completeness.CanonicalModel
 public import Foundation.FirstOrder.LK.Completeness.CountableSublanguage
@@ -288,6 +289,22 @@ lemma of_add_right [M↓[L] ⊧* T ∪ U] : M↓[L] ⊧* U :=
   models_of_ss inferInstance (show U ⊆ T ∪ U from by simp)
 
 end ModelsTheory
+
+/-- - [HP98] -/
+theorem Bounding.exists_alternatingPrenex_of_hierarchy {L : Language.{u}}
+    {ℬ : Bounding L} {Γ : Polarity} {s n : ℕ} (T : Theory L) [ℬ.DirectedAxiom ⪯ T]
+    [ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚷 s) ⪯ T] (R : ℬ) {φ : Semisentence L n}
+    (h : ℬ.Hierarchy Γ (s + 1) φ) :
+    ∃ φ' : ℬ.AlternatingPrenex Γ (s + 1) Empty n, T ⊢ ∀¹* (φ 🡘 φ'.val) := by
+  obtain ⟨φ', H⟩ := AlternatingPrenex.exists_eval_iff_of_hierarchy R h;
+  use φ';
+  apply Theory.Proof.small_complete;
+  apply consequence_iff.mpr;
+  intro M _ _ _;
+  have : M↓[L] ⊧* ℬ.DirectedAxiom := ModelsTheory.of_provably_subtheory M _ T ‹_›;
+  have : M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚷 s) :=
+    ModelsTheory.of_provably_subtheory M _ T ‹_›;
+  simpa [models_iff] using fun e ↦ H M (directedCollection_of_models R) e Empty.elim;
 
 variable {L : Language.{u}} [L.Eq] {T : Theory L} [𝗘𝗤 L ⪯ T]
 
