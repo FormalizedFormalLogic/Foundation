@@ -44,6 +44,13 @@ instance qqQuant_defined (Γ : Polarity) :
   · exact qqExsists_defined;
   · exact qqForall_defined;
 
+instance qqQuant_definable (Γ : Polarity) : 𝚺ᴬ₀-Function₁ (qqQuant Γ : V → V) :=
+  (qqQuant_defined Γ).to_definable
+
+instance qqQuant_definable' (Γ : Polarity) (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) :
+    ℌ-Function₁ (qqQuant Γ : V → V) :=
+  (qqQuant_definable Γ).of_zero
+
 @[simp] lemma lt_qqQuant (Γ : Polarity) (p : V) : p < qqQuant Γ p := by
   cases Γ <;> simp [lt_exists, lt_forall];
 
@@ -61,6 +68,63 @@ lemma neg_qqQuant (hp : IsUFormula ℒₒᵣ p) :
   cases Γ <;> simp [hp];
 
 end qqQuant
+
+section qqQuantItr
+
+def qqQuantItr.blueprint (Γ : Polarity) : PR.Blueprint 1 where
+  zero := .mkSigma “y q. y = q”
+  succ := .mkSigma “y ih n q. !(qqQuantDef Γ) y ih”
+
+noncomputable def qqQuantItr.construction (Γ : Polarity) :
+    PR.Construction V (qqQuantItr.blueprint Γ) where
+  zero := fun x ↦ x 0
+  succ := fun _ _ ih ↦ qqQuant Γ ih
+  zero_defined := .mk fun v ↦ by simp [blueprint]
+  succ_defined := .mk fun v ↦ by simp [blueprint, (qqQuant_defined Γ).df]
+
+/-- `qqQuantItr Γ k q` is `q` under `k` quantifiers of polarity `Γ`. -/
+noncomputable def qqQuantItr (Γ : Polarity) (k q : V) : V :=
+  (qqQuantItr.construction Γ).result ![q] k
+
+def _root_.FFL.FirstOrder.Arithmetic.qqQuantItrDef (Γ : Polarity) : 𝚺ᴬ₁.Semisentence 3 :=
+  (qqQuantItr.blueprint Γ).resultDef
+
+variable {Γ : Polarity} {k q : V}
+
+@[simp] lemma qqQuantItr_zero : qqQuantItr Γ 0 q = q := by
+  simp [qqQuantItr, qqQuantItr.construction];
+
+@[simp] lemma qqQuantItr_succ : qqQuantItr Γ (k + 1) q = qqQuant Γ (qqQuantItr Γ k q) := by
+  simp [qqQuantItr, qqQuantItr.construction];
+
+@[simp] lemma qqQuantItr_one : qqQuantItr Γ 1 q = qqQuant Γ q := by
+  simpa using qqQuantItr_succ (Γ := Γ) (k := 0) (q := q);
+
+instance qqQuantItr_defined (Γ : Polarity) :
+    𝚺ᴬ₁-Function₂ (qqQuantItr Γ : V → V → V) via qqQuantItrDef Γ := .mk fun v ↦ by
+  simp [(qqQuantItr.construction Γ).result_defined_iff, qqQuantItrDef, qqQuantItr,
+    Matrix.constant_eq_singleton];
+
+instance qqQuantItr_definable (Γ : Polarity) : 𝚺ᴬ₁-Function₂ (qqQuantItr Γ : V → V → V) :=
+  (qqQuantItr_defined Γ).to_definable
+
+instance qqQuantItr_definable' (Γ Γ' : Polarity) (m : ℕ) :
+    Γ'ᴬ_[m + 1]-Function₂ (qqQuantItr Γ : V → V → V) :=
+  (qqQuantItr_definable Γ).of_sigmaOne
+
+@[simp] lemma le_qqQuantItr_left : k ≤ qqQuantItr Γ k q := by
+  induction k using ISigma1.sigma1_succ_induction with
+  | hP => definability
+  | zero => simp
+  | succ k ih => simpa using lt_iff_succ_le.mp (ih.trans_lt (lt_qqQuant Γ _))
+
+@[simp] lemma le_qqQuantItr_right : q ≤ qqQuantItr Γ k q := by
+  induction k using ISigma1.sigma1_succ_induction with
+  | hP => definability
+  | zero => simp
+  | succ k ih => simpa using (ih.trans_lt (lt_qqQuant Γ _)).le
+
+end qqQuantItr
 
 section qqToAlternatingPrenex
 
@@ -553,6 +617,15 @@ lemma IsPrenexHierarchy.succ_induction (Γ' : Polarity)
     rintro C hC x ⟨q, hq | hq, rfl⟩ _
     · exact alt q hq
     · exact quant q (hC q hq).1 ((hC q hq).2 _)) p hp hp
+
+lemma IsPrenexHierarchy.exists_eq_qqQuantItr (h : IsPrenexHierarchy Γ (n + 1) p) :
+    ∃ k < p, ∃ q < p, p = qqQuantItr Γ (k + 1) q ∧ IsPrenexHierarchy Γ.alt n q := by
+  induction h using IsPrenexHierarchy.succ_induction 𝚺 with
+  | definable => definability
+  | alt q hq => exact ⟨0, zero_le.trans_lt (lt_qqQuant Γ q), q, by simp, by simp, hq⟩
+  | quant _ _ ih =>
+    obtain ⟨k, hk, q, hq, rfl, h⟩ := ih;
+    exact ⟨k + 1, (lt_iff_succ_le.mp hk).trans_lt (by simp), q, hq.trans (by simp), by simp, h⟩;
 
 end isPrenexHierarchy
 
