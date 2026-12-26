@@ -101,10 +101,10 @@ lemma val_not (φ : Formula α) : ℍ ⊧ ∼φ ↔ (ℍ ⊧ₕ φ) = ⊥ := by
 @[simp] lemma val_or (φ ψ : Formula α) : ℍ ⊧ φ ⋎ ψ ↔ (ℍ ⊧ₕ φ) ⊔ (ℍ ⊧ₕ ψ) = ⊤ := by
   simp [val_def]; rfl
 
-def mod (𝔸 : Set (Formula α)) : Set (Heyting.Model α) :=
+def mod (𝔸 : FormulaSet α) : Set (Heyting.Model α) :=
   Semantics.models (Heyting.Model α) 𝔸
 
-variable {𝔸 : Set (Formula α)} {L : Logic α} {φ : Formula α}
+variable {𝔸 : FormulaSet α} {L : Logic α} {φ : Formula α}
 
 lemma mod_models_iff :
     mod.{_,w} 𝔸 ⊧ φ ↔ ∀ ℍ : Heyting.Model.{_,w} α, ℍ ⊧* 𝔸 → ℍ ⊧ φ := by

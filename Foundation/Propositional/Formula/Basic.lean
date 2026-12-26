@@ -414,7 +414,7 @@ lemma letterless_zeroSubst {s : ZeroSubstitution α β} : (φ⟦s.val⟧).Letter
 end Formula
 
 open Formula in
-class SubstitutionClosed (S : Set (Formula α)) where
+class SubstitutionClosed (S : FormulaSet α) where
   closed : ∀ φ ∈ S, ∀ s : Substitution α α, φ⟦s⟧ ∈ S
 
 end FFL.Propositional
