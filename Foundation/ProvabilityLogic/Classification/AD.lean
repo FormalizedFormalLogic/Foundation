@@ -59,7 +59,7 @@ theorem provable_sigma1_reflection_of_mem_of_not_A
   let M := StrongReflexiveCountermodel.ofReflexive N hN Rv hv;
   have : Fintype M.World := Fintype.ofFinite _;
   have : M.IsGL := inferInstanceAs (N.graft _ (Fin 1)).IsGL;
-  obtain ⟨θ, hθ⟩ := Arithmetic.ISigma1.exists_matrix_provable_of_sentence hσ;
+  obtain ⟨θ, hθ⟩ := Arithmetic.ISigma1.exists_alternatingPrenex_matrix_of_sentence hσ;
   have hf : 𝗜𝚺₁ ⊢ T.modifiedSolovayRealization M σ θ T (∼□^[M.height]⊥ ⋏ A) 🡒
       T.standardProvability.refl σ := by
     have h := Arithmetic.Bootstrapping.ModifiedSolovaySentences.reflection T (M := M) hθ;

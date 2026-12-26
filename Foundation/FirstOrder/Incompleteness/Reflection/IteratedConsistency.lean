@@ -36,7 +36,7 @@ variable {T}
 
 variable (T) in
 private noncomputable def notProvableIterateBotMatrix : ℬ[<, ℒₒᵣ].Semisentence 2 :=
-  (ISigma1.exists_matrix_provable_pi (φ := (notProvableIterateBot T).val) (by simp)).choose
+  (ISigma1.exists_alternatingPrenex_matrix_pi (φ := (notProvableIterateBot T).val) (by simp)).choose
 
 variable (T) in
 private noncomputable def notProvableIterateBotAlternatingPrenex :
@@ -52,7 +52,8 @@ private lemma provable_notProvableIterateBotAlternatingPrenex_iff (n : ℕ) :
       T.standardProvability.conItr (n + 1) :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     have hm := models_of_provable (M := V) inferInstance
-      (ISigma1.exists_matrix_provable_pi (φ := (notProvableIterateBot T).val) (by simp)).choose_spec
+      (ISigma1.exists_alternatingPrenex_matrix_pi
+        (φ := (notProvableIterateBot T).val) (by simp)).choose_spec
     simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_iff,
       LogicalConnective.Prop.iff_eq] at hm
     have e : substNumeralItr (⌜(provable T).val⌝ : V) ⌜(⊥ : ArithmeticSentence)⌝ (n : V) =

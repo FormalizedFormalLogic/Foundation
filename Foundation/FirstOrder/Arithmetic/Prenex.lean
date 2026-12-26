@@ -90,7 +90,7 @@ theorem exists_alternatingPrenex_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy �
   ∃ φ' : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ s Empty n, T ⊢ ∀¹* (φ 🡘 φ'.val) :=
   ⟨_, h.provable_alternatingPrenex T⟩
 
-theorem exists_matrix_provable (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
+theorem exists_alternatingPrenex_matrix_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
   ∃ φ₀ : ℬ[<, ℒₒᵣ].Semisentence (n + s), T ⊢ ∀¹* (φ 🡘 φ₀.val.toAlternatingPrenex Γ s) := by
   obtain ⟨_, hφ'⟩ := exists_alternatingPrenex_of_hierarchy T h;
   exact ⟨_, by simpa [Bounding.AlternatingPrenex.val] using hφ'⟩;

@@ -30,7 +30,7 @@ variable {T n}
 
 variable (T n) in
 private noncomputable def sigmaReflectionPremiseMatrix : ℬ[<, ℒₒᵣ].Semisentence 2 :=
-  (ISigma1.exists_matrix_provable (φ := (sigmaReflectionPremise T n).val) (by simp)).choose
+  (ISigma1.exists_alternatingPrenex_matrix (φ := (sigmaReflectionPremise T n).val) (by simp)).choose
 
 variable (T n) in
 private noncomputable def sigmaReflectionFormula : ArithmeticSemisentence 1 :=
@@ -109,7 +109,7 @@ private lemma provable_sigmaReflectionFormulaAlternatingPrenex_iff (m : ℕ) :
           apply h;
         _ ↔ _ := by
           have h := models_of_provable (M := V) inferInstance
-            (ISigma1.exists_matrix_provable
+            (ISigma1.exists_alternatingPrenex_matrix
               (φ := (sigmaReflectionPremise T n).val) (by simp)).choose_spec;
           simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_iff,
             Semiformula.eval_ex, LogicalConnective.Prop.iff_eq] at h;

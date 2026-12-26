@@ -133,7 +133,7 @@ variable (T : ArithmeticTheory) [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] {σ 
 theorem fgh_theorem (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
   ∃ π : 𝚺ᴬ₁.Sentence,
     𝗜𝚺₁ ⊢ provabilityPred T π.val 🡘 σ ⋎ provabilityPred T ⊥ := by
-  obtain ⟨θ, hwit⟩ := ISigma1.exists_matrix_provable_of_sentence hσ;
+  obtain ⟨θ, hwit⟩ := ISigma1.exists_alternatingPrenex_matrix_of_sentence hσ;
   use T.fghSentence' θ;
   apply E_trans <| E_trans (E_symm <| T.standardProvability.ext' diagonal_fghSentence)
     provable_fixedpoint_iff_exs_or_provable_bot;

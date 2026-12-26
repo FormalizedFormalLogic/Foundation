@@ -22,18 +22,18 @@ lemma exists_alternatingPrenex (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
     ∃ φ' : ℬ[<, ℒₒᵣ].AlternatingPrenex 𝚺 1 Empty n, 𝗜𝚺₁ ⊢ ∀¹* (φ 🡘 φ'.val) :=
   exists_alternatingPrenex_of_hierarchy 𝗜𝚺₁ h
 
-lemma exists_matrix_provable (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
+lemma exists_alternatingPrenex_matrix (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ) :
     ∃ θ : ℬ[<, ℒₒᵣ].Semisentence (n + 1), 𝗜𝚺₁ ⊢ ∀¹* (φ 🡘 ∃¹ θ.val) := by
   obtain ⟨φ', hφ'⟩ := exists_alternatingPrenex h;
   exact ⟨φ'.sigmaInv.matrix, Bounding.AlternatingPrenex.provable_iff_sigmaInv hφ'⟩
 
-lemma exists_matrix_provable_pi (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 φ) :
+lemma exists_alternatingPrenex_matrix_pi (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 φ) :
     ∃ θ : ℬ[<, ℒₒᵣ].Semisentence (n + 1), 𝗜𝚺₁ ⊢ ∀¹* (φ 🡘 ∀¹ θ.val) := by
   obtain ⟨φ', hφ'⟩ := exists_alternatingPrenex_of_hierarchy 𝗜𝚺₁ h
   exact ⟨φ'.piInv.matrix, Bounding.AlternatingPrenex.provable_iff_piInv hφ'⟩
 
-lemma exists_matrix_provable_of_sentence (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
+lemma exists_alternatingPrenex_matrix_of_sentence (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ) :
     ∃ θ : ℬ[<, ℒₒᵣ].Semisentence 1, 𝗜𝚺₁ ⊢ σ 🡘 ∃¹ θ.val :=
-  exists_matrix_provable h
+  exists_alternatingPrenex_matrix h
 
 end FFL.FirstOrder.Arithmetic.ISigma1
