@@ -12,8 +12,9 @@ quantifiers, and `ℬ.PrenexHierarchy Γ s` is its subclass of formulas in prene
 We may insert bounded quantifiers wherever we like in a `ℬ.Hierarchy Γ s` formula, however
 this is not allowed for `ℬ.PrenexHierarchy Γ s` formulas.
 
-`ℬ.PrenexHierarchy Γ s` allows several like quantifiers in a block, whereas
-`ℬ.AlternatingPrenex Γ s` has exactly one quantifier in each block.
+`ℬ.PrenexHierarchy Γ s` allows one or more like quantifiers in each block. `ℬ.Prenex ξ Γ s n` is
+the type of such formulas together with the number of quantifiers in each block, whereas
+`ℬ.AlternatingPrenex Γ s ξ n` has exactly one quantifier in each block.
 
 ## References
 
@@ -963,6 +964,101 @@ lemma exists_eval_iff_of_lt (h : ℬ.PrenexHierarchy Γ s φ) (Γ' : Polarity) {
 end
 
 end PrenexHierarchy
+
+/-- A `Γ`-prenex formula of level `s` with a `ℬ`-bounded matrix, where `block k` prefixes a block of
+`k + 1` like quantifiers. -/
+inductive Prenex (ℬ : Bounding L) (ξ : Type*) : Polarity → ℕ → ℕ → Type _
+  | zero (Γ : Polarity) {n : ℕ} : ℬ.Semiformula ξ n → ℬ.Prenex ξ Γ 0 n
+  | block {Γ : Polarity} {s n : ℕ} (k : ℕ) :
+    ℬ.Prenex ξ Γ.alt s (n + (k + 1)) → ℬ.Prenex ξ Γ (s + 1) n
+
+namespace Prenex
+
+variable {ℬ : Bounding L}
+
+@[coe]
+def val : {Γ : Polarity} → {s n : ℕ} → ℬ.Prenex ξ Γ s n → Semiformula L ξ n
+  | _, _, _, zero _ φ  => φ.val
+  | 𝚺, _, _, block k φ => ∃¹^[k + 1] φ.val
+  | 𝚷, _, _, block k φ => ∀¹^[k + 1] φ.val
+
+instance : CoeTC (ℬ.Prenex ξ Γ s n) (Semiformula L ξ n) := ⟨val⟩
+
+@[simp, grind .]
+lemma val_prenexHierarchy (φ : ℬ.Prenex ξ Γ s n) : ℬ.PrenexHierarchy Γ s φ.val := by
+  induction φ with
+  | zero Γ φ => exact .zero Γ φ.bounded;
+  | @block Γ s n k φ ih =>
+    rcases Γ with _ | _;
+    · suffices ∀ (k) (ψ : Semiformula L ξ (n + k)),
+          ℬ.PrenexHierarchy 𝚺 (s + 1) ψ → ℬ.PrenexHierarchy 𝚺 (s + 1) (∃¹^[k] ψ) from
+        this k _ ih.sigma;
+      intro k ψ h;
+      induction k with
+      | zero => exact h;
+      | succ k ihk => exact ihk _ h.exs;
+    · suffices ∀ (k) (ψ : Semiformula L ξ (n + k)),
+          ℬ.PrenexHierarchy 𝚷 (s + 1) ψ → ℬ.PrenexHierarchy 𝚷 (s + 1) (∀¹^[k] ψ) from
+        this k _ ih.pi;
+      intro k ψ h;
+      induction k with
+      | zero => exact h;
+      | succ k ihk => exact ihk _ h.all;
+
+private lemma exists_exsItr_succ {α : ℕ → Type*} (v : {m : ℕ} → α m → Semiformula L ξ m) :
+    (k : ℕ) → (a : α (n + 1 + k)) → ∃ b : α (n + (k + 1)), ∃¹ ∃¹^[k] v a = ∃¹^[k + 1] v b
+  | 0,     a => ⟨a, rfl⟩
+  | k + 1, a => exists_exsItr_succ (α := fun m ↦ α (m + 1)) (fun b ↦ ∃¹ v b) k a
+
+private lemma exists_allItr_succ {α : ℕ → Type*} (v : {m : ℕ} → α m → Semiformula L ξ m) :
+    (k : ℕ) → (a : α (n + 1 + k)) → ∃ b : α (n + (k + 1)), ∀¹ ∀¹^[k] v a = ∀¹^[k + 1] v b
+  | 0,     a => ⟨a, rfl⟩
+  | k + 1, a => exists_allItr_succ (α := fun m ↦ α (m + 1)) (fun b ↦ ∀¹ v b) k a
+
+end Prenex
+
+theorem prenexHierarchy_iff_exists_prenex {ℬ : Bounding L} {φ : Semiformula L ξ n} :
+    ℬ.PrenexHierarchy Γ s φ ↔ ∃ ψ : ℬ.Prenex ξ Γ s n, φ = ψ.val := by
+  constructor;
+  · intro h;
+    induction h with
+    | zero Γ h => exact ⟨.zero Γ ⟨_, h⟩, rfl⟩;
+    | sigma _ ih =>
+      obtain ⟨ψ, rfl⟩ := ih;
+      exact ⟨.block 0 ψ, rfl⟩;
+    | pi _ ih =>
+      obtain ⟨ψ, rfl⟩ := ih;
+      exact ⟨.block 0 ψ, rfl⟩;
+    | exs _ ih =>
+      obtain ⟨_ | ⟨k, ψ⟩, rfl⟩ := ih;
+      obtain ⟨χ, h⟩ := Prenex.exists_exsItr_succ Prenex.val (k + 1) ψ;
+      exact ⟨.block (k + 1) χ, h⟩;
+    | all _ ih =>
+      obtain ⟨_ | ⟨k, ψ⟩, rfl⟩ := ih;
+      obtain ⟨χ, h⟩ := Prenex.exists_allItr_succ Prenex.val (k + 1) ψ;
+      exact ⟨.block (k + 1) χ, h⟩;
+  · rintro ⟨ψ, rfl⟩;
+    exact ψ.val_prenexHierarchy;
+
+namespace AlternatingPrenex
+
+variable {ℬ : Bounding L}
+
+def toPrenex : {Γ : Polarity} → {s n : ℕ} → ℬ.AlternatingPrenex Γ s ξ n → ℬ.Prenex ξ Γ s n
+  | Γ, 0,     _, φ => .zero Γ φ.matrix
+  | 𝚺, _ + 1, _, φ => .block 0 φ.sigmaInv.toPrenex
+  | 𝚷, _ + 1, _, φ => .block 0 φ.piInv.toPrenex
+
+@[simp]
+lemma val_toPrenex (φ : ℬ.AlternatingPrenex Γ s ξ n) : φ.toPrenex.val = φ.val := by
+  induction s generalizing Γ n with
+  | zero => rfl;
+  | succ s ih =>
+    rcases Γ with _ | _;
+    · exact (congrArg _ (ih φ.sigmaInv)).trans φ.val_sigmaInv.symm;
+    · exact (congrArg _ (ih φ.piInv)).trans φ.val_piInv.symm;
+
+end AlternatingPrenex
 
 end Bounding
 
