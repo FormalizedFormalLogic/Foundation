@@ -167,11 +167,11 @@ abbrev singleton (φ : Sentence L) : Theory.Presentation {φ} 𝚺 1 where
 instance (φ : Sentence L) : Theory.Presentation {φ} 𝚺 1 := singleton φ
 
 abbrev add (dT : T.Presentation 𝚺 1) (dU : U.Presentation 𝚺 1) : (T ∪ U).Presentation 𝚺 1 where
-  prenex := prenex T ⋎ prenex U
+  prenex := (prenex T).or ⟨_, rfl⟩ (prenex U)
   mem_iff σ := by
     have hT := dT.mem_iff σ;
     have hU := dU.mem_iff σ;
-    simp_all [models_iff, Bounding.AlternatingPrenex.or_succ_sigma, Bounding.AlternatingPrenex.val,
+    simp_all [models_iff, Bounding.AlternatingPrenex.or, Bounding.AlternatingPrenex.val,
       Bounding.AlternatingPrenex.sigma, Bounding.AlternatingPrenex.sigmaInv, exists_or]
 
 instance [T.Presentation 𝚺 1] [U.Presentation 𝚺 1] : (T ∪ U).Presentation 𝚺 1 :=
@@ -196,8 +196,8 @@ variable {V : Type*} [ORingStructure V]
 
 @[simp] lemma mem_axiomClass_union [T.Presentation 𝚺 1] [U.Presentation 𝚺 1] {p : V} :
     p ∈ (T ∪ U).axiomClass ↔ p ∈ T.axiomClass ∨ p ∈ U.axiomClass := by
-  change V ⊧/![p] (Presentation.prenex T ⋎ Presentation.prenex U).val ↔ _;
-  simp [Bounding.AlternatingPrenex.or_succ_sigma, Bounding.AlternatingPrenex.val,
+  change V ⊧/![p] ((Presentation.prenex T).or ⟨_, rfl⟩ (Presentation.prenex U)).val ↔ _;
+  simp [Bounding.AlternatingPrenex.or, Bounding.AlternatingPrenex.val,
     Bounding.AlternatingPrenex.sigma, Bounding.AlternatingPrenex.sigmaInv, exists_or, axiomClass]
 
 variable [L.LORDefinable]
