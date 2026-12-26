@@ -419,6 +419,12 @@ lemma exists_pi_definable_iff (R : ℬ) {P : (Fin k → M) → Prop} (hP : 𝚺-
     fun v ↦ hφ.iff.symm.trans <| (hψ M (directedCollection_of_models R) v id).trans <|
       ψ.models_sigmaInv v⟩;
 
+lemma exists_pi_definableRel_iff (R : ℬ) {P : M → Prop} (hP : 𝚺-[ℬ, n + 1].DefinablePred P) :
+    ∃ Q : M → M → Prop, 𝚷-[ℬ, n].DefinableRel Q ∧ ∀ x, P x ↔ ∃ w, Q x w := by
+  obtain ⟨Q, hQ, H⟩ := exists_pi_definable_iff R hP;
+  exact ⟨fun x w ↦ Q ![w, x], (hQ.retraction ![1, 0]).of_iff fun v ↦
+    .of_eq <| congrArg Q <| funext <| by simp [Fin.forall_fin_succ], fun x ↦ H ![x]⟩;
+
 theorem models_CollectionScheme_sigma_succ_of_pi [M↓[L] ⊧* ℬ.CoveringAxiom] :
     M↓[L] ⊧* ℬ.CollectionScheme (ℬ.Hierarchy 𝚺 (n + 1)) := by
   apply models_CollectionScheme_iff.mpr;

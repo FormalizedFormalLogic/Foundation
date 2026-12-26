@@ -27,16 +27,9 @@ namespace Arithmetic
 lemma directedCollection_of_models_CollectionOnPrenexHierarchy (V : Type*) [ORingStructure V]
     (Γ : Polarity) (s : ℕ)
     [V↓[ℒₒᵣ] ⊧* 𝗕 Γ s] :
-    Bounding.DirectedCollection (ℬ := ℬ[<, ℒₒᵣ]) ⟨Semiformula.Operator.LT.lt, rfl⟩ V s where
-  directed _ x y := by
-    have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕 Γ s);
-    use max x y + 1;
-    simp [Arithmetic.lt_succ_iff_le];
-  collection t ht R' φ a h := by
-    obtain ⟨_, rfl⟩ := R';
-    have : V↓[ℒₒᵣ] ⊧* 𝗕𝚷 t := models_CollectionOnPrenexHierarchy_of_lt (Γ' := Γ) ht;
-    simpa using CollectionOnPrenexHierarchy.collection 𝚷 t
-      (.of_prenexHierarchy φ.val_prenexHierarchy ![] id) a (by simpa using h);
+    Bounding.DirectedCollection (ℬ := ℬ[<, ℒₒᵣ]) ⟨Semiformula.Operator.LT.lt, rfl⟩ V s :=
+  have : V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕 Γ s)
+  Bounding.directedCollection_of_models_prenexHierarchy Γ _
 
 end Arithmetic
 
@@ -86,6 +79,12 @@ section
 variable {Γ : Polarity} {s : ℕ} (T : ArithmeticTheory) [𝗕𝚺s ⪯ T]
          {n : ℕ} {φ : ArithmeticSemisentence n}
 
+theorem exists_prenex_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
+  ∃ φ' : ℬ[<, ℒₒᵣ].Prenex Empty Γ s n, T ⊢ ∀¹* (φ 🡘 φ'.val) :=
+  have : ℬ[<, ℒₒᵣ].CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 s) ⪯ T :=
+    .trans (Entailment.WeakerThan.ofSubset Set.subset_union_right) (inferInstance : 𝗕𝚺 s ⪯ T)
+  Bounding.exists_prenex_of_hierarchy T h
+
 theorem exists_alternatingPrenex_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
   ∃ φ' : ℬ[<, ℒₒᵣ].AlternatingPrenex Γ s Empty n, T ⊢ ∀¹* (φ 🡘 φ'.val) :=
   ⟨_, h.provable_alternatingPrenex T⟩
@@ -97,19 +96,15 @@ theorem exists_alternatingPrenex_matrix_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hier
 
 theorem exists_prenexHierarchy_of_hierarchy (h : ℬ[<, ℒₒᵣ].Hierarchy Γ s φ) :
   ∃ ψ : ArithmeticSemisentence n, ℬ[<, ℒₒᵣ].PrenexHierarchy Γ s ψ ∧ T ⊢ ∀¹* (φ 🡘 ψ) := by
-  obtain ⟨φ', hφ'⟩ := exists_alternatingPrenex_of_hierarchy T h;
-  exact ⟨φ'.val, Bounding.AlternatingPrenex.val_prenexHierarchy, hφ'⟩;
+  obtain ⟨φ', hφ'⟩ := exists_prenex_of_hierarchy T h;
+  exact ⟨φ'.val, φ'.val_prenexHierarchy, hφ'⟩;
 
 end
 
 lemma PrenexDefinable.of_definable {V : Type*} [ORingStructure V] {Γ Γ' : Polarity} {s k : ℕ}
     [V↓[ℒₒᵣ] ⊧* 𝗕 Γ' s] {P : (Fin k → V) → Prop} (hP : Γᴬ_[s].Definable P) :
-    PrenexDefinable Γ s P := by
-  obtain ⟨φ, hφ⟩ := hP;
-  obtain ⟨θ, hθ⟩ :=
-    Bounding.AlternatingPrenex.exists_models_iff_of_hierarchy (Γ' := Γ') φ.polarity_prop;
-  exact ⟨θ.val, Bounding.AlternatingPrenex.val_prenexHierarchy,
-    fun v ↦ (hθ V v id).symm.trans hφ.iff⟩;
+    PrenexDefinable Γ s P :=
+  .of_directedCollection (directedCollection_of_models_CollectionOnPrenexHierarchy V Γ' s) hP
 
 end Arithmetic
 

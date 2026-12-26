@@ -29,13 +29,22 @@ lemma models_CollectionScheme_of_collection
   (H : ∀ {R : V → V → Prop}, Γᴬ_[n].DefinableRel R →
       ∀ a, (∀ x < a, ∃ y, R x y) → ∃ b, ∀ x < a, ∃ y < b, R x y) :
   V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].CollectionScheme (ℬ[<, ℒₒᵣ].Hierarchy Γ n) := by
-  apply Semantics.ModelsSet.setOf_iff.mpr
-  rintro _ ⟨⟨_, rfl⟩, ⟨_, rfl⟩, φ, hφ, rfl⟩
-  suffices ∀ e : ℕ → V, ∀ a : V,
-      (∀ x < a, ∃ y, φ.Eval ![x, y] e) → ∃ b, ∀ x < a, ∃ y < b, φ.Eval ![x, y] e by
-    simpa [models_iff, Semiformula.eval_univCl, Bounding.collectionAxiom] using this
-  intro e a
-  exact H (Bounding.definableRel_of_hierarchy hφ e) a
+  apply Bounding.models_CollectionScheme_iff.mpr
+  rintro ⟨_, rfl⟩ ⟨_, rfl⟩ R hR a
+  simpa using H hR a
+
+instance models_directedAxiom [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].DirectedAxiom := by
+  apply Semantics.modelsSet_iff.mpr
+  rintro _ ⟨⟨_, rfl⟩, rfl⟩
+  suffices ∀ x y : V, ∃ z, x < z ∧ y < z by simpa [models_iff] using this
+  intro x y
+  exact ⟨max x y + 1, by simp [Arithmetic.lt_succ_iff_le]⟩
+
+instance models_coveringAxiom [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].CoveringAxiom := by
+  apply Semantics.modelsSet_iff.mpr
+  rintro _ ⟨⟨_, rfl⟩, rfl⟩
+  suffices ∀ b : V, ∃ b', ∀ v < b, ∀ y < v, y < b' by simpa [models_iff] using this
+  exact fun b ↦ ⟨b, fun _ hv _ hy ↦ lt_trans hy hv⟩
 
 namespace CollectionOnPrenexHierarchy
 
@@ -44,13 +53,6 @@ variable (Γ : Polarity) (n : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗕 Γ n]
 instance models_CollectionScheme :
     V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n) :=
   models_of_subtheory ‹_›
-
-lemma collection (hR : PrenexDefinableRel Γ n R) (a : V)
-    (h : ∀ x < a, ∃ y, R x y) : ∃ b, ∀ x < a, ∃ y < b, R x y := by
-  obtain ⟨e, φ, hφ, hiff⟩ := hR.exists_eval_iff
-  let R₀ : ℬ[<, ℒₒᵣ] := ⟨Semiformula.Operator.LT.lt, rfl⟩
-  simpa [R₀] using Bounding.CollectionScheme.collection (C := ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n) R₀ R₀
-    ⟨e, φ, hφ, fun x y ↦ hiff ![x, y]⟩ a (by simpa [R₀] using h)
 
 end CollectionOnPrenexHierarchy
 

@@ -417,16 +417,14 @@ lemma models_CollectionOnPrenexHierarchy_of_le (hs : n ≤ m) [h : V↓[ℒₒ�
   have : V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ m) :=
     models_of_ss h Set.subset_union_right
   Semantics.ModelsSet.union_iff.mpr ⟨models_of_ss h Set.subset_union_left,
-    Bounding.CollectionScheme.models_of_exists_eval_iff fun _ hφ ↦
-      (hφ.exists_eval_iff_of_le hs).imp fun _ h ↦ ⟨h.1, h.2 V⟩⟩
+    Bounding.models_CollectionScheme_prenexHierarchy_of_le hs⟩
 
 lemma models_CollectionOnPrenexHierarchy_of_lt (hs : n < m) [h : V↓[ℒₒᵣ] ⊧* 𝗕 Γ' m] :
     V↓[ℒₒᵣ] ⊧* 𝗕 Γ n :=
   have : V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ' m) :=
     models_of_ss h Set.subset_union_right
   Semantics.ModelsSet.union_iff.mpr ⟨models_of_ss h Set.subset_union_left,
-    Bounding.CollectionScheme.models_of_exists_eval_iff fun _ hφ ↦
-      (hφ.exists_eval_iff_of_lt Γ' hs).imp fun _ h ↦ ⟨h.1, h.2 V⟩⟩
+    Bounding.models_CollectionScheme_prenexHierarchy_of_lt (Γ := Γ') hs⟩
 
 end
 

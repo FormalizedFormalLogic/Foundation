@@ -291,6 +291,20 @@ lemma of_add_right [M↓[L] ⊧* T ∪ U] : M↓[L] ⊧* U :=
 end ModelsTheory
 
 /-- - [HP98] -/
+theorem Bounding.exists_prenex_of_hierarchy {L : Language.{u}} {ℬ : Bounding L} {Γ : Polarity}
+    {s n : ℕ} (T : Theory L) [ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚺 s) ⪯ T]
+    {φ : Semisentence L n} (h : ℬ.Hierarchy Γ s φ) :
+    ∃ φ' : ℬ.Prenex Empty Γ s n, T ⊢ ∀¹* (φ 🡘 φ'.val) := by
+  obtain ⟨φ', H⟩ := Prenex.exists_eval_iff_of_hierarchy h;
+  use φ';
+  apply Theory.Proof.small_complete;
+  apply consequence_iff.mpr;
+  intro M _ _ _;
+  have : M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚺 s) :=
+    ModelsTheory.of_provably_subtheory M _ T ‹_›;
+  simpa [models_iff] using fun e ↦ H M e Empty.elim;
+
+/-- - [HP98] -/
 theorem Bounding.exists_alternatingPrenex_of_hierarchy {L : Language.{u}}
     {ℬ : Bounding L} {Γ : Polarity} {s n : ℕ} (T : Theory L) [ℬ.DirectedAxiom ⪯ T]
     [ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚷 s) ⪯ T] (R : ℬ) {φ : Semisentence L n}
