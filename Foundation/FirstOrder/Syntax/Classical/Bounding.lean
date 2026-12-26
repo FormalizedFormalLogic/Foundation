@@ -178,12 +178,30 @@ end Closure
   · intro h
     induction φ using Semiformula.rec' <;> simp_all [Semiformula.Open]
 
-/-! The bounding principle for `R`. -/
-def principle (R : Operator L 2) (φ : Semiformula L ξ 2) : Formula L ξ :=
-  “∀ a, (∀ x, %R x a → ∃ y, !φ x y) → ∃ b, ∀ x, %R x a → ∃ y, %R y b ∧ !φ x y”
+/-- Collection of witnesses of `φ`: elements are bounded by `R'`, their witnesses by `R`. -/
+def collectionAxiom (R' R : Operator L 2) (φ : Semiformula L ξ 2) : Formula L ξ :=
+  “∀ a, (∀ x, %R' x a → ∃ y, !φ x y) → ∃ b, ∀ x, %R' x a → ∃ y, %R y b ∧ !φ x y”
 
-def schema (ℬ : Bounding L) (C : Semisentence L 2 → Prop) : Theory L :=
-  Set.image2 principle {R | R ∈ ℬ} {φ | C φ}
+def CollectionScheme (ℬ : Bounding L) (C : Semiformula L ℕ 2 → Prop) : Theory L :=
+  {ψ | ∃ R' R : ℬ, ∃ φ, C φ ∧ ψ = .univCl (collectionAxiom R'.val R.val φ)}
+
+/-- Any two elements have a common `R`-bound, for every `R : ℬ`. -/
+def DirectedAxiom (ℬ : Bounding L) : Theory L :=
+  {ψ | ∃ R : ℬ, ψ = “∀ x y, ∃ z, %R.val x z ∧ %R.val y z”}
+
+section
+
+variable {C C' : Semiformula L ℕ 2 → Prop}
+
+lemma mem_CollectionScheme_of_mem (R' R : ℬ) {φ : Semiformula L ℕ 2} (hφ : C φ) :
+    .univCl (collectionAxiom R'.val R.val φ) ∈ ℬ.CollectionScheme C := ⟨R', R, φ, hφ, rfl⟩
+
+lemma CollectionScheme_subset (h : ∀ {φ}, C φ → C' φ) :
+    ℬ.CollectionScheme C ⊆ ℬ.CollectionScheme C' := by
+  rintro _ ⟨R', R, φ, hφ, rfl⟩;
+  exact ⟨R', R, φ, h hφ, rfl⟩;
+
+end
 
 def inductionPrinciple (R : Operator L 2) (φ : Semiformula L ξ 1) : Formula L ξ :=
   “(∀ x, (∀ y, %R y x → !φ y) → !φ x) → ∀ x, !φ x”

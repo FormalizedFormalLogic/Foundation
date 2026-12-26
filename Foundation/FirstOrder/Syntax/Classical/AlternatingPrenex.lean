@@ -10,7 +10,8 @@ matrix and exactly one quantifier in each block, with logical connectives, bound
 like quantifiers on it. Witnesses are bounded by a fixed operator `R : ℬ`, and in structures
 satisfying `DirectedCollection R M s` every `ℬ.Hierarchy Γ s` formula is equivalent to one in
 `ℬ.AlternatingPrenex Γ s`. In particular every `ℬ.Prenex ξ Γ s n` is equivalent to its
-`Prenex.toAlternatingPrenex R`.
+`Prenex.toAlternatingPrenex R`. Models of `ℬ.DirectedAxiom` and of `ℬ.CollectionScheme` over
+`ℬ.PrenexHierarchy 𝚷 s` satisfy `DirectedCollection R M (s + 1)`.
 
 ## References
 
@@ -284,6 +285,51 @@ structure DirectedCollection (R : ℬ) (M : Type*) [Tarski.Structure L M] (s : �
 lemma DirectedCollection.mono {R : ℬ} {M : Type*} [Tarski.Structure L M]
     (h : DirectedCollection R M s) (hts : t ≤ s) : DirectedCollection R M t :=
   ⟨fun ht ↦ h.directed (ht.trans_le hts), fun _ hr ↦ h.collection _ (hr.trans_le hts)⟩
+
+section models
+
+variable {M : Type*} [Nonempty M] [Tarski.Structure L M] {C C' : Semiformula L ℕ 2 → Prop}
+
+lemma CollectionScheme.collection [M↓[L] ⊧* ℬ.CollectionScheme C] (R' R : ℬ) {P : M → M → Prop}
+    (hP : ∃ e : ℕ → M, ∃ φ : Semiformula L ℕ 2, C φ ∧ ∀ x y, P x y ↔ φ.Eval ![x, y] e) (a : M)
+    (h : ∀ x, R'.val.val ![x, a] → ∃ y, P x y) :
+    ∃ b, ∀ x, R'.val.val ![x, a] → ∃ y, R.val.val ![y, b] ∧ P x y := by
+  obtain ⟨e, φ, hφ, hP⟩ := hP;
+  have h₁ : ∀ (e : ℕ → M) (a : M), (∀ x, R'.val.val ![x, a] → ∃ y, φ.Eval ![x, y] e) →
+      ∃ b, ∀ x, R'.val.val ![x, a] → ∃ y, R.val.val ![y, b] ∧ φ.Eval ![x, y] e := by
+    simpa [models_iff, Semiformula.eval_univCl, collectionAxiom] using
+      Theory.models (T := ℬ.CollectionScheme C) M (mem_CollectionScheme_of_mem R' R hφ);
+  simpa [hP] using h₁ e a (by simpa [hP] using h);
+
+lemma CollectionScheme.models_of_exists_eval_iff [M↓[L] ⊧* ℬ.CollectionScheme C']
+    (h : ∀ φ, C φ → ∃ ψ, C' ψ ∧
+      ∀ (e : Fin 2 → M) (f : ℕ → M), Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ) :
+    M↓[L] ⊧* ℬ.CollectionScheme C := by
+  apply Semantics.modelsSet_iff.mpr;
+  rintro _ ⟨R', R, φ, hφ, rfl⟩;
+  obtain ⟨ψ, hψ, H⟩ := h φ hφ;
+  simpa [models_iff, Semiformula.eval_univCl, collectionAxiom, H] using
+    Theory.models (T := ℬ.CollectionScheme C') M (mem_CollectionScheme_of_mem R' R hψ);
+
+lemma directedCollection_of_models [M↓[L] ⊧* ℬ.DirectedAxiom]
+    [M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚷 s)] (R : ℬ) :
+    DirectedCollection R M (s + 1) where
+  directed _ := by
+    simpa [models_iff] using Theory.models (T := ℬ.DirectedAxiom) M ⟨R, rfl⟩;
+  collection t ht R' φ a h := by
+    classical
+    have : Inhabited M := Classical.inhabited_of_nonempty inferInstance;
+    obtain ⟨ψ, hψ, H⟩ := φ.val_prenexHierarchy.exists_eval_iff_of_le (Nat.le_of_lt_succ ht);
+    let χ : Semiformula L M 2 := ψ ⇜ (![#1, #0] : Fin 2 → Semiterm L M 2);
+    apply CollectionScheme.collection (C := ℬ.PrenexHierarchy 𝚷 s) R' R _ a h;
+    use χ.enumerateFVar, Rew.rewriteMap χ.idxOfFVar ▹ χ;
+    and_intros;
+    · exact (hψ.rew _).rew _;
+    · intro x y;
+      have : χ.Eval ![x, y] id ↔ ψ.Eval ![y, x] id := by simp [χ, Semiformula.eval_substs];
+      simpa [Semiformula.eval_rewriteMap, this] using H M ![y, x] id;
+
+end models
 
 namespace AlternatingPrenex
 
