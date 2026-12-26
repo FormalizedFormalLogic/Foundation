@@ -216,7 +216,6 @@ public import Foundation.Propositional.Entailment.Minimal
 public import Foundation.Propositional.Formula.Basic
 public import Foundation.Propositional.Formula.NNFormula
 public import Foundation.Propositional.Heyting.Semantics
-public import Foundation.Propositional.Hilbert.Basic
 public import Foundation.Propositional.LK.Basic
 public import Foundation.Propositional.Logic.Basic
 public import Foundation.ProvabilityLogic.A.Basic
