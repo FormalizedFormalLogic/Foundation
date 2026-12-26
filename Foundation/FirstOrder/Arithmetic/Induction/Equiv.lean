@@ -155,8 +155,8 @@ lemma models_BPi_of_models_InductionOnPrenexHierarchy (Γ : Polarity) [V↓[ℒ�
   apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · assumption
-  · apply models_of_ss (CollectionScheme.models_of_collection (Γ := 𝚷) ?_)
-      (CollectionScheme_subset (·.hierarchy))
+  · apply models_of_ss (models_CollectionScheme_of_collection (Γ := 𝚷) ?_)
+      (Bounding.CollectionScheme_subset (·.hierarchy))
     intro R hR a h
     obtain ⟨w, hw⟩ := exists_bound_of_definable_pi Γ hR a h
     exact ⟨w + 1, fun x hx ↦ (hw x hx).imp fun u hu ↦

@@ -40,7 +40,7 @@ instance CollectionOnPrenexHierarchy.models_CollectionOnHierarchy {Γ : Polarity
   apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · exact models_of_ss (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕 Γ n) Set.subset_union_left
-  · exact CollectionScheme.models_of_collection CollectionOnPrenexHierarchy.collection_of_definable
+  · exact models_CollectionScheme_of_collection CollectionOnPrenexHierarchy.collection_of_definable
 
 /-- - [Bus98, pp. 84-85] -/
 theorem CollectionOnHierarchy_equiv_CollectionOnPrenexHierarchy {Γ : Polarity} {n : ℕ}
@@ -220,8 +220,8 @@ instance BPi.models_BSigma_succ : V↓[ℒₒᵣ] ⊧* 𝗕𝚺 (n + 1) := by
   apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · exact models_of_ss (inferInstance : V↓[ℒₒᵣ] ⊧* 𝗕𝚷 n) Set.subset_union_left
-  · exact models_of_ss (CollectionScheme.models_of_collection (Γ := 𝚺) BPi.collection_sigma_succ)
-      (CollectionScheme_subset (·.hierarchy))
+  · exact models_of_ss (models_CollectionScheme_of_collection (Γ := 𝚺) BPi.collection_sigma_succ)
+      (Bounding.CollectionScheme_subset (·.hierarchy))
 
 lemma exists_pi_definableRel_iff {P : V → Prop} (hP : 𝚺ᴬ_[n + 1].DefinablePred P) :
   ∃ Q, 𝚷ᴬ_[n].DefinableRel Q ∧ ∀ x, P x ↔ ∃ w, Q x w := by
