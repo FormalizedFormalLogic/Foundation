@@ -187,6 +187,11 @@ termination_by Γ s => (s, match Γ with | 𝚺 => 0 | 𝚷 => 1)
 
 end
 
+lemma models_or_sigma (h : DirectedCollection R M s)
+    (φ ψ : ℬ.AlternatingPrenex 𝚺 (s + 1) ξ n) (e : Fin n → M) :
+    (or R φ ψ).val.Eval e f ↔ φ.val.Eval e f ∨ ψ.val.Eval e f := by
+  simp only [or, models_sigma, models_or h, models_sigmaInv φ, models_sigmaInv ψ, exists_or];
+
 lemma models_exs (h : DirectedCollection R M (s + 1))
     (φ : ℬ.AlternatingPrenex 𝚺 (s + 1) ξ (n + 1)) (e : Fin n → M) :
     (exs R φ).val.Eval e f ↔ ∃ x, φ.val.Eval (x :> e) f := by
@@ -300,5 +305,23 @@ lemma models_toAlternatingPrenex {R : ℬ} {M : Type*} [Tarski.Structure L M] {f
         forall_congr' fun _ ↦ ih _;
 
 end Prenex
+
+namespace AlternatingPrenex
+
+@[simp]
+lemma toAlternatingPrenex_toPrenex (R : ℬ) (φ : ℬ.AlternatingPrenex Γ s ξ n) :
+    φ.toPrenex.toAlternatingPrenex R = φ := by
+  induction s generalizing Γ n with
+  | zero => rfl;
+  | succ s ih =>
+    rcases Γ with _ | _;
+    · apply (congrArg sigma (ih φ.sigmaInv)).trans;
+      rcases φ with ⟨⟨φ, h⟩⟩;
+      simp [sigma, sigmaInv, Bounding.Semiformula.rew, ← TransitiveRewriting.comp_app];
+    · apply (congrArg pi (ih φ.piInv)).trans;
+      rcases φ with ⟨⟨φ, h⟩⟩;
+      simp [pi, piInv, Bounding.Semiformula.rew, ← TransitiveRewriting.comp_app];
+
+end AlternatingPrenex
 
 end FFL.FirstOrder.Bounding

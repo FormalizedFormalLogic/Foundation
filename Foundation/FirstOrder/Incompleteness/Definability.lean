@@ -190,8 +190,12 @@ private lemma InductionScheme.mem_axiomClass_sigma1_presentation_of
     (hC : ∀ γ, S ⌜γ⌝ ↔ C γ) {p : V} :
     letI := InductionScheme.sigma1_presentation_of cond hC
     p ∈ (InductionScheme ℒₒᵣ C).axiomClass ↔ InductionR S' p := by
-  change V ⊧/![p] (Bounding.AlternatingPrenex.toPrenex _).val ↔ _;
-  rw [Bounding.AlternatingPrenex.val_toPrenex];
+  let := InductionScheme.sigma1_presentation_of cond hC;
+  have e : Presentation.alternatingPrenex (InductionScheme ℒₒᵣ C) =
+      (chInd cond).sigma_prop.alternatingPrenex :=
+    Bounding.AlternatingPrenex.toAlternatingPrenex_toPrenex _ _;
+  change V ⊧/![p] (Presentation.alternatingPrenex (InductionScheme ℒₒᵣ C)).val ↔ _;
+  rw [e];
   exact (models_iff_of_provable_iff
     ((chInd cond).sigma_prop.provable_alternatingPrenex 𝗜𝚺₁) V ![p]).symm.trans <|
     InductionR.defined.df ![p]
