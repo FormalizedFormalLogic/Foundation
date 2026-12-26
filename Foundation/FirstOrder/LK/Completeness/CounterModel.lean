@@ -290,7 +290,10 @@ lemma of_add_right [M↓[L] ⊧* T ∪ U] : M↓[L] ⊧* U :=
 
 end ModelsTheory
 
-/-- - [HP98] -/
+/-- With collection of level `s`, every `ℬ.Hierarchy Γ s` formula is equivalent to a prenex formula
+of the same level.
+
+- [HP98] -/
 theorem Bounding.exists_prenex_of_hierarchy {L : Language.{u}} {ℬ : Bounding L} {Γ : Polarity}
     {s n : ℕ} (T : Theory L) [ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚺 s) ⪯ T]
     {φ : Semisentence L n} (h : ℬ.Hierarchy Γ s φ) :
@@ -303,6 +306,16 @@ theorem Bounding.exists_prenex_of_hierarchy {L : Language.{u}} {ℬ : Bounding L
   have : M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚺 s) :=
     ModelsTheory.of_provably_subtheory M _ T ‹_›;
   simpa [models_iff] using fun e ↦ H M e Empty.elim;
+
+/-- Prenex normal form theorem: every formula is equivalent in pure logic to a prenex formula with
+a quantifier-free matrix. -/
+theorem LK.exists_prenex {L : Language.{u}} {n : ℕ} (φ : Semisentence L n) (Γ : Polarity) :
+    ∃ s, ∃ φ' : ℬ[L].Prenex Empty Γ s n,
+      𝐋𝐊¹ ⊢ ((∀¹* (φ 🡘 φ'.val) : Sentence L) : Proposition L) := by
+  obtain ⟨s, h⟩ := Bounding.Hierarchy.exists_hierarchy (ℬ := ℬ[L]) φ Γ;
+  have : ℬ[L].CollectionScheme (ℬ[L].PrenexHierarchy 𝚺 s) ⪯ (∅ : Theory L) := by simp;
+  exact ⟨s, (Bounding.exists_prenex_of_hierarchy ∅ h).imp fun _ ↦
+    Theory.Proof.empty_provable_iff_eprovable.mp⟩;
 
 /-- - [HP98] -/
 theorem Bounding.exists_alternatingPrenex_of_hierarchy {L : Language.{u}}

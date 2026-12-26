@@ -449,6 +449,24 @@ instance {k : ℕ} : LogicalConnective.Closed (ℬ.Hierarchy Γ 0 : Semiformula 
 lemma of_open {φ : Semiformula L ξ n} : φ.Open → ℬ.Hierarchy Γ s φ := by
   induction φ using Semiformula.rec' <;> simp_all;
 
+lemma exists_hierarchy (φ : Semiformula L ξ n) (Γ : Polarity) : ∃ s, ℬ.Hierarchy Γ s φ := by
+  induction φ using Semiformula.rec' generalizing Γ with
+  | hverum | hfalsum | hrel | hnrel => exact ⟨0, by simp⟩;
+  | hand _ _ ihφ ihψ =>
+    obtain ⟨s, hφ⟩ := ihφ Γ;
+    obtain ⟨t, hψ⟩ := ihψ Γ;
+    exact ⟨max s t, .and (hφ.mono (le_max_left s t)) (hψ.mono (le_max_right s t))⟩;
+  | hor _ _ ihφ ihψ =>
+    obtain ⟨s, hφ⟩ := ihφ Γ;
+    obtain ⟨t, hψ⟩ := ihψ Γ;
+    exact ⟨max s t, .or (hφ.mono (le_max_left s t)) (hψ.mono (le_max_right s t))⟩;
+  | hall _ ih =>
+    obtain ⟨s, h⟩ := ih 𝚺;
+    exact ⟨s + 2, h.pi.accum Γ⟩;
+  | hexs _ ih =>
+    obtain ⟨s, h⟩ := ih 𝚷;
+    exact ⟨s + 2, h.sigma.accum Γ⟩;
+
 lemma iff_iff {φ ψ : Semiformula L ξ n} :
     ℬ.Hierarchy Γ s (φ 🡘 ψ) ↔
       (ℬ.Hierarchy Γ s φ ∧ ℬ.Hierarchy Γ.alt s φ ∧

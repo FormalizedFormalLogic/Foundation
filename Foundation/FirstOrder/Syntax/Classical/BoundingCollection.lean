@@ -44,6 +44,9 @@ lemma CollectionScheme_subset (h : ∀ {φ}, C φ → C' φ) :
   rintro _ ⟨R', R, φ, hφ, rfl⟩;
   exact ⟨R', R, φ, h hφ, rfl⟩;
 
+@[simp] lemma CollectionScheme_strict : ℬ[L].CollectionScheme C = ∅ :=
+  Set.eq_empty_of_forall_notMem fun _ ⟨R, _⟩ ↦ R.prop
+
 end
 
 end FFL.FirstOrder.Bounding
