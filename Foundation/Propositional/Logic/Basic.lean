@@ -61,7 +61,7 @@ inductive Logic.MinimalOf (𝔸 : FormulaSet α) : Formula α → Prop
   | orIntroR {φ ψ} : MinimalOf 𝔸 (Axioms.OrInst₂ φ ψ)
   | orElim {φ ψ χ} : MinimalOf 𝔸 (Axioms.OrElim φ ψ χ)
 
-/-- The smallest logic containing minimal logic and `𝔸`. -/
+/-- The smallest logic containing minimal logic and `𝔸` and closed under modus ponens. -/
 def Logic.minimalOf (𝔸 : FormulaSet α) : Logic α := Set.ofPred (Logic.MinimalOf 𝔸)
 
 namespace Logic.minimalOf
