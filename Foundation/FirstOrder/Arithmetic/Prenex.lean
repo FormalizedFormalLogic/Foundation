@@ -2,7 +2,7 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.Collection.Basic
 public import Foundation.FirstOrder.Arithmetic.Definability.Hierarchy
-public import Foundation.FirstOrder.Syntax.Classical.BoundingPrenex
+public import Foundation.FirstOrder.Syntax.Classical.AlternatingPrenex
 
 /-!
 # Prenex normal form for the arithmetical hierarchy

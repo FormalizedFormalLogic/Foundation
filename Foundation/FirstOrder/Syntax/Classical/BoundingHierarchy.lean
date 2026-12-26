@@ -13,8 +13,7 @@ We may insert bounded quantifiers wherever we like in a `ℬ.Hierarchy Γ s` for
 this is not allowed for `ℬ.PrenexHierarchy Γ s` formulas.
 
 `ℬ.PrenexHierarchy Γ s` allows one or more like quantifiers in each block. `ℬ.Prenex ξ Γ s n` is
-the type of such formulas together with the number of quantifiers in each block, whereas
-`ℬ.AlternatingPrenex Γ s ξ n` has exactly one quantifier in each block.
+the type of such formulas together with the number of quantifiers in each block.
 
 ## References
 
@@ -623,182 +622,6 @@ end Hierarchy
     ℬ.Hierarchy Γ s φ.val :=
   .bounded Γ s n φ.bounded
 
-/-- A `Γ`-prenex formula of level `s` with a `ℬ`-bounded matrix and one quantifier in each block. -/
-structure AlternatingPrenex (ℬ : Bounding L) (Γ : Polarity) (s : ℕ) (ξ : Type*) (n : ℕ) where
-  matrix : ℬ.Semiformula ξ (n + s)
-
-namespace AlternatingPrenex
-
-variable {ℬ : Bounding L} {ξ₁ ξ₂ : Type*} {n₁ n₂ : ℕ}
-
-@[coe]
-def val (φ : ℬ.AlternatingPrenex Γ s ξ n) : Semiformula L ξ n :=
-  φ.matrix.val.toAlternatingPrenex Γ s
-
-instance : CoeTC (ℬ.AlternatingPrenex Γ s ξ n) (Semiformula L ξ n) := ⟨val⟩
-
-def neg (φ : ℬ.AlternatingPrenex Γ s ξ n) : ℬ.AlternatingPrenex Γ.alt s ξ n :=
-  ⟨⟨∼φ.matrix.val, φ.matrix.bounded.neg⟩⟩
-
-instance : HTilde (ℬ.AlternatingPrenex Γ s ξ n) (ℬ.AlternatingPrenex Γ.alt s ξ n) := ⟨neg⟩
-
-def rew (φ : ℬ.AlternatingPrenex Γ s ξ₁ n₁) (ω : Rew L ξ₁ n₁ ξ₂ n₂) :
-    ℬ.AlternatingPrenex Γ s ξ₂ n₂ :=
-  ⟨φ.matrix.rew (ω.qpow s)⟩
-
-def sigma (φ : ℬ.AlternatingPrenex 𝚷 s ξ (n + 1)) : ℬ.AlternatingPrenex 𝚺 (s + 1) ξ n :=
-  ⟨φ.matrix.rew (Rew.castLE (Nat.succ_add n s).le)⟩
-
-def pi (φ : ℬ.AlternatingPrenex 𝚺 s ξ (n + 1)) : ℬ.AlternatingPrenex 𝚷 (s + 1) ξ n :=
-  ⟨φ.matrix.rew (Rew.castLE (Nat.succ_add n s).le)⟩
-
-def sigmaInv (φ : ℬ.AlternatingPrenex 𝚺 (s + 1) ξ n) : ℬ.AlternatingPrenex 𝚷 s ξ (n + 1) :=
-  ⟨φ.matrix.rew (Rew.castLE (Nat.succ_add n s).ge)⟩
-
-def piInv (φ : ℬ.AlternatingPrenex 𝚷 (s + 1) ξ n) : ℬ.AlternatingPrenex 𝚺 s ξ (n + 1) :=
-  ⟨φ.matrix.rew (Rew.castLE (Nat.succ_add n s).ge)⟩
-
-def altUp (φ : ℬ.AlternatingPrenex Γ s ξ n) : ℬ.AlternatingPrenex Γ.alt (s + 1) ξ n := by
-  rcases Γ with _ | _;
-  · exact (φ.rew Rew.bShift).pi;
-  · exact (φ.rew Rew.bShift).sigma;
-
-def ofΔ₀ (φ : ℬ.Semiformula ξ n) : (Γ : Polarity) → (s : ℕ) → ℬ.AlternatingPrenex Γ s ξ n
-  | Γ, 0     => ⟨φ⟩
-  | Γ, s + 1 => by simpa using altUp (ofΔ₀ φ Γ.alt s)
-
-def verum : ℬ.AlternatingPrenex Γ s ξ n := ofΔ₀ ⟨⊤, .verum n⟩ Γ s
-
-def falsum : ℬ.AlternatingPrenex Γ s ξ n := ofΔ₀ ⟨⊥, .falsum n⟩ Γ s
-
-def rel {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) : ℬ.AlternatingPrenex Γ s ξ n :=
-  ofΔ₀ ⟨.rel r v, .rel r v⟩ Γ s
-
-def nrel {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) : ℬ.AlternatingPrenex Γ s ξ n :=
-  ofΔ₀ ⟨.nrel r v, .nrel r v⟩ Γ s
-
-def succ : {Γ : Polarity} → {s n : ℕ} →
-    ℬ.AlternatingPrenex Γ s ξ n → ℬ.AlternatingPrenex Γ (s + 1) ξ n
-  | Γ, 0,     _, φ => ofΔ₀ φ.matrix Γ 1
-  | 𝚺, _ + 1, _, φ => φ.sigmaInv.succ.sigma
-  | 𝚷, _ + 1, _, φ => φ.piInv.succ.pi
-
-@[simp, grind .]
-lemma val_hierarchy {φ : ℬ.AlternatingPrenex Γ s ξ n} : ℬ.Hierarchy Γ s φ.val := by
-  simpa [val] using Hierarchy.toAlternatingPrenex (Γ := Γ) (j := 0) φ.matrix.hierarchy;
-
-@[simp, grind .]
-lemma val_deltaZero {φ : ℬ.AlternatingPrenex Γ 0 ξ n} : ℬ.Hierarchy 𝚺 0 φ.val := φ.matrix.hierarchy
-
-@[simp, grind .]
-lemma val_neg (φ : ℬ.AlternatingPrenex Γ s ξ n) : (∼φ).val = ∼φ.val :=
-  (Semiformula.neg_toAlternatingPrenex ..).symm
-
-@[simp, grind .]
-lemma val_rew (φ : ℬ.AlternatingPrenex Γ s ξ₁ n₁) (ω : Rew L ξ₁ n₁ ξ₂ n₂) :
-    (φ.rew ω).val = ω ▹ φ.val := by
-  simp [val, rew];
-
-@[simp, grind .]
-lemma val_sigma {φ : ℬ.AlternatingPrenex 𝚷 s ξ (n + 1)} : φ.sigma.val = ∃¹ φ.val := by
-  simp [val, sigma, Rewriting.quantItr_succ_smul_castLE];
-
-@[simp, grind .]
-lemma val_pi {φ : ℬ.AlternatingPrenex 𝚺 s ξ (n + 1)} : φ.pi.val = ∀¹ φ.val := by
-  simp [val, pi, Rewriting.quantItr_succ_smul_castLE];
-
-@[simp, grind .]
-lemma val_sigmaInv {φ : ℬ.AlternatingPrenex 𝚺 (s + 1) ξ n} : φ.val = ∃¹ φ.sigmaInv.val := by
-  unfold val sigmaInv;
-  rw [Semiformula.val_rew, ← Polarity.quant_sigma, ← Polarity.alt_sigma,
-    ← Rewriting.quantItr_succ_smul_castLE, ← TransitiveRewriting.comp_app];
-  simp;
-
-@[simp, grind .]
-lemma val_piInv {φ : ℬ.AlternatingPrenex 𝚷 (s + 1) ξ n} : φ.val = ∀¹ φ.piInv.val := by
-  unfold val piInv;
-  rw [Semiformula.val_rew, ← Polarity.quant_pi, ← Polarity.alt_pi,
-    ← Rewriting.quantItr_succ_smul_castLE, ← TransitiveRewriting.comp_app];
-  simp;
-
-section models
-
-variable {M : Type*} [Tarski.Structure L M] {f : ξ → M}
-
-lemma models_sigmaInv (φ : ℬ.AlternatingPrenex 𝚺 (s + 1) ξ n) (e : Fin n → M) :
-    Semiformula.Eval e f φ.val ↔ ∃ x, Semiformula.Eval (x :> e) f φ.sigmaInv.val := by
-  rw [val_sigmaInv, Semiformula.eval_ex];
-
-lemma models_piInv (φ : ℬ.AlternatingPrenex 𝚷 (s + 1) ξ n) (e : Fin n → M) :
-    Semiformula.Eval e f φ.val ↔ ∀ x, Semiformula.Eval (x :> e) f φ.piInv.val := by
-  rw [val_piInv, Semiformula.eval_all];
-
-lemma models_sigma (φ : ℬ.AlternatingPrenex 𝚷 s ξ (n + 1)) (e : Fin n → M) :
-    Semiformula.Eval e f φ.sigma.val ↔ ∃ x, Semiformula.Eval (x :> e) f φ.val := by
-  rw [val_sigma, Semiformula.eval_ex];
-
-lemma models_pi (φ : ℬ.AlternatingPrenex 𝚺 s ξ (n + 1)) (e : Fin n → M) :
-    Semiformula.Eval e f φ.pi.val ↔ ∀ x, Semiformula.Eval (x :> e) f φ.val := by
-  rw [val_pi, Semiformula.eval_all];
-
-variable [Nonempty M]
-
-lemma models_altUp (φ : ℬ.AlternatingPrenex Γ s ξ n) (e : Fin n → M) :
-    Semiformula.Eval e f φ.altUp.val ↔ Semiformula.Eval e f φ.val := by
-  rcases Γ <;> simp [altUp, -val_piInv, -val_sigmaInv];
-
-lemma models_ofΔ₀ (φ : ℬ.Semiformula ξ n) (e : Fin n → M) :
-    Semiformula.Eval e f (ofΔ₀ φ Γ s).val ↔ Semiformula.Eval e f φ.val := by
-  induction s generalizing Γ with
-  | zero => rfl;
-  | succ s ih =>
-    rcases Γ with _ | _;
-    · exact (models_altUp (ofΔ₀ φ 𝚷 s) e).trans ih;
-    · exact (models_altUp (ofΔ₀ φ 𝚺 s) e).trans ih;
-
-lemma models_verum (e : Fin n → M) :
-    Semiformula.Eval e f (verum : ℬ.AlternatingPrenex Γ s ξ n).val ↔
-      Semiformula.Eval e f (⊤ : Semiformula L ξ n) :=
-  models_ofΔ₀ ⟨⊤, .verum n⟩ e
-
-lemma models_falsum (e : Fin n → M) :
-    Semiformula.Eval e f (falsum : ℬ.AlternatingPrenex Γ s ξ n).val ↔
-      Semiformula.Eval e f (⊥ : Semiformula L ξ n) :=
-  models_ofΔ₀ ⟨⊥, .falsum n⟩ e
-
-lemma models_rel {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) (e : Fin n → M) :
-    Semiformula.Eval e f (rel r v : ℬ.AlternatingPrenex Γ s ξ n).val ↔
-      Semiformula.Eval e f (Semiformula.rel r v) :=
-  models_ofΔ₀ ⟨.rel r v, .rel r v⟩ e
-
-lemma models_nrel {k} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) (e : Fin n → M) :
-    Semiformula.Eval e f (nrel r v : ℬ.AlternatingPrenex Γ s ξ n).val ↔
-      Semiformula.Eval e f (Semiformula.nrel r v) :=
-  models_ofΔ₀ ⟨.nrel r v, .nrel r v⟩ e
-
-lemma models_succ (φ : ℬ.AlternatingPrenex Γ s ξ n) (e : Fin n → M) :
-    Semiformula.Eval e f φ.succ.val ↔ Semiformula.Eval e f φ.val := by
-  induction s generalizing Γ n with
-  | zero => exact models_ofΔ₀ φ.matrix e;
-  | succ s ih =>
-    rcases Γ with _ | _;
-    · simp only [succ, models_sigma, ih, models_sigmaInv φ];
-    · simp only [succ, models_pi, ih, models_piInv φ];
-
-end models
-
-lemma provable_iff_sigmaInv {T : Theory L} {φ : Semisentence L n}
-    {φ' : ℬ.AlternatingPrenex 𝚺 (s + 1) Empty n}
-    (hφ' : T ⊢ ∀¹* (φ 🡘 φ'.val)) : T ⊢ ∀¹* (φ 🡘 ∃¹ φ'.sigmaInv.val) :=
-  φ'.val_sigmaInv ▸ hφ'
-
-lemma provable_iff_piInv {T : Theory L} {φ : Semisentence L n}
-    {φ' : ℬ.AlternatingPrenex 𝚷 (s + 1) Empty n}
-    (hφ' : T ⊢ ∀¹* (φ 🡘 φ'.val)) : T ⊢ ∀¹* (φ 🡘 ∀¹ φ'.piInv.val) :=
-  φ'.val_piInv ▸ hφ'
-
-end AlternatingPrenex
-
 inductive PrenexHierarchy (ℬ : Bounding L) : Polarity → ℕ → {n : ℕ} → Semiformula L ξ n → Prop
   | zero (Γ : Polarity) {n : ℕ} {φ : Semiformula L ξ n} :
     ℬ.Closure φ → ℬ.PrenexHierarchy Γ 0 φ
@@ -810,16 +633,6 @@ inductive PrenexHierarchy (ℬ : Bounding L) : Polarity → ℕ → {n : ℕ} �
     ℬ.PrenexHierarchy 𝚺 (s + 1) φ → ℬ.PrenexHierarchy 𝚺 (s + 1) (∃¹ φ)
   | all {s n : ℕ} {φ : Semiformula L ξ (n + 1)} :
     ℬ.PrenexHierarchy 𝚷 (s + 1) φ → ℬ.PrenexHierarchy 𝚷 (s + 1) (∀¹ φ)
-
-@[simp, grind .]
-lemma AlternatingPrenex.val_prenexHierarchy {ℬ : Bounding L} {φ : ℬ.AlternatingPrenex Γ s ξ n} :
-    ℬ.PrenexHierarchy Γ s φ.val := by
-  induction s generalizing Γ n with
-  | zero => exact .zero Γ φ.matrix.bounded;
-  | succ s ih =>
-    rcases Γ with _ | _;
-    · exact φ.val_sigmaInv ▸ .sigma ih;
-    · exact φ.val_piInv ▸ .pi ih;
 
 namespace PrenexHierarchy
 
@@ -914,56 +727,6 @@ lemma of_rew {ω : Rew L ξ₁ n₁ ξ₂ n₂} (h : ℬ.PrenexHierarchy Γ s (�
 
 end
 
-section
-
-variable {φ : Semiformula L ξ n}
-
-lemma exists_eval_iff_of_deltaZero (h : ℬ.Hierarchy 𝚺 0 φ) (Γ : Polarity) (s : ℕ) :
-    ∃ ψ, ℬ.PrenexHierarchy Γ s ψ ∧
-      ∀ (M : Type*) [Tarski.Structure L M] [Nonempty M] (e : Fin n → M) (f : ξ → M),
-        Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ := by
-  have hφ : ℬ.Closure φ := Hierarchy.zero_iff_bounded.mp h;
-  exact ⟨_, (AlternatingPrenex.ofΔ₀ ⟨φ, hφ⟩ Γ s).val_prenexHierarchy,
-    fun _ _ _ e _ ↦ (AlternatingPrenex.models_ofΔ₀ ⟨φ, hφ⟩ e).symm⟩;
-
-lemma exists_eval_iff_of_le (h : ℬ.PrenexHierarchy Γ s φ) {s' : ℕ} (hs : s ≤ s') :
-    ∃ ψ, ℬ.PrenexHierarchy Γ s' ψ ∧
-      ∀ (M : Type*) [Tarski.Structure L M] [Nonempty M] (e : Fin n → M) (f : ξ → M),
-        Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ := by
-  induction h generalizing s' with
-  | zero Γ h => exact exists_eval_iff_of_deltaZero (Hierarchy.zero_iff_bounded.mpr h) Γ s';
-  | sigma _ ih =>
-    obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hs;
-    obtain ⟨ψ, hψ, H⟩ := ih (Nat.le_add_left _ t);
-    exact ⟨_, hψ.sigma, fun M _ _ e f ↦ by simp [H M]⟩;
-  | pi _ ih =>
-    obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hs;
-    obtain ⟨ψ, hψ, H⟩ := ih (Nat.le_add_left _ t);
-    exact ⟨_, hψ.pi, fun M _ _ e f ↦ by simp [H M]⟩;
-  | exs _ ih =>
-    obtain ⟨ψ, hψ, H⟩ := ih hs;
-    obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hs;
-    exact ⟨_, hψ.exs, fun M _ _ e f ↦ by simp [H M]⟩;
-  | all _ ih =>
-    obtain ⟨ψ, hψ, H⟩ := ih hs;
-    obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hs;
-    exact ⟨_, hψ.all, fun M _ _ e f ↦ by simp [H M]⟩;
-
-lemma exists_eval_iff_of_lt (h : ℬ.PrenexHierarchy Γ s φ) (Γ' : Polarity) {s' : ℕ}
-    (hs : s < s') :
-    ∃ ψ, ℬ.PrenexHierarchy Γ' s' ψ ∧
-      ∀ (M : Type*) [Tarski.Structure L M] [Nonempty M] (e : Fin n → M) (f : ξ → M),
-        Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ := by
-  obtain rfl | rfl : Γ' = Γ ∨ Γ' = Γ.alt := by rcases Γ <;> rcases Γ' <;> simp;
-  · exact h.exists_eval_iff_of_le hs.le;
-  obtain ⟨t, rfl⟩ : ∃ t, s' = t + 1 := ⟨s' - 1, by omega⟩;
-  obtain ⟨ψ, hψ, H⟩ := h.exists_eval_iff_of_le (Nat.le_of_lt_succ hs);
-  rcases Γ with _ | _;
-  · exact ⟨_, (hψ.rew Rew.bShift).pi, fun M _ _ e f ↦ (H M e f).trans (by simp)⟩;
-  · exact ⟨_, (hψ.rew Rew.bShift).sigma, fun M _ _ e f ↦ (H M e f).trans (by simp)⟩;
-
-end
-
 end PrenexHierarchy
 
 /-- A `Γ`-prenex formula of level `s` with a `ℬ`-bounded matrix, where `block k` prefixes a block of
@@ -1040,26 +803,6 @@ theorem prenexHierarchy_iff_exists_prenex {ℬ : Bounding L} {φ : Semiformula L
       exact ⟨.block (k + 1) χ, h⟩;
   · rintro ⟨ψ, rfl⟩;
     exact ψ.val_prenexHierarchy;
-
-namespace AlternatingPrenex
-
-variable {ℬ : Bounding L}
-
-def toPrenex : {Γ : Polarity} → {s n : ℕ} → ℬ.AlternatingPrenex Γ s ξ n → ℬ.Prenex ξ Γ s n
-  | Γ, 0,     _, φ => .zero Γ φ.matrix
-  | 𝚺, _ + 1, _, φ => .block 0 φ.sigmaInv.toPrenex
-  | 𝚷, _ + 1, _, φ => .block 0 φ.piInv.toPrenex
-
-@[simp]
-lemma val_toPrenex (φ : ℬ.AlternatingPrenex Γ s ξ n) : φ.toPrenex.val = φ.val := by
-  induction s generalizing Γ n with
-  | zero => rfl;
-  | succ s ih =>
-    rcases Γ with _ | _;
-    · exact (congrArg _ (ih φ.sigmaInv)).trans φ.val_sigmaInv.symm;
-    · exact (congrArg _ (ih φ.piInv)).trans φ.val_piInv.symm;
-
-end AlternatingPrenex
 
 end Bounding
 

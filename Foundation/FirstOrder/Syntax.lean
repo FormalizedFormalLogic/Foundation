@@ -1,5 +1,6 @@
 module
 
+public import Foundation.FirstOrder.Syntax.Classical.AlternatingPrenex
 public import Foundation.FirstOrder.Syntax.Classical.BinderNotation
 public import Foundation.FirstOrder.Syntax.Classical.Bounding
 public import Foundation.FirstOrder.Syntax.Classical.BoundingHierarchy
