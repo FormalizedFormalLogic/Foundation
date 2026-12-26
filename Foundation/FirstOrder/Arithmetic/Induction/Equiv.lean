@@ -54,7 +54,7 @@ lemma succ_induction_forall_sigma [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 𝚷 (n + 1
     apply Iff.trans (show Q x w ↔ χ.Eval ![x, w] f by simpa using hiff ![x, w])
     simp
   exact InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 (n + 1))
-    ⟨f, _, (hχ.rew _).all, hP⟩ zero succ
+    ⟨f, _, (hχ.rew _).pi, hP⟩ zero succ
 
 /-- - [HP98, Lemma I.2.12(2)] -/
 lemma succ_induction_exists_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡𝗗 Γ (n + 1)] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺n]
@@ -71,7 +71,7 @@ lemma succ_induction_exists_pi (Γ : Polarity) [V↓[ℒₒᵣ] ⊧* 𝗜𝗡�
       apply Iff.trans (show Q x w ↔ χ.Eval ![x, w] f by simpa using hiff ![x, w])
       simp
     exact InductionScheme.succ_induction (C := ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (n + 1))
-      ⟨f, _, (hχ.rew _).exs, hP⟩ zero succ
+      ⟨f, _, (hχ.rew _).sigma, hP⟩ zero succ
   · have neg_succ_induction {P : V → Prop} {Q : V → V → Prop} (hQ : 𝚺ᴬ_[n].DefinableRel Q)
         (hPQ : ∀ x, P x ↔ ∀ w, Q x w) (nzero : ¬P 0) (nsucc : ∀ x, ¬P x → ¬P (x + 1)) :
         ∀ x, ¬P x := by
@@ -148,8 +148,8 @@ lemma models_BPi_of_models_InductionOnPrenexHierarchy (Γ : Polarity) [V↓[ℒ�
   apply Semantics.ModelsSet.union_iff.mpr
   and_intros
   · assumption
-  · apply models_of_ss (CollectionScheme.models_of_collection (Γ := 𝚷) ?_)
-      (CollectionScheme_subset (·.hierarchy))
+  · apply models_of_ss (models_CollectionScheme_of_collection (Γ := 𝚷) ?_)
+      (Bounding.CollectionScheme_subset (·.hierarchy))
     intro R hR a h
     obtain ⟨w, hw⟩ := exists_bound_of_definable_pi Γ hR a h
     exact ⟨w + 1, fun x hx ↦ (hw x hx).imp fun u hu ↦

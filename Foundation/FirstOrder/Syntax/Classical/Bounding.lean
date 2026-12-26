@@ -174,13 +174,6 @@ end Closure
   · intro h
     induction φ using Semiformula.rec' <;> simp_all [Semiformula.Open]
 
-/-! The bounding principle for `R`. -/
-def principle (R : Operator L 2) (φ : Semiformula L ξ 2) : Formula L ξ :=
-  “∀ a, (∀ x, %R x a → ∃ y, !φ x y) → ∃ b, ∀ x, %R x a → ∃ y, %R y b ∧ !φ x y”
-
-def schema (ℬ : Bounding L) (C : Semisentence L 2 → Prop) : Theory L :=
-  Set.image2 principle {R | R ∈ ℬ} {φ | C φ}
-
 def inductionPrinciple (R : Operator L 2) (φ : Semiformula L ξ 1) : Formula L ξ :=
   “(∀ x, (∀ y, %R y x → !φ y) → !φ x) → ∀ x, !φ x”
 

@@ -2,9 +2,10 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Functions
 public import Foundation.FirstOrder.Arithmetic.TA.Basic
+public import Foundation.FirstOrder.Tarski.BoundingCollection
 
 /-!
-# Induction and least number schemata of Arithmetic
+# Induction, least number and collection schemata of Arithmetic
 
 The plain schemata are taken over prenex formulas `ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n`, the `⁺` ones
 over the broad hierarchy `ℬ[<, ℒₒᵣ].Hierarchy Γ n`.
@@ -38,9 +39,6 @@ def orderInd {ξ} (φ : Semiformula L ξ 1) : Formula L ξ :=
 
 def leastNumber {ξ} (φ : Semiformula L ξ 1) : Formula L ξ :=
   “(∃ x, !φ x) → ∃ z, !φ z ∧ ∀ x < z, ¬!φ x”
-
-def collectionAxiom {ξ} (φ : Semiformula L ξ 2) : Formula L ξ :=
-  “∀ a, (∀ x < a, ∃ y, !φ x y) → ∃ b, ∀ x < a, ∃ y < b, !φ x y”
 
 /-! ### Induction schemata -/
 
@@ -136,11 +134,8 @@ prefix:max "𝗟𝚷⁺" => LBroadPi
 
 /-! ### Collection schemata -/
 
-def CollectionScheme (Γ : ArithmeticSemiformula ℕ 2 → Prop) : Set ArithmeticSentence :=
-  { ψ | ∃ φ : ArithmeticSemiformula ℕ 2, Γ φ ∧ ψ = .univCl (collectionAxiom φ) }
-
 abbrev CollectionOnPrenexHierarchy (Γ : Polarity) (n : ℕ) : ArithmeticTheory :=
-  𝗜𝚺₀ ∪ CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n)
+  𝗜𝚺₀ ∪ ℬ[<, ℒₒᵣ].CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n)
 
 prefix:max "𝗕 " => CollectionOnPrenexHierarchy
 
@@ -156,7 +151,7 @@ prefix:max "𝗕𝚷" => BPi
 
 /-- The collection scheme for the broad hierarchy `ℬ[<, ℒₒᵣ].Hierarchy Γ n`, i.e. Buss's `BΓ_n⁺`. -/
 abbrev CollectionOnHierarchy (Γ : Polarity) (n : ℕ) : ArithmeticTheory :=
-  𝗜𝚺₀ ∪ CollectionScheme (ℬ[<, ℒₒᵣ].Hierarchy Γ n)
+  𝗜𝚺₀ ∪ ℬ[<, ℒₒᵣ].CollectionScheme (ℬ[<, ℒₒᵣ].Hierarchy Γ n)
 
 prefix:max "𝗕⁺ " => CollectionOnHierarchy
 
@@ -229,24 +224,8 @@ end
 
 /-! ### Collection scheme lemmas -/
 
-section
-
-variable {C C' : ArithmeticSemiformula ℕ 2 → Prop}
-
-lemma CollectionScheme_subset (h : ∀ {φ : ArithmeticSemiformula ℕ 2}, C φ → C' φ) :
-    CollectionScheme C ⊆ CollectionScheme C' := by
-  intro _; simp only [CollectionScheme, Set.mem_ofPred_eq, forall_exists_index, and_imp]
-  rintro φ hφ rfl; exact ⟨φ, h hφ, rfl⟩
-
-lemma mem_CollectionScheme_of_mem {φ : ArithmeticSemiformula ℕ 2} (hφ : C φ) :
-    .univCl (collectionAxiom φ) ∈ CollectionScheme C := ⟨φ, hφ, rfl⟩
-
-variable {Γ : Polarity}
-
 lemma CollectionOnPrenexHierarchy_subset_CollectionOnHierarchy : 𝗕 Γ n ⊆ 𝗕⁺ Γ n :=
-  Set.union_subset_union_right _ (CollectionScheme_subset (·.hierarchy))
-
-end
+  Set.union_subset_union_right _ (Bounding.CollectionScheme_subset (·.hierarchy))
 
 /-! ### Relations between the theories -/
 
@@ -392,18 +371,6 @@ lemma LeastNumberScheme.models_of_exists_eval_iff [V↓[ℒₒᵣ] ⊧* LeastNum
 
 end
 
-lemma CollectionScheme.models_of_exists_eval_iff {C C' : ArithmeticSemiformula ℕ 2 → Prop}
-    [V↓[ℒₒᵣ] ⊧* CollectionScheme C']
-    (h : ∀ φ, C φ → ∃ ψ, C' ψ ∧
-      ∀ (e : Fin 2 → V) (f : ℕ → V), Semiformula.Eval e f φ ↔ Semiformula.Eval e f ψ) :
-    V↓[ℒₒᵣ] ⊧* CollectionScheme C := by
-  apply Semantics.modelsSet_iff.mpr
-  rintro _ ⟨φ, hφ, rfl⟩
-  obtain ⟨ψ, hψ, H⟩ := h φ hφ
-  have : V↓[ℒₒᵣ] ⊧ .univCl (collectionAxiom ψ) :=
-    Theory.models (T := CollectionScheme C') V (mem_CollectionScheme_of_mem hψ)
-  simpa [collectionAxiom, H] using this
-
 /-! ### Monotonicity of the prenex schemata in models -/
 
 section
@@ -446,19 +413,17 @@ lemma models_LeastNumberOnPrenexHierarchy_of_le (hs : n ≤ m) [h : V↓[ℒₒ�
 
 lemma models_CollectionOnPrenexHierarchy_of_le (hs : n ≤ m) [h : V↓[ℒₒᵣ] ⊧* 𝗕 Γ m] :
     V↓[ℒₒᵣ] ⊧* 𝗕 Γ n :=
-  have : V↓[ℒₒᵣ] ⊧* CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ m) :=
+  have : V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ m) :=
     models_of_ss h Set.subset_union_right
   Semantics.ModelsSet.union_iff.mpr ⟨models_of_ss h Set.subset_union_left,
-    CollectionScheme.models_of_exists_eval_iff fun _ hφ ↦
-      (hφ.exists_eval_iff_of_le hs).imp fun _ h ↦ ⟨h.1, h.2 V⟩⟩
+    Bounding.models_CollectionScheme_prenexHierarchy_of_le hs⟩
 
 lemma models_CollectionOnPrenexHierarchy_of_lt (hs : n < m) [h : V↓[ℒₒᵣ] ⊧* 𝗕 Γ' m] :
     V↓[ℒₒᵣ] ⊧* 𝗕 Γ n :=
-  have : V↓[ℒₒᵣ] ⊧* CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ' m) :=
+  have : V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ' m) :=
     models_of_ss h Set.subset_union_right
   Semantics.ModelsSet.union_iff.mpr ⟨models_of_ss h Set.subset_union_left,
-    CollectionScheme.models_of_exists_eval_iff fun _ hφ ↦
-      (hφ.exists_eval_iff_of_lt Γ' hs).imp fun _ h ↦ ⟨h.1, h.2 V⟩⟩
+    Bounding.models_CollectionScheme_prenexHierarchy_of_lt (Γ := Γ') hs⟩
 
 end
 

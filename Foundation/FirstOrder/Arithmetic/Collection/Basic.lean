@@ -5,8 +5,8 @@ public import Foundation.FirstOrder.Arithmetic.Schemata
 /-!
 # Collection in models, and `𝗕𝚺 (n + 1)` below `𝗜𝚺⁺ (n + 1)`
 
-Collection for a definable relation in a model of a collection scheme, the converse passage from
-collection to a model of the scheme, and the collection available in a model of `𝗜𝚺⁺ (n + 1)`.
+Models of collection schemata from collection for definable relations, the directedness and
+covering schemes in models of `𝗣𝗔⁻`, the standard model, and collection in `𝗜𝚺⁺ (n + 1)`.
 
 ## References
 
@@ -22,49 +22,37 @@ open scoped FFL.FirstOrder.Bounding FFL.FirstOrder.Arithmetic
 
 open _root_.FFL.Entailment
 
-variable {V : Type*} [ORingStructure V] {R : V → V → Prop}
-         {Γ : Polarity} {n : ℕ}
+variable {V : Type*} [ORingStructure V] {Γ : Polarity} {n : ℕ}
 
-namespace CollectionScheme
-
-variable {C : ArithmeticSemiformula ℕ 2 → Prop} [V↓[ℒₒᵣ] ⊧* CollectionScheme C]
-
-lemma collection {R : V → V → Prop}
-    (hR : ∃ e : ℕ → V, ∃ φ : ArithmeticSemiformula ℕ 2, C φ ∧ ∀ x y, R x y ↔ φ.Eval ![x, y] e)
-    (a : V) (h : ∀ x < a, ∃ y, R x y) : ∃ b, ∀ x < a, ∃ y < b, R x y := by
-  obtain ⟨e, φ, hφ, hiff⟩ := hR
-  have : V↓[ℒₒᵣ] ⊧ .univCl (collectionAxiom φ) :=
-    Theory.models (T := CollectionScheme C) V (by simpa using mem_CollectionScheme_of_mem hφ)
-  have h' : ∀ (e : ℕ → V) (a : V), (∀ x < a, ∃ y, φ.Eval ![x, y] e) →
-      ∃ b, ∀ x < a, ∃ y < b, φ.Eval ![x, y] e := by
-    simpa [collectionAxiom] using this
-  simp_all
-
-end CollectionScheme
-
-lemma CollectionScheme.models_of_collection
+lemma models_CollectionScheme_of_collection
   (H : ∀ {R : V → V → Prop}, Γᴬ_[n].DefinableRel R →
       ∀ a, (∀ x < a, ∃ y, R x y) → ∃ b, ∀ x < a, ∃ y < b, R x y) :
-  V↓[ℒₒᵣ] ⊧* CollectionScheme (ℬ[<, ℒₒᵣ].Hierarchy Γ n) := by
-  apply Semantics.ModelsSet.setOf_iff.mpr
-  rintro _ ⟨φ, hφ, rfl⟩
-  suffices ∀ e : ℕ → V, ∀ a : V,
-      (∀ x < a, ∃ y, φ.Eval ![x, y] e) → ∃ b, ∀ x < a, ∃ y < b, φ.Eval ![x, y] e by
-    simpa [collectionAxiom] using this
-  intro e a
-  exact H (Bounding.definableRel_of_hierarchy hφ e) a
+  V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].CollectionScheme (ℬ[<, ℒₒᵣ].Hierarchy Γ n) := by
+  apply Bounding.models_CollectionScheme_iff.mpr
+  rintro ⟨_, rfl⟩ ⟨_, rfl⟩ R hR a
+  simpa using H hR a
+
+instance models_DirectedScheme [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].DirectedScheme := by
+  apply Semantics.modelsSet_iff.mpr
+  rintro _ ⟨⟨_, rfl⟩, rfl⟩
+  suffices ∀ x y : V, ∃ z, x < z ∧ y < z by simpa [models_iff, Bounding.directedAxiom] using this
+  intro x y
+  exact ⟨max x y + 1, by simp [lt_succ_iff_le]⟩
+
+instance models_CoveringScheme [V↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] : V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].CoveringScheme := by
+  apply Semantics.modelsSet_iff.mpr
+  rintro _ ⟨⟨_, rfl⟩, rfl⟩
+  suffices ∀ b : V, ∃ b', ∀ v < b, ∀ y < v, y < b' by
+    simpa [models_iff, Bounding.coveringAxiom] using this
+  exact fun b ↦ ⟨b, fun _ hv _ hy ↦ lt_trans hy hv⟩
 
 namespace CollectionOnPrenexHierarchy
 
 variable (Γ : Polarity) (n : ℕ) [V↓[ℒₒᵣ] ⊧* 𝗕 Γ n]
 
-instance models_CollectionScheme : V↓[ℒₒᵣ] ⊧* CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n) :=
+instance models_CollectionScheme :
+    V↓[ℒₒᵣ] ⊧* ℬ[<, ℒₒᵣ].CollectionScheme (ℬ[<, ℒₒᵣ].PrenexHierarchy Γ n) :=
   models_of_subtheory ‹_›
-
-lemma collection (hR : PrenexDefinableRel Γ n R) (a : V)
-    (h : ∀ x < a, ∃ y, R x y) : ∃ b, ∀ x < a, ∃ y < b, R x y := by
-  obtain ⟨e, φ, hφ, hiff⟩ := hR.exists_eval_iff
-  apply CollectionScheme.collection ⟨e, φ, hφ, fun x y ↦ by simpa using hiff ![x, y]⟩ a h
 
 end CollectionOnPrenexHierarchy
 
@@ -77,8 +65,8 @@ instance models_CollectionOnPrenexHierarchy (Γ : Polarity) (n : ℕ) : ℕ↓[�
   and_intros
   · infer_instance
   · apply models_of_ss
-      (CollectionScheme.models_of_collection ?_)
-      (CollectionScheme_subset (·.hierarchy))
+      (models_CollectionScheme_of_collection ?_)
+      (Bounding.CollectionScheme_subset (·.hierarchy))
     intro R _ a h
     choose! g hg using h
     use (Finset.range a).sup g + 1
@@ -125,8 +113,8 @@ instance IBroadSigma.models_BSigma_succ [V↓[ℒₒᵣ] ⊧* 𝗜𝚺⁺(n + 1)
   and_intros
   · exact models_of_ss inferInstance (ISigmaZero_subset_IBroadSigma (n := n + 1))
   · exact models_of_ss
-      (CollectionScheme.models_of_collection (Γ := 𝚺) IBroadSigma.collection)
-      (CollectionScheme_subset (·.hierarchy))
+      (models_CollectionScheme_of_collection (Γ := 𝚺) IBroadSigma.collection)
+      (Bounding.CollectionScheme_subset (·.hierarchy))
 
 @[instance]
 theorem BSigma_weakerThan_IBroadSigma : 𝗕𝚺 (n + 1) ⪯ 𝗜𝚺⁺ (n + 1) :=

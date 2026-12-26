@@ -14,7 +14,7 @@ variable {L : Language} [L.Encodable] [L.LORDefinable]
 
 /-- The axioms of `T` are defined in `ℕ` by the `Γ`-prenex formula `prenex T` of level `s`. -/
 class Presentation (T : Theory L) (Γ : outParam Polarity) (s : outParam ℕ) where
-  prenex (T) : ℬ[<, ℒₒᵣ].Prenex Γ s Empty 1
+  prenex (T) : ℬ[<, ℒₒᵣ].Prenex Empty Γ s 1
   mem_iff : ∀ σ : Sentence L, ℕ↓[ℒₒᵣ] ⊧ prenex.val/[⌜σ⌝] ↔ σ ∈ T
 
 variable [L.Primcodable]
@@ -59,15 +59,20 @@ open FFL.FirstOrder.Arithmetic
 variable {L : Language} [L.Encodable]
 variable {T U : Theory L} {σ : Sentence L}
 
+/-- The presentation of `T` with each block of quantifiers contracted to a single one. -/
+def Presentation.alternatingPrenex (T : Theory L) [T.Presentation 𝚺 1] :
+    ℬ[<, ℒₒᵣ].AlternatingPrenex 𝚺 1 Empty 1 :=
+  (Presentation.prenex T).toAlternatingPrenex ⟨_, rfl⟩
+
 section
 
 variable {V : Type*} [ORingStructure V]
 
 def axiomClass (T : Theory L) [T.Presentation 𝚺 1] : Set V :=
-  {p | V ⊧/![p] (Presentation.prenex T).val}
+  {p | V ⊧/![p] (Presentation.alternatingPrenex T).val}
 
 def isAxiomWitness (T : Theory L) [T.Presentation 𝚺 1] : 𝚺ᴬ₀.Semisentence 2 :=
-  .mkSigma (Presentation.prenex T).matrix.val
+  .mkSigma (Presentation.alternatingPrenex T).matrix.val
 
 def IsAxiomWitness (T : Theory L) [T.Presentation 𝚺 1] (w p : V) : Prop :=
   V ⊧/![w, p] T.isAxiomWitness.val
@@ -76,7 +81,8 @@ variable [T.Presentation 𝚺 1]
 
 instance axiomClass.defined :
     𝚺ᴬ₁-Predicate[V] (· ∈ T.axiomClass) via
-      .mkSigma (Presentation.prenex T).val Bounding.Prenex.val_hierarchy :=
+      .mkSigma (Presentation.alternatingPrenex T).val
+        Bounding.AlternatingPrenex.val_hierarchy :=
   .mk fun v ↦ by simp [axiomClass, ← Matrix.fun_eq_vec_one]
 
 instance axiomClass.definable : 𝚺ᴬ₁-Predicate[V] (· ∈ T.axiomClass) :=
@@ -94,13 +100,15 @@ instance IsAxiomWitness.definable (ℌ : Bounding.HierarchySymbol ℬ[<, ℒₒ�
   .of_zero IsAxiomWitness.defined.to_definable
 
 lemma mem_axiomClass_iff {p : V} : p ∈ T.axiomClass ↔ ∃ w, T.IsAxiomWitness w p := by
-  simp [axiomClass, IsAxiomWitness, isAxiomWitness, Bounding.Prenex.val]
+  simp [axiomClass, IsAxiomWitness, isAxiomWitness, Bounding.AlternatingPrenex.val,
+    -Bounding.AlternatingPrenex.val_sigmaInv]
 
 variable [L.LORDefinable]
 
-@[simp] lemma quote_mem_axiomClass_iff : (⌜σ⌝ : ℕ) ∈ T.axiomClass ↔ σ ∈ T := by
-  simpa [axiomClass, -Bounding.Prenex.val_sigmaInv] using
-    Presentation.mem_iff (T := T) σ
+@[simp] lemma quote_mem_axiomClass_iff : (⌜σ⌝ : ℕ) ∈ T.axiomClass ↔ σ ∈ T :=
+  (Bounding.Prenex.models_toAlternatingPrenex
+    (directedCollection_of_models_CollectionOnPrenexHierarchy ℕ 𝚺 1) _ _).trans <| by
+    simpa using Presentation.mem_iff (T := T) σ
 
 lemma exists_isAxiomWitness (h : σ ∈ T) : ∃ w : ℕ, T.IsAxiomWitness w ⌜σ⌝ :=
   mem_axiomClass_iff.mp (quote_mem_axiomClass_iff.mpr h)
@@ -144,6 +152,17 @@ end
 
 namespace Presentation
 
+abbrev add (dT : T.Presentation 𝚺 1) (dU : U.Presentation 𝚺 1) : (T ∪ U).Presentation 𝚺 1 where
+  prenex := ((alternatingPrenex T).or ⟨_, rfl⟩ (alternatingPrenex U)).toPrenex
+  mem_iff σ := by
+    have h := directedCollection_of_models_CollectionOnPrenexHierarchy ℕ 𝚺 1;
+    simpa [alternatingPrenex, Bounding.AlternatingPrenex.models_or h,
+      Bounding.Prenex.models_toAlternatingPrenex h, -Bounding.AlternatingPrenex.val_sigmaInv]
+      using or_congr (dT.mem_iff σ) (dU.mem_iff σ)
+
+instance [T.Presentation 𝚺 1] [U.Presentation 𝚺 1] : (T ∪ U).Presentation 𝚺 1 :=
+  add inferInstance inferInstance
+
 variable [L.LORDefinable]
 
 abbrev ofEq {Γ : Polarity} {s : ℕ} (dT : T.Presentation Γ s) (h : T = U) :
@@ -152,27 +171,19 @@ abbrev ofEq {Γ : Polarity} {s : ℕ} (dT : T.Presentation Γ s) (h : T = U) :
   mem_iff := by rcases h; exact dT.mem_iff
 
 instance empty : (∅ : Theory L).Presentation 𝚺 1 where
-  prenex := .falsum
-  mem_iff σ := by simp [models_iff, Bounding.Prenex.models_falsum, -Bounding.Prenex.val_sigmaInv]
+  prenex := Bounding.AlternatingPrenex.falsum.toPrenex
+  mem_iff σ := by
+    simp [Bounding.AlternatingPrenex.models_falsum,
+      -Bounding.AlternatingPrenex.val_sigmaInv]
 
 abbrev singleton (φ : Sentence L) : Theory.Presentation {φ} 𝚺 1 where
-  prenex := .ofΔ₀ ⟨“x. x = ↑(Encodable.encode φ)”,
-    (Bounding.Hierarchy.zero_iff_bounded (Γ := 𝚺)).mp (by simp)⟩ 𝚺 1
-  mem_iff σ := by simp [Bounding.Prenex.models_ofΔ₀, Sentence.quote_eq_encode,
-    -Bounding.Prenex.val_sigmaInv]
+  prenex := (Bounding.AlternatingPrenex.ofΔ₀ ⟨“x. x = ↑(Encodable.encode φ)”,
+    (Bounding.Hierarchy.zero_iff_bounded (Γ := 𝚺)).mp (by simp)⟩ 𝚺 1).toPrenex
+  mem_iff σ := by
+    simp [Bounding.AlternatingPrenex.models_ofΔ₀, Sentence.quote_eq_encode,
+      -Bounding.AlternatingPrenex.val_sigmaInv]
 
 instance (φ : Sentence L) : Theory.Presentation {φ} 𝚺 1 := singleton φ
-
-abbrev add (dT : T.Presentation 𝚺 1) (dU : U.Presentation 𝚺 1) : (T ∪ U).Presentation 𝚺 1 where
-  prenex := prenex T ⋎ prenex U
-  mem_iff σ := by
-    have hT := dT.mem_iff σ;
-    have hU := dU.mem_iff σ;
-    simp_all [Bounding.Prenex.or_succ_sigma, Bounding.Prenex.val, Bounding.Prenex.sigma,
-      Bounding.Prenex.sigmaInv, exists_or]
-
-instance [T.Presentation 𝚺 1] [U.Presentation 𝚺 1] : (T ∪ U).Presentation 𝚺 1 :=
-  add inferInstance inferInstance
 
 abbrev ofList (l : List (Sentence L)) : Theory.Presentation {φ | φ ∈ l} 𝚺 1 :=
   match l with
@@ -193,19 +204,25 @@ variable {V : Type*} [ORingStructure V]
 
 @[simp] lemma mem_axiomClass_union [T.Presentation 𝚺 1] [U.Presentation 𝚺 1] {p : V} :
     p ∈ (T ∪ U).axiomClass ↔ p ∈ T.axiomClass ∨ p ∈ U.axiomClass := by
-  change V ⊧/![p] (Presentation.prenex T ⋎ Presentation.prenex U).val ↔ _;
-  simp [Bounding.Prenex.or_succ_sigma, Bounding.Prenex.val, Bounding.Prenex.sigma,
-    Bounding.Prenex.sigmaInv, exists_or, axiomClass]
+  have h : Bounding.DirectedCollection (ℬ := ℬ[<, ℒₒᵣ]) ⟨_, rfl⟩ V 0 :=
+    ⟨fun h ↦ by omega, fun _ h ↦ by omega⟩;
+  have e : Presentation.alternatingPrenex (T ∪ U) =
+      (Presentation.alternatingPrenex T).or ⟨_, rfl⟩ (Presentation.alternatingPrenex U) :=
+    Bounding.AlternatingPrenex.toAlternatingPrenex_toPrenex _ _;
+  simp [axiomClass, e, Bounding.AlternatingPrenex.models_or_sigma h,
+    -Bounding.AlternatingPrenex.val_sigmaInv]
 
 variable [L.LORDefinable]
 
 @[simp] lemma axiomClass_empty : (∅ : Theory L).axiomClass = (∅ : Set V) := by
   ext p;
-  exact iff_of_false (Bounding.Prenex.models_falsum ![p]).mp id
+  have e : Presentation.alternatingPrenex (∅ : Theory L) = .falsum :=
+    Bounding.AlternatingPrenex.toAlternatingPrenex_toPrenex _ _;
+  simp [axiomClass, e, Bounding.AlternatingPrenex.models_falsum,
+    -Bounding.AlternatingPrenex.val_sigmaInv]
 
 @[simp] lemma not_isAxiomWitness_empty {w p : V} :
-    ¬(∅ : Theory L).IsAxiomWitness w p := fun h ↦ by
-  simpa using mem_axiomClass_iff.mpr ⟨w, h⟩
+    ¬(∅ : Theory L).IsAxiomWitness w p := id
 
 end
 

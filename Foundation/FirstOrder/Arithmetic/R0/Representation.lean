@@ -410,7 +410,8 @@ section deltaZeroGraph
   simp [codeOfPartrec']
 
 noncomputable def deltaZeroGraph (f : ℕ → ℕ) : 𝚺ᴬ₀.Semisentence 3 := .mkSigma
-  “x y v. !(codeOfPartrec'_sigma1 fun v ↦ Part.some (f (v.get 0))).prenex.sigmaInv.val v y x”
+  “x y v. !(codeOfPartrec'_sigma1 fun v ↦
+    Part.some (f (v.get 0))).alternatingPrenex.sigmaInv.val v y x”
 
 lemma deltaZeroGraph_spec {f : ℕ → ℕ} (hf : Computable f) (n m : ℕ) :
     m = f n ↔ ∃ k, ℕ ⊧/![n, m, k] (deltaZeroGraph f).val := by
@@ -418,8 +419,8 @@ lemma deltaZeroGraph_spec {f : ℕ → ℕ} (hf : Computable f) (n m : ℕ) :
     Nat.Partrec'.of_part <| hf.comp (Primrec.to_comp (by primrec))
   have h := codeOfPartrec'_sigma1 fun v : List.Vector ℕ 1 ↦ Part.some (f (v.get 0))
   have := (codeOfPartrec'_spec hF (y := m) (v := ![n])).symm.trans
-    (((Bounding.Prenex.models_exists_prenex.{_, 0} (Γ' := 𝚺) h).choose_spec ℕ (m :> ![n])
-      Empty.elim).trans (h.prenex.models_sigmaInv _))
+    (((Bounding.AlternatingPrenex.exists_models_iff_of_hierarchy.{_, 0} (Γ' := 𝚺) h).choose_spec
+      ℕ (m :> ![n]) Empty.elim).trans (h.alternatingPrenex.models_sigmaInv _))
   simpa [deltaZeroGraph] using this
 
 end deltaZeroGraph
