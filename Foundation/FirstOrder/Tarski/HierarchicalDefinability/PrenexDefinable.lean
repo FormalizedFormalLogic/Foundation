@@ -64,7 +64,18 @@ lemma exists_eval_iff [Nonempty M] (h : ℬ.PrenexDefinable Γ s P) :
   obtain ⟨e, g, H⟩ := φ.exists_eval_rewriteMap_iff;
   exact ⟨e, _, hs.rew _, fun v ↦ (hφ v).symm.trans (H v).symm⟩;
 
-lemma of_definable [Nonempty M] {R : ℬ} (hM : DirectedCollection R M s)
+lemma of_prenexHierarchy {ξ : Type*} {m : ℕ} {θ : Semiformula L ξ (m + 2)}
+    (hθ : ℬ.PrenexHierarchy Γ s θ) (e : Fin m → M) (f : ξ → M) :
+    ℬ.PrenexDefinableRel Γ s fun x y ↦ θ.Eval (y :> x :> e) f := by
+  use Rew.bind (#1 :> #0 :> fun i ↦ &(e i)) (fun x ↦ &(f x)) ▹ θ;
+  constructor;
+  · exact hθ.rew _;
+  · intro v;
+    rw [Semiformula.eval_rew];
+    congr!;
+    exact Fin.funext_two (by simp) (by simp) fun i ↦ by simp;
+
+lemma of_directedCollection [Nonempty M] {R : ℬ} (hM : DirectedCollection R M s)
     (hP : Γ-[ℬ, s].Definable P) : ℬ.PrenexDefinable Γ s P := by
   obtain ⟨φ, hφ⟩ := hP;
   obtain ⟨ψ, hψ⟩ := AlternatingPrenex.exists_eval_iff_of_hierarchy R φ.polarity_prop;

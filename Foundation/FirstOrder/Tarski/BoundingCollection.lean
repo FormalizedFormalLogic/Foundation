@@ -46,6 +46,13 @@ lemma CollectionScheme.collection [M↓[L] ⊧* ℬ.CollectionScheme C] (R' R : 
       Theory.models (T := ℬ.CollectionScheme C) M (mem_CollectionScheme_of_mem R' R hφ);
   simpa [hP] using h₁ e a (by simpa [hP] using h);
 
+lemma CollectionScheme.collection_of_prenexDefinable
+    [M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy Γ n)] (R' R : ℬ) {P : M → M → Prop}
+    (hP : ℬ.PrenexDefinableRel Γ n P) (a : M) (h : ∀ x, R'.val.val ![x, a] → ∃ y, P x y) :
+    ∃ b, ∀ x, R'.val.val ![x, a] → ∃ y, R.val.val ![y, b] ∧ P x y := by
+  obtain ⟨e, φ, hφ, H⟩ := hP.exists_eval_iff;
+  exact collection (C := ℬ.PrenexHierarchy Γ n) R' R ⟨e, φ, hφ, fun x y ↦ H ![x, y]⟩ a h;
+
 lemma CollectionScheme.models_of_exists_eval_iff [M↓[L] ⊧* ℬ.CollectionScheme C']
     (h : ∀ φ, C φ → ∃ ψ, C' ψ ∧
       ∀ (e : Fin 2 → M) (f : ℕ → M), φ.Eval e f ↔ ψ.Eval e f) :
@@ -87,6 +94,291 @@ lemma models_CollectionScheme_prenexHierarchy_of_lt (h : n < m)
   exact CollectionScheme.models_of_exists_eval_iff fun _ hφ ↦
     (hφ.exists_eval_iff_of_lt Γ h).imp fun _ h ↦ ⟨h.1, h.2 M⟩;
 
+/-! ### Prenex normal form -/
+
+namespace Prenex
+
+universe w
+
+variable {ξ ξ₁ ξ₂ : Type*} {s n₁ n₂ : ℕ}
+
+private def CollectionEquiv.{w', u, v} {L : Language.{u}} {ξ : Type v} (ℬ : Bounding L) (s : ℕ)
+    {n : ℕ} (φ ψ : Semiformula L ξ n) : Prop :=
+  ∀ (M : Type w') [Nonempty M] [Tarski.Structure L M]
+    [M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚺 s)] (e : Fin n → M) (f : ξ → M),
+      φ.Eval e f ↔ ψ.Eval e f
+
+private def HasPrenex.{w', u, v} {L : Language.{u}} {ξ : Type v} (ℬ : Bounding L) (Γ : Polarity)
+    (s : ℕ) {n : ℕ} (φ : Semiformula L ξ n) : Prop :=
+  ∃ ψ, ℬ.PrenexHierarchy Γ s ψ ∧ CollectionEquiv.{w'} ℬ s φ ψ
+
+private inductive SigmaBlock.{w', u, v} {L : Language.{u}} {ξ : Type v} (ℬ : Bounding L) (s : ℕ) :
+    ℕ → {n : ℕ} → Semiformula L ξ n → Prop
+  | zero {n : ℕ} {φ ψ : Semiformula L ξ n} :
+    HasPrenex.{w'} ℬ 𝚷 s ψ → CollectionEquiv.{w'} ℬ (s + 1) φ ψ → SigmaBlock ℬ s 0 φ
+  | succ {n k : ℕ} {φ : Semiformula L ξ n} {ψ : Semiformula L ξ (n + 1)} :
+    SigmaBlock ℬ s k ψ → CollectionEquiv.{w'} ℬ (s + 1) φ (∃¹ ψ) → SigmaBlock ℬ s (k + 1) φ
+
+private lemma CollectionEquiv.succ {φ ψ : Semiformula L ξ n} (h : CollectionEquiv.{w} ℬ s φ ψ) :
+    CollectionEquiv.{w} ℬ (s + 1) φ ψ := fun M _ _ _ ↦
+  have : M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚺 s) :=
+    models_CollectionScheme_prenexHierarchy_of_le s.le_succ;
+  h M
+
+private lemma CollectionEquiv.trans {φ ψ χ : Semiformula L ξ n} (h₁ : CollectionEquiv.{w} ℬ s φ ψ)
+    (h₂ : CollectionEquiv.{w} ℬ s ψ χ) : CollectionEquiv.{w} ℬ s φ χ :=
+  fun M _ _ _ e f ↦ (h₁ M e f).trans (h₂ M e f)
+
+private lemma CollectionEquiv.rew {φ ψ : Semiformula L ξ₁ n₁} (h : CollectionEquiv.{w} ℬ s φ ψ)
+    (ω : Rew L ξ₁ n₁ ξ₂ n₂) : CollectionEquiv.{w} ℬ s (ω ▹ φ) (ω ▹ ψ) :=
+  fun M _ _ _ e f ↦ by simpa only [Semiformula.eval_rew] using h M _ _
+
+namespace HasPrenex
+
+variable {φ ψ : Semiformula L ξ n}
+
+private lemma of_prenexHierarchy (h : ℬ.PrenexHierarchy Γ s φ) : HasPrenex.{w} ℬ Γ s φ :=
+  ⟨φ, h, fun _ _ _ _ _ _ ↦ .rfl⟩
+
+private lemma of_equiv (h : HasPrenex.{w} ℬ Γ s ψ) (H : CollectionEquiv.{w} ℬ s φ ψ) :
+    HasPrenex.{w} ℬ Γ s φ := h.imp fun _ h ↦ ⟨h.1, H.trans h.2⟩
+
+private lemma neg (h : HasPrenex.{w} ℬ Γ s φ) : HasPrenex.{w} ℬ Γ.alt s (∼φ) := by
+  obtain ⟨ψ, hψ, H⟩ := h;
+  exact ⟨∼ψ, hψ.neg, fun M _ _ _ e f ↦ by simp [H M]⟩;
+
+private lemma of_neg (h : HasPrenex.{w} ℬ Γ.alt s (∼φ)) : HasPrenex.{w} ℬ Γ s φ := by
+  simpa using h.neg
+
+private lemma rew {φ : Semiformula L ξ₁ n₁} (h : HasPrenex.{w} ℬ Γ s φ) (ω : Rew L ξ₁ n₁ ξ₂ n₂) :
+    HasPrenex.{w} ℬ Γ s (ω ▹ φ) := by
+  obtain ⟨ψ, hψ, H⟩ := h;
+  exact ⟨ω ▹ ψ, hψ.rew ω, H.rew ω⟩;
+
+private lemma alt_succ (h : HasPrenex.{w} ℬ Γ s φ) (Γ' : Polarity) :
+    HasPrenex.{w} ℬ Γ' (s + 1) φ := by
+  obtain ⟨ψ, hψ, H⟩ := h;
+  obtain ⟨χ, hχ, H'⟩ := hψ.exists_eval_iff_of_lt Γ' s.lt_succ_self;
+  exact ⟨χ, hχ, H.succ.trans fun M _ _ _ ↦ H' M⟩;
+
+private lemma sigma {φ : Semiformula L ξ (n + 1)} (h : HasPrenex.{w} ℬ 𝚷 s φ) :
+    HasPrenex.{w} ℬ 𝚺 (s + 1) (∃¹ φ) := by
+  obtain ⟨ψ, hψ, H⟩ := h;
+  exact ⟨_, hψ.sigma, fun M _ _ _ e f ↦ by simp [H.succ M]⟩;
+
+private lemma exs {φ : Semiformula L ξ (n + 1)} (h : HasPrenex.{w} ℬ 𝚺 (s + 1) φ) :
+    HasPrenex.{w} ℬ 𝚺 (s + 1) (∃¹ φ) := by
+  obtain ⟨ψ, hψ, H⟩ := h;
+  exact ⟨_, hψ.exs, fun M _ _ _ e f ↦ by simp [H M]⟩;
+
+private lemma exists_sigmaBlock (h : HasPrenex.{w} ℬ 𝚺 (s + 1) φ) :
+    ∃ k, SigmaBlock.{w} ℬ s k φ := by
+  obtain ⟨ψ, hψ, H⟩ := h;
+  suffices ∀ {n} {ψ : Semiformula L ξ n}, ℬ.PrenexHierarchy 𝚺 (s + 1) ψ →
+      ∃ k χ, SigmaBlock.{w} ℬ s k χ ∧ ψ = ∃¹ χ by
+    obtain ⟨k, χ, hχ, rfl⟩ := this hψ;
+    exact ⟨k + 1, .succ hχ H⟩;
+  intro n ψ hψ;
+  generalize hΓ : (𝚺 : Polarity) = Γ at hψ;
+  generalize ht : s + 1 = t at hψ;
+  induction hψ with
+  | zero | pi | all => simp_all;
+  | sigma h =>
+    obtain rfl : s = _ := by simpa using ht;
+    exact ⟨0, _, .zero (of_prenexHierarchy h) fun _ _ _ _ _ _ ↦ .rfl, rfl⟩;
+  | exs _ ih =>
+    obtain ⟨k, χ, hχ, rfl⟩ := ih hΓ ht;
+    exact ⟨k + 1, _, .succ hχ fun _ _ _ _ _ _ ↦ .rfl, rfl⟩;
+
+end HasPrenex
+
+namespace SigmaBlock
+
+variable {k : ℕ}
+
+private lemma hasPrenex {φ : Semiformula L ξ n} (h : SigmaBlock.{w} ℬ s k φ) :
+    HasPrenex.{w} ℬ 𝚺 (s + 1) φ := by
+  induction h with
+  | zero h H => exact (h.alt_succ 𝚺).of_equiv H;
+  | succ _ H ih => exact ih.exs.of_equiv H;
+
+private lemma rew {φ : Semiformula L ξ₁ n₁} (h : SigmaBlock.{w} ℬ s k φ)
+    (ω : Rew L ξ₁ n₁ ξ₂ n₂) : SigmaBlock.{w} ℬ s k (ω ▹ φ) := by
+  induction h generalizing n₂ with
+  | zero h H => exact .zero (h.rew ω) (H.rew ω);
+  | succ _ H ih => exact .succ (ih ω.q) (by simpa using H.rew ω);
+
+private lemma bexs {R : ℬ}
+    (lower : ∀ {n} (u : Semiterm L ξ n) {φ : Semiformula L ξ (n + 1)}, HasPrenex.{w} ℬ 𝚷 s φ →
+      HasPrenex.{w} ℬ 𝚷 s (∃¹[R.val.operator ![#0, Rew.bShift u]] φ))
+    {φ : Semiformula L ξ (n + 1)} (h : SigmaBlock.{w} ℬ s k φ) (u : Semiterm L ξ n) :
+    SigmaBlock.{w} ℬ s k (∃¹[R.val.operator ![#0, Rew.bShift u]] φ) := by
+  induction k generalizing n with
+  | zero =>
+    rcases h with ⟨h, H⟩;
+    exact .zero (lower u h) fun M _ _ _ e f ↦ by simp [H M];
+  | succ k ih =>
+    rcases h with _ | @⟨_, _, _, ψ, h, H⟩;
+    apply SigmaBlock.succ (ih (h.rew (Rew.subst (#1 :> #0 :> (#·.succ.succ)))) (Rew.bShift u));
+    intro M _ _ _ e f;
+    have hswap : ∀ x y : M, (ψ ⇜ (#1 :> #0 :> (#·.succ.succ))).Eval (x :> y :> e) f ↔
+        ψ.Eval (y :> x :> e) f := by
+      intro x y;
+      rw [Semiformula.eval_substs];
+      congr!;
+      exact Fin.funext_two (by simp) (by simp) fun i ↦ by simp;
+    simp [H M, hswap];
+    grind;
+
+private lemma ball {R : ℬ}
+    (lower : ∀ {n} (u : Semiterm L ξ n) {φ : Semiformula L ξ (n + 1)}, HasPrenex.{w} ℬ 𝚷 s φ →
+      HasPrenex.{w} ℬ 𝚷 s (∀¹[R.val.operator ![#0, Rew.bShift u]] φ) ∧
+      HasPrenex.{w} ℬ 𝚷 s (∃¹[R.val.operator ![#0, Rew.bShift u]] φ))
+    {φ : Semiformula L ξ (n + 1)} (h : SigmaBlock.{w} ℬ s k φ) (u : Semiterm L ξ n) :
+    HasPrenex.{w} ℬ 𝚺 (s + 1) (∀¹[R.val.operator ![#0, Rew.bShift u]] φ) := by
+  induction k generalizing n with
+  | zero =>
+    rcases h with ⟨h, H⟩;
+    exact ((lower u h).1.alt_succ 𝚺).of_equiv fun M _ _ _ e f ↦ by simp [H M];
+  | succ k ih =>
+    rcases h with _ | @⟨_, _, _, ψ, h, H⟩;
+    have h' := (h.rew (Rew.subst (#0 :> #1 :> (#·.succ.succ.succ)))).bexs
+      (fun u _ h ↦ (lower u h).2) #1;
+    apply (ih h' (Rew.bShift u)).exs.of_equiv;
+    intro M _ _ _ e f;
+    obtain ⟨χ, hχ, Hχ⟩ := h.hasPrenex;
+    suffices (∀ x, R.val.val ![x, u.val e f] → ∃ y, ψ.Eval (y :> x :> e) f) ↔
+        ∃ b, ∀ x, R.val.val ![x, u.val e f] → ∃ y, R.val.val ![y, b] ∧ ψ.Eval (y :> x :> e) f by
+      simpa [H M, Semiformula.eval_insert2, -Semiformula.eval_substs] using this;
+    have := CollectionScheme.collection_of_prenexDefinable R R
+      (PrenexDefinable.of_prenexHierarchy hχ e f) (u.val e f);
+    exact ⟨by simpa [← Hχ M] using this, by grind⟩;
+
+end SigmaBlock
+
+namespace HasPrenex
+
+private lemma binary (op : ∀ {n}, Semiformula L ξ n → Semiformula L ξ n → Semiformula L ξ n)
+    (F : Prop → Prop → Prop)
+    (hop : ∀ (M : Type w) [Tarski.Structure L M] {n} (φ ψ : Semiformula L ξ n) (e : Fin n → M) f,
+      (op φ ψ).Eval e f ↔ F (φ.Eval e f) (ψ.Eval e f))
+    (hl : ∀ (M : Type w) [Nonempty M] (p : M → Prop) q, F (∃ x, p x) q ↔ ∃ x, F (p x) q)
+    (hr : ∀ (M : Type w) [Nonempty M] p (q : M → Prop), F p (∃ x, q x) ↔ ∃ x, F p (q x))
+    (lower : ∀ {n} {φ ψ : Semiformula L ξ n}, HasPrenex.{w} ℬ 𝚷 s φ → HasPrenex.{w} ℬ 𝚷 s ψ →
+      HasPrenex.{w} ℬ 𝚷 s (op φ ψ))
+    {φ ψ : Semiformula L ξ n} (hφ : HasPrenex.{w} ℬ 𝚺 (s + 1) φ)
+    (hψ : HasPrenex.{w} ℬ 𝚺 (s + 1) ψ) : HasPrenex.{w} ℬ 𝚺 (s + 1) (op φ ψ) := by
+  obtain ⟨k, hk⟩ := hφ.exists_sigmaBlock;
+  clear hφ;
+  induction hk with
+  | @zero _ φ φ' hφ Hφ =>
+    obtain ⟨l, hl⟩ := hψ.exists_sigmaBlock;
+    clear hψ;
+    induction hl with
+    | zero hψ Hψ =>
+      exact ((lower hφ hψ).alt_succ 𝚺).of_equiv fun M _ _ _ e f ↦ by simp [hop, Hφ M, Hψ M];
+    | succ _ Hψ ih =>
+      exact (ih (hφ.rew Rew.bShift) (Hφ.rew Rew.bShift)).exs.of_equiv
+        fun M _ _ _ e f ↦ by simp [hop, Hψ M, hr];
+  | succ _ Hφ ih =>
+    exact (ih (hψ.rew Rew.bShift)).exs.of_equiv fun M _ _ _ e f ↦ by simp [hop, Hφ M, hl];
+
+private lemma and_or {φ ψ : Semiformula L ξ n} (hφ : HasPrenex.{w} ℬ Γ s φ)
+    (hψ : HasPrenex.{w} ℬ Γ s ψ) :
+    HasPrenex.{w} ℬ Γ s (φ ⋏ ψ) ∧ HasPrenex.{w} ℬ Γ s (φ ⋎ ψ) := by
+  induction s generalizing Γ n with
+  | zero =>
+    obtain ⟨φ', hφ', Hφ⟩ := hφ;
+    obtain ⟨ψ', hψ', Hψ⟩ := hψ;
+    have hφ' := PrenexHierarchy.zero_iff_bounded.mp hφ';
+    have hψ' := PrenexHierarchy.zero_iff_bounded.mp hψ';
+    exact ⟨⟨_, .zero Γ (hφ'.and hψ'), fun M _ _ _ e f ↦ by simp [Hφ M, Hψ M]⟩,
+      ⟨_, .zero Γ (hφ'.or hψ'), fun M _ _ _ e f ↦ by simp [Hφ M, Hψ M]⟩⟩;
+  | succ s ih =>
+    have h : ∀ {φ ψ : Semiformula L ξ n}, HasPrenex.{w} ℬ 𝚺 (s + 1) φ →
+        HasPrenex.{w} ℬ 𝚺 (s + 1) ψ →
+          HasPrenex.{w} ℬ 𝚺 (s + 1) (φ ⋏ ψ) ∧ HasPrenex.{w} ℬ 𝚺 (s + 1) (φ ⋎ ψ) := by
+      intro φ ψ hφ hψ;
+      constructor;
+      · exact binary (· ⋏ ·) And (by simp) (by simp) (by simp) (fun hφ hψ ↦ (ih hφ hψ).1) hφ hψ;
+      · exact binary (· ⋎ ·) Or (by simp) (fun M _ _ _ ↦ by simp [exists_or])
+          (fun M _ _ _ ↦ by simp [exists_or]) (fun hφ hψ ↦ (ih hφ hψ).2) hφ hψ;
+    rcases Γ with _ | _;
+    · exact h hφ hψ;
+    · have h := h hφ.neg hψ.neg;
+      exact ⟨.of_neg (by simpa using h.2), .of_neg (by simpa using h.1)⟩;
+
+private lemma ball_bexs (R : ℬ) (u : Semiterm L ξ n) {φ : Semiformula L ξ (n + 1)}
+    (hφ : HasPrenex.{w} ℬ Γ s φ) :
+    HasPrenex.{w} ℬ Γ s (∀¹[R.val.operator ![#0, Rew.bShift u]] φ) ∧
+      HasPrenex.{w} ℬ Γ s (∃¹[R.val.operator ![#0, Rew.bShift u]] φ) := by
+  induction s generalizing Γ n with
+  | zero =>
+    obtain ⟨φ', hφ', H⟩ := hφ;
+    have hφ' := PrenexHierarchy.zero_iff_bounded.mp hφ';
+    exact ⟨⟨_, .zero Γ (.ball R.prop (Rew.bShift_positive u) hφ'),
+        fun M _ _ _ e f ↦ by simp [H M]⟩,
+      ⟨_, .zero Γ (.bexs R.prop (Rew.bShift_positive u) hφ'), fun M _ _ _ e f ↦ by simp [H M]⟩⟩;
+  | succ s ih =>
+    have h : ∀ {φ : Semiformula L ξ (n + 1)}, HasPrenex.{w} ℬ 𝚺 (s + 1) φ →
+        HasPrenex.{w} ℬ 𝚺 (s + 1) (∀¹[R.val.operator ![#0, Rew.bShift u]] φ) ∧
+          HasPrenex.{w} ℬ 𝚺 (s + 1) (∃¹[R.val.operator ![#0, Rew.bShift u]] φ) := by
+      intro φ hφ;
+      obtain ⟨k, hφ⟩ := hφ.exists_sigmaBlock;
+      exact ⟨hφ.ball (fun u _ ↦ ih u) u, (hφ.bexs (fun u _ h ↦ (ih u h).2) u).hasPrenex⟩;
+    rcases Γ with _ | _;
+    · exact h hφ;
+    · have h := h hφ.neg;
+      exact ⟨.of_neg (by simpa using h.2), .of_neg (by simpa using h.1)⟩;
+
+end HasPrenex
+
+/-- - [HP98] -/
+theorem exists_eval_iff_of_hierarchy {φ : Semiformula L ξ n} (h : ℬ.Hierarchy Γ s φ) :
+    ∃ φ' : ℬ.Prenex ξ Γ s n,
+      ∀ (M : Type*) [Nonempty M] [Tarski.Structure L M]
+        [M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚺 s)] (e : Fin n → M) (f : ξ → M),
+          φ.Eval e f ↔ φ'.val.Eval e f := by
+  suffices HasPrenex ℬ Γ s φ by
+    obtain ⟨_, hψ, H⟩ := this;
+    obtain ⟨φ', rfl⟩ := prenexHierarchy_iff_exists_prenex.mp hψ;
+    exact ⟨φ', H⟩;
+  induction h with
+  | bounded Γ s n h =>
+    obtain ⟨ψ, hψ, H⟩ := PrenexHierarchy.exists_eval_iff_of_deltaZero (.bounded 𝚺 0 _ h) Γ s;
+    exact ⟨ψ, hψ, fun M _ _ _ ↦ H M⟩;
+  | and _ _ ihφ ihψ => exact (ihφ.and_or ihψ).1;
+  | or _ _ ihφ ihψ => exact (ihφ.and_or ihψ).2;
+  | ball hR pos _ ih =>
+    obtain ⟨u, rfl⟩ := Rew.positive_iff.mp pos;
+    exact (ih.ball_bexs ⟨_, hR⟩ u).1;
+  | bexs hR pos _ ih =>
+    obtain ⟨u, rfl⟩ := Rew.positive_iff.mp pos;
+    exact (ih.ball_bexs ⟨_, hR⟩ u).2;
+  | exs _ ih => exact ih.exs;
+  | all _ ih => exact .of_neg (by simpa using ih.neg.exs);
+  | sigma _ ih => exact ih.sigma;
+  | pi _ ih => exact .of_neg (by simpa using ih.neg.sigma);
+  | dummy_sigma _ ih => exact (HasPrenex.of_neg (Γ := 𝚷) (by simpa using ih.neg.exs)).alt_succ 𝚺;
+  | dummy_pi _ ih => exact ih.exs.alt_succ 𝚷;
+
+end Prenex
+
+lemma PrenexDefinable.of_definable [M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚺 n)]
+    {P : (Fin k → M) → Prop} (hP : Γ-[ℬ, n].Definable P) : ℬ.PrenexDefinable Γ n P := by
+  obtain ⟨φ, hφ⟩ := hP;
+  obtain ⟨ψ, H⟩ := Prenex.exists_eval_iff_of_hierarchy φ.polarity_prop;
+  exact ⟨ψ.val, ψ.val_prenexHierarchy, fun v ↦ (H M v id).symm.trans hφ.iff⟩;
+
+/-! ### Collection for the broad hierarchy -/
+
+/-- - [Bus98, pp. 84-85] -/
+theorem models_CollectionScheme_sigma_of_prenexHierarchy
+    [M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚺 n)] :
+    M↓[L] ⊧* ℬ.CollectionScheme (ℬ.Hierarchy 𝚺 n) :=
+  models_CollectionScheme_iff.mpr fun R' R _ hP ↦
+    CollectionScheme.collection_of_prenexDefinable R' R (.of_definable hP)
+
 section
 
 variable [M↓[L] ⊧* ℬ.DirectedAxiom]
@@ -97,11 +389,8 @@ lemma directedCollection_of_models [M↓[L] ⊧* ℬ.CollectionScheme (ℬ.Prene
   collection t ht R' φ a h := by
     have : M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚷 t) :=
       models_CollectionScheme_prenexHierarchy_of_le (Nat.le_of_lt_succ ht);
-    have hP : ℬ.PrenexDefinableRel 𝚷 t fun x y : M ↦ φ.val.Eval ![y, x] id :=
-      ⟨φ.val ⇜ ![#1, #0], φ.val_prenexHierarchy.rew _, fun v ↦ by simp [Semiformula.eval_substs]⟩;
-    obtain ⟨e, ψ, hψ, H⟩ := hP.exists_eval_iff;
-    exact CollectionScheme.collection (C := ℬ.PrenexHierarchy 𝚷 t) R' R
-      ⟨e, ψ, hψ, fun x y ↦ H ![x, y]⟩ a h;
+    exact CollectionScheme.collection_of_prenexDefinable R' R
+      (.of_prenexHierarchy φ.val_prenexHierarchy ![] id) a h;
 
 lemma directedCollection_of_models_prenexHierarchy (Γ : Polarity)
     [M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy Γ n)] (R : ℬ) :
@@ -115,13 +404,10 @@ lemma directedCollection_of_models_prenexHierarchy (Γ : Polarity)
 /-- - [Bus98, pp. 84-85] -/
 theorem models_CollectionScheme_hierarchy_of_prenexHierarchy
     [M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy Γ n)] :
-    M↓[L] ⊧* ℬ.CollectionScheme (ℬ.Hierarchy Γ n) := by
-  apply models_CollectionScheme_iff.mpr;
-  intro R' R P hP;
-  obtain ⟨e, φ, hφ, H⟩ := (PrenexDefinable.of_definable
-    (directedCollection_of_models_prenexHierarchy Γ R) hP).exists_eval_iff;
-  exact CollectionScheme.collection (C := ℬ.PrenexHierarchy Γ n) R' R
-    ⟨e, φ, hφ, fun x y ↦ H ![x, y]⟩;
+    M↓[L] ⊧* ℬ.CollectionScheme (ℬ.Hierarchy Γ n) :=
+  models_CollectionScheme_iff.mpr fun R' R _ hP ↦
+    CollectionScheme.collection_of_prenexDefinable R' R <|
+      .of_directedCollection (directedCollection_of_models_prenexHierarchy Γ R) hP
 
 variable [M↓[L] ⊧* ℬ.CollectionScheme (ℬ.PrenexHierarchy 𝚷 n)]
 
