@@ -222,7 +222,7 @@ theorem provabilityLogic_turingOmega_eq_A (hC : Consistent (T ∪ T.Conω)) :
   apply Logic.weakerThan_antisymm;
   · by_contra h;
     obtain ⟨-, A, hAA, hAL⟩ := strictlyWeakerThan_iff.mp ⟨A_weakerThan_provabilityLogic hT, h⟩;
-    obtain ⟨U, _, hU, e⟩ := exists_alternatingPrenex_axiomatization_turingOmega (T := T);
+    obtain ⟨U, _, hU, e⟩ := exists_prenex_axiomatization_turingOmega (T := T);
     exact (inconsistent_of_provable_localReflectionOn_union (n := 0) hU e <|
       provable_localReflectionOn_sigma1_of_mem_of_not_A hT hAL hAA).not_con hC;
   · exact A_weakerThan_provabilityLogic hT;
@@ -299,8 +299,7 @@ theorem provabilityLogic_add_localReflectionOn_Sigma_eq_D :
   · by_contra h;
     obtain ⟨-, A, hAD, hA⟩ := strictlyWeakerThan_iff.mp ⟨hD, h⟩;
     obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n);
-    obtain ⟨U, _, hU, e⟩ := exists_alternatingPrenex_axiomatization_localReflectionOn_Sigma
-      (T := T) (n := n);
+    obtain ⟨U, _, hU, e⟩ := exists_prenex_axiomatization_localReflectionOn_Sigma (T := T) (n := n);
     have hrfn : T' ⊢* 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1 + 1)] T := by
       rintro _ ⟨σ, -, rfl⟩;
       exact provable_reflection_of_not_D

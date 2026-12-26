@@ -73,16 +73,14 @@ private noncomputable def notProvableIterateBotTheory : ArithmeticTheory :=
 
 variable [𝗜𝚺₁ ⪯ T]
 
-theorem exists_alternatingPrenex_axiomatization_turingOmega :
-    ∃ (U : ArithmeticTheory) (_ : U.Presentation 𝚺 1),
-      (∀ σ ∈ U, ∃ φ : ℬ[<, ℒₒᵣ].AlternatingPrenex 𝚷 1 Empty 0, σ = φ.val) ∧
+theorem exists_prenex_axiomatization_turingOmega :
+    ∃ (U : ArithmeticTheory) (_ : U.Presentation 𝚺 1), (∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚷 1 σ) ∧
       T ∪ T.Conω ≊ T ∪ U := by
   have : (notProvableIterateBotTheory T).RE := .range_subst_numeral _;
   use notProvableIterateBotTheory T, Theory.RE.sigma1_presentation _;
   and_intros;
   · rintro _ ⟨n, rfl⟩;
-    exact ⟨(notProvableIterateBotAlternatingPrenex T).rew (Rew.subst ![↑n]),
-      (Bounding.AlternatingPrenex.val_rew _ _).symm⟩;
+    exact Bounding.AlternatingPrenex.val_prenexHierarchy.rew _;
   · apply Equiv.antisymm;
     constructor;
     · apply WeakerThan.ofAxm!;
