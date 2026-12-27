@@ -42,27 +42,27 @@ lemma eq_fml_of_eq_atom {v u : Valuation α} (h : ∀ {a : α}, v a ↔ u a) :
     (∀ {φ : Formula α}, v ⊧ φ ↔ u ⊧ φ) := by
   intro φ;
   induction φ with
-  | hatom => apply h;
+  | atom => apply h;
   | _ => simp [*]
 
-lemma iff_subst_self (s) :
-  ((fun a => val v ((.atom a)⟦s⟧)) : Valuation α) ⊧ φ ↔ v ⊧ (φ⟦s⟧) := by
+lemma iff_subst_self {β} {v : Valuation β} (s : Substitution α β) :
+    ((fun a ↦ val v ((.atom a)⟦s⟧)) : Valuation α) ⊧ φ ↔ v ⊧ (φ⟦s⟧) := by
   induction φ with
-  | hatom a => simp [val, models_iff_val];
-  | hfalsum => simp;
-  | himp φ ψ ihφ ihψ => grind
-  | hand φ ψ ihφ ihψ => grind
-  | hor φ ψ ihφ ihψ => grind
+  | atom a => simp [val, models_iff_val];
+  | falsum => simp;
+  | imp φ ψ ihφ ihψ => grind
+  | and φ ψ ihφ ihψ => grind
+  | or φ ψ ihφ ihψ => grind
 
 @[grind =>]
 lemma equiv_of_letterless (hl : φ.Letterless) : ∀ v w : Valuation _, v ⊧ φ ↔ w ⊧ φ := by
   intro v w;
   induction φ with
-  | hatom a => grind;
-  | hfalsum => grind;
-  | himp φ ψ ihφ ihψ => grind
-  | hand φ ψ ihφ ihψ => grind
-  | hor φ ψ ihφ ihψ => grind
+  | atom a => grind;
+  | falsum => grind;
+  | imp φ ψ ihφ ihψ => grind
+  | and φ ψ ihφ ihψ => grind
+  | or φ ψ ihφ ihψ => grind
 
 end Formula
 
@@ -79,7 +79,7 @@ variable {v : Tarski.Valuation α} {φ ψ : Formula α}
 abbrev IsTautology (φ : Formula α) := Valid (Tarski.Valuation α) φ
 
 @[grind <=]
-lemma subst_isTautology (h : φ.IsTautology) : ∀ s, (φ⟦s⟧).IsTautology := by
+lemma subst_isTautology {β} (h : φ.IsTautology) : ∀ s : Substitution α β, (φ⟦s⟧).IsTautology := by
   intro s v;
   apply Formula.iff_subst_self s |>.mp;
   apply h;

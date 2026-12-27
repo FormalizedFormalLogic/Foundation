@@ -90,76 +90,33 @@ lemma complexity_and : complexity (φ ⋏ ψ) = max φ.complexity ψ.complexity 
 @[simp, grind =] lemma complexity_or : complexity (φ ⋎ ψ) = max φ.complexity ψ.complexity + 1 := rfl
 
 
-@[elab_as_elim]
-def cases' {C : Formula α → Sort*}
-    (hfalsum : C ⊥)
-    (hatom : ∀ a : α, C (atom a))
-    (himp : ∀ (φ ψ : Formula α), C (φ 🡒 ψ))
-    (hand : ∀ (φ ψ : Formula α), C (φ ⋏ ψ))
-    (hor : ∀ (φ ψ : Formula α), C (φ ⋎ ψ))
-    : (φ : Formula α) → C φ
-  | ⊥ => hfalsum
-  | atom a => hatom a
-  | φ 🡒 ψ => himp φ ψ
-  | φ ⋏ ψ => hand φ ψ
-  | φ ⋎ ψ => hor φ ψ
-
-@[induction_eliminator]
+@[elab_as_elim, induction_eliminator]
 def rec' {C : Formula α → Sort*}
-  (hfalsum : C ⊥)
-  (hatom : ∀ a : α, C (atom a))
-  (himp : ∀ (φ ψ : Formula α), C φ → C ψ → C (φ 🡒 ψ))
-  (hand : ∀ (φ ψ : Formula α), C φ → C ψ → C (φ ⋏ ψ))
-  (hor : ∀ (φ ψ : Formula α), C φ → C ψ → C (φ ⋎ ψ))
-  : (φ : Formula α) → C φ
-  | ⊥ => hfalsum
-  | atom a => hatom a
-  | φ 🡒 ψ => himp φ ψ (rec' hfalsum hatom himp hand hor φ) (rec' hfalsum hatom himp hand hor ψ)
-  | φ ⋏ ψ => hand φ ψ (rec' hfalsum hatom himp hand hor φ) (rec' hfalsum hatom himp hand hor ψ)
-  | φ ⋎ ψ => hor φ ψ (rec' hfalsum hatom himp hand hor φ) (rec' hfalsum hatom himp hand hor ψ)
+    (atom : ∀ a, C (#a))
+    (falsum : C ⊥)
+    (and : ∀ φ ψ, C φ → C ψ → C (φ ⋏ ψ))
+    (or : ∀ φ ψ, C φ → C ψ → C (φ ⋎ ψ))
+    (imp : ∀ φ ψ, C φ → C ψ → C (φ 🡒 ψ)) :
+    (φ : Formula α) → C φ
+  | #a    => atom a
+  | ⊥     => falsum
+  | φ ⋏ ψ => and φ ψ (rec' atom falsum and or imp φ) (rec' atom falsum and or imp ψ)
+  | φ ⋎ ψ => or φ ψ (rec' atom falsum and or imp φ) (rec' atom falsum and or imp ψ)
+  | φ 🡒 ψ => imp φ ψ (rec' atom falsum and or imp φ) (rec' atom falsum and or imp ψ)
 
-section Decidable
-
-variable [DecidableEq α]
-
-def hasDecEq : (φ ψ : Formula α) → Decidable (φ = ψ)
-  | ⊥, ψ => by
-    cases ψ using cases' <;>
-    { simp only [reduceCtorEq]; first | exact isFalse not_false | exact isTrue trivial }
-  | atom a, ψ => by
-    cases ψ using cases' <;> try { simp only [reduceCtorEq]; exact isFalse not_false }
-    simp only [atom.injEq]; exact decEq _ _
-  | φ 🡒 ψ, χ => by
-    cases χ using cases' <;> try { simp only [reduceCtorEq]; exact isFalse not_false }
-    case himp φ' ψ' =>
-      exact match hasDecEq φ φ' with
-      | isTrue hp =>
-        match hasDecEq ψ ψ' with
-        | isTrue hq  => isTrue (hp ▸ hq ▸ rfl)
-        | isFalse hq => isFalse (by simp [hp, hq, imp_inj])
-      | isFalse hp => isFalse (by simp [hp, imp_inj])
-  | φ ⋏ ψ, χ => by
-    cases χ using cases' <;> try { simp only [reduceCtorEq]; exact isFalse not_false }
-    case hand φ' ψ' =>
-      exact match hasDecEq φ φ' with
-      | isTrue hp =>
-        match hasDecEq ψ ψ' with
-        | isTrue hq  => isTrue (hp ▸ hq ▸ rfl)
-        | isFalse hq => isFalse (by simp [hp, hq, and_inj])
-      | isFalse hp => isFalse (by simp [hp, and_inj])
-  | φ ⋎ ψ, χ => by
-    cases χ using cases' <;> try { simp only [reduceCtorEq]; exact isFalse not_false }
-    case hor φ' ψ' =>
-      exact match hasDecEq φ φ' with
-      | isTrue hp =>
-        match hasDecEq ψ ψ' with
-        | isTrue hq  => isTrue (hp ▸ hq ▸ rfl)
-        | isFalse hq => isFalse (by simp [hp, hq, or_inj])
-      | isFalse hp => isFalse (by simp [hp, or_inj])
-
-instance : DecidableEq (Formula α) := hasDecEq
-
-end Decidable
+@[elab_as_elim, cases_eliminator]
+def cases' {C : Formula α → Sort*}
+    (atom : ∀ a, C (#a))
+    (falsum : C ⊥)
+    (and : ∀ φ ψ, C (φ ⋏ ψ))
+    (or : ∀ φ ψ, C (φ ⋎ ψ))
+    (imp : ∀ φ ψ, C (φ 🡒 ψ)) :
+    (φ : Formula α) → C φ
+  | #a    => atom a
+  | ⊥     => falsum
+  | φ ⋏ ψ => and φ ψ
+  | φ ⋎ ψ => or φ ψ
+  | φ 🡒 ψ => imp φ ψ
 
 section Encodable
 
@@ -276,19 +233,19 @@ variable {φ ψ χ ξ : Formula α}
 @[grind ⇒]
 protected lemma mem_imp (h : (ψ 🡒 χ) ∈ φ.subformulas) : ψ ∈ φ.subformulas ∧ χ ∈ φ.subformulas := by
   induction φ with
-  | himp =>
+  | imp =>
     simp_all only [subformulas, Finset.mem_insert, imp_inj, Finset.mem_union];
     rcases h with ⟨_⟩ | ⟨⟨_⟩ | ⟨_⟩⟩ <;> simp_all;
-  | hor => simp_all only [subformulas, Finset.mem_insert, Finset.mem_union]; tauto;
-  | hand => simp_all only [subformulas, Finset.mem_insert, Finset.mem_union]; tauto;
+  | or => simp_all only [subformulas, Finset.mem_insert, Finset.mem_union]; tauto;
+  | and => simp_all only [subformulas, Finset.mem_insert, Finset.mem_union]; tauto;
   | _ => simp_all [subformulas];
 
 @[grind! =>]
 protected lemma mem_and (h : (ψ ⋏ χ) ∈ φ.subformulas) : ψ ∈ φ.subformulas ∧ χ ∈ φ.subformulas := by
   induction φ with
-  | himp => simp_all only [subformulas, Finset.mem_insert, Finset.mem_union]; tauto;
-  | hor => simp_all only [subformulas, Finset.mem_insert, Finset.mem_union]; tauto;
-  | hand =>
+  | imp => simp_all only [subformulas, Finset.mem_insert, Finset.mem_union]; tauto;
+  | or => simp_all only [subformulas, Finset.mem_insert, Finset.mem_union]; tauto;
+  | and =>
     simp_all only [subformulas, Finset.mem_insert, Finset.mem_union, and_inj];
     rcases h with ⟨_⟩ | ⟨⟨_⟩ | ⟨_⟩⟩ <;> simp_all;
   | _ => simp_all [subformulas];
@@ -296,26 +253,17 @@ protected lemma mem_and (h : (ψ ⋏ χ) ∈ φ.subformulas) : ψ ∈ φ.subform
 @[grind! =>]
 protected lemma mem_or (h : (ψ ⋎ χ) ∈ φ.subformulas) : ψ ∈ φ.subformulas ∧ χ ∈ φ.subformulas := by
   induction φ with
-  | himp => simp_all only [subformulas, Finset.mem_insert, Finset.mem_union]; tauto;
-  | hor =>
+  | imp => simp_all only [subformulas, Finset.mem_insert, Finset.mem_union]; tauto;
+  | or =>
     simp_all only [subformulas, Finset.mem_insert, Finset.mem_union, or_inj];
     rcases h with ⟨_⟩ | ⟨⟨_⟩ | ⟨_⟩⟩ <;> simp_all;
-  | hand => simp_all only [subformulas, Finset.mem_insert, Finset.mem_union]; tauto;
+  | and => simp_all only [subformulas, Finset.mem_insert, Finset.mem_union]; tauto;
   | _ => simp_all [subformulas];
 
 @[grind! =>]
 protected lemma mem_neg (h : (∼ψ) ∈ φ.subformulas) : ψ ∈ φ.subformulas ∧ ⊥ ∈ φ.subformulas := by
   grind
 
-example {_ : φ ∈ φ.subformulas} : φ ∈ φ.subformulas := by grind;
-example {_ : ψ 🡒 χ ∈ φ.subformulas} : ψ ∈ φ.subformulas := by grind
-example {_ : ψ 🡒 χ ∈ φ.subformulas} : χ ∈ φ.subformulas := by grind
-example {_ : ∼ψ ∈ φ.subformulas} : ψ ∈ φ.subformulas := by grind;
-example {_ : ∼ψ ∈ φ.subformulas} : ⊥ ∈ φ.subformulas := by grind;
-example {_ : ψ ⋏ χ ∈ φ.subformulas} : ψ ∈ φ.subformulas := by grind
-example {_ : ψ ⋎ χ ∈ φ.subformulas} : ψ ∈ φ.subformulas := by grind
-example {_ : ψ 🡒 χ ∈ φ.subformulas} : χ ∈ φ.subformulas := by grind
-example {_ : ψ ⋏ (ψ ⋎ (χ 🡒 ξ)) ∈ φ.subformulas} : χ ∈ φ.subformulas := by grind;
 
 end Formula.subformulas
 
@@ -342,9 +290,9 @@ variable {φ ψ χ : Formula α} {Γ : FormulaFinset α} [Γ.SubformulaClosed]
 
 instance subformulaClosed_subformulas {φ : Formula α} : SubformulaClosed (φ.subformulas) := ⟨by
   induction φ with
-  | hatom => simp [Formula.subformulas];
-  | hfalsum => simp [Formula.subformulas];
-  | himp φ ψ ihφ ihψ =>
+  | atom => simp [Formula.subformulas];
+  | falsum => simp [Formula.subformulas];
+  | imp φ ψ ihφ ihψ =>
     rintro ξ hξ;
     rcases (by simpa [Formula.subformulas] using hξ) with (rfl | hξ | hξ);
     · tauto;
@@ -354,7 +302,7 @@ instance subformulaClosed_subformulas {φ : Formula α} : SubformulaClosed (φ.s
     · trans ψ.subformulas;
       · exact ihψ _ hξ;
       · intro; simp_all [Formula.subformulas];
-  | hand φ ψ ihφ ihψ =>
+  | and φ ψ ihφ ihψ =>
     rintro ξ hξ;
     rcases (by simpa [Formula.subformulas] using hξ) with (rfl | hξ | hξ);
     · tauto;
@@ -364,7 +312,7 @@ instance subformulaClosed_subformulas {φ : Formula α} : SubformulaClosed (φ.s
     · trans ψ.subformulas;
       · exact ihψ _ hξ;
       · intro; simp_all [Formula.subformulas];
-  | hor φ ψ ihφ ihψ =>
+  | or φ ψ ihφ ihψ =>
     rintro ξ hξ;
     rcases (by simpa [Formula.subformulas] using hξ) with (rfl | hξ | hξ);
     · tauto;
@@ -404,84 +352,70 @@ instance {φ : Formula α} : SubformulaClosed φ.subformulas.toSet := ⟨by
   simpa using FormulaFinset.SubformulaClosed.subformulaClosed_subformulas (φ := φ) |>.closed;
 ⟩
 
-example {_ : φ ⋏ ψ ∈ T} : φ ∈ T := by grind
-example {_ : φ ⋏ ψ ∈ T} : ψ ∈ T := by grind
-example {_ : φ ⋎ ψ ∈ T} : φ ∈ T := by grind
-example {_ : φ ⋎ ψ ∈ T} : ψ ∈ T := by grind
-example {_ : φ 🡒 ψ ∈ T} : φ ∈ T := by grind
-example {_ : φ 🡒 ψ ∈ T} : ψ ∈ T := by grind
 
 end FormulaSet.SubformulaClosed
 
 end Subformula
 
 
-section Substitution
-
-abbrev Substitution (α) := α → (Formula α)
-
-abbrev Substitution.id {α} : Substitution α := fun a => .atom a
+/-! ### Substitution -/
 
 namespace Formula
 
-variable {φ ψ : Formula α} {s : Substitution α}
+variable {α β γ : Type*}
 
-def subst (s : Substitution α) : Formula α → Formula α
-  | atom a  => (s a)
-  | ⊥       => ⊥
-  | φ ⋏ ψ   => φ.subst s ⋏ ψ.subst s
-  | φ ⋎ ψ   => φ.subst s ⋎ ψ.subst s
-  | φ 🡒 ψ   => φ.subst s 🡒 ψ.subst s
+abbrev Substitution (α β : Type*) := α → Formula β
 
-notation:80 φ "⟦" s "⟧" => Formula.subst s φ
+abbrev Substitution.id : Substitution α α := fun a ↦ #a
 
-lemma subst_atom {a} : (#a)⟦s⟧ = s a := rfl
-lemma subst_bot : ⊥⟦s⟧ = ⊥ := rfl
-lemma subst_top : ⊤⟦s⟧ = ⊤ := rfl
-lemma subst_imp : (φ 🡒 ψ)⟦s⟧ = φ⟦s⟧ 🡒 ψ⟦s⟧ := rfl
-lemma subst_neg : (∼φ)⟦s⟧ = ∼(φ⟦s⟧) := rfl
-lemma subst_and : (φ ⋏ ψ)⟦s⟧ = φ⟦s⟧ ⋏ ψ⟦s⟧ := rfl
-lemma subst_or : (φ ⋎ ψ)⟦s⟧ = φ⟦s⟧ ⋎ ψ⟦s⟧ := rfl
-lemma subst_iff : (φ 🡘 ψ)⟦s⟧ = (φ⟦s⟧ 🡘 ψ⟦s⟧) := rfl
+def subst (s : Substitution α β) : Formula α → Formula β
+  | #a    => s a
+  | ⊥     => ⊥
+  | φ ⋏ ψ => φ.subst s ⋏ ψ.subst s
+  | φ ⋎ ψ => φ.subst s ⋎ ψ.subst s
+  | φ 🡒 ψ => φ.subst s 🡒 ψ.subst s
 
-attribute [simp, grind =>]
-  subst_atom
-  subst_bot
-  subst_top
-  subst_imp
-  subst_neg
-  subst_and
-  subst_or
-  subst_iff
+scoped notation:80 φ "⟦" s "⟧" => Formula.subst s φ
+
+variable {s : Substitution α β} {φ ψ : Formula α}
+
+@[simp, grind =] lemma subst_atom {a : α} : (#a)⟦s⟧ = s a := rfl
+@[simp, grind =] lemma subst_bot : (⊥ : Formula α)⟦s⟧ = ⊥ := rfl
+@[simp, grind =] lemma subst_top : (⊤ : Formula α)⟦s⟧ = ⊤ := rfl
+@[simp, grind =] lemma subst_imp : (φ 🡒 ψ)⟦s⟧ = φ⟦s⟧ 🡒 ψ⟦s⟧ := rfl
+@[simp, grind =] lemma subst_neg : (∼φ)⟦s⟧ = ∼φ⟦s⟧ := rfl
+@[simp, grind =] lemma subst_and : (φ ⋏ ψ)⟦s⟧ = φ⟦s⟧ ⋏ ψ⟦s⟧ := rfl
+@[simp, grind =] lemma subst_or : (φ ⋎ ψ)⟦s⟧ = φ⟦s⟧ ⋎ ψ⟦s⟧ := rfl
+@[simp, grind =] lemma subst_iff : (φ 🡘 ψ)⟦s⟧ = φ⟦s⟧ 🡘 ψ⟦s⟧ := rfl
 
 @[simp, grind =]
-lemma subst_id {φ : Formula α} : φ⟦.id⟧ = φ := by induction φ <;> grind;
+lemma subst_id : φ⟦.id⟧ = φ := by induction φ <;> grind;
+
+@[grind]
+def Substitution.comp (s₁ : Substitution α β) (s₂ : Substitution β γ) : Substitution α γ :=
+  fun a ↦ (s₁ a)⟦s₂⟧
+
+scoped infixr:80 " ∘ " => Substitution.comp
+
+@[simp, grind =]
+lemma subst_comp {s₁ : Substitution α β} {s₂ : Substitution β γ} : φ⟦s₁ ∘ s₂⟧ = φ⟦s₁⟧⟦s₂⟧ := by
+  induction φ <;> grind;
+
+def ZeroSubstitution (α β : Type*) := { s : Substitution α β // ∀ {a : α}, ((#a)⟦s⟧).Letterless }
+
+instance : Coe (ZeroSubstitution α β) (Substitution α β) := ⟨Subtype.val⟩
+
+@[grind .]
+lemma letterless_zeroSubst {s : ZeroSubstitution α β} : (φ⟦s.val⟧).Letterless := by
+  induction φ;
+  case atom => exact s.property;
+  all_goals simp_all [Letterless];
 
 end Formula
 
-
-@[grind]
-def Substitution.comp (s₁ s₂ : Substitution α) : Substitution α := fun a => (s₁ a)⟦s₂⟧
-infixr:80 " ∘ " => Substitution.comp
-
-@[simp, grind =]
-lemma Formula.subst_comp {s₁ s₂ : Substitution α} {φ : Formula α} : φ⟦s₁ ∘ s₂⟧ = φ⟦s₁⟧⟦s₂⟧ := by
-  induction φ <;> grind;
-
-
-def ZeroSubstitution (α) := { s : Substitution α // ∀ {a : α}, (#a⟦s⟧).Letterless }
-instance : Coe (ZeroSubstitution α) (Substitution α) := ⟨Subtype.val⟩
-
-@[grind .]
-lemma Formula.letterless_zeroSubst {s : ZeroSubstitution α} : (φ⟦s⟧).Letterless := by
-  induction φ;
-  case hatom => exact s.property;
-  all_goals · simp_all [Formula.Letterless];
-
-class SubstitutionClosed (S : Set (Formula α)) where
-  closed : ∀ φ ∈ S, (∀ s : Substitution α, φ⟦s⟧ ∈ S)
-
-end Substitution
+open Formula in
+class SubstitutionClosed (S : FormulaSet α) where
+  closed : ∀ φ ∈ S, ∀ s : Substitution α α, φ⟦s⟧ ∈ S
 
 end FFL.Propositional
 
