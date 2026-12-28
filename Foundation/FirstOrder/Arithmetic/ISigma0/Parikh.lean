@@ -57,8 +57,6 @@ section
 variable {T : Theory (Language.addConst ℒₒᵣ (Fin k))} [𝗘𝗤 (Language.addConst ℒₒᵣ (Fin k)) ⪯ T]
   (sat : Semantics.Satisfiable (Tarski.Struc (Language.addConst ℒₒᵣ (Fin k))) T)
 
-noncomputable def cstVal (i : Fin k) : ModelOfSatEq sat := Semiterm.valb ![] (cst (L := ℒₒᵣ) i)
-
 lemma reduct_eq :
     (ModelOfSatEq.struc sat).lMap (Language.Hom.addConst ℒₒᵣ (Fin k)) =
       standardModel (ModelOfSatEq sat) :=
@@ -74,10 +72,10 @@ lemma reduct_eq :
   standardModel_unique _ _
 
 lemma models_lift_iff (φ : ArithmeticSemisentence k) :
-    (ModelOfSatEq sat)↓[Language.addConst ℒₒᵣ (Fin k)] ⊧ lift φ ↔ φ.Evalb (cstVal sat) := by
-  simp only [lift, models_iff, Realize, eval_substs, eval_lMap]
-  rw [reduct_eq]
-  exact Iff.rfl
+    (ModelOfSatEq sat)↓[Language.addConst ℒₒᵣ (Fin k)] ⊧ lift φ ↔
+      φ.Evalb (ModelOfSatEq.struc sat).toStruc.cstVal := by
+  rw [← reduct_eq sat]
+  exact (ModelOfSatEq.struc sat).toStruc.models_lift_iff φ
 
 lemma models_of_lMap_image_subset {U : ArithmeticTheory}
     (h : Semiformula.lMap (Language.Hom.addConst ℒₒᵣ (Fin k)) '' U ⊆ T) :
@@ -140,7 +138,7 @@ theorem exists_term_bounded_witness_of_provable
     have : 𝗘𝗤 (Language.addConst ℒₒᵣ (Fin k)) ⪯ ⋃ n, Tn n := .ofSubset hEQ
     use ModelOfSatEq sat, inferInstance,
       models_of_lMap_image_subset sat fun _ hσ ↦ Set.mem_iUnion_of_mem 0 (.inl (.inr hσ)),
-      cstVal sat
+      (ModelOfSatEq.struc sat).toStruc.cstVal
     intro t
     simpa [models_lift_iff, eval_ballLT] using modelsSet_iff.mp (ModelOfSatEq.models sat)
       (Set.mem_iUnion_of_mem (Encodable.encode t + 1) (.inr ⟨t, Nat.lt_succ_self _, rfl⟩))
