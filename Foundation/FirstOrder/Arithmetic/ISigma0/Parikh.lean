@@ -106,7 +106,7 @@ end termCut
 namespace ISigma0
 
 /-- Parikh's theorem: an `𝗜𝚺₀`-provable $\Pi_2$ sentence with a $\Delta_0$ matrix is provable with
-the existential quantifier bounded by a closed term.
+the existential quantifier bounded by a term in the universally quantified variables.
 - [Par71]
 - [HP98]
 - [Bus98] -/
