@@ -157,7 +157,7 @@ lemma zero_def : (0 : I.carrier) = ⟨0, I.zero_mem⟩ := rfl
 @[simp]
 lemma one_def : (1 : I.carrier) = ⟨1, I.one_mem⟩ := rfl
 
-/-- A closed cut is an end extension of `M`. -/
+/-- `M` is an end extension of each of its closed cuts. -/
 def endExtension : I.carrier ⊆ₑ M :=
   .ofInitial {
     toFun := Subtype.val
