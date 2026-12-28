@@ -1,0 +1,111 @@
+name: Lean update
+
+# Opens a PR that only moves the version pins. It does not build: adapting the library to the new
+# version is done on the PR's branch, following `.agents/skills/lean4-update/SKILL.md`.
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bump:
+    name: Open version bump PR
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master'
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # `lake update` runs code from the dependencies, so keep the token out of its reach.
+          persist-credentials: false
+
+      # Mathlib and doc-gen4 tag a release some time after Lean does, so take the newest stable
+      # version that all three have.
+      - name: Find the version to update to
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stable_tags() {
+            git ls-remote --tags --refs "https://github.com/$1" 'v4.*' \
+              | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort
+          }
+          stable_tags leanprover/lean4 > "$RUNNER_TEMP/lean"
+          stable_tags leanprover-community/mathlib4 > "$RUNNER_TEMP/mathlib"
+          stable_tags leanprover/doc-gen4 > "$RUNNER_TEMP/doc-gen4"
+          latest="$(comm -12 "$RUNNER_TEMP/lean" "$RUNNER_TEMP/mathlib" \
+            | comm -12 - "$RUNNER_TEMP/doc-gen4" | sort -V | tail -n 1)"
+          current="$(sed 's#^leanprover/lean4:##' lean-toolchain)"
+          echo "current: $current, latest: $latest"
+
+          # `sort -V` puts `v4.38.0-rc1` after `v4.38.0`, but `v4.38.0~rc1` before it.
+          pinned="${current/-rc/\~rc}"
+          if [ "$(printf '%s\n' "$pinned" "$latest" | sort -V | tail -n 1)" = "$pinned" ]; then
+            echo "Already up to date."
+            exit 0
+          fi
+
+          # Closed PRs count too: closing one is how to skip a version.
+          title="chore: Bump toolchain to \`$latest\`"
+          existing="$(gh pr list --repo "$GITHUB_REPOSITORY" --state all --limit 200 \
+            --json title,url | jq -r --arg t "$title" '.[] | select(.title == $t) | .url')"
+          if [ -n "$existing" ]; then
+            echo "Already proposed: $existing"
+            exit 0
+          fi
+
+          {
+            echo "latest=$latest"
+            echo "title=$title"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Setup elan
+        if: steps.version.outputs.latest
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Update the pins
+        if: steps.version.outputs.latest
+        env:
+          LATEST: ${{ steps.version.outputs.latest }}
+          MATHLIB_NO_CACHE_ON_UPDATE: 1
+        run: |
+          echo "leanprover/lean4:$LATEST" > lean-toolchain
+          for package in mathlib doc-gen4; do
+            sed -i "/^name = \"$package\"\$/,/^rev = /s/^rev = .*/rev = \"$LATEST\"/" lakefile.toml
+          done
+          lake update
+          git diff --stat
+
+      - name: Open the PR
+        if: steps.version.outputs.latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LATEST: ${{ steps.version.outputs.latest }}
+          TITLE: ${{ steps.version.outputs.title }}
+        run: |
+          branch="bump-lean-$LATEST"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -m "$TITLE" lean-toolchain lakefile.toml lake-manifest.json
+          gh auth setup-git
+          git push origin "$branch"
+
+          cat > "$RUNNER_TEMP/body.md" <<BODY
+          ## Comment
+
+          ## AI Summary
+
+          Moves the Lean, Mathlib and doc-gen4 pins to \`$LATEST\`. Opened by the \`lean-update\` workflow without building: breakage and new warnings are still to be fixed on this branch, following \`.agents/skills/lean4-update/SKILL.md\`.
+          BODY
+          gh pr create --base master --head "$branch" --title "$TITLE" \
+            --body-file "$RUNNER_TEMP/body.md" --label infrastructure
