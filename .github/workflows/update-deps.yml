@@ -1,0 +1,26 @@
+name: Update dependencies
+
+# Moves Lean, Mathlib and doc-gen4 to the latest stable release, on one PR. If its checks fail, it is
+# repaired automatically; merging it is left to a human.
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: update-deps-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    name: Update dependencies
+    if: github.repository == 'FormalizedFormalLogic/Foundation'
+    uses: FormalizedFormalLogic/automation/.github/workflows/update-deps.yml@main
+    with:
+      merge: false
+    secrets:
+      BOT_APP_PRIVATE_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY }}
