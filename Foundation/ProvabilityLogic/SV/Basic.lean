@@ -39,8 +39,9 @@ instance : (𝐒 : Logic α) ⪯ 𝐒𝐕 := by
   classical
   exact ⟨fun _ h ↦ of_GLV_rflSubfmls (GLV.of_GL (S.iff_provable_GL.mp h))⟩
 
-instance [Inhabited α] : (𝐒 : Logic α) ⪱ 𝐒𝐕 :=
-  .of_unprovable_provable S.not_axiomPersistence (of_GLV (GLV.axiomPersistence default))
+instance [Nonempty α] : (𝐒 : Logic α) ⪱ 𝐒𝐕 :=
+  .of_unprovable_provable S.not_axiomPersistence
+    (of_GLV (GLV.axiomPersistence (Classical.arbitrary α)))
 
 end Logic.SV
 

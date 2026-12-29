@@ -43,8 +43,9 @@ lemma axiomPersistence (a : α) : 𝐆𝐋𝐕 ⊢ #a 🡒 □#a := normalOf.axm
 
 instance : (𝐆𝐋 : Logic α) ⪯ 𝐆𝐋𝐕 := ⟨fun _ ↦ of_GL⟩
 
-instance [Inhabited α] : (𝐆𝐋 : Logic α) ⪱ 𝐆𝐋𝐕 :=
-  .of_unprovable_provable (fun h ↦ S.not_axiomPersistence (S.of_GL h)) (axiomPersistence default)
+instance [Nonempty α] : (𝐆𝐋 : Logic α) ⪱ 𝐆𝐋𝐕 :=
+  .of_unprovable_provable (fun h ↦ S.not_axiomPersistence (S.of_GL h))
+    (axiomPersistence (Classical.arbitrary α))
 
 lemma not_axiomP : 𝐆𝐋𝐕 ⊬ (∼□⊥ : Formula α) := by
   intro h;
