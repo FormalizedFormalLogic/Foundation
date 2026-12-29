@@ -252,6 +252,8 @@ public import Foundation.ProvabilityLogic.GLAlpha.Basic
 public import Foundation.ProvabilityLogic.GLBeta.Basic
 public import Foundation.ProvabilityLogic.GLPlusBoxBot.Arithmetic
 public import Foundation.ProvabilityLogic.GLPlusBoxBot.Basic
+public import Foundation.ProvabilityLogic.GLV.Arithmetic
+public import Foundation.ProvabilityLogic.GLV.Basic
 public import Foundation.ProvabilityLogic.Grz.Arithmetic
 public import Foundation.ProvabilityLogic.Grz.Basic
 public import Foundation.ProvabilityLogic.Grz.Boxdot
@@ -277,6 +279,8 @@ public import Foundation.ProvabilityLogic.S.Boxdot
 public import Foundation.ProvabilityLogic.S.CIP
 public import Foundation.ProvabilityLogic.S.Gentzen.Basic
 public import Foundation.ProvabilityLogic.S.Gentzen.Kripke
+public import Foundation.ProvabilityLogic.SV.Arithmetic
+public import Foundation.ProvabilityLogic.SV.Basic
 public import Foundation.ProvabilityLogic.Sequent
 public import Foundation.ProvabilityLogic.Trace
 public import Foundation.SecondOrder.Arithmetic.ACA0
