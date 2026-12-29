@@ -133,6 +133,14 @@ instance : Consistent (𝐒 : Logic α) := by
   simpa [Formula.rflSubfmls, Formula.subfmls, forces_imp] using
     GL.sound (pointModel (α := α) fun _ ↦ False) (iff_provable_GL.mp h) 0;
 
+lemma not_axiomPersistence {a : α} : 𝐒 ⊬ #a 🡒 □#a := by
+  intro h;
+  have h₁ : 𝐒 ⊢ ∼□⊥ 🡒 □(∼□⊥) := sumQuasiNormal.subst (s := fun _ ↦ ∼□⊥) h;
+  have h₂ : 𝐒 ⊢ □(∼□⊥) 🡒 □⊥ := of_GL (α := α) GL.axiomL;
+  have h₃ : 𝐒 ⊢ □⊥ 🡒 ⊥ := axiomT (α := α);
+  obtain ⟨A, hA⟩ := (inferInstance : Consistent (𝐒 : Logic α)).exists_unprovable;
+  exact hA (by cl_prover [h₁, h₂, h₃]);
+
 end Logic.S
 
 end FFL.ProvabilityLogic

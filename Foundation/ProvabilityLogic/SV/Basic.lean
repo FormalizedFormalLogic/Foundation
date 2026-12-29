@@ -1,7 +1,6 @@
 module
 
 public import Foundation.ProvabilityLogic.GLV.Basic
-public import Foundation.ProvabilityLogic.S.Basic
 
 /-!
 # The logic `SV`
@@ -31,6 +30,17 @@ lemma axiomT : 𝐒𝐕 ⊢ □A 🡒 A := sumMdp.mem₂ ⟨A, rfl⟩
 
 lemma of_GLV_rflSubfmls [DecidableEq α] (h : 𝐆𝐋𝐕 ⊢ A.rflSubfmls.conj 🡒 A) : 𝐒𝐕 ⊢ A :=
   of_GLV h ⨀ FConj_iff_forall_provable.mpr (by simp [Formula.rflSubfmls, axiomT])
+
+instance : (𝐆𝐋𝐕 : Logic α) ⪯ 𝐒𝐕 := ⟨fun _ ↦ of_GLV⟩
+
+instance : (𝐆𝐋𝐕 : Logic α) ⪱ 𝐒𝐕 := .of_unprovable_provable GLV.not_axiomP axiomT
+
+instance : (𝐒 : Logic α) ⪯ 𝐒𝐕 := by
+  classical
+  exact ⟨fun _ h ↦ of_GLV_rflSubfmls (GLV.of_GL (S.iff_provable_GL.mp h))⟩
+
+instance [Inhabited α] : (𝐒 : Logic α) ⪱ 𝐒𝐕 :=
+  .of_unprovable_provable S.not_axiomPersistence (of_GLV (GLV.axiomPersistence default))
 
 end Logic.SV
 

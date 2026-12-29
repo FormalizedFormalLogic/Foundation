@@ -23,6 +23,8 @@
       "𝐀": Logic("A"),
       "𝐃": Logic("D"),
       "𝐒": Logic("S"),
+      "𝐆𝐋𝐕": Logic("GLV"),
+      "𝐒𝐕": Logic("SV"),
       "𝐆𝐫𝐳": Logic("Grz"),
       "FFL.ProvabilityLogic.Logic.GLPlusBoxBot 1": $Logic("GL") + square bot$,
       "𝐆𝐋α {0}": $Logic("GL") + not square bot$,

@@ -1,6 +1,6 @@
 module
 
-public import Foundation.ProvabilityLogic.GL.Basic
+public import Foundation.ProvabilityLogic.S.Basic
 
 /-!
 # The logic `GLV`
@@ -40,6 +40,16 @@ lemma of_GL (h : 𝐆𝐋 ⊢ A) : 𝐆𝐋𝐕 ⊢ A := by
   | _ => simp;
 
 lemma axiomPersistence (a : α) : 𝐆𝐋𝐕 ⊢ #a 🡒 □#a := normalOf.axm (Or.inr ⟨a, rfl⟩)
+
+instance : (𝐆𝐋 : Logic α) ⪯ 𝐆𝐋𝐕 := ⟨fun _ ↦ of_GL⟩
+
+instance [Inhabited α] : (𝐆𝐋 : Logic α) ⪱ 𝐆𝐋𝐕 :=
+  .of_unprovable_provable (fun h ↦ S.not_axiomPersistence (S.of_GL h)) (axiomPersistence default)
+
+lemma not_axiomP : 𝐆𝐋𝐕 ⊬ (∼□⊥ : Formula α) := by
+  intro h;
+  apply normalOf.sound (M := pointModel fun _ ↦ True) _ h 0 fun _ h ↦ h.elim;
+  rintro _ ((⟨B, rfl⟩ | ⟨B, rfl⟩) | ⟨a, rfl⟩) x <;> exact fun _ _ h ↦ h.elim;
 
 variable [DecidableEq α]
 
