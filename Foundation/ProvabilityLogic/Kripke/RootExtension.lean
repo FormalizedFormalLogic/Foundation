@@ -87,6 +87,16 @@ lemma forces_some : some x ⊩[M.extendRoot.toModel] A ↔ x ⊩ A := by
     · rintro h (_ | y) Rxy;
       exacts [absurd Rxy not_rel_none, ih.mpr (h y Rxy)]
 
+lemma forces_atom_of_rel {a : α} (ha : ∀ {x y : M.World}, x ≺ y → x ⊩ .atom a → y ⊩ .atom a)
+    {x y : M.extendRoot.World} (hxy : x ≺ y) (hx : x ⊩ .atom a) : y ⊩ .atom a := by
+  match x, y with
+  | _, none => exact absurd hxy not_rel_none;
+  | some x, some y => exact ha hxy hx;
+  | none, some y =>
+    rcases eq_or_ne y M.root with rfl | hy;
+    · exact hx;
+    · exact ha (M.root_rel y hy) hx;
+
 lemma relItr_some_iff {n : ℕ} {y : M.extendRoot.World} :
     M.extendRoot.RelItr n (some x) y ↔ ∃ y', y = some y' ∧ M.RelItr n x y' := by
   induction n generalizing x with

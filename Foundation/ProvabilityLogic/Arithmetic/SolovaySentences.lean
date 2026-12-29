@@ -358,6 +358,21 @@ open Classical in
 def _root_.FFL.FirstOrder.Theory.solovayRealization : Realization α ℒₒᵣ :=
   ⟨fun a ↦ ⩖ i ∈ { i : M.World | i ⊩ (.atom a) }, T.solovay M i⟩
 
+variable (M) in
+open Classical in
+/-- `solovayRealization` with each Solovay sentence weakened to its `𝚺₁` part `θ`. -/
+noncomputable def _root_.FFL.FirstOrder.Theory.sigma1SolovayRealization : Sigma1Realization α :=
+  ⟨⟨fun a ↦ ⩖ i ∈ { i : M.World | i ⊩ (.atom a) }, θ T M i⟩, fun a ↦ by simp⟩
+
+lemma provable_sigma1SolovayRealization_iff {a : α}
+    (ha : ∀ {x y : M.World}, x ≺ y → x ⊩ .atom a → y ⊩ .atom a) :
+    𝗜𝚺₁ ⊢ (T.sigma1SolovayRealization M).val a 🡘 (T.solovayRealization M).val a := by
+  apply complete _ _ fun (V : Type) _ _ ↦ ?_;
+  suffices (∃ i : M.World, i ⊩ .atom a ∧ Θ T M V i) ↔
+      ∃ i : M.World, i ⊩ .atom a ∧ T.Solovay M V i by
+    simpa [FirstOrder.models_iff, Theory.solovayRealization, Theory.sigma1SolovayRealization];
+  grind [Θ.disjunction, Theory.Solovay];
+
 variable [𝗜𝚺₁ ⪯ T]
 
 open Classical in

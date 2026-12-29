@@ -160,6 +160,57 @@ lemma interpret_conj_right {φ : Sentence L} (h : ∀ B ∈ Γ, T ⊢ φ 🡒 B.
 
 end conj
 
+section
+
+variable [T₀ ⪯ T] {𝔅 : Provability T₀ T} [𝔅.Ext]
+
+open Entailment in
+lemma Formula.interpret_iff_of_atoms [DecidableEq α] {f₁ f₂ : Realization α L} {A : Formula α}
+    (h : ∀ a ∈ A.atoms, T₀ ⊢ f₁.val a 🡘 f₂.val a) :
+    T₀ ⊢ A.interpret f₁ 𝔅 🡘 A.interpret f₂ 𝔅 := by
+  induction A with
+  | atom a => exact h a (by simp);
+  | falsum => exact E_id;
+  | imp A B ihA ihB =>
+    replace ihA := ihA fun a ha ↦ h a (by simp [ha]);
+    replace ihB := ihB fun a ha ↦ h a (by simp [ha]);
+    dsimp only [interpret];
+    cl_prover [ihA, ihB];
+  | box A ih => exact 𝔅.ext' (ih h);
+
+end
+
+/-! ### Realizations in a class of sentences -/
+
+/-- A realization sending every atom into `Γ`. -/
+structure RealizationOn (α : Type*) (Γ : ArithmeticSentence → Prop) extends Realization α ℒₒᵣ where
+  mem : ∀ a, Γ (val a)
+
+abbrev Sigma1Realization (α : Type*) := RealizationOn α (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1)
+
+/-- The formulas whose interpretations by realizations in `Γ` are all provable in `U`. -/
+def _root_.FFL.FirstOrder.ArithmeticTheory.provabilityLogicRelativeToOn
+    (T U : ArithmeticTheory) [T.Presentation 𝚺 1] (Γ : ArithmeticSentence → Prop) : Logic α :=
+  { A | ∀ f : RealizationOn α Γ, U ⊢ f.toRealization T A }
+
+abbrev _root_.FFL.FirstOrder.ArithmeticTheory.provabilityLogicOn
+    (T : ArithmeticTheory) [T.Presentation 𝚺 1] (Γ : ArithmeticSentence → Prop) : Logic α :=
+  T.provabilityLogicRelativeToOn T Γ
+
+section
+
+variable {T U : ArithmeticTheory} [T.Presentation 𝚺 1] {Γ₁ Γ₂ : ArithmeticSentence → Prop}
+
+lemma provabilityLogicRelativeToOn_true :
+    T.provabilityLogicRelativeToOn U (fun _ ↦ True) = T.provabilityLogicRelativeTo U (α := α) :=
+  Set.ext fun _ ↦ ⟨fun h f ↦ h ⟨f, fun _ ↦ trivial⟩, fun h f ↦ h f.toRealization⟩
+
+lemma provabilityLogicRelativeToOn_weakerThan_of_imp (h : ∀ σ, Γ₁ σ → Γ₂ σ) :
+    T.provabilityLogicRelativeToOn U Γ₂ (α := α) ⪯ T.provabilityLogicRelativeToOn U Γ₁ :=
+  ⟨fun _ hA f ↦ hA ⟨f.toRealization, fun a ↦ h _ (f.mem a)⟩⟩
+
+end
+
 end FFL.ProvabilityLogic
 
 end
