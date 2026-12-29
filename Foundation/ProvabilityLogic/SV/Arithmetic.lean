@@ -48,14 +48,15 @@ lemma GLV_rflSubfmls_of_arithmetical
   obtain ⟨κ, _, M, _, hM, hs⟩ := GLV.exists_countermodel (mt GLV.of_GL_boxdot_persistenceAxiom h);
   obtain ⟨hMrfl, hMA⟩ := not_forces_imp.mp hM;
   have : Fintype M.World := Fintype.ofFinite _;
-  obtain ⟨f, hf⟩ := GLV.exists_sigma1Realization (T := T) M _ hs;
+  let f := T.sigma1SolovayRealization M.extendRoot;
   use f;
   have hroot (B : Formula α) (hB : □B ∈ A.subfmls) : M.root ⊩ □B 🡒 B :=
     forces_conj.mp hMrfl _ (Finset.mem_image.mpr ⟨B, by simpa using hB, rfl⟩);
   have h₁ : 𝗜𝚺₁ ⊢ T.solovay M.extendRoot none 🡒 ∼T.solovayRealization M.extendRoot T A :=
     (rfl_mainlemma T hroot Formula.mem_subfmls_self).2 hMA;
   have h₂ : 𝗜𝚺₁ ⊢ f.toRealization T A 🡘 T.solovayRealization M.extendRoot T A :=
-    Formula.interpret_iff_of_atoms fun a ha ↦ hf a (by simp [ha]);
+    Formula.interpret_iff_of_atoms fun a ha ↦ provable_sigma1SolovayRealization_iff T
+      (RootedModel.extendRoot.forces_atom_of_rel (hs a (by simp [ha])));
   have h₃ : ℕ↓[ℒₒᵣ] ⊧ T.solovay M.extendRoot none 🡒 ∼f.toRealization T A :=
     models_of_provable (T := 𝗜𝚺₁) inferInstance (by cl_prover [h₁, h₂]);
   have h₄ : ℕ↓[ℒₒᵣ] ⊧ T.solovay M.extendRoot none :=

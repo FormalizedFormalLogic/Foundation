@@ -25,32 +25,7 @@ universe u
 
 namespace Logic.GLV
 
-variable {α : Type u} {T : ArithmeticTheory} [T.Presentation 𝚺 1]
-
-lemma exists_sigma1Realization {κ : Type*} [Nonempty κ] (M : RootedModel κ α) [Fintype M.World]
-    [M.IsGL] (s : Finset α) (hs : ∀ a ∈ s, ∀ {x y : M.World}, x ≺ y → x ⊩ #a → y ⊩ #a) :
-    ∃ f : Sigma1Realization α,
-      ∀ a ∈ s, 𝗜𝚺₁ ⊢ f.val a 🡘 (T.solovayRealization M.extendRoot).val a := by
-  classical
-  set N := M.extendRoot;
-  have hsN {a : α} (ha : a ∈ s) {x y : N.World} (hxy : x ≺ y) (hx : x ⊩ #a) : y ⊩ #a := by
-    match x, y with
-    | _, none => exact absurd hxy RootedModel.extendRoot.not_rel_none;
-    | some x, some y => exact hs a ha hxy hx;
-    | none, some y =>
-      rcases eq_or_ne y M.root with rfl | hy;
-      · exact hx;
-      · exact hs a ha (M.root_rel y hy) hx;
-  let f : Sigma1Realization α :=
-    ⟨⟨fun a ↦ ⩖ i ∈ {i : N.World | i ⊩ #a}, θ T N i⟩, fun a ↦ by simp⟩;
-  use f;
-  intro a ha;
-  apply complete _ _ fun (V : Type) _ _ ↦ ?_;
-  suffices (∃ i : N.World, i ⊩ #a ∧ Θ T N V i) ↔ ∃ i : N.World, i ⊩ #a ∧ T.Solovay N V i by
-    simpa [FirstOrder.models_iff, Theory.solovayRealization, f];
-  grind [Θ.disjunction, Theory.Solovay];
-
-variable [𝗜𝚺₁ ⪯ T] {A : Formula α}
+variable {α : Type u} {T : ArithmeticTheory} [T.Presentation 𝚺 1] [𝗜𝚺₁ ⪯ T] {A : Formula α}
 
 theorem arithmetical_soundness (h : 𝐆𝐋𝐕 ⊢ A) (f : Sigma1Realization α) :
     T ⊢ f.toRealization T A := by
@@ -72,13 +47,15 @@ lemma GL_boxdot_persistenceAxiom_of_arithmetical (height : T.height = ⊤)
   contrapose! h;
   obtain ⟨κ, _, M, _, hMA, hs⟩ := exists_countermodel h;
   have : Fintype M.World := Fintype.ofFinite _;
-  obtain ⟨f, hf⟩ := exists_sigma1Realization (T := T) M A.atoms hs;
-  use f;
-  intro hfA;
-  have h₁ : T ⊢ T.solovayRealization M.extendRoot T A :=
-    K_left (WeakerThan.pbl (Formula.interpret_iff_of_atoms (𝔅 := T.standardProvability) hf)) ⨀ hfA;
+  use T.sigma1SolovayRealization M.extendRoot;
+  intro h₁;
+  have h₂ : 𝗜𝚺₁ ⊢ (T.sigma1SolovayRealization M.extendRoot).toRealization T A 🡘
+      T.solovayRealization M.extendRoot T A :=
+    Formula.interpret_iff_of_atoms fun a ha ↦
+      provable_sigma1SolovayRealization_iff T (RootedModel.extendRoot.forces_atom_of_rel (hs a ha));
   simpa [height] using theory_height T (M := M.extendRoot)
-    (forces_dia.mpr ⟨some M.root, trivial, RootedModel.extendRoot.forces_some.not.mpr hMA⟩) h₁;
+    (forces_dia.mpr ⟨some M.root, trivial, RootedModel.extendRoot.forces_some.not.mpr hMA⟩)
+    (K_left (WeakerThan.pbl h₂) ⨀ h₁);
 
 /-- - [Vis81]
 - [Boo94, Chapter 9]
