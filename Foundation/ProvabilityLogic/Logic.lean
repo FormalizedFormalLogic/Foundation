@@ -94,15 +94,14 @@ lemma subset_iff : (L₁ +ᴸ X) ⊆ (L₁ +ᴸ Y) ↔ X ⊆ (L₁ +ᴸ Y) := by
 
 lemma of_left (h : L₁ ⊢ A) : L₁ +ᴸ L₂ ⊢ A := mem₁ h
 
-instance : ModusPonens (L₁ +ᴸ L₂) := ⟨mdp⟩
-instance [HasAxiomImplyK L₁] : HasAxiomImplyK (L₁ +ᴸ L₂) := ⟨of_left implyK⟩
-instance [HasAxiomImplyS L₁] : HasAxiomImplyS (L₁ +ᴸ L₂) := ⟨of_left implyS⟩
-instance [HasAxiomAndInst L₁] : HasAxiomAndInst (L₁ +ᴸ L₂) := ⟨of_left and₃⟩
-
 instance [Entailment.Minimal L₁] : Entailment.Minimal (L₁ +ᴸ L₂) where
+  mdp := mdp
   verum := of_left verum
+  implyK := of_left implyK
+  implyS := of_left implyS
   and₁ := of_left and₁
   and₂ := of_left and₂
+  and₃ := of_left and₃
   or₁ := of_left or₁
   or₂ := of_left or₂
   or₃ := of_left or₃
@@ -156,15 +155,14 @@ lemma sumQuasiNormal_subset : (L₁ +ᴸ L₂) ⊆ (L₁ ⊕ᴸ L₂) := by
 
 lemma of_left (h : L₁ ⊢ A) : L₁ ⊕ᴸ L₂ ⊢ A := mem₁ h
 
-instance : ModusPonens (L₁ ⊕ᴸ L₂) := ⟨mdp⟩
-instance [HasAxiomImplyK L₁] : HasAxiomImplyK (L₁ ⊕ᴸ L₂) := ⟨of_left implyK⟩
-instance [HasAxiomImplyS L₁] : HasAxiomImplyS (L₁ ⊕ᴸ L₂) := ⟨of_left implyS⟩
-instance [HasAxiomAndInst L₁] : HasAxiomAndInst (L₁ ⊕ᴸ L₂) := ⟨of_left and₃⟩
-
 instance [Entailment.Minimal L₁] : Entailment.Minimal (L₁ ⊕ᴸ L₂) where
+  mdp := mdp
   verum := of_left verum
+  implyK := of_left implyK
+  implyS := of_left implyS
   and₁ := of_left and₁
   and₂ := of_left and₂
+  and₃ := of_left and₃
   or₁ := of_left or₁
   or₂ := of_left or₂
   or₃ := of_left or₃
@@ -193,15 +191,14 @@ lemma mem₁ (h : L₁ ⊢ A) : L₁.sumMdp L₂ ⊢ A := SumMdp.mem₁ h
 
 lemma mem₂ (h : A ∈ L₂) : L₁.sumMdp L₂ ⊢ A := SumMdp.mem₂ h
 
-instance : ModusPonens (L₁.sumMdp L₂) := ⟨SumMdp.mdp⟩
-instance [HasAxiomImplyK L₁] : HasAxiomImplyK (L₁.sumMdp L₂) := ⟨mem₁ implyK⟩
-instance [HasAxiomImplyS L₁] : HasAxiomImplyS (L₁.sumMdp L₂) := ⟨mem₁ implyS⟩
-instance [HasAxiomAndInst L₁] : HasAxiomAndInst (L₁.sumMdp L₂) := ⟨mem₁ and₃⟩
-
 instance [Entailment.Minimal L₁] : Entailment.Minimal (L₁.sumMdp L₂) where
+  mdp := SumMdp.mdp
   verum := mem₁ verum
+  implyK := mem₁ implyK
+  implyS := mem₁ implyS
   and₁ := mem₁ and₁
   and₂ := mem₁ and₂
+  and₃ := mem₁ and₃
   or₁ := mem₁ or₁
   or₂ := mem₁ or₂
   or₃ := mem₁ or₃
@@ -266,20 +263,17 @@ lemma dne {A : Formula α} : normalOf 𝔸 ⊢ Axioms.DNE A := NormalOf.dne
 
 lemma axiomK {A B : Formula α} : normalOf 𝔸 ⊢ □(A 🡒 B) 🡒 □A 🡒 □B := NormalOf.axiomK
 
-instance : ModusPonens (normalOf 𝔸) := ⟨mdp⟩
-instance : HasAxiomImplyK (normalOf 𝔸) := ⟨implyK⟩
-instance : HasAxiomImplyS (normalOf 𝔸) := ⟨implyS⟩
-instance : HasAxiomAndInst (normalOf 𝔸) := ⟨andIntro⟩
-
-instance : Entailment.Minimal (normalOf 𝔸) where
+instance : Entailment.Cl (normalOf 𝔸) where
+  mdp := mdp
   verum := verum
+  implyK := implyK
+  implyS := implyS
   and₁ := andElimL
   and₂ := andElimR
+  and₃ := andIntro
   or₁ := orIntroL
   or₂ := orIntroR
   or₃ := orElim
-
-instance : Entailment.Cl (normalOf 𝔸) where
   dne := dne
 
 variable {A B : Formula α}

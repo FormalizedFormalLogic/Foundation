@@ -73,15 +73,14 @@ lemma axm (h : φ ∈ 𝔸) : minimalOf 𝔸 ⊢ φ := MinimalOf.axm h
 lemma mdp (h₁ : minimalOf 𝔸 ⊢ φ 🡒 ψ) (h₂ : minimalOf 𝔸 ⊢ φ) : minimalOf 𝔸 ⊢ ψ :=
   MinimalOf.mdp h₁ h₂
 
-instance : ModusPonens (minimalOf 𝔸) := ⟨mdp⟩
-instance : HasAxiomImplyK (minimalOf 𝔸) := ⟨MinimalOf.implyK⟩
-instance : HasAxiomImplyS (minimalOf 𝔸) := ⟨MinimalOf.implyS⟩
-instance : HasAxiomAndInst (minimalOf 𝔸) := ⟨MinimalOf.andIntro⟩
-
 instance : Entailment.Minimal (minimalOf 𝔸) where
+  mdp := mdp
   verum := MinimalOf.verum
+  implyK := MinimalOf.implyK
+  implyS := MinimalOf.implyS
   and₁ := MinimalOf.andElimL
   and₂ := MinimalOf.andElimR
+  and₃ := MinimalOf.andIntro
   or₁ := MinimalOf.orIntroL
   or₂ := MinimalOf.orIntroR
   or₃ := MinimalOf.orElim

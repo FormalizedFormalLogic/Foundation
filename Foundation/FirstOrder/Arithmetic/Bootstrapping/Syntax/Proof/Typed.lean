@@ -319,12 +319,11 @@ lemma of_subset (h : T.axiomClass (V := V) ⊆ U.axiomClass) {φ : Formula V L} 
     T.internalize V ⊢ φ → U.internalize V ⊢ φ :=
   Nonempty.map (ofSubset h)
 
-instance : Entailment.ModusPonens 𝓣 := ⟨fun ⟨d⟩ ⟨b⟩ ↦ ⟨modusPonens d b⟩⟩
-
-instance : Entailment.NegationEquiv 𝓣 where
-  neg_equiv {φ} := by
-    suffices 𝓣 ⊢! (φ ⋎ ∼φ ⋎ ⊥) ⋏ (φ ⋏ ⊤ ⋎ ∼φ) from
-      ⟨by simpa [Axioms.NegEquiv, FFL.LogicalConnective.iff, Semiformula.imp_def]⟩
+instance : Entailment.Cl 𝓣 where
+  mdp := fun ⟨d⟩ ⟨b⟩ ↦ ⟨modusPonens d b⟩
+  neg_equiv {φ} := ⟨by
+    suffices 𝓣 ⊢! (φ ⋎ ∼φ ⋎ ⊥) ⋏ (φ ⋏ ⊤ ⋎ ∼φ) by
+      simpa [Axioms.NegEquiv, FFL.LogicalConnective.iff, Semiformula.imp_def]
     apply TDerivation.and
     · apply TDerivation.or
       apply TDerivation.rotate₁
@@ -333,9 +332,7 @@ instance : Entailment.NegationEquiv 𝓣 where
     · apply TDerivation.or
       apply TDerivation.and
       · exact TDerivation.em φ
-      · exact TDerivation.verum
-
-instance : Entailment.Minimal 𝓣 where
+      · exact TDerivation.verum⟩
   verum := ⟨TDerivation.toTProof <| TDerivation.verum⟩
   implyK {φ ψ} := ⟨by
     simp only [Axioms.ImplyK, Semiformula.imp_def]
@@ -409,8 +406,6 @@ instance : Entailment.Minimal 𝓣 where
       apply TDerivation.and
       · exact TDerivation.em ψ
       · exact TDerivation.em r⟩
-
-instance : Entailment.Cl 𝓣 where
   dne {φ} := ⟨by simpa [Axioms.DNE, Semiformula.imp_def] using! TDerivation.or (TDerivation.em φ)⟩
 
 noncomputable def exsIntro (φ : Semiformula V L 1) (t : Term V L) (b : 𝓣 ⊢! φ.subst ![t]) :

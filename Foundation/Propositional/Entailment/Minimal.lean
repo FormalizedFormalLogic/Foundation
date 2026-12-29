@@ -126,13 +126,26 @@ lemma of_C_of_C_of_A [HasAxiomOrElim 𝓢] [ModusPonens 𝓢] (d₁ : 𝓢 ⊢ �
     (d₃ : 𝓢 ⊢ φ ⋎ ψ) : 𝓢 ⊢ χ := or₃ ⨀ d₁ ⨀ d₂ ⨀ d₃
 alias A_cases := of_C_of_C_of_A
 
+/-- Minimal logic.
+
+The fields `verum` and `neg_equiv` take the rules they depend on as instance arguments, so
+`verum := C_id` is accepted when `⊤` unfolds to an implication `φ 🡒 φ`, and `neg_equiv` can be
+omitted when negation is an abbreviation (`NegAbbrev`).
+-/
 protected class Minimal [LogicalNeutral F] (𝓢 : S) extends
               ModusPonens 𝓢,
-              NegationEquiv 𝓢,
-              HasAxiomVerum 𝓢,
               HasAxiomImplyK 𝓢, HasAxiomImplyS 𝓢,
               HasAxiomAndElim 𝓢, HasAxiomAndInst 𝓢,
-              HasAxiomOrInst 𝓢, HasAxiomOrElim 𝓢
+              HasAxiomOrInst 𝓢, HasAxiomOrElim 𝓢 where
+  protected verum [ModusPonens 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] :
+    𝓢 ⊢ Axioms.Verum := by exact FFL.Entailment.HasAxiomVerum.verum
+  protected neg_equiv {φ : F} [ModusPonens 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢]
+    [HasAxiomAndInst 𝓢] : 𝓢 ⊢ Axioms.NegEquiv φ := by
+    exact FFL.Entailment.NegationEquiv.neg_equiv
+
+instance [LogicalNeutral F] [Entailment.Minimal 𝓢] : HasAxiomVerum 𝓢 := ⟨Minimal.verum⟩
+
+instance [LogicalNeutral F] [Entailment.Minimal 𝓢] : NegationEquiv 𝓢 := ⟨Minimal.neg_equiv⟩
 
 end
 
@@ -448,25 +461,18 @@ lemma by_axm₁ : (φ :: ψ :: Γ) ⊢[𝓢] ψ := nth_axm 1
 
 lemma by_axm₂ : (φ :: ψ :: χ :: Γ) ⊢[𝓢] χ := nth_axm 2
 
-instance (Γ : FiniteContext F 𝓢) : Entailment.ModusPonens Γ := ⟨mdp₁⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.HasAxiomVerum Γ := ⟨of verum⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.HasAxiomImplyK Γ := ⟨of implyK⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.HasAxiomImplyS Γ := ⟨of implyS⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.HasAxiomAndElim Γ := ⟨of and₁, of and₂⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.HasAxiomAndInst Γ := ⟨of and₃⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.HasAxiomOrInst Γ := ⟨of or₁, of or₂⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.HasAxiomOrElim Γ := ⟨of or₃⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.NegationEquiv Γ := ⟨of neg_equiv⟩
-
 instance (Γ : FiniteContext F 𝓢) : Entailment.Minimal Γ where
+  mdp := mdp₁
+  verum := of verum
+  implyK := of implyK
+  implyS := of implyS
+  and₁ := of and₁
+  and₂ := of and₂
+  and₃ := of and₃
+  or₁ := of or₁
+  or₂ := of or₂
+  or₃ := of or₃
+  neg_equiv := of neg_equiv
 
 open scoped Classical in
 lemma mdp' (bΓ : Γ ⊢[𝓢] φ 🡒 ψ) (bΔ : Δ ⊢[𝓢] φ) : (Γ ++ Δ) ⊢[𝓢] ψ :=
