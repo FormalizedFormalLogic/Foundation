@@ -207,20 +207,6 @@ lemma val_prenexHierarchy {φ : ℬ.AlternatingPrenex Γ s ξ n} :
     · exact φ.val_sigmaInv ▸ .sigma ih;
     · exact φ.val_piInv ▸ .pi ih;
 
-def toPrenex : {Γ : Polarity} → {s n : ℕ} → ℬ.AlternatingPrenex Γ s ξ n → ℬ.Prenex ξ Γ s n
-  | Γ, 0,     _, φ => .zero Γ φ.matrix
-  | 𝚺, _ + 1, _, φ => .block 0 φ.sigmaInv.toPrenex
-  | 𝚷, _ + 1, _, φ => .block 0 φ.piInv.toPrenex
-
-@[simp]
-lemma val_toPrenex (φ : ℬ.AlternatingPrenex Γ s ξ n) : φ.toPrenex.val = φ.val := by
-  induction s generalizing Γ n with
-  | zero => rfl;
-  | succ s ih =>
-    rcases Γ with _ | _;
-    · exact (congrArg _ (ih φ.sigmaInv)).trans φ.val_sigmaInv.symm;
-    · exact (congrArg _ (ih φ.piInv)).trans φ.val_piInv.symm;
-
 end AlternatingPrenex
 
 namespace PrenexHierarchy
@@ -555,24 +541,23 @@ lemma models_toAlternatingPrenex {R : ℬ} {M : Type*} [Tarski.Structure L M] {f
       exact forall_congr' fun _ ↦ (AlternatingPrenex.models_pi _ _).trans <|
         forall_congr' fun _ ↦ ih _;
 
+lemma toAlternatingPrenex_eq_of_val_eq {R : ℬ} {φ : ℬ.Prenex ξ 𝚺 1 n}
+    {ψ : ℬ.AlternatingPrenex 𝚺 1 ξ n} (h : φ.val = ψ.val) (hψ : ∀ χ, ψ.matrix.val ≠ ∃¹ χ) :
+    φ.toAlternatingPrenex R = ψ := by
+  have H : ∀ (k : ℕ) (χ : Semiformula L ξ (n + (k + 2))), ∃ χ', ∃¹^[k + 2] χ = ∃¹ ∃¹ χ' := by
+    intro k;
+    induction k with
+    | zero => exact fun χ ↦ ⟨χ, rfl⟩;
+    | succ k ih => exact fun χ ↦ ih (∃¹ χ);
+  rcases φ with _ | ⟨_ | k, ⟨_, φ⟩⟩;
+  · rcases φ with ⟨φ, _⟩;
+    rcases ψ with ⟨ψ, _⟩;
+    obtain rfl : φ = ψ := (Semiformula.exs_inj _ _).mp h;
+    simp [toAlternatingPrenex, AlternatingPrenex.exsItr, AlternatingPrenex.sigma,
+      Bounding.Semiformula.rew];
+  · obtain ⟨χ, hχ⟩ := H k φ.val;
+    exact absurd ((Semiformula.exs_inj _ _).mp (h.symm.trans hχ)) (hψ χ);
+
 end Prenex
-
-namespace AlternatingPrenex
-
-@[simp]
-lemma toAlternatingPrenex_toPrenex (R : ℬ) (φ : ℬ.AlternatingPrenex Γ s ξ n) :
-    φ.toPrenex.toAlternatingPrenex R = φ := by
-  induction s generalizing Γ n with
-  | zero => rfl;
-  | succ s ih =>
-    rcases Γ with _ | _;
-    · apply (congrArg sigma (ih φ.sigmaInv)).trans;
-      rcases φ with ⟨⟨φ, h⟩⟩;
-      simp [sigma, sigmaInv, Bounding.Semiformula.rew, ← TransitiveRewriting.comp_app];
-    · apply (congrArg pi (ih φ.piInv)).trans;
-      rcases φ with ⟨⟨φ, h⟩⟩;
-      simp [pi, piInv, Bounding.Semiformula.rew, ← TransitiveRewriting.comp_app];
-
-end AlternatingPrenex
 
 end FFL.FirstOrder.Bounding

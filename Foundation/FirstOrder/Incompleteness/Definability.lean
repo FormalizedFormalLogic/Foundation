@@ -175,7 +175,8 @@ section presentation
 noncomputable abbrev InductionScheme.sigma1_presentation_of {C : ArithmeticSemiproposition 1 → Prop}
     {S : ℕ → Prop} (cond : 𝚺ᴬ₁.Semisentence 1) [𝚺ᴬ₁-Predicate S via cond]
     (hC : ∀ γ, S ⌜γ⌝ ↔ C γ) : (InductionScheme ℒₒᵣ C).Presentation 𝚺 1 where
-  prenex := (chInd cond).sigma_prop.alternatingPrenex.toPrenex
+  formula := (chInd cond).sigma_prop.alternatingPrenex.val
+  prenexHierarchy := Bounding.AlternatingPrenex.val_prenexHierarchy
   mem_iff σ := by
     simpa [Bounding.Hierarchy.models_alternatingPrenex,
       -Bounding.AlternatingPrenex.val_sigmaInv]
@@ -188,12 +189,7 @@ private lemma InductionScheme.mem_axiomClass_sigma1_presentation_of
     letI := InductionScheme.sigma1_presentation_of cond hC
     p ∈ (InductionScheme ℒₒᵣ C).axiomClass ↔ InductionR S' p := by
   let := InductionScheme.sigma1_presentation_of cond hC;
-  have e : Presentation.alternatingPrenex (InductionScheme ℒₒᵣ C) =
-      (chInd cond).sigma_prop.alternatingPrenex :=
-    Bounding.AlternatingPrenex.toAlternatingPrenex_toPrenex _ _;
-  change V ⊧/![p] (Presentation.alternatingPrenex (InductionScheme ℒₒᵣ C)).val ↔ _;
-  rw [e];
-  exact (models_iff_of_provable_iff
+  exact (Presentation.models_alternatingPrenex ![p]).trans <| (models_iff_of_provable_iff
     ((chInd cond).sigma_prop.provable_alternatingPrenex 𝗜𝚺₁) V ![p]).symm.trans <|
     InductionR.defined.df ![p]
 
