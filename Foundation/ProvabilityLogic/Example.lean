@@ -3,7 +3,7 @@ module
 public import Foundation.ProvabilityLogic.Classification.General
 public import Foundation.ProvabilityLogic.GL.Arithmetic
 public import Foundation.ProvabilityLogic.GLPlusBoxBot.Arithmetic
-public import Foundation.ProvabilityLogic.S.Arithmetic
+public import Foundation.ProvabilityLogic.SV.Arithmetic
 
 /-!
 # Examples of provability logics
@@ -77,5 +77,13 @@ theorem provabilityLogic_add_localReflectionOn_Sigma_equiv_D_peano [NeZero n] :
 theorem provabilityLogic_add_localReflectionOn_Sigma1_equiv_D_peano :
     PL(𝗣𝗔, 𝗣𝗔 ∪ 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1] 𝗣𝗔) ≊ 𝐃 :=
   provabilityLogic_add_localReflectionOn_Sigma_equiv_D_peano
+
+theorem provabilityLogicOn_Sigma1_equiv_GLV_peano :
+    𝗣𝗔.provabilityLogicOn (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) ≊ 𝐆𝐋𝐕 :=
+  Logic.equiv_of_eq Logic.GLV.eq_provabilityLogicOn_Sigma1.symm
+
+theorem provabilityLogicRelativeToOn_TA_Sigma1_equiv_SV_peano :
+    𝗣𝗔.provabilityLogicRelativeToOn 𝗧𝗔 (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) ≊ 𝐒𝐕 :=
+  Logic.equiv_of_eq Logic.SV.eq_provabilityLogicRelativeToOn_TA_Sigma1.symm
 
 end FFL.ProvabilityLogic

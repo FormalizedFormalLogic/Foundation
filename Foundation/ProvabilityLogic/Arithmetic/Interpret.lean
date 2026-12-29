@@ -180,11 +180,36 @@ lemma Formula.interpret_iff_of_atoms [DecidableEq α] {f₁ f₂ : Realization �
 
 end
 
-/-! ### `𝚺₁` realizations -/
+/-! ### Realizations in a class of sentences -/
 
-/-- A realization sending every atom to a `𝚺₁` sentence. -/
-structure Sigma1Realization (α : Type*) extends Realization α ℒₒᵣ where
-  sigma1 : ∀ a, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (val a)
+/-- A realization sending every atom into `Γ`. -/
+structure RealizationOn (α : Type*) (Γ : ArithmeticSentence → Prop) extends Realization α ℒₒᵣ where
+  mem : ∀ a, Γ (val a)
+
+abbrev Sigma1Realization (α : Type*) := RealizationOn α (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1)
+
+/-- The formulas whose interpretations by realizations in `Γ` are all provable in `U`. -/
+def _root_.FFL.FirstOrder.ArithmeticTheory.provabilityLogicRelativeToOn
+    (T U : ArithmeticTheory) [T.Presentation 𝚺 1] (Γ : ArithmeticSentence → Prop) : Logic α :=
+  { A | ∀ f : RealizationOn α Γ, U ⊢ f.toRealization T A }
+
+abbrev _root_.FFL.FirstOrder.ArithmeticTheory.provabilityLogicOn
+    (T : ArithmeticTheory) [T.Presentation 𝚺 1] (Γ : ArithmeticSentence → Prop) : Logic α :=
+  T.provabilityLogicRelativeToOn T Γ
+
+section
+
+variable {T U : ArithmeticTheory} [T.Presentation 𝚺 1] {Γ₁ Γ₂ : ArithmeticSentence → Prop}
+
+lemma provabilityLogicRelativeToOn_true :
+    T.provabilityLogicRelativeToOn U (fun _ ↦ True) = T.provabilityLogicRelativeTo U (α := α) :=
+  Set.ext fun _ ↦ ⟨fun h f ↦ h ⟨f, fun _ ↦ trivial⟩, fun h f ↦ h f.toRealization⟩
+
+lemma provabilityLogicRelativeToOn_weakerThan_of_imp (h : ∀ σ, Γ₁ σ → Γ₂ σ) :
+    T.provabilityLogicRelativeToOn U Γ₂ (α := α) ⪯ T.provabilityLogicRelativeToOn U Γ₁ :=
+  ⟨fun _ hA f ↦ hA ⟨f.toRealization, fun a ↦ h _ (f.mem a)⟩⟩
+
+end
 
 end FFL.ProvabilityLogic
 

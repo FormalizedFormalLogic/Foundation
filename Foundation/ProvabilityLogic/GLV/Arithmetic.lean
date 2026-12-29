@@ -33,7 +33,7 @@ theorem arithmetical_soundness (h : 𝐆𝐋𝐕 ⊢ A) (f : Sigma1Realization �
   | axm hA =>
     rcases hA with hA | ⟨a, rfl⟩;
     · exact WeakerThan.pbl (GL.arithmetical_soundness (normalOf.axm hA));
-    · exact WeakerThan.pbl (provable_sigma_one_complete (f.sigma1 a));
+    · exact WeakerThan.pbl (provable_sigma_one_complete (f.mem a));
   | mdp _ _ ih₁ ih₂ => exact ih₁ ⨀ ih₂;
   | nec _ ih => exact WeakerThan.pbl (T.standardProvability.D1 ih);
   | axiomK => exact WeakerThan.pbl T.standardProvability.D2;
@@ -74,11 +74,21 @@ theorem provability_TFAE [T.SoundOnHierarchy 𝚺 1] : [
 lemma iff_provable_GL_boxdot_persistenceAxiom : 𝐆𝐋𝐕 ⊢ A ↔ 𝐆𝐋 ⊢ ⊡A.persistenceAxiom 🡒 A :=
   (provability_TFAE (T := 𝗜𝚺₁)).out 1 2
 
-omit [DecidableEq α] in
+omit [DecidableEq α]
+
 theorem arithmetical_completeness_iff [T.SoundOnHierarchy 𝚺 1] :
     𝐆𝐋𝐕 ⊢ A ↔ ∀ f : Sigma1Realization α, T ⊢ f.toRealization T A := by
   classical
   exact provability_TFAE.out 1 3
+
+theorem eq_provabilityLogicOn_Sigma1 [T.SoundOnHierarchy 𝚺 1] :
+    𝐆𝐋𝐕 = T.provabilityLogicOn (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) := by
+  ext A;
+  exact arithmetical_completeness_iff;
+
+theorem equiv_provabilityLogicOn_Sigma1 [T.SoundOnHierarchy 𝚺 1] :
+    𝐆𝐋𝐕 ≊ T.provabilityLogicOn (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) :=
+  equiv_iff.mpr eq_provabilityLogicOn_Sigma1
 
 end Logic.GLV
 

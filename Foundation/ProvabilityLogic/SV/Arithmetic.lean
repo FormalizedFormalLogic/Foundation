@@ -79,11 +79,22 @@ theorem provability_TFAE : [
 lemma iff_provable_GLV_rflSubfmls : 𝐒𝐕 ⊢ A ↔ 𝐆𝐋𝐕 ⊢ A.rflSubfmls.conj 🡒 A :=
   (provability_TFAE (T := 𝗜𝚺₁)).out 1 2
 
-omit [DecidableEq α] in
+omit [DecidableEq α]
+
 theorem arithmetical_completeness_iff :
     𝐒𝐕 ⊢ A ↔ ∀ f : Sigma1Realization α, ℕ↓[ℒₒᵣ] ⊧ f.toRealization T A := by
   classical
   exact provability_TFAE.out 1 3
+
+theorem eq_provabilityLogicRelativeToOn_TA_Sigma1 :
+    𝐒𝐕 = T.provabilityLogicRelativeToOn 𝗧𝗔 (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) := by
+  ext A;
+  simpa [ArithmeticTheory.provabilityLogicRelativeToOn, Arithmetic.TA.provable_iff,
+    Logic.provable_iff_mem] using arithmetical_completeness_iff;
+
+theorem equiv_provabilityLogicRelativeToOn_TA_Sigma1 :
+    𝐒𝐕 ≊ T.provabilityLogicRelativeToOn 𝗧𝗔 (ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1) (α := α) :=
+  equiv_iff.mpr eq_provabilityLogicRelativeToOn_TA_Sigma1
 
 end Logic.SV
 
