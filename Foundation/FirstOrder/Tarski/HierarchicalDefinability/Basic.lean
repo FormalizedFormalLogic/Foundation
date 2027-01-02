@@ -814,6 +814,20 @@ lemma bexs_operator {R : Semiformula.Operator L 2} (hR : R ∈ ℬ) {Γ}
 
 end Definable
 
+attribute [aesop (rule_sets := [Definability]) norm simp]
+  Polarity.alt_sigma
+  Polarity.alt_pi
+  Polarity.alt_alt
+  Polarity.coe_sigma
+  Polarity.coe_pi
+  SigmaPiDelta.alt_sigma
+  SigmaPiDelta.alt_pi
+  SigmaPiDelta.alt_delta
+  SigmaPiDelta.alt_alt
+  SigmaPiDelta.alt_coe
+  DefinableFunction.var
+  DefinableFunction.const
+
 attribute [aesop 5 (rule_sets := [Definability]) safe]
   DefinableFunction₁.comp
   DefinableFunction₂.comp

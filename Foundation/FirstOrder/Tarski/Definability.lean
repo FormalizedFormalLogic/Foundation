@@ -535,11 +535,11 @@ macro "definability" : attr =>
   `(attr|aesop 10 (rule_sets := [$(Lean.mkIdent `Definability):ident]) safe)
 
 macro "definability" (config)? : tactic =>
-  `(tactic| aesop (config := { terminal := true })
+  `(tactic| aesop (config := { terminal := true, useDefaultSimpSet := false })
     (rule_sets := [$(Lean.mkIdent `Definability):ident]))
 
 macro "definability?" (config)? : tactic =>
-  `(tactic| aesop? (config := { terminal := true })
+  `(tactic| aesop? (config := { terminal := true, useDefaultSimpSet := false })
     (rule_sets := [$(Lean.mkIdent `Definability):ident]))
 
 example {f : M → M} {g : M → M → M} [L.DefinableFunction₁ f] [L.DefinableFunction₂ g] (c : M) :

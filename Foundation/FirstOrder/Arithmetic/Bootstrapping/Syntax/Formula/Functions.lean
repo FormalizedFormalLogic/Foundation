@@ -1043,7 +1043,7 @@ lemma IsFormula.sigma1_structural_induction {motive : (p : V) → IsFormula L p 
   have hf : 𝚺ᴬ₁-Function₁ f := by unfold f; definability
   refine measured_bounded_sigma1_order_induction
     (P := fun p ↦ IsFormula L p → ∀ h : IsFormula L p, motive p h) hm hf ?_ ?_ p hp hp
-  · definability
+  · simpa using definable
   intro p ih hp _
   rcases IsSemiformula.case_iff.mp hp with
     (⟨k, R, v, hR, hv, rfl⟩ | ⟨k, R, v, hR, hv, rfl⟩
@@ -1104,7 +1104,7 @@ lemma IsFormula.sigma1_structural_induction₂ {motive : (p : V) → IsSemiformu
   have hf : 𝚺ᴬ₁-Function₁ f := by unfold f; definability
   refine measured_bounded_sigma1_order_induction
     (P := fun p ↦ IsSemiformula L 1 p → ∀ h : IsSemiformula L 1 p, motive p h) hm hf ?_ ?_ p hp hp
-  · definability
+  · simpa using definable
   intro p ih hp _
   rcases IsSemiformula.case_iff.mp hp with
     (⟨k, R, v, hR, hv, rfl⟩ | ⟨k, R, v, hR, hv, rfl⟩
@@ -1167,7 +1167,7 @@ lemma IsFormula.sigma1_structural_induction₂_ss {motive : (p : V) → IsSemifo
   have hf : 𝚺ᴬ₁-Function₁ f := by unfold f; definability
   refine measured_bounded_sigma1_order_induction
     (P := fun p ↦ IsSemiformula L 1 p → ∀ h : IsSemiformula L 1 p, motive p h) hm hf ?_ ?_ p hp hp
-  · definability
+  · simpa using definable
   intro p ih hp _
   rcases IsSemiformula.case_iff.mp hp with
     (⟨k, R, v, hR, hv, rfl⟩ | ⟨k, R, v, hR, hv, rfl⟩

@@ -99,7 +99,7 @@ instance [𝗜𝚺₁ ⪯ T] :
       (ProvabilityAbstraction.jeroslow T.standardRefutability) := by
   constructor;
   rw [jeroslow_eq_standard];
-  exact provable_sigma_one_complete_of_E (σ := (T.refutable)/[⌜T.jeroslow⌝]) (by definability)
+  exact provable_sigma_one_complete_of_E (σ := (T.refutable)/[⌜T.jeroslow⌝]) (by simp)
     (Entailment.E_symm def_jeroslow);
 
 end
