@@ -65,8 +65,9 @@ theorem provable_sigma1_reflection_of_mem_of_not_A
     have h := Arithmetic.Bootstrapping.ModifiedSolovaySentences.reflection T (M := M) hθ;
     simp only [Provability.conItr, standardInterpret, interpret, interpret_boxItr] at h ⊢;
     cl_prover [h];
-  exact WeakerThan.pbl hf ⨀ provabilityLogic_mdp (provabilityLogic_mdp (provabilityLogic_of_GL and₃)
-    ((A_weakerThan_provabilityLogic hT).wk Logic.A.neg_boxItr_bot)) hAL
+  exact WeakerThan.pbl hf ⨀ provabilityLogic_mdp
+    (provabilityLogic_mdp (provabilityLogic_of_GL andInst)
+      ((A_weakerThan_provabilityLogic hT).wk Logic.A.neg_boxItr_bot)) hAL
     (T.modifiedSolovayRealization M σ θ);
 
 lemma provable_localReflectionOn_sigma1_of_mem_of_not_A

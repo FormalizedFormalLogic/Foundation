@@ -51,15 +51,15 @@ end Logic
 inductive Logic.MinimalOf (𝔸 : FormulaSet α) : Formula α → Prop
   | axm {φ}        : φ ∈ 𝔸 → MinimalOf 𝔸 φ
   | mdp {φ ψ}      : MinimalOf 𝔸 (φ 🡒 ψ) → MinimalOf 𝔸 φ → MinimalOf 𝔸 ψ
-  | verum          : MinimalOf 𝔸 Axioms.Verum
-  | implyK {φ ψ}   : MinimalOf 𝔸 (Axioms.ImplyK φ ψ)
-  | implyS {φ ψ χ} : MinimalOf 𝔸 (Axioms.ImplyS φ ψ χ)
-  | andElimL {φ ψ} : MinimalOf 𝔸 (Axioms.AndElim₁ φ ψ)
-  | andElimR {φ ψ} : MinimalOf 𝔸 (Axioms.AndElim₂ φ ψ)
-  | andIntro {φ ψ} : MinimalOf 𝔸 (Axioms.AndInst φ ψ)
-  | orIntroL {φ ψ} : MinimalOf 𝔸 (Axioms.OrInst₁ φ ψ)
-  | orIntroR {φ ψ} : MinimalOf 𝔸 (Axioms.OrInst₂ φ ψ)
-  | orElim {φ ψ χ} : MinimalOf 𝔸 (Axioms.OrElim φ ψ χ)
+  | verum          : MinimalOf 𝔸 ⊤
+  | implyK {φ ψ}   : MinimalOf 𝔸 (φ 🡒 ψ 🡒 φ)
+  | implyS {φ ψ χ} : MinimalOf 𝔸 ((φ 🡒 ψ 🡒 χ) 🡒 (φ 🡒 ψ) 🡒 φ 🡒 χ)
+  | andElimL {φ ψ} : MinimalOf 𝔸 (φ ⋏ ψ 🡒 φ)
+  | andElimR {φ ψ} : MinimalOf 𝔸 (φ ⋏ ψ 🡒 ψ)
+  | andIntro {φ ψ} : MinimalOf 𝔸 (φ 🡒 ψ 🡒 φ ⋏ ψ)
+  | orIntroL {φ ψ} : MinimalOf 𝔸 (φ 🡒 φ ⋎ ψ)
+  | orIntroR {φ ψ} : MinimalOf 𝔸 (ψ 🡒 φ ⋎ ψ)
+  | orElim {φ ψ χ} : MinimalOf 𝔸 ((φ 🡒 χ) 🡒 (ψ 🡒 χ) 🡒 φ ⋎ ψ 🡒 χ)
 
 /-- The smallest logic containing minimal logic and `𝔸` and closed under modus ponens. -/
 def Logic.minimalOf (𝔸 : FormulaSet α) : Logic α := Set.ofPred (Logic.MinimalOf 𝔸)
@@ -78,12 +78,12 @@ instance : Entailment.Minimal (minimalOf 𝔸) where
   verum := MinimalOf.verum
   implyK := MinimalOf.implyK
   implyS := MinimalOf.implyS
-  and₁ := MinimalOf.andElimL
-  and₂ := MinimalOf.andElimR
-  and₃ := MinimalOf.andIntro
-  or₁ := MinimalOf.orIntroL
-  or₂ := MinimalOf.orIntroR
-  or₃ := MinimalOf.orElim
+  andElim₁ := MinimalOf.andElimL
+  andElim₂ := MinimalOf.andElimR
+  andInst := MinimalOf.andIntro
+  orInst₁ := MinimalOf.orIntroL
+  orInst₂ := MinimalOf.orIntroR
+  orElim := MinimalOf.orElim
 
 lemma weakerThan_iff_provable {L : Logic α} [Entailment.Minimal L] : minimalOf 𝔸 ⪯ L ↔ L ⊢* 𝔸 := by
   refine ⟨fun h _ hφ ↦ h.subset <| axm hφ, ?_⟩
@@ -132,10 +132,10 @@ instance {S T : FormulaSet α} [SubstitutionClosed S] [SubstitutionClosed T] :
 instance : Entailment.Int (𝐈𝐧𝐭 : Logic α) where
   efq := Logic.minimalOf.axm ⟨_, rfl⟩
 
-instance : HasAxiomEFQ (𝐂𝐥 : Logic α) := ⟨Logic.minimalOf.axm (by left; exact ⟨_, rfl⟩)⟩
-instance : HasAxiomLEM (𝐂𝐥 : Logic α) := ⟨Logic.minimalOf.axm (by right; exact ⟨_, rfl⟩)⟩
 instance : Entailment.Int (𝐂𝐥 : Logic α) where
-instance : Entailment.Cl (𝐂𝐥 : Logic α) where
+  efq := Logic.minimalOf.axm (.inl ⟨_, rfl⟩)
+
+instance : Entailment.Cl (𝐂𝐥 : Logic α) := .of_lem fun φ ↦ Logic.minimalOf.axm (.inr ⟨φ, rfl⟩)
 
 instance : (𝐈𝐧𝐭 : Logic α) ⪯ 𝐂𝐥 :=
   Logic.minimalOf.weakerThan_of_subset Set.subset_union_left

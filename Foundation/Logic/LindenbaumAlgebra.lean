@@ -94,11 +94,11 @@ instance [DecidableEq F] : GeneralizedHeytingAlgebra (LindenbaumAlgebra 𝓢) wh
   le_refl := by rintro ⟨φ⟩; exact C_id
   le_trans := by rintro ⟨φ⟩ ⟨ψ⟩ ⟨χ⟩; exact C_trans
   le_antisymm := by rintro ⟨φ⟩ ⟨ψ⟩ hp hq; exact Quotient.sound (E_intro hp hq)
-  inf_le_left := by rintro ⟨φ⟩ ⟨ψ⟩; exact and₁
-  inf_le_right := by rintro ⟨φ⟩ ⟨ψ⟩; exact and₂
+  inf_le_left := by rintro ⟨φ⟩ ⟨ψ⟩; exact andElim₁
+  inf_le_right := by rintro ⟨φ⟩ ⟨ψ⟩; exact andElim₂
   le_inf := by rintro ⟨φ⟩ ⟨ψ⟩ ⟨χ⟩; exact CK_of_C_of_C
-  le_sup_left := by rintro ⟨φ⟩ ⟨ψ⟩; exact or₁
-  le_sup_right := by rintro ⟨φ⟩ ⟨ψ⟩; exact or₂
+  le_sup_left := by rintro ⟨φ⟩ ⟨ψ⟩; exact orInst₁
+  le_sup_right := by rintro ⟨φ⟩ ⟨ψ⟩; exact orInst₂
   sup_le := by rintro ⟨φ⟩ ⟨ψ⟩ ⟨χ⟩; exact left_A_intro
   le_top := by rintro ⟨φ⟩; exact CV
   le_himp_iff := by rintro ⟨φ⟩ ⟨ψ⟩ ⟨χ⟩; exact CK_iff_CC.symm

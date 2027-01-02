@@ -6,102 +6,15 @@ public import Foundation.Propositional.Entailment.Int
 namespace FFL.Axioms
 
 variable {F : Type*} [LogicalConnective F]
-variable (φ ψ χ : F)
+variable (φ : F)
 
 protected abbrev DNE := ∼∼φ 🡒 φ
 
 protected abbrev LEM := φ ⋎ ∼φ
 
-protected abbrev Peirce := ((φ 🡒 ψ) 🡒 φ) 🡒 φ
-
-protected abbrev ElimContra := (∼ψ 🡒 ∼φ) 🡒 (φ 🡒 ψ)
-
 end FFL.Axioms
 
 namespace FFL.Entailment
-
-variable {S F : Type*} [LogicalConnective F] [Entailment S F]
-variable {𝓢 : S} {φ ψ χ : F}
-
-class HasAxiomDNE (𝓢 : S) where
-  dne {φ : F} : 𝓢 ⊢ Axioms.DNE φ
-export HasAxiomDNE (dne)
-
-attribute [simp] dne
-
-@[grind ⇒] lemma of_NN [ModusPonens 𝓢] [HasAxiomDNE 𝓢] (b : 𝓢 ⊢ ∼∼φ) : 𝓢 ⊢ φ := dne ⨀ b
-
-section
-
-variable [LogicalNeutral F] [Entailment.Minimal 𝓢]
-
-namespace FiniteContext
-
-instance [Entailment.HasAxiomDNE 𝓢] (Γ : FiniteContext F 𝓢) : HasAxiomDNE Γ := ⟨of dne⟩
-
-end FiniteContext
-
-namespace Context
-
-instance [Entailment.HasAxiomDNE 𝓢] (Γ : Context F 𝓢) : HasAxiomDNE Γ := ⟨of dne⟩
-
-end Context
-
-end
-
-class HasAxiomLEM (𝓢 : S) where
-  lem {φ : F} : 𝓢 ⊢ Axioms.LEM φ
-export HasAxiomLEM (lem)
-
-attribute [simp] lem
-
-section
-
-variable [LogicalNeutral F] [Entailment.Minimal 𝓢]
-
-namespace FiniteContext
-
-instance [Entailment.HasAxiomLEM 𝓢] (Γ : FiniteContext F 𝓢) : HasAxiomLEM Γ := ⟨of lem⟩
-
-end FiniteContext
-
-namespace Context
-
-instance [Entailment.HasAxiomLEM 𝓢] (Γ : Context F 𝓢) : HasAxiomLEM Γ := ⟨of lem⟩
-
-end Context
-
-end
-
-class HasAxiomPeirce (𝓢 : S) where
-  peirce {φ ψ : F} : 𝓢 ⊢ Axioms.Peirce φ ψ
-export HasAxiomPeirce (peirce)
-
-attribute [simp] peirce
-
-section
-
-variable [LogicalNeutral F] [Entailment.Minimal 𝓢]
-
-namespace FiniteContext
-
-instance [Entailment.HasAxiomPeirce 𝓢] (Γ : FiniteContext F 𝓢) : HasAxiomPeirce Γ := ⟨of peirce⟩
-
-end FiniteContext
-
-namespace Context
-
-instance [Entailment.HasAxiomPeirce 𝓢] (Γ : Context F 𝓢) : HasAxiomPeirce Γ := ⟨of peirce⟩
-
-end Context
-
-end
-
-class HasAxiomElimContra (𝓢 : S) where
-  elim_contra {φ ψ : F} : 𝓢 ⊢ Axioms.ElimContra φ ψ
-export HasAxiomElimContra (elim_contra)
-
-attribute [simp] elim_contra
 
 variable {F : Type*} [LogicalConnective F] [LogicalNeutral F] [DecidableEq F]
          {S : Type*} [Entailment S F]
@@ -109,19 +22,27 @@ variable {F : Type*} [LogicalConnective F] [LogicalNeutral F] [DecidableEq F]
          {φ φ₁ φ₂ ψ ψ₁ ψ₂ χ ξ : F}
          {Γ Δ : List F}
 
-protected class Cl (𝓢 : S) extends Entailment.Minimal 𝓢, Entailment.HasAxiomDNE 𝓢
+/-- Classical logic. -/
+protected class Cl (𝓢 : S) extends Entailment.Minimal 𝓢 where
+  dne {φ : F} : 𝓢 ⊢ Axioms.DNE φ
+export Entailment.Cl (dne)
+
+attribute [simp, grind .] dne
 
 variable [Entailment.Cl 𝓢]
 
-namespace FiniteContext
 instance (Γ : FiniteContext F 𝓢) : Entailment.Cl Γ where
-end FiniteContext
+  dne := FiniteContext.of dne
 
-namespace Context
 instance (Γ : Context F 𝓢) : Entailment.Cl Γ where
-end Context
+  dne := Context.of dne
 
-open NegationEquiv
+omit [DecidableEq F] in
+lemma of_NN (b : 𝓢 ⊢ ∼∼φ) : 𝓢 ⊢ φ := dne ⨀ b
+
+omit [DecidableEq F] in
+@[simp, grind =] lemma NN_iff : 𝓢 ⊢ ∼∼φ ↔ 𝓢 ⊢ φ := ⟨of_NN, dni'⟩
+
 open FiniteContext
 open List
 
@@ -132,7 +53,7 @@ open scoped Classical in
 omit [DecidableEq F] in
 open scoped Classical in
 lemma A_of_ANNNN (d : 𝓢 ⊢ ∼∼φ ⋎ ∼∼ψ) : 𝓢 ⊢ φ ⋎ ψ :=
-  of_C_of_C_of_A (C_trans dne or₁) (C_trans dne or₂) d
+  of_C_of_C_of_A (C_trans dne orInst₁) (C_trans dne orInst₂) d
 
 omit [DecidableEq F] in
 open scoped Classical in
@@ -187,20 +108,12 @@ lemma CCAN : 𝓢 ⊢ (φ 🡒 ψ) 🡒 (∼φ ⋎ ψ) := deduct' <| AN_of_C Fin
 
 omit [DecidableEq F] in
 open scoped Classical in
-instance : HasAxiomEFQ 𝓢 where
+instance : Entailment.Int 𝓢 where
   efq := C_of_CNN <| C_trans (K_left neg_equiv) <| C_trans (C_swap implyK) (K_right neg_equiv)
 
 omit [DecidableEq F] in
 open scoped Classical in
-instance : Entailment.Int 𝓢 where
-
-omit [DecidableEq F] in
-open scoped Classical in
-instance : HasAxiomElimContra 𝓢 := ⟨CCNNC⟩
-
-omit [DecidableEq F] in
-open scoped Classical in
-instance : HasAxiomLEM 𝓢 := ⟨A_of_ANNNN <| AN_of_C dni⟩
+@[simp, grind .] lemma lem : 𝓢 ⊢ Axioms.LEM φ := A_of_ANNNN <| AN_of_C dni
 
 omit [DecidableEq F] in
 open scoped Classical in
@@ -265,8 +178,8 @@ section
 
 omit [DecidableEq F] in
 open scoped Classical in
-instance : HasAxiomPeirce 𝓢 where
-  peirce := of_C_of_C_of_A implyK (deduct' <| deduct <| by_axm₀ ⨀ (of CNC ⨀ by_axm₁)) lem
+@[simp] lemma peirce : 𝓢 ⊢ ((φ 🡒 ψ) 🡒 φ) 🡒 φ :=
+  of_C_of_C_of_A implyK (deduct' <| deduct <| by_axm₀ ⨀ (of CNC ⨀ by_axm₁)) lem
 
 end
 
@@ -281,27 +194,26 @@ abbrev Cl.ofEquiv (𝓢 : S) [Entailment.Cl 𝓢] (𝓣 : T) (f : G →ˡᶜ F) 
   verum := (e _).mp (by simp)
   implyK := (e _).mp (by simp)
   implyS := (e _).mp (by simp)
-  and₁ := (e _).mp (by simp)
-  and₂ := (e _).mp (by simp)
-  and₃ := (e _).mp (by simp)
-  or₁ := (e _).mp (by simp)
-  or₂ := (e _).mp (by simp)
-  or₃ := (e _).mp (by simp)
+  andElim₁ := (e _).mp (by simp)
+  andElim₂ := (e _).mp (by simp)
+  andInst := (e _).mp (by simp)
+  orInst₁ := (e _).mp (by simp)
+  orInst₂ := (e _).mp (by simp)
+  orElim := (e _).mp (by simp)
   dne := (e _).mp (by simp)
 
 end
 
 section
 
-variable {S F : Type*} [LogicalConnective F] [LogicalNeutral F] [DecidableEq F] [Entailment S F]
+variable {S F : Type*} [LogicalConnective F] [LogicalNeutral F] [Entailment S F]
          {𝓢 : S} [Entailment.Int 𝓢]
 
 open FiniteContext
 
-instance [HasAxiomLEM 𝓢] : HasAxiomDNE 𝓢 where
-  dne := deduct' <| of_C_of_C_of_A C_id (deduct <| of_O <| CO_of_N by_axm₁ ⨀ by_axm₀) (of lem)
-
-instance [HasAxiomLEM 𝓢] : Entailment.Cl 𝓢 where
+/-- Intuitionistic logic with the law of excluded middle is classical. -/
+lemma Cl.of_lem (lem : ∀ φ : F, 𝓢 ⊢ Axioms.LEM φ) : Entailment.Cl 𝓢 where
+  dne := deduct' <| of_C_of_C_of_A C_id (deduct <| of_O <| CO_of_N by_axm₁ ⨀ by_axm₀) (of (lem _))
 
 end
 

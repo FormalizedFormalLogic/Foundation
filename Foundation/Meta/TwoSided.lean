@@ -106,8 +106,8 @@ lemma or_right (h : Γ ⟹ Δ ++ [φ, ψ]) : Γ ⟹ φ ⋎ ψ :: Δ := by
     apply left_Disj_intro
     intro χ hχ
     rcases show χ = φ ∨ χ = ψ ∨ χ ∈ Δ by simpa using hχ with (rfl | rfl | hχ)
-    · apply right_Disj_intro' (χ ⋎ ψ :: Δ) (φ := χ ⋎ ψ) (by simp) or₁
-    · apply right_Disj_intro' (φ ⋎ χ :: Δ) (φ := φ ⋎ χ) (by simp) or₂
+    · apply right_Disj_intro' (χ ⋎ ψ :: Δ) (φ := χ ⋎ ψ) (by simp) orInst₁
+    · apply right_Disj_intro' (φ ⋎ χ :: Δ) (φ := φ ⋎ χ) (by simp) orInst₂
     · apply right_Disj_intro _ (by simp [hχ])
   exact this ⨀ weakening h
 
@@ -115,7 +115,7 @@ omit [DecidableEq F] in
 lemma and_left (h : Γ ++ [φ, ψ] ⟹ Δ) : (φ ⋏ ψ :: Γ) ⟹ Δ := by
   have : φ :: ψ :: Γ ⟹ Δ := weakening h
   have : (φ ⋏ ψ :: Γ) ⊢[𝓢] ψ 🡒 φ 🡒 Δ.disj := wk (by simp) (deduct <| deduct this)
-  exact this ⨀ (deductInv and₂) ⨀ (deductInv and₁)
+  exact this ⨀ (deductInv andElim₂) ⨀ (deductInv andElim₁)
 
 omit [DecidableEq F] in
 lemma neg_right_int (h : Γ ++ [φ] ⟹ []) : Γ ⟹ ∼φ :: Δ := by

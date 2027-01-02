@@ -99,12 +99,12 @@ instance [Entailment.Minimal L₁] : Entailment.Minimal (L₁ +ᴸ L₂) where
   verum := of_left verum
   implyK := of_left implyK
   implyS := of_left implyS
-  and₁ := of_left and₁
-  and₂ := of_left and₂
-  and₃ := of_left and₃
-  or₁ := of_left or₁
-  or₂ := of_left or₂
-  or₃ := of_left or₃
+  andElim₁ := of_left andElim₁
+  andElim₂ := of_left andElim₂
+  andInst := of_left andInst
+  orInst₁ := of_left orInst₁
+  orInst₂ := of_left orInst₂
+  orElim := of_left orElim
 
 instance [Entailment.Cl L₁] : Entailment.Cl (L₁ +ᴸ L₂) where
   dne := of_left dne
@@ -160,12 +160,12 @@ instance [Entailment.Minimal L₁] : Entailment.Minimal (L₁ ⊕ᴸ L₂) where
   verum := of_left verum
   implyK := of_left implyK
   implyS := of_left implyS
-  and₁ := of_left and₁
-  and₂ := of_left and₂
-  and₃ := of_left and₃
-  or₁ := of_left or₁
-  or₂ := of_left or₂
-  or₃ := of_left or₃
+  andElim₁ := of_left andElim₁
+  andElim₂ := of_left andElim₂
+  andInst := of_left andInst
+  orInst₁ := of_left orInst₁
+  orInst₂ := of_left orInst₂
+  orElim := of_left orElim
 
 instance [Entailment.Cl L₁] : Entailment.Cl (L₁ ⊕ᴸ L₂) where
   dne := of_left dne
@@ -196,12 +196,12 @@ instance [Entailment.Minimal L₁] : Entailment.Minimal (L₁.sumMdp L₂) where
   verum := mem₁ verum
   implyK := mem₁ implyK
   implyS := mem₁ implyS
-  and₁ := mem₁ and₁
-  and₂ := mem₁ and₂
-  and₃ := mem₁ and₃
-  or₁ := mem₁ or₁
-  or₂ := mem₁ or₂
-  or₃ := mem₁ or₃
+  andElim₁ := mem₁ andElim₁
+  andElim₂ := mem₁ andElim₂
+  andInst := mem₁ andInst
+  orInst₁ := mem₁ orInst₁
+  orInst₂ := mem₁ orInst₂
+  orElim := mem₁ orElim
 
 instance [Entailment.Cl L₁] : Entailment.Cl (L₁.sumMdp L₂) where
   dne := mem₁ dne
@@ -215,15 +215,15 @@ inductive Logic.NormalOf (𝔸 : Set (Formula α)) : Formula α → Prop
   | axm {A}        : A ∈ 𝔸 → NormalOf 𝔸 A
   | mdp {A B}      : NormalOf 𝔸 (A 🡒 B) → NormalOf 𝔸 A → NormalOf 𝔸 B
   | nec {A}        : NormalOf 𝔸 A → NormalOf 𝔸 (□A)
-  | verum          : NormalOf 𝔸 Axioms.Verum
-  | implyK {A B}   : NormalOf 𝔸 (Axioms.ImplyK A B)
-  | implyS {A B C} : NormalOf 𝔸 (Axioms.ImplyS A B C)
-  | andElimL {A B} : NormalOf 𝔸 (Axioms.AndElim₁ A B)
-  | andElimR {A B} : NormalOf 𝔸 (Axioms.AndElim₂ A B)
-  | andIntro {A B} : NormalOf 𝔸 (Axioms.AndInst A B)
-  | orIntroL {A B} : NormalOf 𝔸 (Axioms.OrInst₁ A B)
-  | orIntroR {A B} : NormalOf 𝔸 (Axioms.OrInst₂ A B)
-  | orElim {A B C} : NormalOf 𝔸 (Axioms.OrElim A B C)
+  | verum          : NormalOf 𝔸 ⊤
+  | implyK {A B}   : NormalOf 𝔸 (A 🡒 B 🡒 A)
+  | implyS {A B C} : NormalOf 𝔸 ((A 🡒 B 🡒 C) 🡒 (A 🡒 B) 🡒 A 🡒 C)
+  | andElimL {A B} : NormalOf 𝔸 (A ⋏ B 🡒 A)
+  | andElimR {A B} : NormalOf 𝔸 (A ⋏ B 🡒 B)
+  | andIntro {A B} : NormalOf 𝔸 (A 🡒 B 🡒 A ⋏ B)
+  | orIntroL {A B} : NormalOf 𝔸 (A 🡒 A ⋎ B)
+  | orIntroR {A B} : NormalOf 𝔸 (B 🡒 A ⋎ B)
+  | orElim {A B C} : NormalOf 𝔸 ((A 🡒 C) 🡒 (B 🡒 C) 🡒 A ⋎ B 🡒 C)
   | dne {A}        : NormalOf 𝔸 (Axioms.DNE A)
   | axiomK {A B}   : NormalOf 𝔸 (□(A 🡒 B) 🡒 □A 🡒 □B)
 
@@ -241,23 +241,23 @@ lemma mdp {A B : Formula α} (h₁ : normalOf 𝔸 ⊢ A 🡒 B) (h₂ : normalO
 
 lemma nec {A : Formula α} (h : normalOf 𝔸 ⊢ A) : normalOf 𝔸 ⊢ □A := NormalOf.nec h
 
-lemma verum : normalOf 𝔸 ⊢ Axioms.Verum := NormalOf.verum
+lemma verum : normalOf 𝔸 ⊢ ⊤ := NormalOf.verum
 
-lemma implyK {A B : Formula α} : normalOf 𝔸 ⊢ Axioms.ImplyK A B := NormalOf.implyK
+lemma implyK {A B : Formula α} : normalOf 𝔸 ⊢ A 🡒 B 🡒 A := NormalOf.implyK
 
-lemma implyS {A B C : Formula α} : normalOf 𝔸 ⊢ Axioms.ImplyS A B C := NormalOf.implyS
+lemma implyS {A B C : Formula α} : normalOf 𝔸 ⊢ (A 🡒 B 🡒 C) 🡒 (A 🡒 B) 🡒 A 🡒 C := NormalOf.implyS
 
-lemma andElimL {A B : Formula α} : normalOf 𝔸 ⊢ Axioms.AndElim₁ A B := NormalOf.andElimL
+lemma andElimL {A B : Formula α} : normalOf 𝔸 ⊢ A ⋏ B 🡒 A := NormalOf.andElimL
 
-lemma andElimR {A B : Formula α} : normalOf 𝔸 ⊢ Axioms.AndElim₂ A B := NormalOf.andElimR
+lemma andElimR {A B : Formula α} : normalOf 𝔸 ⊢ A ⋏ B 🡒 B := NormalOf.andElimR
 
-lemma andIntro {A B : Formula α} : normalOf 𝔸 ⊢ Axioms.AndInst A B := NormalOf.andIntro
+lemma andIntro {A B : Formula α} : normalOf 𝔸 ⊢ A 🡒 B 🡒 A ⋏ B := NormalOf.andIntro
 
-lemma orIntroL {A B : Formula α} : normalOf 𝔸 ⊢ Axioms.OrInst₁ A B := NormalOf.orIntroL
+lemma orIntroL {A B : Formula α} : normalOf 𝔸 ⊢ A 🡒 A ⋎ B := NormalOf.orIntroL
 
-lemma orIntroR {A B : Formula α} : normalOf 𝔸 ⊢ Axioms.OrInst₂ A B := NormalOf.orIntroR
+lemma orIntroR {A B : Formula α} : normalOf 𝔸 ⊢ B 🡒 A ⋎ B := NormalOf.orIntroR
 
-lemma orElim {A B C : Formula α} : normalOf 𝔸 ⊢ Axioms.OrElim A B C := NormalOf.orElim
+lemma orElim {A B C : Formula α} : normalOf 𝔸 ⊢ (A 🡒 C) 🡒 (B 🡒 C) 🡒 A ⋎ B 🡒 C := NormalOf.orElim
 
 lemma dne {A : Formula α} : normalOf 𝔸 ⊢ Axioms.DNE A := NormalOf.dne
 
@@ -268,12 +268,12 @@ instance : Entailment.Cl (normalOf 𝔸) where
   verum := verum
   implyK := implyK
   implyS := implyS
-  and₁ := andElimL
-  and₂ := andElimR
-  and₃ := andIntro
-  or₁ := orIntroL
-  or₂ := orIntroR
-  or₃ := orElim
+  andElim₁ := andElimL
+  andElim₂ := andElimR
+  andInst := andIntro
+  orInst₁ := orIntroL
+  orInst₂ := orIntroR
+  orElim := orElim
   dne := dne
 
 variable {A B : Formula α}
@@ -281,7 +281,7 @@ variable {A B : Formula α}
 lemma box_mono (h : normalOf 𝔸 ⊢ A 🡒 B) : normalOf 𝔸 ⊢ □A 🡒 □B := axiomK ⨀ nec h
 
 lemma box_and : normalOf 𝔸 ⊢ □A ⋏ □B 🡒 □(A ⋏ B) := by
-  have h₁ : normalOf 𝔸 ⊢ □A 🡒 □(B 🡒 A ⋏ B) := box_mono and₃;
+  have h₁ : normalOf 𝔸 ⊢ □A 🡒 □(B 🡒 A ⋏ B) := box_mono andInst;
   have h₂ : normalOf 𝔸 ⊢ □(B 🡒 A ⋏ B) 🡒 □B 🡒 □(A ⋏ B) := axiomK;
   cl_prover [h₁, h₂];
 

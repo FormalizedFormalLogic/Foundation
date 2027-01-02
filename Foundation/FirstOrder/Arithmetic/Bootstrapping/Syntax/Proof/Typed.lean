@@ -323,7 +323,7 @@ instance : Entailment.Cl 𝓣 where
   mdp := fun ⟨d⟩ ⟨b⟩ ↦ ⟨modusPonens d b⟩
   neg_equiv {φ} := ⟨by
     suffices 𝓣 ⊢! (φ ⋎ ∼φ ⋎ ⊥) ⋏ (φ ⋏ ⊤ ⋎ ∼φ) by
-      simpa [Axioms.NegEquiv, FFL.LogicalConnective.iff, Semiformula.imp_def]
+      simpa [FFL.LogicalConnective.iff, Semiformula.imp_def]
     apply TDerivation.and
     · apply TDerivation.or
       apply TDerivation.rotate₁
@@ -335,13 +335,13 @@ instance : Entailment.Cl 𝓣 where
       · exact TDerivation.verum⟩
   verum := ⟨TDerivation.toTProof <| TDerivation.verum⟩
   implyK {φ ψ} := ⟨by
-    simp only [Axioms.ImplyK, Semiformula.imp_def]
+    simp only [Semiformula.imp_def]
     apply TDerivation.or
     apply TDerivation.rotate₁
     apply TDerivation.or
     exact TDerivation.em φ⟩
   implyS {φ ψ r} := ⟨by
-    simp only [Axioms.ImplyS, Semiformula.imp_def, LogicalConnective.DeMorgan.or,
+    simp only [Semiformula.imp_def, LogicalConnective.DeMorgan.or,
       LogicalNeutral.DeMorgan.neg]
     apply TDerivation.or
     apply TDerivation.rotate₁
@@ -357,18 +357,18 @@ instance : Entailment.Cl 𝓣 where
       · apply TDerivation.and
         · exact TDerivation.em ψ
         · exact TDerivation.em r⟩
-  and₁ {φ ψ} := ⟨by
-    simp only [Axioms.AndElim₁, Semiformula.imp_def, LogicalConnective.DeMorgan.and]
+  andElim₁ {φ ψ} := ⟨by
+    simp only [Semiformula.imp_def, LogicalConnective.DeMorgan.and]
     apply TDerivation.or
     apply TDerivation.or
     exact TDerivation.em φ⟩
-  and₂ {φ ψ} := ⟨by
-    simp only [Axioms.AndElim₂, Semiformula.imp_def, LogicalConnective.DeMorgan.and]
+  andElim₂ {φ ψ} := ⟨by
+    simp only [Semiformula.imp_def, LogicalConnective.DeMorgan.and]
     apply TDerivation.or
     apply TDerivation.or
     exact TDerivation.em ψ⟩
-  and₃ {φ ψ} := ⟨by
-    simp only [Axioms.AndInst, Semiformula.imp_def]
+  andInst {φ ψ} := ⟨by
+    simp only [Semiformula.imp_def]
     apply TDerivation.or
     apply TDerivation.rotate₁
     apply TDerivation.or
@@ -376,22 +376,22 @@ instance : Entailment.Cl 𝓣 where
     apply TDerivation.and
     · exact TDerivation.em φ
     · exact TDerivation.em ψ⟩
-  or₁ {φ ψ} := ⟨by
-    simp only [Axioms.OrInst₁, Semiformula.imp_def]
+  orInst₁ {φ ψ} := ⟨by
+    simp only [Semiformula.imp_def]
     apply TDerivation.or
     apply TDerivation.rotate₁
     apply TDerivation.or
     exact TDerivation.em φ⟩
-  or₂ {φ ψ} := ⟨by
+  orInst₂ {φ ψ} := ⟨by
     suffices 𝓣 ⊢! ∼ψ ⋎ φ ⋎ ψ by
-      simpa [Axioms.OrInst₂, Semiformula.imp_def]
+      simpa [Semiformula.imp_def]
     apply TDerivation.or
     apply TDerivation.rotate₁
     apply TDerivation.or
     exact TDerivation.em ψ⟩
-  or₃ {φ ψ r} := ⟨by
+  orElim {φ ψ r} := ⟨by
     suffices 𝓣 ⊢! φ ⋏ ∼r ⋎ ψ ⋏ ∼r ⋎ ∼φ ⋏ ∼ψ ⋎ r by
-      simpa [Axioms.OrElim, Semiformula.imp_def]
+      simpa [Semiformula.imp_def]
     apply TDerivation.or
     apply TDerivation.rotate₁
     apply TDerivation.or
