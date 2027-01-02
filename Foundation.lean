@@ -121,6 +121,7 @@ public import Foundation.FirstOrder.Kripke.Intuitionistic
 public import Foundation.FirstOrder.LJ.Basic
 public import Foundation.FirstOrder.LJ.GoedelGentzen
 public import Foundation.FirstOrder.LK.Basic
+public import Foundation.FirstOrder.LK.BethDefinability
 public import Foundation.FirstOrder.LK.Completeness
 public import Foundation.FirstOrder.LK.Completeness.CanonicalModel
 public import Foundation.FirstOrder.LK.Completeness.CountableSublanguage
@@ -132,6 +133,7 @@ public import Foundation.FirstOrder.LK.ForcingInterpretation
 public import Foundation.FirstOrder.LK.Hauptsatz
 public import Foundation.FirstOrder.LK.Interpolation
 public import Foundation.FirstOrder.LK.Interpretation
+public import Foundation.FirstOrder.LK.JointConsistency
 public import Foundation.FirstOrder.LK.Simplified
 public import Foundation.FirstOrder.LK.Soundness
 public import Foundation.FirstOrder.SetTheory.BST.BST

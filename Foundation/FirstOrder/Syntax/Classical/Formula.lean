@@ -572,6 +572,13 @@ def lMap (Φ : L₁ →ᵥ L₂) {n} : Semiformula L₁ ξ n →ˡᶜ Semiformul
 @[simp] lemma lMap_exs (φ : Semiformula L₁ ξ (n + 1)) :
     lMap Φ (∃¹ φ) = ∃¹ lMap Φ φ := rfl
 
+lemma lMap_comp {L₃ : Language} (Ψ : L₂ →ᵥ L₃) (Φ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
+    lMap (Ψ.comp Φ) φ = lMap Ψ (lMap Φ φ) := by
+  induction φ using rec' with
+  | hrel r v => exact congrArg (rel _) (funext fun i ↦ Semiterm.lMap_comp Ψ Φ (v i))
+  | hnrel r v => exact congrArg (nrel _) (funext fun i ↦ Semiterm.lMap_comp Ψ Φ (v i))
+  | _ => simp [*]
+
 @[simp] lemma lMap_ball (φ ψ : Semiformula L₁ ξ (n + 1)) :
     lMap Φ (∀¹[φ] ψ) = ∀¹[lMap Φ φ] lMap Φ ψ := by simp [ball]
 

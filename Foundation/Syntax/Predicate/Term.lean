@@ -211,6 +211,12 @@ def lMap (Φ : L₁ →ᵥ L₂) : Semiterm L₁ ξ n → Semiterm L₂ ξ n
 lemma lMap_func' {k} (f : L₁.Func k) (v : Fin k → Semiterm L₁ ξ n) :
     (func f v).lMap Φ = func (Φ.func f) fun i ↦ lMap Φ (v i) := rfl
 
+lemma lMap_comp {L₃ : Language} (Ψ : L₂ →ᵥ L₃) (Φ : L₁ →ᵥ L₂) (t : Semiterm L₁ ξ n) :
+    t.lMap (Ψ.comp Φ) = (t.lMap Φ).lMap Ψ := by
+  induction t with
+  | func f v ih => exact congrArg (func _) (funext ih)
+  | _ => rfl
+
 @[simp] lemma lMap_positive (t : Semiterm L₁ ξ (n + 1)) : (t.lMap Φ).Positive ↔ t.Positive := by
   induction t <;> simp [*]
 

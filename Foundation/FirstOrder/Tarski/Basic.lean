@@ -680,9 +680,9 @@ end lMap
 
 end Semiformula
 
-lemma lMap_models_lMap {L₁ L₂ : Language.{u}} {Φ : L₁ →ᵥ L₂} {T : Theory L₁} {σ : Sentence L₁}
-    (h : T ⊨[Tarski.Struc.{v, u} L₁] σ) :
-    T.lMap Φ ⊨[Tarski.Struc.{v, u} L₂] Semiformula.lMap Φ σ := by
+lemma lMap_models_lMap {L₁ : Language.{u}} {L₂ : Language.{v}} {Φ : L₁ →ᵥ L₂}
+    {T : Theory L₁} {σ : Sentence L₁} (h : T ⊨[Tarski.Struc.{w, u} L₁] σ) :
+    T.lMap Φ ⊨[Tarski.Struc.{w, v} L₂] Semiformula.lMap Φ σ := by
   intro s hM
   have : (s.struc.lMap Φ).toStruc ⊧ σ :=
     h ⟨fun _ hq ↦ Semiformula.models_lMap.mp <| hM.models _ (Set.mem_image_of_mem _ hq)⟩

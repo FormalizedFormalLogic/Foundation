@@ -355,6 +355,25 @@ lemma allClosure_fixitr {φ : Proposition L} (dp : 𝐋𝐊¹ ⊢ φ) :
     simp only [LawfulSyntacticRewriting.allClosure_fixitr]
     apply all; simpa using allClosure_fixitr dp m
 
+open Entailment in
+lemma subst_of_allClosure {k : ℕ} {φ : Semiproposition L k} (h : 𝐋𝐊¹ ⊢ ∀¹* φ)
+    (w : Fin k → SyntacticTerm L) : 𝐋𝐊¹ ⊢ φ⇜w := by
+  induction k with
+  | zero => simpa [Matrix.empty_eq] using h
+  | succ k ih =>
+    have h₁ : 𝐋𝐊¹ ⊢ ∀¹ (Rew.subst (w ·.succ)).q ▹ φ := by
+      simpa [Rewriting.subst] using ih (φ := ∀¹ φ) h (w ·.succ)
+    have h₂ : 𝐋𝐊¹ ⊢ ((Rew.subst (w ·.succ)).q ▹ φ)/[w 0] := by
+      generalize (Rew.subst (w ·.succ)).q ▹ φ = ψ at h₁
+      have d : ⊢ᴸᴷ¹ ⦃ψ/[w 0]⦄ + ⦃(∼ψ)/[w 0]⦄ := (LK.Derivation.eta (ψ/[w 0])).cast (by simp)
+      have : 𝐋𝐊¹ ⊢ ∀¹ ψ 🡒 ψ/[w 0] := ⟨imply (d.exs.cast (by simp [add_comm]))⟩
+      exact this ⨀ h₁
+    have : (Rew.subst ![w 0]).comp (Rew.subst (w ·.succ)).q = Rew.subst w := by
+      ext x
+      · cases x using Fin.cases <;> simp [Rew.comp_app]
+      · simp [Rew.comp_app]
+    simpa [Rewriting.subst, ← TransitiveRewriting.comp_app, this] using h₂
+
 lemma univCl' {φ : Proposition L} (b : 𝐋𝐊¹ ⊢ φ) : 𝐋𝐊¹ ⊢ φ.univCl' :=
   allClosure_fixitr b φ.fvSup
 
@@ -458,6 +477,16 @@ lemma provable_iff :
         b.derivation⟩⟩
   · rintro ⟨Γ, hΓ, ⟨d⟩⟩
     exact ⟨Γ, hΓ, by simpa [OneSidedLK.Pullback, LK.Sequent.embed] using d⟩
+
+lemma lMap (Φ : L₁ →ᵥ L₂) {T : Theory L₁} {σ : Sentence L₁} (h : T ⊢ σ) :
+    T.lMap Φ ⊢ σ.lMap Φ := by
+  obtain ⟨Γ, hΓ, ⟨d⟩⟩ := provable_iff.mp h
+  apply provable_iff.mpr
+  use Γ.map (.lMap Φ)
+  and_intros
+  · simpa [Theory.lMap] using fun ψ hψ ↦ Set.mem_image_of_mem _ (hΓ ψ hψ)
+  · exact ⟨(d.lMap Φ).cast (by
+      simp [LK.Sequent.embed, Multiset.tilde_def, Semiformula.lMap_emb])⟩
 
 lemma inconsistent_iff :
     Entailment.Inconsistent T ↔ ∃ Γ : Multiset (Sentence L), (∀ ψ ∈ Γ, ψ ∈ T) ∧
@@ -574,6 +603,21 @@ lemma compact_add_right (h : T ∪ U ⊢ φ) :
 lemma compact_add_left (h : T ∪ U ⊢ φ) :
     ∃ s : { s : Finset (Sentence L) // ↑s ⊆ T }, U ⊢ s.val.conj 🡒 φ :=
   compact_add_right <| Set.union_comm T U ▸ h
+
+lemma compact_add_right_lMap {L₁ : Language} {L₂ : Language} {Φ : L₁ →ᵥ L₂} {T : Theory L₁}
+    {U : Theory L₂} {σ : Sentence L₂} (h : U ∪ T.lMap Φ ⊢ σ) :
+    ∃ τ : Sentence L₁, T ⊢ τ ∧ U ⊢ τ.lMap Φ 🡒 σ := by
+  classical
+  let : L₂.DecidableEq := ⟨fun _ ↦ Classical.decEq _, fun _ ↦ Classical.decEq _⟩
+  obtain ⟨⟨_, hs⟩, h⟩ := compact_add_right h
+  obtain ⟨s, hsT, rfl⟩ := Finset.subset_set_image_iff.mp hs
+  use s.conj
+  and_intros
+  · exact FConj_iff_forall_provable.mpr fun ψ hψ ↦ by_axm (hsT hψ)
+  · have (ψ) (hψ : ψ ∈ s) : U ⊢ s.conj.lMap Φ 🡒 ψ.lMap Φ := by
+      have : (∅ : Theory L₁) ⊢ s.conj 🡒 ψ := left_Fconj_intro hψ
+      simpa using wk (by simp [lMap]) (Proof.lMap Φ this)
+    exact C_trans (right_Fconj_intro _ _ (by simpa using this)) h
 
 end compact
 

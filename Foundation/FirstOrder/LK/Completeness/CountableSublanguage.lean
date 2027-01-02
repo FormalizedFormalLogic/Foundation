@@ -10,7 +10,7 @@ namespace FFL
 
 namespace FirstOrder
 
-universe u
+universe u v w u₀ u₁ u₂
 
 variable {L : Language.{u}}
 
@@ -156,6 +156,49 @@ instance unsub_injective (pf : ∀ k, L.Func k → Prop) (pr : ∀ k, L.Rel k �
     (L.unsub : L.sublanguage pf pr →ᵥ L).Injective :=
   ⟨fun _ ↦ Subtype.val_injective, fun _ ↦ Subtype.val_injective⟩
 
+/-- An amalgam of `L₁` and `L₂` over their common part `inter`. -/
+structure Amalgam (L₁ : Language.{u₁}) (L₂ : Language.{u₂}) where
+  inter : Language.{u₀}
+  union : Language.{w}
+  pull₁ : inter →ᵥ L₁
+  pull₂ : inter →ᵥ L₂
+  push₁ : L₁ →ᵥ union
+  push₂ : L₂ →ᵥ union
+  [push₁_injective : push₁.Injective]
+  [push₂_injective : push₂.Injective]
+  func_eq_iff {k : ℕ} (f₁ : L₁.Func k) (f₂ : L₂.Func k) :
+    push₁.func f₁ = push₂.func f₂ ↔ ∃ f, pull₁.func f = f₁ ∧ pull₂.func f = f₂
+  rel_eq_iff {k : ℕ} (r₁ : L₁.Rel k) (r₂ : L₂.Rel k) :
+    push₁.rel r₁ = push₂.rel r₂ ↔ ∃ r, pull₁.rel r = r₁ ∧ pull₂.rel r = r₂
+
+namespace Amalgam
+
+attribute [instance] push₁_injective push₂_injective
+
+variable {L₁ : Language.{u₁}} {L₂ : Language.{u₂}} (A : L₁.Amalgam L₂)
+
+lemma comm_sq : A.push₁.comp A.pull₁ = A.push₂.comp A.pull₂ := by
+  ext k x
+  · exact (A.func_eq_iff _ _).mpr ⟨x, rfl, rfl⟩
+  · exact (A.rel_eq_iff _ _).mpr ⟨x, rfl, rfl⟩
+
+open Classical in
+/-- Two copies of `L` glued along the image of `Φ`. -/
+noncomputable def double {L₀ : Language.{u₀}} (Φ : L₀ →ᵥ L) : L.Amalgam L where
+  inter := L₀
+  union := L.add L
+  pull₁ := Φ
+  pull₂ := Φ
+  push₁ := .add₁ L L
+  push₂.func f := if f ∈ Set.range Φ.func then .inl f else .inr f
+  push₂.rel r := if r ∈ Set.range Φ.rel then .inl r else .inr r
+  push₁_injective := ⟨fun _ ↦ Sum.inl_injective, fun _ ↦ Sum.inl_injective⟩
+  push₂_injective := ⟨fun _ _ _ _ ↦ by grind, fun _ _ _ _ ↦ by grind⟩
+  func_eq_iff f₁ f₂ := by simp only [Hom.func_add₁]; grind
+  rel_eq_iff r₁ r₂ := by simp only [Hom.rel_add₁]; grind
+
+end Amalgam
+
 end Language
 
 namespace Tarski.Structure
@@ -227,10 +270,9 @@ end Tarski.Structure
 
 section lMap
 
-variable {L₁ : Language.{u}} {L₂ : Language.{u}}
-
-lemma lMap_models_lMap_iff (Φ : L₁ →ᵥ L₂) [Φ.Injective] {T : Theory L₁} {φ : Sentence L₁} :
-    T.lMap Φ ⊨ φ.lMap Φ ↔ T ⊨ φ := by
+lemma lMap_models_lMap_iff {L₁ : Language.{u}} {L₂ : Language.{v}} (Φ : L₁ →ᵥ L₂) [Φ.Injective]
+    {T : Theory L₁} {φ : Sentence L₁} :
+    T.lMap Φ ⊨[Tarski.Struc.{w, v} L₂] φ.lMap Φ ↔ T ⊨[Tarski.Struc.{w, u} L₁] φ := by
   constructor
   · intro h s₁ hs₁
     refine (Tarski.Structure.extendStructure.models_lMap s₁.struc Φ φ).mp <| h ?_
@@ -240,8 +282,9 @@ lemma lMap_models_lMap_iff (Φ : L₁ →ᵥ L₂) [Φ.Injective] {T : Theory L�
     exact (Tarski.Structure.extendStructure.models_lMap s₁.struc Φ σ).mpr (hs₁.models _ hσ)
   · exact lMap_models_lMap
 
-lemma satisfiable_lMap (Φ : L₁ →ᵥ L₂) [Φ.Injective] {T : Theory L₁} (s : Satisfiable T) :
-    Satisfiable (T.lMap Φ) := by
+lemma satisfiable_lMap {L₁ : Language.{u}} {L₂ : Language.{v}} (Φ : L₁ →ᵥ L₂) [Φ.Injective]
+    {T : Theory L₁} (s : Semantics.Satisfiable (Tarski.Struc.{w, u} L₁) T) :
+    Semantics.Satisfiable (Tarski.Struc.{w, v} L₂) (T.lMap Φ) := by
   rcases s with ⟨⟨M, i, s⟩, hM⟩
   exact ⟨⟨M, i, s.extendStructure Φ⟩, by
     have : ∀ φ ∈ T, (Tarski.Structure.extendStructure Φ s).toStruc ⊧ φ.lMap Φ :=

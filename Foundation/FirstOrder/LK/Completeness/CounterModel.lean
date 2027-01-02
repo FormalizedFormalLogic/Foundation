@@ -239,6 +239,10 @@ lemma satisfiable_iff_consistent :
     exact satisfiable_iff.mpr
       ⟨ULift.{w} M, inferInstance, inferInstance, ((uLift_elementaryEquiv L M).modelsTheory).mpr h⟩
 
+lemma consistent_lMap {L₁ : Language.{u}} {L₂ : Language.{v}} (Φ : L₁ →ᵥ L₂) [Φ.Injective]
+    {T : Theory L₁} (h : Consistent T) : Consistent (T.lMap Φ) :=
+  consistent_of_satisfiable (satisfiable_lMap Φ (small_satisfiable_of_consistent h))
+
 /-- Completeness theorem (II) -/
 theorem Proof.complete :
     T ⊨[Tarski.Struc.{max u w} L] φ → T ⊢ φ := by
@@ -255,6 +259,24 @@ theorem Proof.complete :
 theorem Proof.small_complete : T ⊨ φ → T ⊢ φ := Proof.complete
 
 theorem Proof.complete_iff : T ⊨ φ ↔ T ⊢ φ := ⟨fun h ↦ Proof.complete h, Proof.sound⟩
+
+lemma Proof.lMap_iff {L₁ : Language.{u}} {L₂ : Language.{v}} (Φ : L₁ →ᵥ L₂) [Φ.Injective]
+    {T : Theory L₁} {σ : Sentence L₁} : T.lMap Φ ⊢ σ.lMap Φ ↔ T ⊢ σ :=
+  ⟨fun h ↦ complete <| (lMap_models_lMap_iff.{_, _, u} Φ).mp <| sound h, lMap Φ⟩
+
+lemma Proof.empty_provable_allClosure_iff {k : ℕ} {φ : Semisentence L k} :
+    (∅ : Theory L) ⊢ ∀¹* φ ↔
+      𝐋𝐊¹ ⊢ (φ : Semiproposition L k)⇜(fun i ↦ (&i : SyntacticTerm L)) := by
+  constructor
+  · intro h
+    exact LK.Proof.subst_of_allClosure (by simpa using empty_provable_iff_eprovable.mp h) _
+  · intro h
+    apply small_complete
+    intro s _
+    suffices ∀ v : Fin k → s, φ.Evalb v by simpa [Semantics.Models]
+    intro v
+    let f : ℕ → s := fun x ↦ if h : x < k then v ⟨x, h⟩ else Classical.arbitrary _
+    simpa [Function.comp_def, f] using LK.Proof.sound f h
 
 instance Proof.isComplete (T : Theory L) :
     Complete T (Semantics.models (Tarski.Struc.{max u w} L) T) := ⟨Proof.complete⟩

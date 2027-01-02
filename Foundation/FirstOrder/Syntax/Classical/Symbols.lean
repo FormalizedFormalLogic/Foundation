@@ -11,7 +11,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 namespace FFL.FirstOrder
 
-variable {L : Language} {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ} {ω : Rew L ξ₁ n₁ ξ₂ n₂}
+variable {L L₁ L₂ : Language} {ξ ξ₁ ξ₂ : Type*} {n n₁ n₂ : ℕ} {ω : Rew L ξ₁ n₁ ξ₂ n₂}
 
 namespace Semiterm
 
@@ -55,6 +55,25 @@ lemma symbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = 0)
 @[simp, grind =] lemma symbols_rewriteMap (f : ξ₁ → ξ₂) (t : Semiterm L ξ₁ n) :
     (Rew.rewriteMap f t).symbols = t.symbols :=
   symbols_rew_eq_of (by simp) (by simp) t
+
+@[simp, grind =] lemma symbols_lMap (Φ : L₁ →ᵥ L₂) (t : Semiterm L₁ ξ n) :
+    (t.lMap Φ).symbols = t.symbols.map (Sigma.map id fun _ ↦ Φ.func) := by
+  induction t with
+  | func f v ih =>
+    simp only [lMap_func, symbols_func, Function.comp_apply, ih, Multiset.map_cons]
+    exact congrArg _ (map_sum (Multiset.mapAddMonoidHom _) _ _).symm
+  | _ => simp
+
+lemma exists_lMap_eq {Φ : L₁ →ᵥ L₂} {t : Semiterm L₂ ξ n}
+    (h : ∀ {k} (f : L₂.Func k), ⟨k, f⟩ ∈ t.symbols → f ∈ Set.range Φ.func) :
+    ∃ s : Semiterm L₁ ξ n, s.lMap Φ = t := by
+  induction t with
+  | bvar x => exact ⟨#x, rfl⟩
+  | fvar x => exact ⟨&x, rfl⟩
+  | func f v ih =>
+    obtain ⟨g, rfl⟩ := h f (by simp)
+    choose w hw using fun i ↦ ih i fun f hf ↦ h f (lang_func_ss _ v i hf)
+    exact ⟨func g w, by simp [lMap_func, Function.comp_def, hw]⟩
 
 end Semiterm
 
@@ -163,7 +182,102 @@ lemma functionSymbols_rew_eq_of (hb : ∀ i, (ω #i).symbols = 0)
   intro s h;
   rcases mem_functionSymbols_rew h with h | ⟨i, h⟩ | ⟨x, h⟩ <;> simp_all
 
+@[simp, grind =] lemma functionSymbols_emb {ο : Type*} [IsEmpty ο] (φ : Semiformula L ο n) :
+    (Rewriting.emb φ : Semiformula L ξ n).functionSymbols = φ.functionSymbols :=
+  functionSymbols_rew_eq_of (by simp) isEmptyElim φ
+
+@[simp, grind =] lemma functionSymbols_lMap (Φ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
+    (φ.lMap Φ).functionSymbols = φ.functionSymbols.map (Sigma.map id fun _ ↦ Φ.func) := by
+  induction φ using rec' with
+  | hrel _ v | hnrel _ v =>
+    simp only [lMap_rel, lMap_nrel, functionSymbols_rel, functionSymbols_nrel,
+      Function.comp_apply, Semiterm.symbols_lMap]
+    exact (map_sum (Multiset.mapAddMonoidHom _) _ _).symm
+  | _ => simp_all
+
 end functionSymbols
+
+section relationSymbols
+
+variable {k : ℕ} (r : L.Rel k) (v : Fin k → Semiterm L ξ n) (φ ψ : Semiformula L ξ n)
+
+@[simp, grind =] lemma relationSymbols_rel : (rel r v).relationSymbols = {⟨k, r⟩} := rfl
+
+@[simp, grind =] lemma relationSymbols_nrel : (nrel r v).relationSymbols = {⟨k, r⟩} := rfl
+
+@[simp, grind =] lemma relationSymbols_verum : (⊤ : Semiformula L ξ n).relationSymbols = 0 := rfl
+
+@[simp, grind =] lemma relationSymbols_falsum : (⊥ : Semiformula L ξ n).relationSymbols = 0 := rfl
+
+@[simp, grind =] lemma relationSymbols_and :
+    (φ ⋏ ψ).relationSymbols = φ.relationSymbols + ψ.relationSymbols := rfl
+
+@[simp, grind =] lemma relationSymbols_or :
+    (φ ⋎ ψ).relationSymbols = φ.relationSymbols + ψ.relationSymbols := rfl
+
+@[simp, grind =] lemma relationSymbols_all (φ : Semiformula L ξ (n + 1)) :
+    (∀¹ φ).relationSymbols = φ.relationSymbols := rfl
+
+@[simp, grind =] lemma relationSymbols_exs (φ : Semiformula L ξ (n + 1)) :
+    (∃¹ φ).relationSymbols = φ.relationSymbols := rfl
+
+@[simp, grind =] lemma relationSymbols_neg : (∼φ).relationSymbols = φ.relationSymbols := by
+  induction φ using rec' <;> simp [*]
+
+@[simp, grind =] lemma relationSymbols_rew (ω : Rew L ξ₁ n₁ ξ₂ n₂) (φ : Semiformula L ξ₁ n₁) :
+    (ω ▹ φ).relationSymbols = φ.relationSymbols := by
+  induction φ using rec' generalizing n₂ <;> simp [*]
+
+@[simp, grind =] lemma relationSymbols_lMap (Φ : L₁ →ᵥ L₂) (φ : Semiformula L₁ ξ n) :
+    (φ.lMap Φ).relationSymbols = φ.relationSymbols.map (Sigma.map id fun _ ↦ Φ.rel) := by
+  induction φ using rec' <;> simp_all [Sigma.map]
+
+end relationSymbols
+
+section lMap
+
+variable {k : ℕ} {Φ : L₁ →ᵥ L₂} {φ : Semiformula L₁ ξ n}
+
+lemma mem_range_func_of_mem_functionSymbols_lMap {f : L₂.Func k}
+    (h : ⟨k, f⟩ ∈ (φ.lMap Φ).functionSymbols) : f ∈ Set.range Φ.func := by
+  obtain ⟨⟨_, g⟩, _, e⟩ := Multiset.mem_map.mp (functionSymbols_lMap Φ φ ▸ h)
+  cases e
+  exact ⟨g, rfl⟩
+
+lemma mem_range_rel_of_mem_relationSymbols_lMap {r : L₂.Rel k}
+    (h : ⟨k, r⟩ ∈ (φ.lMap Φ).relationSymbols) : r ∈ Set.range Φ.rel := by
+  obtain ⟨⟨_, g⟩, _, e⟩ := Multiset.mem_map.mp (relationSymbols_lMap Φ φ ▸ h)
+  cases e
+  exact ⟨g, rfl⟩
+
+end lMap
+
+lemma exists_lMap_eq {Φ : L₁ →ᵥ L₂} {φ : Semiformula L₂ ξ n}
+    (hf : ∀ {k} (f : L₂.Func k), ⟨k, f⟩ ∈ φ.functionSymbols → f ∈ Set.range Φ.func)
+    (hr : ∀ {k} (r : L₂.Rel k), ⟨k, r⟩ ∈ φ.relationSymbols → r ∈ Set.range Φ.rel) :
+    ∃ ψ : Semiformula L₁ ξ n, ψ.lMap Φ = φ := by
+  induction φ using rec' with
+  | hverum => exact ⟨⊤, by simp⟩
+  | hfalsum => exact ⟨⊥, by simp⟩
+  | hrel r v | hnrel r v =>
+    obtain ⟨r, rfl⟩ := hr r (by simp)
+    choose w hw using fun i ↦ Semiterm.exists_lMap_eq (Φ := Φ) (t := v i)
+      fun f h ↦ hf f (Multiset.mem_sum.mpr ⟨i, by simp, h⟩)
+    have : Semiterm.lMap Φ ∘ w = v := funext hw
+    first
+    | exact ⟨rel r w, this ▸ rfl⟩
+    | exact ⟨nrel r w, this ▸ rfl⟩
+  | hand φ ψ ihφ ihψ | hor φ ψ ihφ ihψ =>
+    obtain ⟨φ, rfl⟩ := ihφ (fun f h ↦ hf f (by simp [h])) (fun r h ↦ hr r (by simp [h]))
+    obtain ⟨ψ, rfl⟩ := ihψ (fun f h ↦ hf f (by simp [h])) (fun r h ↦ hr r (by simp [h]))
+    first
+    | exact ⟨φ ⋏ ψ, rfl⟩
+    | exact ⟨φ ⋎ ψ, rfl⟩
+  | hall φ ih | hexs φ ih =>
+    obtain ⟨φ, rfl⟩ := ih hf hr
+    first
+    | exact ⟨∀¹ φ, rfl⟩
+    | exact ⟨∃¹ φ, rfl⟩
 
 end Semiformula
 
