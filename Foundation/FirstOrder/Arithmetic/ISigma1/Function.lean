@@ -57,7 +57,8 @@ theorem isProvablyTotalFunction_of_primrec' {k : ℕ} {f : List.Vector ℕ k →
     obtain ⟨ψ, hψ⟩ := ihf
     choose χ hχ using ihg
     apply Exists.intro
-    apply of_models ((definedFunction_compGraph hψ.defined fun i ↦ (hχ i).defined).of_eq (by simp))
+    apply of_models.{0}
+      ((definedFunction_compGraph hψ.defined fun i ↦ (hχ i).defined).of_eq (by simp))
     intro V _ _
     exact ⟨_, definedFunction_compGraph (hψ.definedFunction V) fun i ↦ (hχ i).definedFunction V⟩
   | @prec n f g _ _ ihf ihg =>
@@ -81,7 +82,7 @@ theorem isProvablyTotalFunction_of_primrec' {k : ℕ} {f : List.Vector ℕ k →
       | zero => simp [con]
       | succ u ih => rw [PR.Construction.result_succ, ih]
     apply Exists.intro
-    apply of_models (DefinedFunction.of_eq (fun v ↦ h _ _ |>.trans (by simp))
+    apply of_models.{0} (DefinedFunction.of_eq (fun v ↦ h _ _ |>.trans (by simp))
       (con ℕ hψ.defined hχ.defined).result_defined)
     intro V _ _
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := ModelsTheory.of_provably_subtheory V 𝗜𝚺₁ 𝗜𝚺₁ inferInstance

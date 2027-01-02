@@ -108,7 +108,7 @@ lemma height_union_incon_eq_one [Consistent T] : (T ∪ T.Incon).height = 1 := b
     have h₁ : T ∪ T.Incon ⊢ T.standardProvability ⊥ :=
       of_NN (by_axm (by simp) : T ∪ T.Incon ⊢ ∼T.consistent.val)
     have h₂ : T ∪ T.Incon ⊢ T.standardProvability ⊥ 🡒 (T ∪ T.Incon).standardProvability ⊥ :=
-      WeakerThan.pbl <| provable_standardProvability_imp_of_axiomClass_subset
+      WeakerThan.pbl <| provable_standardProvability_imp_of_axiomClass_subset.{0}
         (fun _ _ _ _ hp ↦ Theory.mem_axiomClass_union.mpr (.inl hp)) ⊥
     exact h₂ ⨀ h₁
   have hne : (T ∪ T.Incon).height ≠ 0 := fun h ↦ consistent_unprovable T <| by

@@ -448,7 +448,7 @@ lemma provable_provable_sigma_imp [𝗜𝚺₁ ⪯ T] :
 variable (hθ : 𝗜𝚺₁ ⊢ σ 🡘 ∃¹ θ.val)
 include hθ
 
-private lemma models_sigma_iff (V : Type) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :
+private lemma models_sigma_iff (V : Type*) [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] :
     V ⊧/![] σ ↔ ∃ w, V ⊧/![w] θ.val := by
   simpa using consequence_iff.mp (Theory.Proof.sound hθ) V inferInstance
 
@@ -471,7 +471,7 @@ lemma provable_neg_sigma_imp : 𝗜𝚺₁ ⊢ ∼σ 🡒 ∼T.modifiedSolovay M
 variable [𝗜𝚺₁ ⪯ T]
 
 open Classical in
-lemma ModifiedSolovay.provable_disjunction {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+lemma ModifiedSolovay.provable_disjunction {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
     {x : M.extendRoot.World} (h : T.ModifiedSolovay M σ θ V x) :
     Provable T (⌜T.modifiedSolovay M σ θ x ⋎
       ⩖ y ∈ {y : M.extendRoot.World | x ≺ y}, T.modifiedSolovay M σ θ y⌝ : V) := by
@@ -486,7 +486,7 @@ lemma ModifiedSolovay.provable_disjunction {V : Type} [ORingStructure V] [V↓[�
   exact tprovable_tquote_iff_provable_quote.mp ((by simpa using! h₁) ⨀ h₂);
 
 open Classical in
-lemma ModifiedSolovay.box_disjunction {V : Type} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+lemma ModifiedSolovay.box_disjunction {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
     {x : M.extendRoot.World} (hx : x ≠ none) (hu : x ≠ some M.u)
     (h : T.ModifiedSolovay M σ θ V x) :
     Provable T (⌜⩖ y ∈ {y : M.extendRoot.World | x ≺ y}, T.modifiedSolovay M σ θ y⌝ : V) := by
