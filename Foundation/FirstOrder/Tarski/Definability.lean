@@ -534,13 +534,20 @@ attribute [aesop 11 (rule_sets := [Definability]) safe]
 macro "definability" : attr =>
   `(attr|aesop 10 (rule_sets := [$(Lean.mkIdent `Definability):ident]) safe)
 
+-- The default simp set is slow on every subgoal, so it is only a fallback.
 macro "definability" (config)? : tactic =>
-  `(tactic| aesop (config := { terminal := true, useDefaultSimpSet := false })
-    (rule_sets := [$(Lean.mkIdent `Definability):ident]))
+  `(tactic| first
+    | aesop (config := { terminal := true, useDefaultSimpSet := false })
+        (rule_sets := [$(Lean.mkIdent `Definability):ident])
+    | aesop (config := { terminal := true })
+        (rule_sets := [$(Lean.mkIdent `Definability):ident]))
 
 macro "definability?" (config)? : tactic =>
-  `(tactic| aesop? (config := { terminal := true, useDefaultSimpSet := false })
-    (rule_sets := [$(Lean.mkIdent `Definability):ident]))
+  `(tactic| first
+    | aesop? (config := { terminal := true, useDefaultSimpSet := false })
+        (rule_sets := [$(Lean.mkIdent `Definability):ident])
+    | aesop? (config := { terminal := true })
+        (rule_sets := [$(Lean.mkIdent `Definability):ident]))
 
 example {f : M → M} {g : M → M → M} [L.DefinableFunction₁ f] [L.DefinableFunction₂ g] (c : M) :
     L.DefinableRel fun x y : M ↦ ∀ z, f x = g y (g (f z) c) := by
