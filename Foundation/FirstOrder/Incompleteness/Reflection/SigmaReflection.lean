@@ -30,7 +30,7 @@ variable {T n}
 
 variable (T n) in
 private noncomputable def sigmaReflectionPremiseMatrix : ℬ[<, ℒₒᵣ].Semisentence 2 :=
-  (ISigma1.exists_matrix_provable (φ := (sigmaReflectionPremise T n).val) (by simp)).choose
+  (ISigma1.exists_alternatingPrenex_matrix (φ := (sigmaReflectionPremise T n).val) (by simp)).choose
 
 variable (T n) in
 private noncomputable def sigmaReflectionFormula : ArithmeticSemisentence 1 :=
@@ -45,7 +45,7 @@ private lemma eval_sigmaReflectionFormula (x : V) :
     (PartialTrue.sigma_defined (V := V) n).df];
 
 private lemma provable_sigmaReflectionFormula_of_not_code {m : ℕ}
-    (h : ∀ φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) Empty 0, m ≠ ⌜φ.val⌝) :
+    (h : ∀ σ : ArithmeticSentence, ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (n + 1) σ → m ≠ ⌜σ⌝) :
     𝗜𝚺₁ ⊢ (sigmaReflectionFormula T n)/[↑m] :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     have hV : V ⊧/![(m : V)] (sigmaReflectionFormula T n) := by
@@ -53,19 +53,18 @@ private lemma provable_sigmaReflectionFormula_of_not_code {m : ℕ}
       rintro ⟨hm, hpre, -⟩;
       obtain ⟨σ, rfl⟩ := Language.IsSemisentence.sound_natCast (n := 0) (by simpa using hm);
       rw [Sentence.coe_quote_eq_quote] at hpre;
-      obtain ⟨φ, rfl⟩ := (isPrenexHierarchy_quote_iff σ).mp hpre;
-      exact absurd rfl (h φ);
+      exact absurd rfl (h σ ((isPrenexHierarchy_quote_iff σ).mp hpre));
     simpa using hV
 
-private lemma provable_sigmaReflectionFormula_iff (φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) Empty 0) :
-    𝗜𝚺₁ ⊢ (sigmaReflectionFormula T n)/[↑(⌜φ.val⌝ : ℕ)] 🡘
-      (T.standardProvability φ.val 🡒 φ.val) :=
+private lemma provable_sigmaReflectionFormula_iff {σ : ArithmeticSentence}
+    (hσ : ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (n + 1) σ) :
+    𝗜𝚺₁ ⊢ (sigmaReflectionFormula T n)/[↑(⌜σ⌝ : ℕ)] 🡘 (T.standardProvability σ 🡒 σ) :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
-    have h : V ⊧/![(⌜φ.val⌝ : V)] (sigmaReflectionFormula T n) ↔
-        (Provable T (⌜φ.val⌝ : V) → V↓[ℒₒᵣ] ⊧ φ.val) := by
-      rw [eval_sigmaReflectionFormula, ← partialTrue_quote_iff φ];
-      simp [isPrenexHierarchy_quote_iff, -Bounding.Prenex.val_sigmaInv];
-    simpa [Arithmetic.standardProvability_def, -Bounding.Prenex.val_sigmaInv] using h
+    have h : V ⊧/![(⌜σ⌝ : V)] (sigmaReflectionFormula T n) ↔
+        (Provable T (⌜σ⌝ : V) → V↓[ℒₒᵣ] ⊧ σ) := by
+      rw [eval_sigmaReflectionFormula, ← partialTrue_quote_iff hσ];
+      simp [isPrenexHierarchy_quote_iff, hσ];
+    simpa [Arithmetic.standardProvability_def] using h
 
 variable (T n) in
 private noncomputable def sigmaReflectionBody : 𝚺ᴬ_[n + 1].Semisentence 2 := .mkSigma
@@ -73,44 +72,47 @@ private noncomputable def sigmaReflectionBody : 𝚺ᴬ_[n + 1].Semisentence 2 :
   (by simp [(partialTrue 𝚺 n).sigma_prop])
 
 variable (T n) in
-private noncomputable def sigmaReflectionFormulaPrenex : ℬ[<, ℒₒᵣ].Prenex 𝚷 (n + 2) Empty 1 :=
-  (sigmaReflectionBody T n).sigma_prop.prenex.pi
+private noncomputable def sigmaReflectionFormulaAlternatingPrenex :
+    ℬ[<, ℒₒᵣ].AlternatingPrenex 𝚷 (n + 2) Empty 1 :=
+  (sigmaReflectionBody T n).sigma_prop.alternatingPrenex.pi
 
 variable (T n) in
 private noncomputable def sigmaReflectionTheory : ArithmeticTheory :=
-  Set.range fun m : ℕ ↦ ((sigmaReflectionFormulaPrenex T n).val/[↑m] : ArithmeticSentence)
+  Set.range fun m : ℕ ↦
+    ((sigmaReflectionFormulaAlternatingPrenex T n).val/[↑m] : ArithmeticSentence)
 
 variable [𝗜𝚺₁ ⪯ T] [𝗕𝚺(n + 1) ⪯ T]
 
-private lemma provable_sigmaReflectionFormulaPrenex_iff (m : ℕ) :
-    T ⊢ (sigmaReflectionFormulaPrenex T n).val/[↑m] 🡘 (sigmaReflectionFormula T n)/[↑m] :=
+private lemma provable_sigmaReflectionFormulaAlternatingPrenex_iff (m : ℕ) :
+    T ⊢ (sigmaReflectionFormulaAlternatingPrenex T n).val/[↑m] 🡘
+      (sigmaReflectionFormula T n)/[↑m] :=
   complete.{0} T _ fun V _ _ ↦ by
     have : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* T);
     have : V↓[ℒₒᵣ] ⊧* 𝗕𝚺(n + 1) := models_of_subtheory (inferInstance : V↓[ℒₒᵣ] ⊧* T);
-    have h (x : V) : V ⊧/![x] (sigmaReflectionFormulaPrenex T n).val ↔
+    have h (x : V) : V ⊧/![x] (sigmaReflectionFormulaAlternatingPrenex T n).val ↔
         V ⊧/![x] (sigmaReflectionFormula T n) := by
-      set Q := (sigmaReflectionBody T n).sigma_prop.prenex;
+      set Q := (sigmaReflectionBody T n).sigma_prop.alternatingPrenex;
       calc
         _ ↔ ∀ u, V ⊧/![u, x] Q.val := by
-          simp [sigmaReflectionFormulaPrenex, Q, -Bounding.Prenex.val_piInv]
+          simp [sigmaReflectionFormulaAlternatingPrenex, Q, -Bounding.AlternatingPrenex.val_piInv]
         _ ↔ ∀ u, V ⊧/![u, x] (sigmaReflectionBody T n).val := by
           apply forall_congr';
           intro u;
           symm;
           have h := models_of_provable (M := V) inferInstance
-            ((sigmaReflectionBody T n).sigma_prop.provable_prenex (𝗕𝚺 (n + 1)));
+            ((sigmaReflectionBody T n).sigma_prop.provable_alternatingPrenex (𝗕𝚺 (n + 1)));
           simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_iff,
             LogicalConnective.Prop.iff_eq] at h;
           apply h;
         _ ↔ _ := by
           have h := models_of_provable (M := V) inferInstance
-            (ISigma1.exists_matrix_provable
+            (ISigma1.exists_alternatingPrenex_matrix
               (φ := (sigmaReflectionPremise T n).val) (by simp)).choose_spec;
           simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_iff,
             Semiformula.eval_ex, LogicalConnective.Prop.iff_eq] at h;
           simp [sigmaReflectionBody, sigmaReflectionFormula, sigmaReflectionPremiseMatrix, h,
             imp_iff_not_or, forall_or_right];
-    simpa [-Bounding.Prenex.val_piInv] using h (m : V)
+    simpa [-Bounding.AlternatingPrenex.val_piInv] using h (m : V)
 
 theorem exists_prenex_axiomatization_localReflectionOn_Sigma :
     ∃ (U : ArithmeticTheory) (_ : U.Presentation 𝚺 1),
@@ -120,10 +122,7 @@ theorem exists_prenex_axiomatization_localReflectionOn_Sigma :
   use sigmaReflectionTheory T n, Theory.RE.sigma1_presentation _;
   and_intros;
   · rintro _ ⟨m, rfl⟩;
-    exact ⟨
-      (sigmaReflectionFormulaPrenex T n).rew (Rew.subst ![↑m]),
-      (Bounding.Prenex.val_rew _ _).symm
-    ⟩;
+    exact Bounding.AlternatingPrenex.val_prenexHierarchy.rew _;
   · set U := sigmaReflectionTheory T n;
     set R := 𝗥𝗳𝗻[ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (n + 1)] T;
     have hU  : T ⪯ T ∪ U := WeakerThan.ofSubset Set.subset_union_left;
@@ -135,22 +134,27 @@ theorem exists_prenex_axiomatization_localReflectionOn_Sigma :
     · apply WeakerThan.ofAxm!;
       rintro φ (hφ | ⟨σ, hσ, rfl⟩);
       · exact by_axm <| Set.mem_union_left _ hφ;
-      · set φ := Bounding.Hierarchy.prenex hσ;
-        have he : T ⊢ σ 🡘 φ.val := by simpa using Bounding.Hierarchy.provable_prenex T hσ;
-        have h₁ : T ∪ U ⊢ (sigmaReflectionFormulaPrenex T n).val/[↑(⌜φ.val⌝ : ℕ)] :=
+      · set φ := Bounding.Hierarchy.alternatingPrenex hσ;
+        have he : T ⊢ σ 🡘 φ.val := by
+          simpa using Bounding.Hierarchy.provable_alternatingPrenex T hσ;
+        have h₁ : T ∪ U ⊢ (sigmaReflectionFormulaAlternatingPrenex T n).val/[↑(⌜φ.val⌝ : ℕ)] :=
           by_axm <| Set.mem_union_right _ ⟨⌜φ.val⌝, rfl⟩;
-        cl_prover [h₁, provable_sigmaReflectionFormulaPrenex_iff (T := T) (n := n) ⌜φ.val⌝,
-          provable_sigmaReflectionFormula_iff (T := T) φ, T.standardProvability.ext he, he];
+        cl_prover [h₁,
+          provable_sigmaReflectionFormulaAlternatingPrenex_iff (T := T) (n := n) ⌜φ.val⌝,
+          provable_sigmaReflectionFormula_iff (T := T) φ.val_prenexHierarchy,
+          T.standardProvability.ext he, he];
     · apply WeakerThan.ofAxm!;
       rintro φ (hφ | ⟨m, rfl⟩);
       · exact by_axm <| Set.mem_union_left _ hφ;
       · have h : T ∪ R ⊢ (sigmaReflectionFormula T n)/[↑m] := by
-          by_cases hm : ∃ φ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (n + 1) Empty 0, m = ⌜φ.val⌝;
-          · obtain ⟨φ, rfl⟩ := hm;
-            have h : T ∪ R ⊢ T.standardProvability φ.val 🡒 φ.val :=
-              by_axm <| Set.mem_union_right _ ⟨φ.val, Bounding.Prenex.val_hierarchy, rfl⟩;
-            cl_prover [h, provable_sigmaReflectionFormula_iff (T := T) φ];
-          · exact hR'.pbl <| provable_sigmaReflectionFormula_of_not_code fun φ e ↦ hm ⟨φ, e⟩;
-        cl_prover [h, provable_sigmaReflectionFormulaPrenex_iff (T := T) (n := n) m];
+          by_cases hm : ∃ σ : ArithmeticSentence,
+              ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 (n + 1) σ ∧ m = ⌜σ⌝;
+          · obtain ⟨σ, hσ, rfl⟩ := hm;
+            have h : T ∪ R ⊢ T.standardProvability σ 🡒 σ :=
+              by_axm <| Set.mem_union_right _ ⟨σ, hσ.hierarchy, rfl⟩;
+            cl_prover [h, provable_sigmaReflectionFormula_iff (T := T) hσ];
+          · exact hR'.pbl <| provable_sigmaReflectionFormula_of_not_code
+              fun σ hσ e ↦ hm ⟨σ, hσ, e⟩;
+        cl_prover [h, provable_sigmaReflectionFormulaAlternatingPrenex_iff (T := T) (n := n) m];
 
 end FFL.FirstOrder.Arithmetic

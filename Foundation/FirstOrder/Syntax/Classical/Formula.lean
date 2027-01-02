@@ -124,16 +124,18 @@ end ToString
 
 @[simp] lemma neg_ex (φ : Semiformula L ξ (n + 1)) : ∼(∃¹ φ) = ∀¹ ∼φ := rfl
 
-/-- `φ.toPrenex Γ s` prefixes `φ` with `s` alternating quantifiers, the outermost one being `Γ`. -/
-abbrev toPrenex (Γ : Polarity) (s : ℕ) (φ : Semiformula L ξ (n + s)) : Semiformula L ξ n :=
+/-- `φ.toAlternatingPrenex Γ s` prefixes `φ` with `s` alternating quantifiers, the outermost
+one being `Γ`. -/
+abbrev toAlternatingPrenex (Γ : Polarity) (s : ℕ) (φ : Semiformula L ξ (n + s)) :
+    Semiformula L ξ n :=
   Polarity.quantItr Γ s φ
 
 @[simp] lemma neg_quant (Γ : Polarity) (φ : Semiformula L ξ (n + 1)) :
     ∼(Γ.quant φ) = Γ.alt.quant (∼φ) := by
   rcases Γ <;> rfl
 
-@[simp] lemma neg_toPrenex (Γ : Polarity) (s : ℕ) (φ : Semiformula L ξ (n + s)) :
-    ∼(φ.toPrenex Γ s) = (∼φ).toPrenex Γ.alt s := by
+@[simp] lemma neg_toAlternatingPrenex (Γ : Polarity) (s : ℕ) (φ : Semiformula L ξ (n + s)) :
+    ∼(φ.toAlternatingPrenex Γ s) = (∼φ).toAlternatingPrenex Γ.alt s := by
   induction s generalizing n with
   | zero => rfl
   | succ s ih =>

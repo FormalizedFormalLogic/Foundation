@@ -2,6 +2,7 @@ module
 
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Functions
 public import Foundation.FirstOrder.Arithmetic.TA.Basic
+public import Foundation.FirstOrder.Syntax.Classical.AlternatingPrenex
 
 /-!
 # Induction and least number schemata of Arithmetic

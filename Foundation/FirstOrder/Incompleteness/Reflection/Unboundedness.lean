@@ -81,8 +81,8 @@ private lemma partialTrue_of_isAxiomWitness_of_lt_natCast (hU : V↓[ℒₒᵣ] 
   obtain ⟨m, rfl⟩ := eq_nat_of_lt_nat hyN;
   obtain ⟨k, rfl⟩ := eq_nat_of_lt_nat hwN;
   obtain ⟨σ, hσ, rfl⟩ := Theory.exists_mem_quote_eq_of_isAxiomWitness_natCast hy hw;
-  obtain ⟨φ, rfl⟩ := hΓ σ hσ;
-  simpa only [Sentence.coe_quote_eq_quote] using (partialTrue_quote_iff φ).mpr (hU.models_set hσ);
+  simpa only [Sentence.coe_quote_eq_quote] using
+    (partialTrue_quote_iff (hΓ σ hσ)).mpr (hU.models_set hσ);
 
 private lemma exists_provesAxiomBelow_natCast {σ ψ : ArithmeticSentence} (hψ : ψ ∈ U)
     (h : T ⊢ σ 🡒 ψ) : ∃ N : ℕ, ProvesAxiomBelow T U (⌜σ⌝ : V) N := by
@@ -176,17 +176,16 @@ private lemma truncatedTruthSentence_imp_of_mem
     (hΓ : ∀ σ ∈ U, ℬ[<, ℒₒᵣ].PrenexHierarchy Γ (n + 1) σ)
     (hY : ∀ ψ ∈ Y, T ⊬ truncatedTruthSentence T U Y n Γ 🡒 ψ) {σ : ArithmeticSentence}
     (hσ : σ ∈ U) : 𝗜𝚺₁ ⊢ truncatedTruthSentence T U Y n Γ 🡒 σ := by
-  obtain ⟨φ, rfl⟩ := hΓ σ hσ;
   apply Arithmetic.complete.{0};
   intro M _ _;
   apply Semantics.Imp.models_imply.mpr;
   intro hθ;
-  apply (partialTrue_quote_iff φ).mp;
-  set N : ℕ := max ⌜φ.val⌝ (Theory.axiomWitness φ.val hσ) + 1;
-  have hφ : (⌜φ.val⌝ : M) < N := by
+  apply (partialTrue_quote_iff (hΓ σ hσ)).mp;
+  set N : ℕ := max ⌜σ⌝ (Theory.axiomWitness σ hσ) + 1;
+  have hσN : (⌜σ⌝ : M) < N := by
     rw [← Sentence.coe_quote_eq_quote];
     simp [N];
-  have hw : (Theory.axiomWitness φ.val hσ : M) < N := by simp [N];
+  have hw : (Theory.axiomWitness σ hσ : M) < N := by simp [N];
   have hN : ¬ProvesAxiomBelow T Y (⌜fixedpoint (truncatedTruthFormula T U Y n Γ)⌝ : M) N := by
     intro h;
     obtain ⟨ψ, hψ, h⟩ := h.exists_provable;
@@ -195,10 +194,10 @@ private lemma truncatedTruthSentence_imp_of_mem
   | sigma =>
     obtain ⟨b, hb, h⟩ := models_truncatedTruthSentence_sigma_iff.mp hθ;
     have hNb : (N : M) ≤ b := le_of_not_ge fun hbN ↦ hN (hb.mono hbN);
-    exact h _ (hφ.trans_le hNb) _ (hw.trans_le hNb) (.quote _)
+    exact h _ (hσN.trans_le hNb) _ (hw.trans_le hNb) (.quote _)
       (Theory.isAxiomWitness_axiomWitness hσ);
   | pi =>
-    exact models_truncatedTruthSentence_pi_iff.mp hθ N _ hφ _ hw (.quote _)
+    exact models_truncatedTruthSentence_pi_iff.mp hθ N _ hσN _ hw (.quote _)
       (Theory.isAxiomWitness_axiomWitness hσ) hN;
 
 end

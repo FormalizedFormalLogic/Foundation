@@ -161,6 +161,7 @@ public import Foundation.FirstOrder.SetTheory.ZF.Basic
 public import Foundation.FirstOrder.SetTheory.ZF.Model
 public import Foundation.FirstOrder.SetTheory.ZF.ZF
 public import Foundation.FirstOrder.Syntax
+public import Foundation.FirstOrder.Syntax.Classical.AlternatingPrenex
 public import Foundation.FirstOrder.Syntax.Classical.BinderNotation
 public import Foundation.FirstOrder.Syntax.Classical.Bounding
 public import Foundation.FirstOrder.Syntax.Classical.BoundingHierarchy

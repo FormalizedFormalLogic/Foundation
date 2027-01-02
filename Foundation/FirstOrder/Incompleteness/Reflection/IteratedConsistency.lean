@@ -36,36 +36,40 @@ variable {T}
 
 variable (T) in
 private noncomputable def notProvableIterateBotMatrix : ℬ[<, ℒₒᵣ].Semisentence 2 :=
-  (ISigma1.exists_matrix_provable_pi (φ := (notProvableIterateBot T).val) (by simp)).choose
+  (ISigma1.exists_alternatingPrenex_matrix_pi (φ := (notProvableIterateBot T).val) (by simp)).choose
 
 variable (T) in
-private noncomputable def notProvableIterateBotPrenex : ℬ[<, ℒₒᵣ].Prenex 𝚷 1 Empty 1 :=
+private noncomputable def notProvableIterateBotAlternatingPrenex :
+    ℬ[<, ℒₒᵣ].AlternatingPrenex 𝚷 1 Empty 1 :=
   ⟨notProvableIterateBotMatrix T⟩
 
-private lemma val_notProvableIterateBotPrenex :
-    (notProvableIterateBotPrenex T).val = ∀¹ (notProvableIterateBotMatrix T).val :=
+private lemma val_notProvableIterateBotAlternatingPrenex :
+    (notProvableIterateBotAlternatingPrenex T).val = ∀¹ (notProvableIterateBotMatrix T).val :=
   rfl
 
-private lemma provable_notProvableIterateBotPrenex_iff (n : ℕ) :
-    𝗜𝚺₁ ⊢ (notProvableIterateBotPrenex T).val/[↑n] 🡘 T.standardProvability.conItr (n + 1) :=
+private lemma provable_notProvableIterateBotAlternatingPrenex_iff (n : ℕ) :
+    𝗜𝚺₁ ⊢ (notProvableIterateBotAlternatingPrenex T).val/[↑n] 🡘
+      T.standardProvability.conItr (n + 1) :=
   complete 𝗜𝚺₁ _ fun (V : Type) _ _ ↦ by
     have hm := models_of_provable (M := V) inferInstance
-      (ISigma1.exists_matrix_provable_pi (φ := (notProvableIterateBot T).val) (by simp)).choose_spec
+      (ISigma1.exists_alternatingPrenex_matrix_pi
+        (φ := (notProvableIterateBot T).val) (by simp)).choose_spec
     simp only [models_iff, Semiformula.eval_allClosure, LogicalConnective.HomClass.map_iff,
       LogicalConnective.Prop.iff_eq] at hm
     have e : substNumeralItr (⌜(provable T).val⌝ : V) ⌜(⊥ : ArithmeticSentence)⌝ (n : V) =
         ⌜T.standardProvability^[n] ⊥⌝ :=
       substNumeralItr_quote _ _ n
-    have h : V ⊧/![(n : V)] (notProvableIterateBotPrenex T).val ↔
+    have h : V ⊧/![(n : V)] (notProvableIterateBotAlternatingPrenex T).val ↔
         ¬Provable T (⌜T.standardProvability^[n] ⊥⌝ : V) := by
-      rw [val_notProvableIterateBotPrenex, ← e]
+      rw [val_notProvableIterateBotAlternatingPrenex, ← e]
       simpa [notProvableIterateBotMatrix, notProvableIterateBot] using (hm ![(n : V)]).symm
     simpa [ProvabilityAbstraction.Provability.conItr, Function.iterate_succ_apply',
-      Arithmetic.standardProvability_def, -Bounding.Prenex.val_piInv] using h
+      Arithmetic.standardProvability_def, numeral_eq_natCast,
+      -Bounding.AlternatingPrenex.val_piInv] using h
 
 variable (T) in
 private noncomputable def notProvableIterateBotTheory : ArithmeticTheory :=
-  Set.range fun n : ℕ ↦ ((notProvableIterateBotPrenex T).val/[↑n] : ArithmeticSentence)
+  Set.range fun n : ℕ ↦ ((notProvableIterateBotAlternatingPrenex T).val/[↑n] : ArithmeticSentence)
 
 variable [𝗜𝚺₁ ⪯ T]
 
@@ -76,22 +80,24 @@ theorem exists_prenex_axiomatization_turingOmega :
   use notProvableIterateBotTheory T, Theory.RE.sigma1_presentation _;
   and_intros;
   · rintro _ ⟨n, rfl⟩;
-    exact ⟨(notProvableIterateBotPrenex T).rew (Rew.subst ![↑n]),
-      (Bounding.Prenex.val_rew _ _).symm⟩;
+    exact Bounding.AlternatingPrenex.val_prenexHierarchy.rew _;
   · apply Equiv.antisymm;
     constructor;
     · apply WeakerThan.ofAxm!;
       rintro σ (hσ | ⟨_ | n, rfl⟩);
       · exact by_axm <| Set.mem_union_left _ hσ;
       · simp [ProvabilityAbstraction.Provability.conItr];
-      · have h₁ : T ∪ notProvableIterateBotTheory T ⊢ (notProvableIterateBotPrenex T).val/[↑n] :=
+      · have h₁ : T ∪ notProvableIterateBotTheory T ⊢
+            (notProvableIterateBotAlternatingPrenex T).val/[↑n] :=
           by_axm <| Set.mem_union_right _ ⟨n, rfl⟩;
-        exact (K_left <| WeakerThan.pbl <| provable_notProvableIterateBotPrenex_iff n) ⨀ h₁;
+        exact (K_left <| WeakerThan.pbl <|
+          provable_notProvableIterateBotAlternatingPrenex_iff n) ⨀ h₁;
     · apply WeakerThan.ofAxm!;
       rintro σ (hσ | ⟨n, rfl⟩);
       · exact by_axm <| Set.mem_union_left _ hσ;
       · have h₁ : T ∪ T.Conω ⊢ T.standardProvability.conItr (n + 1) :=
           by_axm <| Set.mem_union_right _ ⟨n + 1, rfl⟩;
-        exact (K_right <| WeakerThan.pbl <| provable_notProvableIterateBotPrenex_iff n) ⨀ h₁;
+        exact (K_right <| WeakerThan.pbl <|
+          provable_notProvableIterateBotAlternatingPrenex_iff n) ⨀ h₁;
 
 end FFL.FirstOrder.Arithmetic
