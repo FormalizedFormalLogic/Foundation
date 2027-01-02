@@ -457,6 +457,10 @@ attribute [aesop (rule_sets := [Definability]) norm]
   Arithmetic.pow_three
   pow_four
 
+attribute [aesop (rule_sets := [Definability]) norm simp]
+  DefinableBoundedFunction.var
+  DefinableBoundedFunction.const
+
 attribute [aesop 5 (rule_sets := [Definability]) safe]
   DefinableBoundedFunction.comp₁
   DefinableBoundedFunction.comp₂
