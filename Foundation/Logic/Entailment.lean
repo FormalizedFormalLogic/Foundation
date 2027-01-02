@@ -58,7 +58,7 @@ def theory : Set F := {φ | 𝓢 ⊢ φ}
 
 end
 
-@[grind ⇒] lemma cast {𝓢 : S} {φ ψ : F} (b : 𝓢 ⊢ φ) (e : φ = ψ := by simp) : 𝓢 ⊢ ψ := e ▸ b
+lemma cast {𝓢 : S} {φ ψ : F} (b : 𝓢 ⊢ φ) (e : φ = ψ := by simp) : 𝓢 ⊢ ψ := e ▸ b
 
 /-- Provability strength relation of proof systems -/
 class WeakerThan (𝓢 : S) (𝓣 : T) : Prop where

@@ -211,17 +211,17 @@ def implyS (φ ψ χ : F) : 𝔇 ⦃φ ⋏ ψ ⋏ ∼χ ⋎ φ ⋏ ∼ψ ⋎ ∼
   introDisj da
 
 /-- The rule expansion of the first conjunction axiom. This is a routine syntactic derivation. -/
-def and₁ (φ ψ : F) : 𝔇 ⦃(∼φ ⋎ ∼ψ) ⋎ φ⦄ :=
+def andElim₁ (φ ψ : F) : 𝔇 ⦃(∼φ ⋎ ∼ψ) ⋎ φ⦄ :=
   introOr <| cast <| or (Γ := ⦃φ⦄) (φ := ∼φ) (ψ := ∼ψ)
     (cast <| identityWith φ (.atom (∼ψ)))
 
 /-- The rule expansion of the second conjunction axiom. This is a routine syntactic derivation. -/
-def and₂ (φ ψ : F) : 𝔇 ⦃(∼φ ⋎ ∼ψ) ⋎ ψ⦄ :=
+def andElim₂ (φ ψ : F) : 𝔇 ⦃(∼φ ⋎ ∼ψ) ⋎ ψ⦄ :=
   introOr <| cast <| or (Γ := ⦃ψ⦄) (φ := ∼φ) (ψ := ∼ψ)
     (cast <| identityWith ψ (.atom (∼φ)))
 
 /-- The rule expansion of conjunction introduction. This is a routine syntactic derivation. -/
-def and₃ (φ ψ : F) : 𝔇 ⦃∼φ ⋎ ∼ψ ⋎ φ ⋏ ψ⦄ :=
+def andInst (φ ψ : F) : 𝔇 ⦃∼φ ⋎ ∼ψ ⋎ φ ⋏ ψ⦄ :=
   have dp : 𝔇 ⦃∼φ, ∼ψ, φ⦄ := cast (identityWith φ (.atom (∼ψ)))
   have dq : 𝔇 ⦃∼φ, ∼ψ, ψ⦄ := cast (identityWith ψ (.atom (∼φ)))
   introDisj (Γ := [∼φ, ∼ψ, φ ⋏ ψ]) <| cast <|
@@ -229,17 +229,17 @@ def and₃ (φ ψ : F) : 𝔇 ⦃∼φ ⋎ ∼ψ ⋎ φ ⋏ ψ⦄ :=
     (cast dp (by abel)) (cast dq (by abel))
 
 /-- The rule expansion of the first disjunction axiom. This is a routine syntactic derivation. -/
-def or₁ (φ ψ : F) : 𝔇 ⦃∼φ ⋎ φ ⋎ ψ⦄ :=
+def orInst₁ (φ ψ : F) : 𝔇 ⦃∼φ ⋎ φ ⋎ ψ⦄ :=
   introDisj (Γ := [∼φ, φ, ψ]) <|
     cast (identityWith φ (.atom ψ)) (by change ⦃ψ⦄ + ⦃φ, ∼φ⦄ = ⦃∼φ, φ, ψ⦄; abel)
 
 /-- The rule expansion of the second disjunction axiom. This is a routine syntactic derivation. -/
-def or₂ (φ ψ : F) : 𝔇 ⦃∼ψ ⋎ φ ⋎ ψ⦄ :=
+def orInst₂ (φ ψ : F) : 𝔇 ⦃∼ψ ⋎ φ ⋎ ψ⦄ :=
   introDisj (Γ := [∼ψ, φ, ψ]) <|
     cast (identityWith ψ (.atom φ)) (by change ⦃φ⦄ + ⦃ψ, ∼ψ⦄ = ⦃∼ψ, φ, ψ⦄; abel)
 
 /-- The rule expansion of disjunction elimination. This is a routine syntactic derivation. -/
-def or₃ (φ ψ χ : F) : 𝔇 ⦃φ ⋏ ∼χ ⋎ ψ ⋏ ∼χ ⋎ ∼φ ⋏ ∼ψ ⋎ χ⦄ :=
+def orElim (φ ψ χ : F) : 𝔇 ⦃φ ⋏ ∼χ ⋎ ψ ⋏ ∼χ ⋎ ∼φ ⋏ ∼ψ ⋎ χ⦄ :=
   let A := φ ⋏ ∼χ
   let B := ψ ⋏ ∼χ
   let C := ∼φ ⋏ ∼ψ
@@ -272,23 +272,23 @@ abbrev AxiomDerivation.cl {P : Type*} [Entailment P F] (𝓟 : P)
   neg_equiv {φ} := Entailment.cast
     (show 𝓟 ⊢ (φ ⋎ ∼φ ⋎ ⊥) ⋏ (φ ⋏ ⊤ ⋎ ∼φ) from
       lift <| AxiomDerivation.negEquiv φ)
-    (by simp [Axioms.NegEquiv, LogicalConnective.DeMorgan.imply, LogicalConnective.iff])
+    (by simp [LogicalConnective.DeMorgan.imply, LogicalConnective.iff])
   verum := lift verum
   implyK {φ ψ} := Entailment.cast (lift <| AxiomDerivation.implyK φ ψ)
     (by simp [LogicalConnective.DeMorgan.imply])
   implyS {φ ψ χ} := Entailment.cast (lift <| AxiomDerivation.implyS φ ψ χ)
     (by simp [LogicalConnective.DeMorgan.imply])
-  and₁ {φ ψ} := Entailment.cast (lift <| AxiomDerivation.and₁ φ ψ)
+  andElim₁ {φ ψ} := Entailment.cast (lift <| AxiomDerivation.andElim₁ φ ψ)
     (by simp [LogicalConnective.DeMorgan.imply])
-  and₂ {φ ψ} := Entailment.cast (lift <| AxiomDerivation.and₂ φ ψ)
+  andElim₂ {φ ψ} := Entailment.cast (lift <| AxiomDerivation.andElim₂ φ ψ)
     (by simp [LogicalConnective.DeMorgan.imply])
-  and₃ {φ ψ} := Entailment.cast (lift <| AxiomDerivation.and₃ φ ψ)
+  andInst {φ ψ} := Entailment.cast (lift <| AxiomDerivation.andInst φ ψ)
     (by simp [LogicalConnective.DeMorgan.imply])
-  or₁ {φ ψ} := Entailment.cast (lift <| AxiomDerivation.or₁ φ ψ)
+  orInst₁ {φ ψ} := Entailment.cast (lift <| AxiomDerivation.orInst₁ φ ψ)
     (by simp [LogicalConnective.DeMorgan.imply])
-  or₂ {φ ψ} := Entailment.cast (lift <| AxiomDerivation.or₂ φ ψ)
+  orInst₂ {φ ψ} := Entailment.cast (lift <| AxiomDerivation.orInst₂ φ ψ)
     (by simp [LogicalConnective.DeMorgan.imply])
-  or₃ {φ ψ χ} := Entailment.cast (lift <| AxiomDerivation.or₃ φ ψ χ)
+  orElim {φ ψ χ} := Entailment.cast (lift <| AxiomDerivation.orElim φ ψ χ)
     (by simp [LogicalConnective.DeMorgan.imply])
   dne {φ} := Entailment.cast (lift <| AxiomDerivation.dne φ)
     (by simp [LogicalConnective.DeMorgan.imply])

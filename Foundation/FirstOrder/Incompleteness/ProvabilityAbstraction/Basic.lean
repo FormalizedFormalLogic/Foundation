@@ -132,17 +132,17 @@ instance [𝔅.HBL2] : 𝔅.Mono := ⟨fun h => D2 ⨀ (D1 h)⟩
 instance [𝔅.HBL2] : 𝔅.Ext := ⟨fun _ ↦ by grind⟩
 
 lemma bew_distribute_and [𝔅.HBL2] : T₀ ⊢ 𝔅 (σ ⋏ τ) 🡒 𝔅 σ ⋏ 𝔅 τ := by
-  grind [and₁, and₂]
+  grind
 
 lemma bew_collect_and [𝔅.HBL2] : T₀ ⊢ 𝔅 σ ⋏ 𝔅 τ 🡒 𝔅 (σ ⋏ τ) := by
-  have h₁ : T₀ ⊢ 𝔅 σ 🡒 𝔅 (τ 🡒 σ ⋏ τ) := by grind [and₃]
+  have h₁ : T₀ ⊢ 𝔅 σ 🡒 𝔅 (τ 🡒 σ ⋏ τ) := by grind
   have h₂ : T₀ ⊢ 𝔅 (τ 🡒 σ ⋏ τ) 🡒 𝔅 τ 🡒 𝔅 (σ ⋏ τ) := D2;
   cl_prover [h₁, h₂];
 
 
 lemma dia_mono [𝔅.Mono]
   (h : T ⊢ σ 🡒 τ) : T₀ ⊢ 𝔅.dia σ 🡒 𝔅.dia τ := by
-  grind [contra]
+  grind
 
 end
 

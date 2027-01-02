@@ -17,39 +17,30 @@ namespace FFL.Entailment
 variable {S F : Type*} [LogicalConnective F] [LogicalNeutral F] [Entailment S F]
 variable {𝓢 : S} {φ ψ χ : F}
 
-class HasAxiomEFQ (𝓢 : S) where
+/-- Intuitionistic logic. -/
+protected class Int (𝓢 : S) extends Entailment.Minimal 𝓢 where
   efq {φ : F} : 𝓢 ⊢ Axioms.EFQ φ
-export HasAxiomEFQ (efq)
+export Entailment.Int (efq)
 
-attribute [simp] efq
+attribute [simp, grind .] efq
 
-@[grind ⇒] lemma of_O [ModusPonens 𝓢] [Entailment.HasAxiomEFQ 𝓢] (b : 𝓢 ⊢ ⊥) : 𝓢 ⊢ φ := efq ⨀ b
+variable [Entailment.Int 𝓢]
 
-lemma unprovable_bot [ModusPonens 𝓢] [HasAxiomEFQ 𝓢] [Consistent 𝓢] : 𝓢 ⊬ ⊥ := fun h ↦
+lemma of_O (b : 𝓢 ⊢ ⊥) : 𝓢 ⊢ φ := efq ⨀ b
+
+grind_pattern of_O => 𝓢 ⊢ ⊥, 𝓢 ⊢ φ
+
+lemma unprovable_bot [Consistent 𝓢] : 𝓢 ⊬ ⊥ := fun h ↦
   have ⟨_, hφ⟩ := Consistent.exists_unprovable ‹_›; hφ (of_O h)
 
-instance [(𝓢 : S) → ModusPonens 𝓢] [(𝓢 : S) → HasAxiomEFQ 𝓢] : DeductiveExplosion S :=
-  ⟨fun b _ ↦ efq ⨀ b⟩
+omit [Entailment.Int 𝓢] in
+instance [∀ 𝓢 : S, Entailment.Int 𝓢] : DeductiveExplosion S := ⟨fun b _ ↦ of_O b⟩
 
-section
+instance (Γ : FiniteContext F 𝓢) : Entailment.Int Γ where
+  efq := FiniteContext.of efq
 
-variable [Entailment.Minimal 𝓢]
-
-namespace FiniteContext
-
-instance [Entailment.HasAxiomEFQ 𝓢] (Γ : FiniteContext F 𝓢) : HasAxiomEFQ Γ := ⟨of efq⟩
-
-instance [Entailment.HasAxiomEFQ 𝓢] : DeductiveExplosion (FiniteContext F 𝓢) := inferInstance
-
-end FiniteContext
-
-namespace Context
-
-instance [Entailment.HasAxiomEFQ 𝓢] (Γ : Context F 𝓢) : HasAxiomEFQ Γ := ⟨of efq⟩
-
-end Context
-
-end
+instance (Γ : Context F 𝓢) : Entailment.Int Γ where
+  efq := Context.of efq
 
 end FFL.Entailment
 
@@ -57,29 +48,16 @@ namespace FFL.Entailment
 
 variable {F : Type*} [LogicalConnective F] [LogicalNeutral F] [DecidableEq F]
          {S : Type*} [Entailment S F]
-         {𝓢 : S}
+         {𝓢 : S} [Entailment.Int 𝓢]
          {φ φ₁ φ₂ ψ ψ₁ ψ₂ χ ξ : F}
          {Γ Δ : List F}
 
-protected class Int (𝓢 : S) extends Entailment.Minimal 𝓢, Entailment.HasAxiomEFQ 𝓢
-
-variable [Entailment.Int 𝓢]
-
-namespace FiniteContext
-instance (Γ : FiniteContext F 𝓢) : Entailment.Int Γ where
-end FiniteContext
-
-namespace Context
-instance (Γ : Context F 𝓢) : Entailment.Int Γ where
-end Context
-
-open NegationEquiv
 open FiniteContext
 open List
 
 omit [DecidableEq F] in
 open scoped Classical in
-@[simp] lemma efq_of_mem_either (h₁ : φ ∈ Γ) (h₂ : ∼φ ∈ Γ) : Γ ⊢[𝓢] ψ :=
+lemma efq_of_mem_either (h₁ : φ ∈ Γ) (h₂ : ∼φ ∈ Γ) : Γ ⊢[𝓢] ψ :=
   of_O <| bot_of_mem_either h₁ h₂
 
 omit [DecidableEq F] in
@@ -180,13 +158,13 @@ lemma Disj₂Append_iff_ADisj₂Disj₂ : 𝓢 ⊢ ⋁(Γ ++ Δ) ↔ 𝓢 ⊢ �
 omit [DecidableEq F] in
 lemma CDisj₂_iff_CADisj₂ : 𝓢 ⊢ φ 🡒 ⋁(ψ :: Γ) ↔ 𝓢 ⊢ φ 🡒 ψ ⋎ ⋁Γ := by
   induction Γ with
-  | nil => exact ⟨(C_trans · or₁), (C_trans · <| left_A_intro C_id efq)⟩
+  | nil => exact ⟨(C_trans · orInst₁), (C_trans · <| left_A_intro C_id efq)⟩
   | cons ψ ih => simp;
 
 @[simp]
 lemma CDisj₂ADisj₂Remove : 𝓢 ⊢ ⋁Γ 🡒 φ ⋎ ⋁(Γ.remove φ) :=
   left_Disj₂_intro _ fun ψ hψ ↦
-    if e : ψ = φ then e ▸ or₁
+    if e : ψ = φ then e ▸ orInst₁
     else right_A_intro_right <| right_Disj₂_intro _ <| List.mem_remove_iff.mpr ⟨hψ, e⟩
 
 omit [DecidableEq F] in
@@ -228,7 +206,7 @@ lemma CAFDisjinsertFDisj {Γ : Finset F} : 𝓢 ⊢ φ ⋎ Γ.disj 🡒 (insert 
 @[simp]
 lemma CinsertFDisjAFDisj {Γ : Finset F} : 𝓢 ⊢ (insert φ Γ).disj 🡒 φ ⋎ Γ.disj :=
   left_Fdisj_intro _ fun _ hψ ↦ (Finset.mem_insert.mp hψ).elim
-    (· ▸ or₁) (right_A_intro_right <| right_Fdisj_intro _ ·)
+    (· ▸ orInst₁) (right_A_intro_right <| right_Fdisj_intro _ ·)
 
 @[simp] lemma CAFdisjFdisjUnion {Γ Δ : Finset F} : 𝓢 ⊢ Γ.disj ⋎ Δ.disj 🡒 (Γ ∪ Δ).disj :=
   left_A_intro (CFDisjFDisj_of_subset (by simp)) (CFDisjFDisj_of_subset (by simp))

@@ -61,7 +61,7 @@ open Entailment
     𝓢 ⊢ φ.padding k 🡘 φ := by
   classical
   apply E_intro
-  · apply and₁
+  · apply andElim₁
   · apply CK_of_C_of_C
     · apply C_id
     · apply dhyp

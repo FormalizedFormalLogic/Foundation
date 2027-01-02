@@ -5,33 +5,6 @@ public import Foundation.Vorspiel.Finset.Basic
 
 @[expose] public section
 
-namespace FFL.Axioms
-
-variable {F : Type*} [LogicalConnective F]
-variable (φ ψ χ : F)
-
-protected abbrev NegEquiv [LogicalNeutral F] := ∼φ 🡘 (φ 🡒 ⊥)
-
-protected abbrev Verum [LogicalNeutral F] : F := ⊤
-
-protected abbrev ImplyK := φ 🡒 ψ 🡒 φ
-
-protected abbrev ImplyS := (φ 🡒 ψ 🡒 χ) 🡒 (φ 🡒 ψ) 🡒 φ 🡒 χ
-
-protected abbrev AndElim₁ := φ ⋏ ψ 🡒 φ
-
-protected abbrev AndElim₂ := φ ⋏ ψ 🡒 ψ
-
-protected abbrev AndInst := φ 🡒 ψ 🡒 φ ⋏ ψ
-
-protected abbrev OrInst₁ := φ 🡒 φ ⋎ ψ
-
-protected abbrev OrInst₂ := ψ 🡒 φ ⋎ ψ
-
-protected abbrev OrElim := (φ 🡒 χ) 🡒 (ψ 🡒 χ) 🡒 (φ ⋎ ψ 🡒 χ)
-
-end FFL.Axioms
-
 namespace FFL.Entailment
 
 section
@@ -46,235 +19,188 @@ export ModusPonens (mdp)
 
 infixl:90 "⨀" => mdp
 
-/-- Negation `∼φ` is equivalent to `φ 🡒 ⊥` on **system**.
+-- Not `grind →`, whose pattern would contain the class `ModusPonens 𝓢` itself and hence never match
+-- for a concrete `𝓢` nor under a stronger class.
+grind_pattern mdp => 𝓢 ⊢ φ 🡒 ψ
 
-This is weaker asssumption than _"introducing `∼φ` as an abbreviation of `φ 🡒 ⊥`" (`NegAbbrev`)_.
--/
-class NegationEquiv [LogicalNeutral F] (𝓢 : S) where
-  neg_equiv {φ : F} : 𝓢 ⊢ Axioms.NegEquiv φ
-export NegationEquiv (neg_equiv)
+/-- Positive logic: the axioms on `🡒`, `⋏` and `⋎`, without any on `⊤`, `⊥` and `∼`. -/
+protected class Positive (𝓢 : S) extends ModusPonens 𝓢 where
+  implyK {φ ψ : F} : 𝓢 ⊢ φ 🡒 ψ 🡒 φ
+  implyS {φ ψ χ : F} : 𝓢 ⊢ (φ 🡒 ψ 🡒 χ) 🡒 (φ 🡒 ψ) 🡒 φ 🡒 χ
+  andElim₁ {φ ψ : F} : 𝓢 ⊢ φ ⋏ ψ 🡒 φ
+  andElim₂ {φ ψ : F} : 𝓢 ⊢ φ ⋏ ψ 🡒 ψ
+  andInst {φ ψ : F} : 𝓢 ⊢ φ 🡒 ψ 🡒 φ ⋏ ψ
+  orInst₁ {φ ψ : F} : 𝓢 ⊢ φ 🡒 φ ⋎ ψ
+  orInst₂ {φ ψ : F} : 𝓢 ⊢ ψ 🡒 φ ⋎ ψ
+  orElim {φ ψ χ : F} : 𝓢 ⊢ (φ 🡒 χ) 🡒 (ψ 🡒 χ) 🡒 φ ⋎ ψ 🡒 χ
+export Positive (implyK implyS andElim₁ andElim₂ andInst orInst₁ orInst₂ orElim)
 
-attribute [simp] neg_equiv
-
-class HasAxiomVerum [LogicalNeutral F] (𝓢 : S) where
-  verum : 𝓢 ⊢ Axioms.Verum
-export HasAxiomVerum (verum)
-
-attribute [simp] verum
-
-class HasAxiomImplyK (𝓢 : S) where
-  implyK {φ ψ : F} : 𝓢 ⊢ Axioms.ImplyK φ ψ
-export HasAxiomImplyK (implyK)
-
-attribute [simp] implyK
-
-lemma C_of_conseq [ModusPonens 𝓢] [HasAxiomImplyK 𝓢] (h : 𝓢 ⊢ φ) : 𝓢 ⊢ ψ 🡒 φ := implyK ⨀ h
-alias dhyp := C_of_conseq
-
-class HasAxiomImplyS (𝓢 : S) where
-  implyS {φ ψ χ : F} : 𝓢 ⊢ Axioms.ImplyS φ ψ χ
-export HasAxiomImplyS (implyS)
-
-attribute [simp] implyS
-
-class HasAxiomAndElim (𝓢 : S) where
-  and₁ {φ ψ : F} : 𝓢 ⊢ Axioms.AndElim₁ φ ψ
-  and₂ {φ ψ : F} : 𝓢 ⊢ Axioms.AndElim₂ φ ψ
-export HasAxiomAndElim (and₁ and₂)
-
-attribute [simp] and₁
-
-@[grind ->] lemma K_left [ModusPonens 𝓢] [HasAxiomAndElim 𝓢] (d : 𝓢 ⊢ φ ⋏ ψ) : 𝓢 ⊢ φ := and₁ ⨀ d
-
-attribute [simp] and₂
-
-@[grind ->] lemma K_right [ModusPonens 𝓢] [HasAxiomAndElim 𝓢] (d : 𝓢 ⊢ φ ⋏ ψ) : 𝓢 ⊢ ψ := and₂ ⨀ d
-
-class HasAxiomAndInst (𝓢 : S) where
-  and₃ {φ ψ : F} : 𝓢 ⊢ Axioms.AndInst φ ψ
-export HasAxiomAndInst (and₃)
-
-attribute [simp] and₃
-
-@[grind <-] lemma K_intro [ModusPonens 𝓢] [HasAxiomAndInst 𝓢] (d₁ : 𝓢 ⊢ φ) (d₂ : 𝓢 ⊢ ψ) :
-    𝓢 ⊢ φ ⋏ ψ := and₃ ⨀ d₁ ⨀ d₂
-
-class HasAxiomOrInst (𝓢 : S) where
-  or₁ {φ ψ : F} : 𝓢 ⊢ Axioms.OrInst₁ φ ψ
-  or₂ {φ ψ : F} : 𝓢 ⊢ Axioms.OrInst₂ φ ψ
-export HasAxiomOrInst (or₁ or₂)
-
-attribute [simp] or₁
-
-@[grind .] lemma A_intro_left [HasAxiomOrInst 𝓢] [ModusPonens 𝓢] (d : 𝓢 ⊢ φ) : 𝓢 ⊢ φ ⋎ ψ := or₁ ⨀ d
-
-attribute [simp] or₂
-
-@[grind .] lemma A_intro_right [HasAxiomOrInst 𝓢] [ModusPonens 𝓢] (d : 𝓢 ⊢ ψ) : 𝓢 ⊢ φ ⋎ ψ := or₂ ⨀ d
-
-class HasAxiomOrElim (𝓢 : S) where
-  or₃ {φ ψ χ : F} : 𝓢 ⊢ Axioms.OrElim φ ψ χ
-export HasAxiomOrElim (or₃)
-
-attribute [simp] or₃
-
-lemma left_A_intro [HasAxiomOrElim 𝓢] [ModusPonens 𝓢] (d₁ : 𝓢 ⊢ φ 🡒 χ) (d₂ : 𝓢 ⊢ ψ 🡒 χ) :
-    𝓢 ⊢ φ ⋎ ψ 🡒 χ := or₃ ⨀ d₁ ⨀ d₂
-alias CA_of_C_of_C := left_A_intro
-
-lemma of_C_of_C_of_A [HasAxiomOrElim 𝓢] [ModusPonens 𝓢] (d₁ : 𝓢 ⊢ φ 🡒 χ) (d₂ : 𝓢 ⊢ ψ 🡒 χ)
-    (d₃ : 𝓢 ⊢ φ ⋎ ψ) : 𝓢 ⊢ χ := or₃ ⨀ d₁ ⨀ d₂ ⨀ d₃
-alias A_cases := of_C_of_C_of_A
-
-protected class Minimal [LogicalNeutral F] (𝓢 : S) extends
-              ModusPonens 𝓢,
-              NegationEquiv 𝓢,
-              HasAxiomVerum 𝓢,
-              HasAxiomImplyK 𝓢, HasAxiomImplyS 𝓢,
-              HasAxiomAndElim 𝓢, HasAxiomAndInst 𝓢,
-              HasAxiomOrInst 𝓢, HasAxiomOrElim 𝓢
+attribute [simp, grind .] implyK implyS andElim₁ andElim₂ andInst orInst₁ orInst₂ orElim
 
 end
 
 section
 
 variable {S F : Type*} [LogicalConnective F] [Entailment S F]
-variable {𝓢 : S} [ModusPonens 𝓢] {φ ψ χ : F}
+variable {𝓢 : S} [Entailment.Positive 𝓢] {φ ψ χ : F}
 variable {φ₁ φ₂ ψ₁ ψ₂ s t u : F}
 
-lemma CO_of_N [LogicalNeutral F] [HasAxiomAndElim 𝓢] [NegationEquiv 𝓢] :
-    𝓢 ⊢ ∼φ → 𝓢 ⊢ φ 🡒 ⊥ := fun h => (K_left neg_equiv) ⨀ h
-lemma N_of_CO [LogicalNeutral F] [HasAxiomAndElim 𝓢] [NegationEquiv 𝓢] :
-    𝓢 ⊢ φ 🡒 ⊥ → 𝓢 ⊢ ∼φ := fun h => (K_right neg_equiv) ⨀ h
-@[grind =] lemma N_iff_CO [LogicalNeutral F] [HasAxiomAndElim 𝓢] [NegationEquiv 𝓢] :
-    𝓢 ⊢ ∼φ ↔ 𝓢 ⊢ φ 🡒 ⊥ := ⟨CO_of_N, N_of_CO⟩
+@[grind ←] lemma C_of_conseq (h : 𝓢 ⊢ φ) : 𝓢 ⊢ ψ 🡒 φ := implyK ⨀ h
+alias dhyp := C_of_conseq
 
-@[grind ←] lemma E_intro [HasAxiomAndInst 𝓢] (b₁ : 𝓢 ⊢ φ 🡒 ψ) (b₂ : 𝓢 ⊢ ψ 🡒 φ) :
-    𝓢 ⊢ φ 🡘 ψ := K_intro b₁ b₂
+lemma K_left (d : 𝓢 ⊢ φ ⋏ ψ) : 𝓢 ⊢ φ := andElim₁ ⨀ d
 
-@[grind =] lemma K_intro_iff [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] :
-    𝓢 ⊢ φ ⋏ ψ ↔ 𝓢 ⊢ φ ∧ 𝓢 ⊢ ψ := by grind
-@[grind =] lemma E_intro_iff [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] :
-    𝓢 ⊢ φ 🡘 ψ ↔ 𝓢 ⊢ φ 🡒 ψ ∧ 𝓢 ⊢ ψ 🡒 φ := ⟨fun h ↦ ⟨K_left h, K_right h⟩, by grind⟩
+lemma K_right (d : 𝓢 ⊢ φ ⋏ ψ) : 𝓢 ⊢ ψ := andElim₂ ⨀ d
 
-@[grind →] lemma C_of_E_mp [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] (h : 𝓢 ⊢ φ 🡘 ψ) :
-    𝓢 ⊢ φ 🡒 ψ := K_left h
+lemma K_intro (d₁ : 𝓢 ⊢ φ) (d₂ : 𝓢 ⊢ ψ) : 𝓢 ⊢ φ ⋏ ψ := andInst ⨀ d₁ ⨀ d₂
 
-@[grind →] lemma C_of_E_mpr [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] (h : 𝓢 ⊢ φ 🡘 ψ) :
-    𝓢 ⊢ ψ 🡒 φ := K_right h
+@[grind ←] lemma A_intro_left (d : 𝓢 ⊢ φ) : 𝓢 ⊢ φ ⋎ ψ := orInst₁ ⨀ d
 
-@[grind →] lemma iff_of_E [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] (h : 𝓢 ⊢ φ 🡘 ψ) :
-    𝓢 ⊢ φ ↔ 𝓢 ⊢ ψ := ⟨fun hp ↦ K_left h ⨀ hp, fun hq ↦ K_right h ⨀ hq⟩
+@[grind ←] lemma A_intro_right (d : 𝓢 ⊢ ψ) : 𝓢 ⊢ φ ⋎ ψ := orInst₂ ⨀ d
 
-@[simp] theorem C_id [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] {φ : F} :
-    𝓢 ⊢ φ 🡒 φ := implyS (φ := φ) (ψ := (φ 🡒 φ)) (χ := φ) ⨀ implyK ⨀ implyK
+lemma left_A_intro (d₁ : 𝓢 ⊢ φ 🡒 χ) (d₂ : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ φ ⋎ ψ 🡒 χ := orElim ⨀ d₁ ⨀ d₂
+alias CA_of_C_of_C := left_A_intro
 
-@[simp] theorem E_id [HasAxiomAndInst 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] {φ : F} :
-    𝓢 ⊢ φ 🡘 φ := K_intro C_id C_id
+lemma of_C_of_C_of_A (d₁ : 𝓢 ⊢ φ 🡒 χ) (d₂ : 𝓢 ⊢ ψ 🡒 χ) (d₃ : 𝓢 ⊢ φ ⋎ ψ) : 𝓢 ⊢ χ :=
+  orElim ⨀ d₁ ⨀ d₂ ⨀ d₃
+alias A_cases := of_C_of_C_of_A
 
-instance [LogicalNeutral F] [NegAbbrev F] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢]
-    [HasAxiomAndInst 𝓢] : Entailment.NegationEquiv 𝓢 where
-  neg_equiv := by simp [Axioms.NegEquiv, NegAbbrev.neg]
+grind_pattern of_C_of_C_of_A => 𝓢 ⊢ φ ⋎ ψ, 𝓢 ⊢ φ 🡒 χ, 𝓢 ⊢ ψ 🡒 χ
 
-@[simp] lemma NO [LogicalNeutral F] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] [NegationEquiv 𝓢]
-    [HasAxiomAndElim 𝓢] : 𝓢 ⊢ ∼⊥ := N_of_CO C_id
+lemma E_intro (b₁ : 𝓢 ⊢ φ 🡒 ψ) (b₂ : 𝓢 ⊢ ψ 🡒 φ) : 𝓢 ⊢ φ 🡘 ψ := K_intro b₁ b₂
 
-@[grind →] lemma mdp₁ [HasAxiomImplyS 𝓢] (bqr : 𝓢 ⊢ φ 🡒 ψ 🡒 χ) (bq : 𝓢 ⊢ φ 🡒 ψ) :
-    𝓢 ⊢ φ 🡒 χ := implyS ⨀ bqr ⨀ bq
+@[simp, grind =] lemma K_intro_iff : 𝓢 ⊢ φ ⋏ ψ ↔ 𝓢 ⊢ φ ∧ 𝓢 ⊢ ψ :=
+  ⟨fun h ↦ ⟨K_left h, K_right h⟩, fun h ↦ K_intro h.1 h.2⟩
+
+@[grind =] lemma E_intro_iff : 𝓢 ⊢ φ 🡘 ψ ↔ 𝓢 ⊢ φ 🡒 ψ ∧ 𝓢 ⊢ ψ 🡒 φ :=
+  ⟨fun h ↦ ⟨K_left h, K_right h⟩, fun h ↦ E_intro h.1 h.2⟩
+
+lemma C_of_E_mp (h : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊢ φ 🡒 ψ := K_left h
+
+lemma C_of_E_mpr (h : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊢ ψ 🡒 φ := K_right h
+
+lemma iff_of_E (h : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊢ φ ↔ 𝓢 ⊢ ψ :=
+  ⟨fun hp ↦ K_left h ⨀ hp, fun hq ↦ K_right h ⨀ hq⟩
+
+@[simp, grind .] theorem C_id {φ : F} : 𝓢 ⊢ φ 🡒 φ :=
+  implyS (φ := φ) (ψ := (φ 🡒 φ)) (χ := φ) ⨀ implyK ⨀ implyK
+
+@[simp, grind .] theorem E_id {φ : F} : 𝓢 ⊢ φ 🡘 φ := K_intro C_id C_id
+
+lemma mdp₁ (bqr : 𝓢 ⊢ φ 🡒 ψ 🡒 χ) (bq : 𝓢 ⊢ φ 🡒 ψ) : 𝓢 ⊢ φ 🡒 χ := implyS ⨀ bqr ⨀ bq
 
 infixl:90 "⨀₁" => mdp₁
 
-@[grind →] lemma mdp₂ [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] (bqr : 𝓢 ⊢ φ 🡒 ψ 🡒 χ 🡒 s)
-    (bq : 𝓢 ⊢ φ 🡒 ψ 🡒 χ) : 𝓢 ⊢ φ 🡒 ψ 🡒 s := C_of_conseq (implyS) ⨀₁ bqr ⨀₁ bq
+grind_pattern mdp₁ => 𝓢 ⊢ φ 🡒 ψ 🡒 χ
+
+lemma mdp₂ (bqr : 𝓢 ⊢ φ 🡒 ψ 🡒 χ 🡒 s) (bq : 𝓢 ⊢ φ 🡒 ψ 🡒 χ) : 𝓢 ⊢ φ 🡒 ψ 🡒 s :=
+  C_of_conseq (implyS) ⨀₁ bqr ⨀₁ bq
 
 infixl:90 "⨀₂" => mdp₂
 
-@[grind →] lemma mdp₃ [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] (bqr : 𝓢 ⊢ φ 🡒 ψ 🡒 χ 🡒 s 🡒 t)
-    (bq : 𝓢 ⊢ φ 🡒 ψ 🡒 χ 🡒 s) : 𝓢 ⊢ φ 🡒 ψ 🡒 χ 🡒 t :=
+lemma mdp₃ (bqr : 𝓢 ⊢ φ 🡒 ψ 🡒 χ 🡒 s 🡒 t) (bq : 𝓢 ⊢ φ 🡒 ψ 🡒 χ 🡒 s) : 𝓢 ⊢ φ 🡒 ψ 🡒 χ 🡒 t :=
   (C_of_conseq <| C_of_conseq <| implyS) ⨀₂ bqr ⨀₂ bq
 
 infixl:90 "⨀₃" => mdp₃
 
-@[grind →] lemma mdp₄ [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] (bqr : 𝓢 ⊢ φ 🡒 ψ 🡒 χ 🡒 s 🡒 t 🡒 u)
+lemma mdp₄ (bqr : 𝓢 ⊢ φ 🡒 ψ 🡒 χ 🡒 s 🡒 t 🡒 u)
     (bq : 𝓢 ⊢ φ 🡒 ψ 🡒 χ 🡒 s 🡒 t) : 𝓢 ⊢ φ 🡒 ψ 🡒 χ 🡒 s 🡒 u :=
   (C_of_conseq <| C_of_conseq <| C_of_conseq <| implyS) ⨀₃ bqr ⨀₃ bq
 infixl:90 "⨀₄" => mdp₄
 
-@[grind <=] lemma C_trans [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] (bpq : 𝓢 ⊢ φ 🡒 ψ)
-    (bqr : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ φ 🡒 χ := implyS ⨀ C_of_conseq bqr ⨀ bpq
+lemma C_trans (bpq : 𝓢 ⊢ φ 🡒 ψ) (bqr : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ φ 🡒 χ :=
+  implyS ⨀ C_of_conseq bqr ⨀ bpq
 
-lemma C_replace [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] (h₁ : 𝓢 ⊢ ψ₁ 🡒 φ₁) (h₂ : 𝓢 ⊢ φ₂ 🡒 ψ₂) :
-    𝓢 ⊢ φ₁ 🡒 φ₂ → 𝓢 ⊢ ψ₁ 🡒 ψ₂ := fun h => C_trans h₁ <| C_trans h h₂
+grind_pattern C_trans => 𝓢 ⊢ φ 🡒 χ, 𝓢 ⊢ φ 🡒 ψ
 
-lemma E_replace [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢]
-    (h₁ : 𝓢 ⊢ φ₁ 🡘 ψ₁) (h₂ : 𝓢 ⊢ φ₂ 🡘 ψ₂) (h₃ : 𝓢 ⊢ φ₁ 🡘 φ₂) : 𝓢 ⊢ ψ₁ 🡘 ψ₂ :=
+lemma C_replace (h₁ : 𝓢 ⊢ ψ₁ 🡒 φ₁) (h₂ : 𝓢 ⊢ φ₂ 🡒 ψ₂) : 𝓢 ⊢ φ₁ 🡒 φ₂ → 𝓢 ⊢ ψ₁ 🡒 ψ₂ :=
+  fun h => C_trans h₁ <| C_trans h h₂
+
+lemma E_replace (h₁ : 𝓢 ⊢ φ₁ 🡘 ψ₁) (h₂ : 𝓢 ⊢ φ₂ 🡘 ψ₂) (h₃ : 𝓢 ⊢ φ₁ 🡘 φ₂) : 𝓢 ⊢ ψ₁ 🡘 ψ₂ :=
   E_intro (C_replace (K_right h₁) (K_left h₂) (K_left h₃))
     (C_replace (K_right h₂) (K_left h₁) (K_right h₃))
 
-@[grind <=]
-lemma E_trans [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢]
-    (h₁ : 𝓢 ⊢ φ 🡘 ψ) (h₂ : 𝓢 ⊢ ψ 🡘 χ) : 𝓢 ⊢ φ 🡘 χ :=
+lemma E_trans (h₁ : 𝓢 ⊢ φ 🡘 ψ) (h₂ : 𝓢 ⊢ ψ 🡘 χ) : 𝓢 ⊢ φ 🡘 χ :=
   E_intro (C_trans (K_left h₁) (K_left h₂)) (C_trans (K_right h₂) (K_right h₁))
 
-@[grind .]
-lemma CCCC [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] :
-    𝓢 ⊢ φ 🡒 ψ 🡒 χ 🡒 φ := C_trans implyK implyK
+@[simp, grind .]
+lemma CCCC : 𝓢 ⊢ φ 🡒 ψ 🡒 χ 🡒 φ := C_trans implyK implyK
 
-@[grind <=]
-lemma CK_of_C_of_C [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢]
-    (bq : 𝓢 ⊢ φ 🡒 ψ) (br : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ 🡒 ψ ⋏ χ := C_of_conseq and₃ ⨀₁ bq ⨀₁ br
+lemma CK_of_C_of_C (bq : 𝓢 ⊢ φ 🡒 ψ) (br : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ 🡒 ψ ⋏ χ :=
+  C_of_conseq andInst ⨀₁ bq ⨀₁ br
 
-@[simp, grind .] lemma CKK [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢]
-    [HasAxiomImplyS 𝓢] : 𝓢 ⊢ φ ⋏ ψ 🡒 ψ ⋏ φ := CK_of_C_of_C and₂ and₁
+@[grind =] lemma right_K_intro_iff : 𝓢 ⊢ φ 🡒 ψ ⋏ χ ↔ 𝓢 ⊢ φ 🡒 ψ ∧ 𝓢 ⊢ φ 🡒 χ :=
+  ⟨fun h ↦ ⟨C_trans h andElim₁, C_trans h andElim₂⟩, fun h ↦ CK_of_C_of_C h.1 h.2⟩
 
-@[grind <-] lemma K_symm [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢]
-    [HasAxiomImplyS 𝓢] (h : 𝓢 ⊢ φ ⋏ ψ) : 𝓢 ⊢ ψ ⋏ φ := CKK ⨀ h
+@[grind =] lemma left_A_intro_iff : 𝓢 ⊢ φ ⋎ ψ 🡒 χ ↔ 𝓢 ⊢ φ 🡒 χ ∧ 𝓢 ⊢ ψ 🡒 χ :=
+  ⟨fun h ↦ ⟨C_trans orInst₁ h, C_trans orInst₂ h⟩, fun h ↦ left_A_intro h.1 h.2⟩
 
-@[simp] lemma CEE [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] :
-    𝓢 ⊢ (φ 🡘 ψ) 🡒 (ψ 🡘 φ) := CKK
+@[simp, grind .] lemma CKK : 𝓢 ⊢ φ ⋏ ψ 🡒 ψ ⋏ φ := CK_of_C_of_C andElim₂ andElim₁
 
-@[grind <-] lemma E_symm [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢]
-    [HasAxiomImplyS 𝓢] (h : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊢ ψ 🡘 φ := CEE ⨀ h
+lemma K_symm (h : 𝓢 ⊢ φ ⋏ ψ) : 𝓢 ⊢ ψ ⋏ φ := CKK ⨀ h
 
-@[simp, grind .] lemma ECKCC [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢]
-    [HasAxiomImplyS 𝓢] : 𝓢 ⊢ (φ ⋏ ψ 🡒 χ) 🡘 (φ 🡒 ψ 🡒 χ) :=
-  E_intro (CCCC ⨀₃ C_of_conseq (ψ := φ ⋏ ψ 🡒 χ) and₃)
-    (implyK ⨀₂ C_of_conseq (ψ := φ 🡒 ψ 🡒 χ) and₁ ⨀₂ C_of_conseq (ψ := φ 🡒 ψ 🡒 χ) and₂)
+@[simp] lemma CEE : 𝓢 ⊢ (φ 🡘 ψ) 🡒 (ψ 🡘 φ) := CKK
 
-lemma CC_of_CK [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢]
-    (d : 𝓢 ⊢ φ ⋏ ψ 🡒 χ) : 𝓢 ⊢ φ 🡒 ψ 🡒 χ := (K_left <| ECKCC) ⨀ d
-lemma CK_of_CC [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢]
-    (d : 𝓢 ⊢ φ 🡒 ψ 🡒 χ) : 𝓢 ⊢ φ ⋏ ψ 🡒 χ := (K_right <| ECKCC) ⨀ d
+lemma E_symm (h : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊢ ψ 🡘 φ := CEE ⨀ h
 
-@[grind =] lemma CK_iff_CC [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢]
-    [HasAxiomImplyS 𝓢] : (𝓢 ⊢ φ ⋏ ψ 🡒 χ) ↔ (𝓢 ⊢ φ 🡒 ψ 🡒 χ) := iff_of_E ECKCC
+@[simp] lemma ECKCC : 𝓢 ⊢ (φ ⋏ ψ 🡒 χ) 🡘 (φ 🡒 ψ 🡒 χ) :=
+  E_intro (CCCC ⨀₃ C_of_conseq (ψ := φ ⋏ ψ 🡒 χ) andInst)
+    (implyK ⨀₂ C_of_conseq (ψ := φ 🡒 ψ 🡒 χ) andElim₁ ⨀₂ C_of_conseq (ψ := φ 🡒 ψ 🡒 χ) andElim₂)
 
-@[simp] lemma CV [LogicalNeutral F] [HasAxiomVerum 𝓢] [HasAxiomImplyK 𝓢] :
-    𝓢 ⊢ φ 🡒 ⊤ := C_of_conseq verum
+lemma CC_of_CK (d : 𝓢 ⊢ φ ⋏ ψ 🡒 χ) : 𝓢 ⊢ φ 🡒 ψ 🡒 χ := (K_left <| ECKCC) ⨀ d
+lemma CK_of_CC (d : 𝓢 ⊢ φ 🡒 ψ 🡒 χ) : 𝓢 ⊢ φ ⋏ ψ 🡒 χ := (K_right <| ECKCC) ⨀ d
 
-@[grind →]
-lemma unprovable_C_trans [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢] (hpq : 𝓢 ⊢ φ 🡒 ψ) :
-    𝓢 ⊬ φ 🡒 χ → 𝓢 ⊬ ψ 🡒 χ := fun h h' ↦ h (C_trans hpq h')
+@[grind =] lemma CK_iff_CC : (𝓢 ⊢ φ ⋏ ψ 🡒 χ) ↔ (𝓢 ⊢ φ 🡒 ψ 🡒 χ) := iff_of_E ECKCC
 
-@[grind →]
-lemma uniff_of_E [HasAxiomAndInst 𝓢] [HasAxiomAndElim 𝓢] [HasAxiomImplyK 𝓢] [HasAxiomImplyS 𝓢]
-    (H : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊬ φ ↔ 𝓢 ⊬ ψ := (iff_of_E H).not
+lemma unprovable_C_trans (hpq : 𝓢 ⊢ φ 🡒 ψ) : 𝓢 ⊬ φ 🡒 χ → 𝓢 ⊬ ψ 🡒 χ := fun h h' ↦ h (C_trans hpq h')
+
+lemma uniff_of_E (H : 𝓢 ⊢ φ 🡘 ψ) : 𝓢 ⊬ φ ↔ 𝓢 ⊬ ψ := (iff_of_E H).not
 
 end
 
 section
 
 variable {S F : Type*} [LogicalConnective F] [LogicalNeutral F] [Entailment S F]
-variable {𝓢 : S} [Entailment.Minimal 𝓢] {φ ψ χ : F}
+variable {𝓢 : S} {φ ψ χ : F}
+
+lemma neg_equiv_of_negAbbrev [NegAbbrev F] [Entailment.Positive 𝓢] : 𝓢 ⊢ ∼φ 🡘 (φ 🡒 ⊥) := by
+  simp [NegAbbrev.neg]
+
+/-- Minimal logic.
+
+The fields `verum` and `neg_equiv` may use the positive part of the same instance. In particular,
+`neg_equiv` can be omitted when negation is an abbreviation (`NegAbbrev`); otherwise it only says
+that `∼φ` is equivalent to `φ 🡒 ⊥` in the system.
+-/
+protected class Minimal (𝓢 : S) extends Entailment.Positive 𝓢 where
+  protected verum [Entailment.Positive 𝓢] : 𝓢 ⊢ ⊤
+  protected neg_equiv {φ : F} [Entailment.Positive 𝓢] : 𝓢 ⊢ ∼φ 🡘 (φ 🡒 ⊥) := by
+    exact FFL.Entailment.neg_equiv_of_negAbbrev
+
+variable [Entailment.Minimal 𝓢]
+
+@[simp, grind .] lemma verum : 𝓢 ⊢ ⊤ := Minimal.verum
+
+@[simp, grind .] lemma neg_equiv : 𝓢 ⊢ ∼φ 🡘 (φ 🡒 ⊥) := Minimal.neg_equiv
+
+lemma CO_of_N (h : 𝓢 ⊢ ∼φ) : 𝓢 ⊢ φ 🡒 ⊥ := K_left neg_equiv ⨀ h
+
+lemma N_of_CO (h : 𝓢 ⊢ φ 🡒 ⊥) : 𝓢 ⊢ ∼φ := K_right neg_equiv ⨀ h
+
+@[grind =] lemma N_iff_CO : 𝓢 ⊢ ∼φ ↔ 𝓢 ⊢ φ 🡒 ⊥ := ⟨CO_of_N, N_of_CO⟩
+
+@[simp] lemma NO : 𝓢 ⊢ ∼⊥ := N_of_CO C_id
+
+@[simp, grind .] lemma CV : 𝓢 ⊢ φ 🡒 ⊤ := C_of_conseq verum
 
 variable {Γ Δ : List F}
 
 theorem conj₂_nth : (Γ : List F) → (n : ℕ) → (hn : n < Γ.length) → 𝓢 ⊢ ⋀Γ 🡒 Γ[n]
   |          [],     _, hn => by simp at hn
   |         [ψ],     0, _  => C_id
-  | φ :: ψ :: Γ,     0, _  => and₁
+  | φ :: ψ :: Γ,     0, _  => andElim₁
   | φ :: ψ ::
-    Γ, n + 1, hn => C_trans (and₂ (φ := φ)) (conj₂_nth (ψ :: Γ) n (Nat.succ_lt_succ_iff.mp hn))
+    Γ, n + 1, hn => C_trans (andElim₂ (φ := φ)) (conj₂_nth (ψ :: Γ) n (Nat.succ_lt_succ_iff.mp hn))
 
 open scoped Classical in
 lemma left_Conj_intro {Γ : List F} {φ : F} (h : φ ∈ Γ) : 𝓢 ⊢ Γ.conj 🡒 φ :=
@@ -282,10 +208,10 @@ lemma left_Conj_intro {Γ : List F} {φ : F} (h : φ ∈ Γ) : 𝓢 ⊢ Γ.conj 
   |     [] => by simp at h
   | ψ :: Γ =>
     if e : φ = ψ
-    then e ▸ and₁
+    then e ▸ andElim₁
     else
       have : φ ∈ Γ := by simpa [e] using h
-      C_trans and₂ (left_Conj_intro this)
+      C_trans andElim₂ (left_Conj_intro this)
 
 lemma Conj_intro {Γ : List F} (b : (φ : F) → φ ∈ Γ → 𝓢 ⊢ φ) : 𝓢 ⊢ Γ.conj :=
   match Γ with
@@ -333,12 +259,12 @@ abbrev Minimal.ofEquiv (𝓢 : S) [Entailment.Minimal 𝓢] (𝓣 : T)
   verum := (e _).mp (by simp)
   implyK := (e _).mp (by simp)
   implyS := (e _).mp (by simp)
-  and₁ := (e _).mp (by simp)
-  and₂ := (e _).mp (by simp)
-  and₃ := (e _).mp (by simp)
-  or₁ := (e _).mp (by simp)
-  or₂ := (e _).mp (by simp)
-  or₃ := (e _).mp (by simp)
+  andElim₁ := (e _).mp (by simp)
+  andElim₂ := (e _).mp (by simp)
+  andInst := (e _).mp (by simp)
+  orInst₁ := (e _).mp (by simp)
+  orInst₂ := (e _).mp (by simp)
+  orElim := (e _).mp (by simp)
 
 end
 
@@ -448,25 +374,18 @@ lemma by_axm₁ : (φ :: ψ :: Γ) ⊢[𝓢] ψ := nth_axm 1
 
 lemma by_axm₂ : (φ :: ψ :: χ :: Γ) ⊢[𝓢] χ := nth_axm 2
 
-instance (Γ : FiniteContext F 𝓢) : Entailment.ModusPonens Γ := ⟨mdp₁⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.HasAxiomVerum Γ := ⟨of verum⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.HasAxiomImplyK Γ := ⟨of implyK⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.HasAxiomImplyS Γ := ⟨of implyS⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.HasAxiomAndElim Γ := ⟨of and₁, of and₂⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.HasAxiomAndInst Γ := ⟨of and₃⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.HasAxiomOrInst Γ := ⟨of or₁, of or₂⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.HasAxiomOrElim Γ := ⟨of or₃⟩
-
-instance (Γ : FiniteContext F 𝓢) : Entailment.NegationEquiv Γ := ⟨of neg_equiv⟩
-
 instance (Γ : FiniteContext F 𝓢) : Entailment.Minimal Γ where
+  mdp := mdp₁
+  verum := of verum
+  implyK := of implyK
+  implyS := of implyS
+  andElim₁ := of andElim₁
+  andElim₂ := of andElim₂
+  andInst := of andInst
+  orInst₁ := of orInst₁
+  orInst₂ := of orInst₂
+  orElim := of orElim
+  neg_equiv := of neg_equiv
 
 open scoped Classical in
 lemma mdp' (bΓ : Γ ⊢[𝓢] φ 🡒 ψ) (bΔ : Δ ⊢[𝓢] φ) : (Γ ++ Δ) ⊢[𝓢] ψ :=
@@ -625,12 +544,12 @@ instance minimal (Γ : Context F 𝓢) : Entailment.Minimal Γ where
   verum := of verum
   implyK := of implyK
   implyS := of implyS
-  and₁ := of and₁
-  and₂ := of and₂
-  and₃ := of and₃
-  or₁ := of or₁
-  or₂ := of or₂
-  or₃ := of or₃
+  andElim₁ := of andElim₁
+  andElim₂ := of andElim₂
+  andInst := of andInst
+  orInst₁ := of orInst₁
+  orInst₂ := of orInst₂
+  orElim := of orElim
   neg_equiv := of neg_equiv
 
 end minimal
@@ -649,49 +568,49 @@ variable {F : Type*} [LogicalConnective F] [LogicalNeutral F]
          {φ φ₁ φ₂ ψ ψ₁ ψ₂ χ ξ : F}
          {Γ Δ : List F}
 
-open NegationEquiv
 open FiniteContext
 open List
 
 @[simp] lemma CVNO : 𝓢 ⊢ ⊤ 🡒 ∼⊥ := deduct' NO
 
-lemma inner_mdp : 𝓢 ⊢ φ ⋏ (φ 🡒 ψ) 🡒 ψ := and₂ ⨀₁ and₁
+lemma inner_mdp : 𝓢 ⊢ φ ⋏ (φ 🡒 ψ) 🡒 ψ := andElim₂ ⨀₁ andElim₁
 
 lemma bot_of_mem_either (h₁ : φ ∈ Γ) (h₂ : ∼φ ∈ Γ) : Γ ⊢[𝓢] ⊥ :=
   CO_of_N (FiniteContext.by_axm h₂) ⨀ FiniteContext.by_axm h₁
 
 lemma neg_mdp (hnp : 𝓢 ⊢ ∼φ) (hn : 𝓢 ⊢ φ) : 𝓢 ⊢ ⊥ := (CO_of_N hnp) ⨀ hn
 
-lemma right_A_intro_left (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ 🡒 (χ ⋎ ψ) := C_trans h or₁
+lemma right_A_intro_left (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ 🡒 (χ ⋎ ψ) := C_trans h orInst₁
 
-lemma right_A_intro_right (h : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ ψ 🡒 (φ ⋎ χ) := C_trans h or₂
+lemma right_A_intro_right (h : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ ψ 🡒 (φ ⋎ χ) := C_trans h orInst₂
 
 lemma left_K_symm (d : 𝓢 ⊢ φ ⋏ ψ 🡒 χ) : 𝓢 ⊢ ψ ⋏ φ 🡒 χ := C_trans CKK d
 
-lemma left_K_intro_right (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ (ψ ⋏ φ) 🡒 χ := C_trans and₂ h
+lemma left_K_intro_right (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ (ψ ⋏ φ) 🡒 χ := C_trans andElim₂ h
 
-lemma left_K_intro_left (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ (φ ⋏ ψ) 🡒 χ := C_trans and₁ h
+lemma left_K_intro_left (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ (φ ⋏ ψ) 🡒 χ := C_trans andElim₁ h
 
 open scoped Classical in
 lemma cut {c : F} (d₁ : 𝓢 ⊢ φ₁ ⋏ c 🡒 ψ₁) (d₂ : 𝓢 ⊢ φ₂ 🡒 c ⋎ ψ₂) :
     𝓢 ⊢ φ₁ ⋏ φ₂ 🡒 ψ₁ ⋎ ψ₂ := by
   apply deduct';
-  exact of_C_of_C_of_A (right_A_intro_left <| of' (CK_iff_CC.mp d₁) ⨀ (K_left id)) or₂
+  exact of_C_of_C_of_A (right_A_intro_left <| of' (CK_iff_CC.mp d₁) ⨀ (K_left id)) orInst₂
     (of' d₂ ⨀ K_right id);
 
-lemma CAA : 𝓢 ⊢ φ ⋎ ψ 🡒 ψ ⋎ φ := left_A_intro or₂ or₁
+lemma CAA : 𝓢 ⊢ φ ⋎ ψ 🡒 ψ ⋎ φ := left_A_intro orInst₂ orInst₁
 
 lemma A_symm (h : 𝓢 ⊢ φ ⋎ ψ) : 𝓢 ⊢ ψ ⋎ φ := CAA ⨀ h
 
 lemma EAAAA : 𝓢 ⊢ φ ⋎ (ψ ⋎ χ) 🡘 (φ ⋎ ψ) ⋎ χ :=
-  E_intro (left_A_intro (C_trans or₁ or₁) (left_A_intro (C_trans or₂ or₁) or₂))
-    (left_A_intro (left_A_intro or₁ (C_trans or₁ or₂)) (C_trans or₂ or₂))
+  E_intro (left_A_intro (C_trans orInst₁ orInst₁) (left_A_intro (C_trans orInst₂ orInst₁) orInst₂))
+    (left_A_intro (left_A_intro orInst₁ (C_trans orInst₁ orInst₂)) (C_trans orInst₂ orInst₂))
 
 lemma A_assoc : 𝓢 ⊢ φ ⋎ (ψ ⋎ χ) ↔ 𝓢 ⊢ (φ ⋎ ψ) ⋎ χ := iff_of_E EAAAA
 
 lemma K_assoc : 𝓢 ⊢ (φ ⋏ ψ) ⋏ χ 🡘 φ ⋏ (ψ ⋏ χ) :=
-  E_intro (CK_of_C_of_C (C_trans and₁ and₁) (CK_of_C_of_C (C_trans and₁ and₂) and₂))
-    (CK_of_C_of_C (CK_of_C_of_C and₁ (C_trans and₂ and₁)) (C_trans and₂ and₂))
+  E_intro (CK_of_C_of_C (C_trans andElim₁ andElim₁) (CK_of_C_of_C
+    (C_trans andElim₁ andElim₂) andElim₂))
+    (CK_of_C_of_C (CK_of_C_of_C andElim₁ (C_trans andElim₂ andElim₁)) (C_trans andElim₂ andElim₂))
 
 lemma K_assoc_mp (h : 𝓢 ⊢ (φ ⋏ ψ) ⋏ χ) : 𝓢 ⊢ φ ⋏ (ψ ⋏ χ) := C_of_E_mp K_assoc ⨀ h
 lemma K_assoc_mpr (h : 𝓢 ⊢ φ ⋏ (ψ ⋏ χ)) : 𝓢 ⊢ (φ ⋏ ψ) ⋏ χ := C_of_E_mpr K_assoc ⨀ h
@@ -699,34 +618,36 @@ lemma K_assoc_mpr (h : 𝓢 ⊢ φ ⋏ (ψ ⋏ χ)) : 𝓢 ⊢ (φ ⋏ ψ) ⋏ �
 lemma K_replace_left (hc : 𝓢 ⊢ φ ⋏ ψ) (h : 𝓢 ⊢ φ 🡒 χ) :
     𝓢 ⊢ χ ⋏ ψ := K_intro (h ⨀ K_left hc) (K_right hc)
 
-lemma CKK_of_C (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ ⋏ ψ 🡒 χ ⋏ ψ := CK_of_C_of_C (C_trans and₁ h) and₂
+lemma CKK_of_C (h : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ ⋏ ψ 🡒 χ ⋏ ψ := CK_of_C_of_C (C_trans andElim₁ h) andElim₂
 
 lemma K_replace_right (hc : 𝓢 ⊢ φ ⋏ ψ) (h : 𝓢 ⊢ ψ 🡒 χ) :
     𝓢 ⊢ φ ⋏ χ := K_intro (K_left hc) (h ⨀ K_right hc)
 
-lemma CKK_of_C' (h : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ φ ⋏ ψ 🡒 φ ⋏ χ := CK_of_C_of_C and₁ (C_trans and₂ h)
+lemma CKK_of_C' (h : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ φ ⋏ ψ 🡒 φ ⋏ χ := CK_of_C_of_C andElim₁ (C_trans andElim₂ h)
 
 lemma K_replace (hc : 𝓢 ⊢ φ ⋏ ψ) (h₁ : 𝓢 ⊢ φ 🡒 χ) (h₂ : 𝓢 ⊢ ψ 🡒 ξ) :
     𝓢 ⊢ χ ⋏ ξ := K_replace_right (K_replace_left hc h₁) h₂
 
 lemma CKK_of_C_of_C (h₁ : 𝓢 ⊢ φ 🡒 χ) (h₂ : 𝓢 ⊢ ψ 🡒 ξ) : 𝓢 ⊢ φ ⋏ ψ 🡒 χ ⋏ ξ :=
-  CK_of_C_of_C (C_trans and₁ h₁) (C_trans and₂ h₂)
+  CK_of_C_of_C (C_trans andElim₁ h₁) (C_trans andElim₂ h₂)
 
 lemma A_replace_left (hc : 𝓢 ⊢ φ ⋎ ψ) (hp : 𝓢 ⊢ φ 🡒 χ) :
-    𝓢 ⊢ χ ⋎ ψ := of_C_of_C_of_A (C_trans hp or₁) (or₂) hc
+    𝓢 ⊢ χ ⋎ ψ := of_C_of_C_of_A (C_trans hp orInst₁) (orInst₂) hc
 
-lemma CAA_of_C_left (hp : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ ⋎ ψ 🡒 χ ⋎ ψ := left_A_intro (C_trans hp or₁) or₂
+lemma CAA_of_C_left (hp : 𝓢 ⊢ φ 🡒 χ) : 𝓢 ⊢ φ ⋎ ψ 🡒 χ ⋎ ψ :=
+  left_A_intro (C_trans hp orInst₁) orInst₂
 
 lemma A_replace_right (hc : 𝓢 ⊢ φ ⋎ ψ) (hq : 𝓢 ⊢ ψ 🡒 χ) :
-    𝓢 ⊢ φ ⋎ χ := of_C_of_C_of_A (or₁) (C_trans hq or₂) hc
+    𝓢 ⊢ φ ⋎ χ := of_C_of_C_of_A (orInst₁) (C_trans hq orInst₂) hc
 
-lemma CAA_of_C_right (hq : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ φ ⋎ ψ 🡒 φ ⋎ χ := left_A_intro or₁ (C_trans hq or₂)
+lemma CAA_of_C_right (hq : 𝓢 ⊢ ψ 🡒 χ) : 𝓢 ⊢ φ ⋎ ψ 🡒 φ ⋎ χ :=
+  left_A_intro orInst₁ (C_trans hq orInst₂)
 
 lemma A_replace (h : 𝓢 ⊢ φ₁ ⋎ ψ₁) (hp : 𝓢 ⊢ φ₁ 🡒 φ₂) (hq : 𝓢 ⊢ ψ₁ 🡒 ψ₂) :
     𝓢 ⊢ φ₂ ⋎ ψ₂ := A_replace_right (A_replace_left h hp) hq
 
 lemma CAA_of_C_of_C (hp : 𝓢 ⊢ φ₁ 🡒 φ₂) (hq : 𝓢 ⊢ ψ₁ 🡒 ψ₂) : 𝓢 ⊢ φ₁ ⋎ ψ₁ 🡒 φ₂ ⋎ ψ₂ :=
-  left_A_intro (C_trans hp or₁) (C_trans hq or₂)
+  left_A_intro (C_trans hp orInst₁) (C_trans hq orInst₂)
 
 lemma EAA_of_E_of_E (hp : 𝓢 ⊢ φ₁ 🡘 φ₂) (hq : 𝓢 ⊢ ψ₁ 🡘 ψ₂) : 𝓢 ⊢ φ₁ ⋎ ψ₁ 🡘 φ₂ ⋎ ψ₂ :=
   E_intro (CAA_of_C_of_C (K_left hp) (K_left hq)) (CAA_of_C_of_C (K_right hp) (K_right hq))
@@ -749,15 +670,15 @@ lemma C_iff_C_of_E_of_E (hp : 𝓢 ⊢ φ₁ 🡘 φ₂) (hq : 𝓢 ⊢ ψ₁ �
   iff_of_E (ECC_of_E_of_E hp hq)
 
 open scoped Classical in
-@[simp] lemma dni : 𝓢 ⊢ φ 🡒 ∼∼φ :=
+@[simp, grind .] lemma dni : 𝓢 ⊢ φ 🡒 ∼∼φ :=
   deduct' <| N_of_CO <| deduct <| bot_of_mem_either (φ := φ) (by simp) (by simp)
 
 open scoped Classical in
-lemma dni' (b : 𝓢 ⊢ φ) : 𝓢 ⊢ ∼∼φ := dni ⨀ b
+@[grind ←] lemma dni' (b : 𝓢 ⊢ φ) : 𝓢 ⊢ ∼∼φ := dni ⨀ b
 
 open scoped Classical in
 lemma ANNNN_of_A (d : 𝓢 ⊢ φ ⋎ ψ) :
-    𝓢 ⊢ ∼∼φ ⋎ ∼∼ψ := of_C_of_C_of_A (C_trans dni or₁) (C_trans dni or₂) d
+    𝓢 ⊢ ∼∼φ ⋎ ∼∼ψ := of_C_of_C_of_A (C_trans dni orInst₁) (C_trans dni orInst₂) d
 
 open scoped Classical in
 lemma KNNNN_of_K (d : 𝓢 ⊢ φ ⋏ ψ) : 𝓢 ⊢ ∼∼φ ⋏ ∼∼ψ := K_intro (dni' <| K_left d) (dni' <| K_right d)
@@ -774,12 +695,12 @@ open scoped Classical in
 @[deprecated "use `CCCNN`" (since := "2026-07-20")] alias contra₀ := CCCNN
 
 open scoped Classical in
-lemma contra (b : 𝓢 ⊢ φ 🡒 ψ) : 𝓢 ⊢ ∼ψ 🡒 ∼φ := CCCNN ⨀ b
+@[grind ←] lemma contra (b : 𝓢 ⊢ φ 🡒 ψ) : 𝓢 ⊢ ∼ψ 🡒 ∼φ := CCCNN ⨀ b
 
 @[deprecated "use `contra`" (since := "2026-07-20")] alias contra₀' := contra
 
 open scoped Classical in
-@[grind <=] lemma CNNNN_of_C (b : 𝓢 ⊢ φ 🡒 ψ) : 𝓢 ⊢ ∼∼φ 🡒 ∼∼ψ := contra <| contra b
+lemma CNNNN_of_C (b : 𝓢 ⊢ φ 🡒 ψ) : 𝓢 ⊢ ∼∼φ 🡒 ∼∼ψ := contra <| contra b
 
 open scoped Classical in
 @[simp] lemma CCCNNNN : 𝓢 ⊢ (φ 🡒 ψ) 🡒 (∼∼φ 🡒 ∼∼ψ) := deduct' <| CNNNN_of_C FiniteContext.id
@@ -851,7 +772,7 @@ alias lac' := O_intro_of_KN
 alias lac := CKNO
 
 open scoped Classical in
-@[simp] lemma CANNNK : 𝓢 ⊢ (∼φ ⋎ ∼ψ) 🡒 ∼(φ ⋏ ψ) := left_A_intro (contra and₁) (contra and₂)
+@[simp] lemma CANNNK : 𝓢 ⊢ (∼φ ⋎ ∼ψ) 🡒 ∼(φ ⋏ ψ) := left_A_intro (contra andElim₁) (contra andElim₂)
 
 open scoped Classical in
 lemma NK_of_ANN (d : 𝓢 ⊢ ∼φ ⋎ ∼ψ) : 𝓢 ⊢ ∼(φ ⋏ ψ)  := CANNNK ⨀ d
@@ -865,7 +786,7 @@ open scoped Classical in
 lemma NA_of_KNN (d : 𝓢 ⊢ ∼φ ⋏ ∼ψ) : 𝓢 ⊢ ∼(φ ⋎ ψ) := CKNNNA ⨀ d
 
 open scoped Classical in
-@[simp] lemma CNAKNN : 𝓢 ⊢ ∼(φ ⋎ ψ) 🡒 (∼φ ⋏ ∼ψ) := CK_of_C_of_C (contra or₁) (contra or₂)
+@[simp] lemma CNAKNN : 𝓢 ⊢ ∼(φ ⋎ ψ) 🡒 (∼φ ⋏ ∼ψ) := CK_of_C_of_C (contra orInst₁) (contra orInst₂)
 
 open scoped Classical in
 lemma KNN_of_NA (b : 𝓢 ⊢ ∼(φ ⋎ ψ)) : 𝓢 ⊢ ∼φ ⋏ ∼ψ := CNAKNN ⨀ b
@@ -876,7 +797,7 @@ variable {ι : Type*}
 
 @[simp] lemma EConj₂Conj : {Γ : List F} → 𝓢 ⊢ ⋀Γ 🡘 Γ.conj
   | []          => E_id
-  | [_]         => E_intro (deduct' <| K_intro FiniteContext.id verum) and₁
+  | [_]         => E_intro (deduct' <| K_intro FiniteContext.id verum) andElim₁
   | _ :: _ :: _ => EKK_of_E_of_E E_id EConj₂Conj
 
 lemma CConj_iff_CConj₂ : 𝓢 ⊢ Γ.conj 🡒 φ ↔ 𝓢 ⊢ ⋀Γ 🡒 φ := C_iff_C_of_iff_left <| E_symm EConj₂Conj
@@ -917,7 +838,7 @@ lemma left_Uconj_intro [Fintype ι] (φ : ι → F) (i) :
     𝓢 ⊢ (⩕ i, φ i) 🡒 φ i := left_Fconj'_intro _ <| by simp
 
 @[simp, grind =] lemma Conj₂_iff_forall_provable {Γ : List F} : (𝓢 ⊢ ⋀Γ) ↔ (∀ φ ∈ Γ, 𝓢 ⊢ φ) := by
-  induction Γ using List.induction_with_singleton <;> simp_all [K_intro_iff]
+  induction Γ using List.induction_with_singleton <;> simp_all
 
 lemma CConj₂Conj₂_of_provable (h : ∀ φ, φ ∈ Γ → Δ ⊢[𝓢] φ) : 𝓢 ⊢ ⋀Δ 🡒 ⋀Γ :=
   right_Conj₂_intro _ _ h
@@ -935,7 +856,7 @@ lemma C_of_CConj₂_of_unique (he : ∀ g ∈ Γ, g = φ) (hd : 𝓢 ⊢ ⋀Γ �
 open scoped Classical in
 lemma CConj₂_iff_CKConj₂ : 𝓢 ⊢ ⋀(φ :: Γ) 🡒 ψ ↔ 𝓢 ⊢ φ ⋏ ⋀Γ 🡒 ψ := by
   induction Γ with
-  | nil => exact ⟨C_trans and₁, C_trans (CK_of_C_of_C C_id CV)⟩
+  | nil => exact ⟨C_trans andElim₁, C_trans (CK_of_C_of_C C_id CV)⟩
   | cons ψ ih => simp;
 
 @[simp] lemma CConj₂AppendKConj₂Conj₂ : 𝓢 ⊢ ⋀(Γ ++ Δ) 🡒 ⋀Γ ⋏ ⋀Δ :=
@@ -945,7 +866,7 @@ lemma CConj₂_iff_CKConj₂ : 𝓢 ⊢ ⋀(φ :: Γ) 🡒 ψ ↔ 𝓢 ⊢ φ �
 @[simp]
 lemma CKConj₂RemoveConj₂ [DecidableEq F] : 𝓢 ⊢ ⋀(Γ.remove φ) ⋏ φ 🡒 ⋀Γ :=
   right_Conj₂_intro _ _ fun ψ hψ ↦
-    if e : ψ = φ then e ▸ and₂
+    if e : ψ = φ then e ▸ andElim₂
     else left_K_intro_left <| left_Conj₂_intro <| List.mem_remove_iff.mpr ⟨hψ, e⟩
 
 lemma CKConj₂Remove_of_CConj₂ [DecidableEq F] (b : 𝓢 ⊢ ⋀Γ 🡒 ψ) :
@@ -1028,10 +949,10 @@ theorem right_Disj_intro (Γ : List F) (h : φ ∈ Γ) : 𝓢 ⊢ φ 🡒 Γ.dis
   match Γ with
   |     [] => by simp at h
   | ψ :: Γ =>
-    if e : φ = ψ then cast (or₁ : 𝓢 ⊢ φ 🡒 φ ⋎ Γ.disj) (by simp [e])
+    if e : φ = ψ then cast (orInst₁ : 𝓢 ⊢ φ 🡒 φ ⋎ Γ.disj) (by simp [e])
     else
       have : φ ∈ Γ := by simpa [e] using h
-      C_trans (right_Disj_intro Γ this) or₂
+      C_trans (right_Disj_intro Γ this) orInst₂
 
 open scoped Classical in
 theorem right_Disj_intro' (Γ : List F) (h : φ ∈ Γ) (hψ : 𝓢 ⊢ ψ 🡒 φ) : 𝓢 ⊢ ψ 🡒 Γ.disj :=
@@ -1043,10 +964,10 @@ theorem right_Disj₂_intro (Γ : List F) (h : φ ∈ Γ) : 𝓢 ⊢ φ 🡒 ⋁
   |     [] => by simp at h
   |    [ψ] => (show ⋁[ψ] = φ by simp_all) ▸ C_id
   | ψ :: χ :: Γ =>
-    if e : φ = ψ then cast (or₁ : 𝓢 ⊢ φ 🡒 φ ⋎ ⋁(χ :: Γ)) (by simp [e])
+    if e : φ = ψ then cast (orInst₁ : 𝓢 ⊢ φ 🡒 φ ⋎ ⋁(χ :: Γ)) (by simp [e])
     else
       have : φ ∈ χ :: Γ := by simpa [e] using h
-      C_trans (right_Disj₂_intro _ this) or₂
+      C_trans (right_Disj₂_intro _ this) orInst₂
 
 open scoped Classical in
 lemma right_Disj'_intro (φ : ι → F) (l : List ι) {i : ι} (h : i ∈ l) :
